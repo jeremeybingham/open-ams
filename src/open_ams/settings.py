@@ -8,10 +8,13 @@ OPEN_AMS_TIME_ZONE (the association's time zone, an IANA name such as ``America/
 schedules now and for display and deadlines later, D-0021),
 OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS (default 30) and OPEN_AMS_RETENTION_FAILED_JOBS_DAYS (default 365): how long
 job records are kept before the nightly pruning job deletes them (D-0108),
-OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (default 365): how long login and access records are kept (D-0108).
+OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (default 365): how long login and access records are kept (D-0108),
+OPEN_AMS_ASSOCIATION: the UUID of the organization (kind "association") this install serves; unset until that record
+exists (D-0029, D-0134).
 """
 
 import os
+import uuid
 import zoneinfo
 from pathlib import Path
 
@@ -86,6 +89,7 @@ INSTALLED_APPS = [
     "open_ams.permissions",
     "open_ams.core",
     "open_ams.people",
+    "open_ams.groups",
     *LAYERS,
 ]
 
@@ -133,6 +137,12 @@ try:
     zoneinfo.ZoneInfo(ASSOCIATION_TIME_ZONE)
 except zoneinfo.ZoneInfoNotFoundError, ValueError:
     raise ImproperlyConfigured("OPEN_AMS_TIME_ZONE must be an IANA time zone name, for example Europe/Dublin") from None
+
+# Federation (D-0029): which association record is this install. open_ams.people.federation.this_association() reads it.
+try:
+    ASSOCIATION_UUID = uuid.UUID(os.environ["OPEN_AMS_ASSOCIATION"]) if os.environ.get("OPEN_AMS_ASSOCIATION") else None
+except ValueError:
+    raise ImproperlyConfigured("OPEN_AMS_ASSOCIATION must be the UUID of an organization") from None
 
 # Background jobs (D-0019): Procrastinate runs on the default database; workers import each app's tasks.py.
 # Retention of job records (D-0108).

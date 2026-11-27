@@ -1049,3 +1049,30 @@ documents in `plan/`, not here.
 - **Reason:** Details #17 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
   default keeps to the plan's text where it is clear and hides data where it is not.
 - **Status:** proposed.
+
+## D-0134: Groups and federation details
+
+- **Decision:** How #18 carries out D-0028 and the federation part of D-0029.
+  - **Groups:** `open_ams.groups`, above people. A group has a name, a type (code list; starter entries board,
+    committee, task force, chapter, interest group), an optional parent group (no cycles), a description, optional
+    start and end dates (the end date is when it was dissolved) and a visibility: staff only (the default), members or
+    public. Groups take custom fields. A group type, position or parent group in use cannot be deleted.
+  - **Terms:** a group membership is one term: a group, a person, a position (code list; starter entries chair, vice
+    chair, secretary, treasurer, member, staff liaison) and optional start and end dates (an open date means "no limit
+    on that side"). A person may hold several positions in a group at once, but not the same position in the same
+    group over overlapping days: a PostgreSQL exclusion constraint (needs the `btree_gist` extension, created by the
+    migration) plus the same check in `full_clean()`. Back-to-back terms are allowed. Deleting a person or a group
+    deletes their terms. `current(on)` lists the groups and terms in force on a day (default: today in the
+    association's time zone).
+  - **Access:** members see groups whose visibility is "members" or "public" and the groups they serve in, and only
+    their own terms; rosters (other members' terms) wait for the portal (#25). Visibility itself is staff-only. Grants
+    as for people: executive and membership manage groups and terms (executive also the code lists; membership may
+    rename entries); accounting, education and read-only view them. Catalogue sources `groups` and
+    `group_memberships`; the people source gets a `group_memberships` relation from the groups module.
+  - **Federation:** `OPEN_AMS_ASSOCIATION` holds the UUID of the organization that is this install; it is unset until
+    that record exists. `open_ams.people.federation.this_association()` reads it and raises `ImproperlyConfigured` if it
+    names no organization or one that is not an association; `federation(org)` gives the chain up through the parents.
+    An association's parent must be an association (checked in `full_clean()`); other kinds are not restricted.
+- **Reason:** Details #18 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
+  default keeps to the plan's text where it is clear and hides data where it is not.
+- **Status:** proposed.
