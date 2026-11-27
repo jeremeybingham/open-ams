@@ -148,7 +148,8 @@ From the first release:
   (D-0024) and the migration checks run there too.
 - **Playwright** tests for the key journeys (join, renew and pay, register for an event, staff bill run).
 - An **invented demo data generator** from the first models: a management command that builds an association of
-  any size with members, offices, invoices and events. It is also the load-test data (9.11) and the demo site's data.
+  any size with members, offices, invoices and events. It is also the load-test data (9.11) and the demo site's data. Built in #21 as
+  `manage.py demo_data` (D-0137).
 - **Release builds:** a tag builds the image, scans it, signs it (cosign) and publishes it to GHCR with an SBOM.
 
 ## Load target (9.11)

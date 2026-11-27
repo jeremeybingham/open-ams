@@ -73,3 +73,9 @@ Each release lists its changes, every migration (and any that are slow on large 
   grants to the starter roles; import rows pruned nightly. New setting: `OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS`. New
   dependencies: openpyxl, defusedxml. Migration: `imports.0001_initial` (three new tables and history triggers on
   saved mappings; fast).
+- Demo data generator (#21, D-0103, D-0113, D-0137): `manage.py demo_data --members N --seed S [--files DIR]` fills
+  an empty database with an invented association: the federation, firms and branch offices, members and other
+  people with contact points, relationships and a custom field, people entered twice (flagged; one pair merged, one
+  dismissed), a board, committees, chapters, interest groups and a dissolved task force, and a `demo-staff` user in
+  the executive role. `--files` writes an example `people.csv` for `import_file`. The platform app `open_ams.demo`
+  runs one step per module from each app's `demo.py`. No new settings or dependencies. Migrations: none.
