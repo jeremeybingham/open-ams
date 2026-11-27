@@ -44,7 +44,7 @@ From the owner's brief and answers on 2026-11-27 (D-0001 to D-0007 in the decisi
 | 2 | Architecture and stack | `04-architecture.md` | done 2026-11-27 |
 | 3 | Modules, layers and the people/groups data model | `05-modules-and-data-model.md` | done 2026-11-27 |
 | 4 | Memberships and requirements tracking | `06-memberships-and-requirements.md` | done 2026-11-27 |
-| 5 | Money: billing, payments, accounting hand-off (with the accountant) | `07-money.md` | |
+| 5 | Money: billing, payments, accounting hand-off (with the accountant) | `07-money.md` | provisional 2026-11-27 (accountant review pending) |
 | 6 | Events, education and communications | `08-events-and-communications.md` | |
 | 7 | Staff UI, member portal, website and reporting | `09-experience-and-reporting.md` | |
 | 8 | REALTOR® layer | `10-realtor-layer.md` | |
@@ -156,7 +156,7 @@ accountant. Session 8 can come earlier if NAR access news arrives. Sessions 9 an
 | 5.9 | Cheques and cash entered by staff; batches for bank deposits. | Yes. |
 | 5.10 | Matching processor payouts to bank deposits. | A payout report per deposit. |
 | 5.11 | Refunds, credits, write-offs, voids: who may do them? | Role-based, all logged. |
-| 5.12 | Sales tax on non-dues items (store, events)? | Out of scope at first; ask the accountant. |
+| 5.12 | Sales tax on non-dues items (store, events)? | Out of scope at first; ask the accountant. (Changed: in scope, in the core, D-0055.) |
 | 5.13 | NAR eCommerce: what it is and whether it replaces or adds to Stripe. | Research it before the session (also session 8). |
 
 ## Session 6: Events, education and communications

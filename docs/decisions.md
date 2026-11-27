@@ -49,6 +49,18 @@ documents in `plan/`, not here.
 | D-0041 | 2026-11-27 | Reminders automatic; suspensions and terminations prepared as batches that staff confirm | owner | accepted |
 | D-0042 | 2026-11-27 | Credentials (licenses, designations, certifications) in the core; outside checks are layer adapters | owner | accepted |
 | D-0043 | 2026-11-27 | Letters and certificates from templates, in the portal and in batches, with a public check code | owner | accepted |
+| D-0044 | 2026-11-27 | Customer ledger in the AMS, general ledger in the accounting package; issued records never edited, one ledger service | owner | provisional (accountant review) |
+| D-0045 | 2026-11-27 | Modules `billing` and `accounting`, gateways in platform `open_ams.payments`; billing above requirements | owner | provisional (accountant review) |
+| D-0046 | 2026-11-27 | Posting connector: journal file export first, then a QuickBooks Online connection | owner | provisional (accountant review) |
+| D-0047 | 2026-11-27 | Daily summary postings by account; each row posted once; sent postings locked | owner | provisional (accountant review) |
+| D-0048 | 2026-11-27 | Staff map products, payment methods, fees and write-offs to accounts | owner | provisional (accountant review) |
+| D-0049 | 2026-11-27 | Money collected for other bodies is a liability until remitted; remittances recorded, including processor splits | owner | provisional (accountant review) |
+| D-0050 | 2026-11-27 | Deferred revenue as a setting, off by default, using each line's service period | owner | provisional (accountant review) |
+| D-0051 | 2026-11-27 | Bill runs draft/review/issue; proration per type (monthly default); late fees staff-confirmed; paid rule and overdue balance | owner | provisional (accountant review) |
+| D-0052 | 2026-11-27 | Stripe first behind a gateway interface; hosted fields only; cards, ACH, autopay with consent, plans; deposits and payout reports | owner | provisional (accountant review) |
+| D-0053 | 2026-11-27 | Refunds, credits, write-offs and voids by permission through the ledger service | owner | provisional (accountant review) |
+| D-0054 | 2026-11-27 | NAR eCommerce adds to Stripe; handled by collected-for-others products and remittances, plus a layer adapter | owner | provisional (accountant review) |
+| D-0055 | 2026-11-27 | Sales tax in scope, handled by the core: categories, dated rates, sourcing, exemptions, frozen tax lines, tax report | owner | accepted; details provisional (accountant review) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -356,3 +368,75 @@ documents in `plan/`, not here.
 
 - **Decision:** Letters and certificates come from HTML templates rendered by WeasyPrint, from the portal or in staff batches. Good standing = active membership, no overdue requirement, no overdue balance, plus layer-registered checks. Each document has a check code and a public check page that shows only name, document type, date and validity.
 - **Reason:** Owner accepted the proposed answer to 4.9, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)). Covers research I-07.
+
+## D-0044: Customer ledger in the AMS
+
+- **Decision:** The AMS keeps a customer ledger (products, dated prices, invoices with bill-to and per-member lines, payments, allocations, credits, credit notes, refunds, write-offs, balances); the general ledger stays in the accounting package and the AMS only posts to it. Invoice lines carry the service period, the membership term and the body collected for. Issued records are never edited: corrections are voids, credit notes, refunds or write-offs. Every money change goes through one ledger service that records who and why; totals and balances are computed, never typed.
+- **Reason:** Owner accepted the proposed answers to 5.1, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0045: Money modules
+
+- **Decision:** `billing` (customer ledger, bill runs, deposits, remittances) sits above `requirements`; `accounting` (account mapping, postings, connectors) sits above `billing`; the payment gateway interface and adapters are the platform package `open_ams.payments`. Proposed order people → groups → memberships → requirements → billing → events and accounting, confirmed in session 6. Billing links to what was sold through a generic source reference.
+- **Reason:** Owner accepted the proposed answer for the module layout, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0046: Accounting hand-off
+
+- **Decision:** One posting connector interface in `accounting`. First a general journal file export (layouts per target package from its documentation), then a live QuickBooks Online connection (OAuth 2.0, journal entries, no customers created in QuickBooks by default). QuickBooks Desktop gets the file export only. Other packages are adapters. The accountant names the packages.
+- **Reason:** Owner accepted the proposed answer to 5.2, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0047: Postings
+
+- **Decision:** One balanced summary posting per day or per deposit batch, by account; each source row is posted exactly once and records its posting; a sent posting is locked and late changes go into the next one; failed sends stay queued and show to staff. Detail stays in AMS reports.
+- **Reason:** Owner accepted the proposed answer to 5.3, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0048: Account mapping
+
+- **Decision:** Each product maps to an income (or liability, or deferred revenue) account and an optional class; payment methods to clearing accounts; processor fees and write-offs to expense accounts. A default account catches the unmapped and the staff queue lists them before posting. The AMS does not manage the chart of accounts.
+- **Reason:** Owner accepted the proposed answer to 5.4, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0049: Money collected for other bodies
+
+- **Decision:** A product may name the body it is collected for (an association Organization) and a liability account. Remittances record payments out to that body and the lines they cover, including amounts split at source by a processor; reports show collected, remitted and owed per body. Refunds of remitted amounts show as owed back. General core feature for any federated industry.
+- **Reason:** Owner accepted the proposed answer to 5.5, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0050: Deferred revenue
+
+- **Decision:** Every invoice line records its service period. A setting (off by default) posts lines paid ahead of their period to deferred revenue and recognises them monthly.
+- **Reason:** Owner accepted the proposed answer to 5.6, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0051: Bill runs, proration and late fees
+
+- **Decision:** Bill runs are built as drafts by a job, reviewed and then issued (numbered and sent); anniversary renewals come from a daily job. Proration per type: none, monthly (default), quarterly or daily, optional whole-dollar rounding and a late-join cut-off; layers may register proration rules. Late fees per type (amount or percentage, days after due) are prepared as a batch that staff confirm. Reminders are automatic. Billing registers the "paid" requirement rule; good standing checks for an overdue balance. An application creates its invoice and takes payment; rejection or withdrawal offers refund or credit.
+- **Reason:** Owner accepted the proposed answer to 5.7, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0052: Payments, deposits and payouts
+
+- **Decision:** Payments go through the `open_ams.payments` gateway interface, Stripe first. Card data never touches our servers (hosted page or embedded fields; we store gateway IDs only). Cards and ACH (pending until cleared). Saved methods at Stripe, opt-in autopay with recorded consent, retries on failure; payment plans of 2 to 12 instalments if the type allows. The association pays processing fees by default; surcharges an option off by default, subject to card and state rules. Webhooks verified and idempotent, nightly comparison with the gateway. Staff enter cheques and cash into deposit batches that lock on close. Stripe payouts are fetched with their transactions; a payout report per payout; fees posted as expense.
+- **Reason:** Owner accepted the proposed answer to 5.8, 5.9 and 5.10, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0053: Refunds, credits, write-offs and voids
+
+- **Decision:** Each money action is its own permission, goes through the ledger service with a reason code and note, and shows on the member page; refunds go to the original method where possible; optional second approval above an amount (off by default).
+- **Reason:** Owner accepted the proposed answer to 5.11, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0054: NAR eCommerce
+
+- **Decision:** NAR eCommerce is not a replacement for the core gateway. The core covers it with products collected for other bodies and remittances (D-0049), including processor-split remittances; the REALTOR® layer adds dues products, remittance dates and an eCommerce adapter once session 8 finds out how vendors connect.
+- **Reason:** Owner accepted the proposed answer to 5.13 after checking NAR and state association pages, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0055: Sales tax in the core
+
+- **Decision:** Sales tax is in scope and handled by the core `billing` module. Products have a tax category (code list; dues and donations non-taxable by default). Jurisdictions with dated rates per category; sourcing per category (association location by default, event venue, ship-to address). A tax calculation interface with a built-in rate-table engine and optional adapters for outside tax services. Tax is calculated on drafts and frozen at issue as one tax line per jurisdiction; rounding and tax-inclusive pricing are settings. Exemptions per person or organization with a certificate on file and expiry, or per line with permission and reason. Corrections reverse tax proportionally. Tax collected is a liability per jurisdiction in the postings; a tax report per jurisdiction and period. Filing and paying the authority stay outside the AMS.
+- **Reason:** Owner's change to 5.12, session 5, 2026-11-27 (the proposal was "out of scope at first"): sales tax should be in scope and handled by the core app ([`plan/07-money.md`](plan/07-money.md)). The AMS is where taxable sales happen.
+- **Status:** that sales tax is core is accepted; the details are provisional until the accountant reviews `plan/07-money.md` (question 9).

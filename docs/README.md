@@ -11,10 +11,11 @@
 | Architecture and stack: versions, layout, staff shell, jobs, services | [`plan/04-architecture.md`](plan/04-architecture.md) |
 | Modules, layers, extension points; people, organizations, groups, federation, merge, import | [`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md) |
 | Memberships: types, lifecycle, terms, applications; requirement rules, evidence, credentials, letters | [`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md) |
+| Money (provisional): customer ledger, bill runs, payments, postings to the accounting package, NAR eCommerce | [`plan/07-money.md`](plan/07-money.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
 | NAR M1 data reference (source material) | [`../M1_Schema_Complete.md`](../M1_Schema_Complete.md), `../m1_schema.json` |
 
-Session outputs `plan/07-*.md` to `plan/12-*.md` are added as the sessions happen.
+Session outputs `plan/08-*.md` to `plan/12-*.md` are added as the sessions happen.
 
 ## When you change something, check these
 
