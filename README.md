@@ -9,3 +9,8 @@ It is meant to run on a single server for a small association and on Kubernetes 
 
 **Status: planning.** No code yet. Start with [`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md);
 decisions so far are in [`docs/decisions.md`](docs/decisions.md).
+
+## License
+
+AGPL-3.0; see [`LICENSE`](LICENSE). Contributions are signed off under the Developer Certificate of Origin
+(`git commit -s`).
