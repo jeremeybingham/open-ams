@@ -12,8 +12,8 @@ package, an email marketing tool or an LMS: it connects to those.
 **Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
-sensitive-field switches) and the first domain module, `open_ams.people`. The plan is in `docs/plan/`; the build order,
-milestones and definition of done are in `docs/plan/12-roadmap.md`.
+sensitive-field switches) and the domain modules `open_ams.people` (with federation) and `open_ams.groups`. The plan
+is in `docs/plan/`; the build order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
 
 ## Finding things
 
@@ -50,7 +50,8 @@ uv run pytest tests/test_scaffold.py -q         # one test file (needs the varia
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
-`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; the rest are listed in the settings docstring.
+`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_ASSOCIATION` names this install's association
+record by UUID (D-0029); the rest are listed in the settings docstring.
 `tools/check.sh` sets defaults matching `compose.dev.yaml` and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
 (contracts in `pyproject.toml`), a database connection, `makemigrations --check`, `pytest`.
 
@@ -130,7 +131,8 @@ src/open_ams/history/    change history (pghistory), Wagtail audit log helper, l
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches
-src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses
+src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation
+src/open_ams/groups/     groups (committees, boards, chapters), positions and terms
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)

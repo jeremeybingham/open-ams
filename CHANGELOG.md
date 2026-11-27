@@ -46,3 +46,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   starter roles. `PermissionService.rule_access` applies a field rule outside the catalogue. Migrations:
   `core.0001_initial`, `people.0001_initial` (new tables, indexes and history triggers) and
   `people.0002_starter_code_lists` (a few rows); all new tables, so fast.
+- Groups and federation (#18, D-0028, D-0029, D-0134): `open_ams.groups` with groups (type, parent, dates,
+  visibility, custom fields) and terms (a person in a position in a group, with dates; no overlapping terms for the same
+  position, enforced by an exclusion constraint), code lists for group types and positions with starter entries,
+  `current()` for groups and terms in force on a day. Catalogue sources `groups` and `group_memberships` and a
+  `group_memberships` relation on `people`; member scopes (visible groups, own terms); grants to the starter roles.
+  Federation: an association's parent must be an association; `this_association()` and `federation()`. New setting:
+  `OPEN_AMS_ASSOCIATION`. Migrations: `groups.0001_initial` (creates the `btree_gist` extension, new tables, indexes,
+  the exclusion constraint and history triggers) and `groups.0002_starter_code_lists` (a few rows); all new tables, so
+  fast. `people` has no new migration (the association rule is in `full_clean()`).

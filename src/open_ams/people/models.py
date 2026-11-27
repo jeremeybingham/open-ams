@@ -155,6 +155,9 @@ class Organization(HasCustomFields):
                 raise ValidationError({"parent": _("An organization cannot be its own parent, directly or not.")})
             seen.add(parent.pk)
             parent = parent.parent
+        # Federation (D-0029): an association's parent is the association above it (local, state, national).
+        if self.kind == self.Kind.ASSOCIATION and self.parent is not None and self.parent.kind != self.Kind.ASSOCIATION:
+            raise ValidationError({"parent": _("An association's parent must be an association.")})
 
 
 @track()
