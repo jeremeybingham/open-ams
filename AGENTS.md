@@ -9,8 +9,8 @@ add what one industry needs. The first layer is for REALTOR® associations (NAR 
 It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
 package, an email marketing tool or an LMS: it connects to those.
 
-**Stage: planning done, building v0.1.** There is no application code yet. The plan is in `docs/plan/`; the build
-order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
+**Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate); no modules yet. The
+plan is in `docs/plan/`; the build order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
 
 ## Finding things
 
@@ -32,15 +32,28 @@ order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
+| Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
+| Release notes | `CHANGELOG.md` |
 | Current state and next step (local, git-ignored) | `SESSION.md` |
 
 ## Build and test
 
+Python 3.14 and Django 6.0 through `uv` (D-0015); dependencies pinned in `uv.lock`.
+
 ```sh
-tools/check.sh            # the whole local gate; run before finishing any change
+uv sync                                         # create .venv with the app and dev tools
+docker compose -f compose.dev.yaml up -d --wait # local PostgreSQL 18 on port 5432 (OPEN_AMS_DB_PORT to change)
+tools/check.sh                                  # the whole local gate; run before finishing any change
+uv run pytest tests/test_scaffold.py -q         # one test file (needs the variables below)
 ```
 
-No build or run commands yet; they arrive with the first code.
+Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
+`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on. `tools/check.sh` sets defaults matching `compose.dev.yaml`
+and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
+(contracts in `pyproject.toml`), a database connection, `makemigrations --check`, `pytest`.
+
+Adding a module: a Django app under `src/open_ams/<module>/`, listed in `INSTALLED_APPS`; if it is one of the
+ordered core modules its place in the import-linter layers contract already exists (D-0024).
 
 ## Rules that must hold
 
@@ -80,15 +93,24 @@ No build or run commands yet; they arrive with the first code.
 - An upgrade never needs a manual SQL step, and a release never renames or drops a column it stopped using in the
   same release (D-0098).
 - No personal data in log lines, metrics or error reports (D-0099).
-- Every source file starts with `SPDX-License-Identifier: AGPL-3.0-or-later` (D-0116).
+- Every source file starts with `SPDX-License-Identifier: AGPL-3.0-or-later` (D-0116); after a shebang line if it has one.
+  The copyright line comes from `REUSE.toml`.
 - A feature is finished only when it meets the definition of done in `docs/plan/12-roadmap.md` (D-0113).
 
 ## Where things are
 
 ```
-docs/               plans, decisions, analysis (index: docs/README.md)
-docs/plan/          one document per planning session, numbered
-tools/check.sh      local gate
-LICENSE             AGPL-3.0
+src/open_ams/            the core package: settings, urls, wsgi/asgi; one Django app per module (none yet)
+src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
+tests/                   pytest, mirrors src/
+manage.py                Django commands (uv run python manage.py ...)
+pyproject.toml, uv.lock  dependencies and tool settings (ruff, pytest, import-linter)
+compose.dev.yaml         local PostgreSQL 18 for development and tests
+REUSE.toml, LICENSES/    licence data for `reuse lint` (D-0116); source material has its own LicenseRef
+docs/                    plans, decisions, analysis (index: docs/README.md)
+docs/plan/               one document per planning session, numbered
+tools/check.sh           local gate
+LICENSE                  AGPL-3.0
+CHANGELOG.md             release notes
 M1_Schema_Complete.md, m1_schema.json, crm_research.pdf   source material
 ```

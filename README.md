@@ -7,8 +7,10 @@ layers; the first is for REALTOR® associations (NAR M1/NRDS).
 
 It is meant to run on a single server for a small association and on Kubernetes for larger or hosted installs.
 
-**Status: planning.** No code yet. Start with [`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md);
-decisions so far are in [`docs/decisions.md`](docs/decisions.md).
+**Status: building v0.1.** The scaffold is in place; no features yet. The plan starts at
+[`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md), the build order is in
+[`docs/plan/12-roadmap.md`](docs/plan/12-roadmap.md) and decisions are in [`docs/decisions.md`](docs/decisions.md).
+To work on it, see "Build and test" in [`AGENTS.md`](AGENTS.md).
 
 ## License
 
