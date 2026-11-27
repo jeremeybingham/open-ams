@@ -140,9 +140,9 @@ documents in `plan/`, not here.
 | D-0132 | 2026-11-27 | Permission service details: roles are Django groups with a `Role` row for scopes; starter roles installed by `migrate`, each grant added once; field rules and scopes in code from each app's `access.py`; unruled fields staff and sync only; sensitive fields off until a switch is registered; roles union their scopes, an unknown scope allows nothing | Claude (#16) | accepted (owner) |
 | D-0133 | 2026-11-27 | People module details: platform app `open_ams.core` for code lists, custom fields and the sensitive-field switch; persons, organizations, relationships and contact points as planned | Claude (#17) | accepted (owner) |
 | D-0134 | 2026-11-27 | Groups and federation details: groups with type, parent, dates and visibility; terms as rows with no overlapping terms for the same position; an association's parent must be an association | Claude (#18) | accepted (owner) |
-| D-0135 | 2026-11-27 | Duplicates and merge details: people only; name, email and phone rules; pairs staff merge or dismiss; survivor keeps its values unless staff take others, blanks filled; every pointing row moves; two logins or clashing terms refuse the merge; merged person deleted, its UUID redirects in one step, its history read with the survivor's | Claude (#19) | proposed |
-| D-0136 | 2026-11-27 | Import framework built on our own (stdlib `csv`, openpyxl), not django-import-export; platform app `open_ams.imports` with importers registered by modules and layers; file rows kept per run, mapping checked through the permission service, test run rolled back, import as a job in chunks with per-row savepoints and resumable; people importer matches on UUID, member number, email or a text custom field, never clears values, adds contact points, flags duplicates; rows pruned after 90 days | Claude (#20) | proposed |
-| D-0137 | 2026-11-27 | Demo data generator: platform app `open_ams.demo`, `manage.py demo_data` into an empty database only; a `demo.py` step per module or layer; invented values from built-in lists (no Faker), RFC 2606 email domains, fictional 555-01xx phones; same seed, same data; `demo-staff` user; example people import file; a test that every model has demo rows | Claude (#21) | proposed |
+| D-0135 | 2026-11-27 | Duplicates and merge details: people only; name, email and phone rules; pairs staff merge or dismiss; survivor keeps its values unless staff take others, blanks filled; every pointing row moves; two logins or clashing terms refuse the merge; merged person deleted, its UUID redirects in one step, its history read with the survivor's | Claude (#19) | accepted (owner) |
+| D-0136 | 2026-11-27 | Import framework built on our own (stdlib `csv`, openpyxl), not django-import-export; platform app `open_ams.imports` with importers registered by modules and layers; file rows kept per run, mapping checked through the permission service, test run rolled back, import as a job in chunks with per-row savepoints and resumable; people importer matches on UUID, member number, email or a text custom field, never clears values, adds contact points, flags duplicates; rows pruned after 90 days | Claude (#20) | accepted (owner) |
+| D-0137 | 2026-11-27 | Demo data generator: platform app `open_ams.demo`, `manage.py demo_data` into an empty database only; a `demo.py` step per module or layer; invented values from built-in lists (no Faker), RFC 2606 email domains, fictional 555-01xx phones; same seed, same data; `demo-staff` user; example people import file; a test that every model has demo rows | Claude (#21) | accepted (owner) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1119,7 +1119,7 @@ documents in `plan/`, not here.
     `person_merges`. The checks go through the permission service.
 - **Reason:** Details #19 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
   default keeps to the plan's text where it is clear and refuses rather than guesses where data could be lost.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0136: Import framework details
 
@@ -1164,7 +1164,7 @@ documents in `plan/`, not here.
   - **Until the staff screens exist:** `manage.py import_file` runs the steps from the command line as a named
     staff user.
 - **Reason:** Details D-0032 left open, settled while building #20, 2026-11-27; open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0137: Demo data generator details
 
@@ -1199,4 +1199,4 @@ documents in `plan/`, not here.
   - **Covered by a test:** every model of our apps must have demo rows after a build, or be on the test's list of
     models the demo leaves empty, with the reason (D-0113).
 - **Reason:** Details #21 left open, settled while building it, 2026-11-27; open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
