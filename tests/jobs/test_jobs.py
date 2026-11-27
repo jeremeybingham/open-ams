@@ -117,7 +117,7 @@ def test_pruning_keeps_finished_jobs_30_days_and_failed_jobs_a_year():
 
     counts = jobs.run_pruners()
 
-    assert counts == {"finished jobs": 2, "failed jobs": 1}
+    assert (counts["finished jobs"], counts["failed jobs"]) == (2, 1)
     assert keep <= job_ids()
     assert not gone & job_ids()
 

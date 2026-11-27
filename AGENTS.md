@@ -9,9 +9,9 @@ add what one industry needs. The first layer is for REALTOR® associations (NAR 
 It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
 package, an email marketing tool or an LMS: it connects to those.
 
-**Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate) and the background-job
-wrapper `open_ams.jobs`; no domain modules yet. The plan is in `docs/plan/`; the build order, milestones and
-definition of done are in `docs/plan/12-roadmap.md`.
+**Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
+wrapper `open_ams.jobs` and the change history `open_ams.history`; no domain modules yet. The plan is in `docs/plan/`;
+the build order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
 
 ## Finding things
 
@@ -66,6 +66,7 @@ uv run python manage.py worker                  # run background jobs and schedu
 Adding a module: a Django app under `src/open_ams/<module>/`, listed in `INSTALLED_APPS`; if it is one of the
 ordered core modules its place in the import-linter layers contract already exists (D-0024). Its background jobs go in
 its `tasks.py` using `open_ams.jobs` (`@task`, `@schedule`); data it must prune registers with `register_pruner`.
+Its models get change history with `@open_ams.history.track()` (then `makemigrations` adds the event model and triggers).
 
 ## Rules that must hold
 
@@ -82,6 +83,8 @@ its `tasks.py` using `open_ams.jobs` (`@task`, `@schedule`); data it must prune 
 - Every user-facing string is marked for translation; nothing hard-codes the US where a setting would do (D-0014).
 - The core package `open_ams` never imports a layer package such as `open_ams_realtor` (D-0016).
 - Background jobs go through `open_ams.jobs`, never Procrastinate directly (D-0019); import-linter checks it.
+- Change history goes through `open_ams.history`, never pghistory directly (D-0130); import-linter checks it. Nothing
+  personal goes into a history context or an access record's target (D-0099).
 - PostgreSQL is the only required service; anything else (Redis, a search server) stays optional (D-0020).
 - Money is `Decimal`, never float; times are stored in UTC (D-0021).
 - Core modules depend only downward (people at the bottom); import-linter checks it once there is code (D-0024).
@@ -114,6 +117,7 @@ its `tasks.py` using `open_ams.jobs` (`@task`, `@schedule`); data it must prune 
 ```
 src/open_ams/            the core package: settings, urls, wsgi/asgi; one Django app per module
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
+src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)

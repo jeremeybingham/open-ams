@@ -15,3 +15,10 @@ Each release lists its changes, every migration (and any that are slow on large 
   failed jobs a year. New settings: `OPEN_AMS_TIME_ZONE`, `OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS`,
   `OPEN_AMS_RETENTION_FAILED_JOBS_DAYS`. Migrations: Procrastinate's own (its tables, types and functions; new and
   empty, so fast).
+- Change history (#14, D-0021, D-0100, D-0108, D-0130): `open_ams.history` on django-pghistory 3 (`@track`,
+  `context`, `events_for`), with the user and path of each request on its changes; staff accounts and their group and
+  permission links tracked (no password hashes); Wagtail 7.4 installed for its audit log of admin actions
+  (`log_action`); login, logout and failed-login records and access records (`record_access`), pruned after a year.
+  New setting: `OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS`. Migrations: `history.0001_initial` (new tables and
+  triggers on `auth_user` and its link tables), plus Wagtail's, taggit's and pghistory's own; all on new or small
+  tables, so fast.
