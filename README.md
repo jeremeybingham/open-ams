@@ -10,7 +10,8 @@ It is meant to run on a single server for a small association and on Kubernetes 
 **Status: building v0.1.** The scaffold is in place; no features yet. The plan starts at
 [`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md), the build order is in
 [`docs/plan/12-roadmap.md`](docs/plan/12-roadmap.md) and decisions are in [`docs/decisions.md`](docs/decisions.md).
-To work on it, see "Build and test" in [`AGENTS.md`](AGENTS.md).
+To work on it, see "Build and test" in [`AGENTS.md`](AGENTS.md). To try it on a server with Docker Compose, see
+[`deploy/compose/README.md`](deploy/compose/README.md).
 
 ## License
 

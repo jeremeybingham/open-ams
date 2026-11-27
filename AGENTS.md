@@ -18,7 +18,8 @@ federation, duplicates, merge and the people importer) and `open_ams.groups`, th
 backend `open_ams.notifications` (D-0139), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
-admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
+admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
+image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
 
 ## Finding things
@@ -40,6 +41,7 @@ admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.
 | Roadmap: milestones, v0.1 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, `open-ams/`; research summary in `docs/plan/01-research-summary.md` |
+| Installing on one server (Docker Compose), upgrades | `deploy/compose/README.md` |
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
 | How to report a vulnerability; supported versions | `SECURITY.md` |
@@ -54,6 +56,8 @@ uv sync                                         # create .venv with the app and 
 docker compose -f compose.dev.yaml up -d --wait # local PostgreSQL 18 on port 5432 (OPEN_AMS_DB_PORT to change)
 tools/check.sh                                  # the whole local gate; run before finishing any change
 uv run pytest tests/test_scaffold.py -q         # one test file (needs the variables below)
+docker build -t open-ams:dev .                  # the container image (D-0023, D-0145)
+tools/compose-smoke.sh open-ams:dev             # deploy/compose on https://localhost, checked, then removed
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
@@ -65,8 +69,8 @@ record by UUID (D-0029); the rest are listed in the settings docstring.
 CI (`.github/workflows/ci.yml`, D-0103, D-0126) runs on every pull request and on `main`: `check.sh` against a
 PostgreSQL 18 service, the DCO check (`tools/dco-check.sh BASE`, every non-merge commit needs `Signed-off-by`;
 Dependabot's PRs are exempt), `pip-audit` on the packages in `uv.lock`, and a gitleaks secret scan of the whole
-history (reviewed false positives go in `.gitleaksignore` by fingerprint). All four checks are required to merge
-into `main` (D-0129). Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
+history (reviewed false positives go in `.gitleaksignore` by fingerprint). Those four checks are required to merge
+into `main` (D-0129). A fifth job builds the image and runs `tools/compose-smoke.sh` (D-0145; not required yet). Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
 
 ```sh
 tools/dco-check.sh origin/main                  # the DCO check on your branch before pushing
@@ -162,7 +166,7 @@ Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a 
 ## Where things are
 
 ```
-src/open_ams/            the core package: settings, urls, wsgi/asgi; one Django app per module
+src/open_ams/            the core package: settings, urls, wsgi/asgi, gunicorn_conf; one Django app per module
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
 src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth adapter, password breach check, staff
@@ -189,12 +193,15 @@ src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)
 pyproject.toml, uv.lock  dependencies and tool settings (ruff, pytest, import-linter)
-compose.dev.yaml         local PostgreSQL 18 for development and tests
+compose.dev.yaml         local PostgreSQL 18 for development and tests (Compose project `open-ams-dev`)
+Dockerfile, .dockerignore the container image: web (gunicorn), worker and migrations (D-0023, D-0145)
+deploy/compose/          the one-server install: compose.yaml, Caddyfile, env.example, install guide (D-0094)
 REUSE.toml, LICENSES/    licence data for `reuse lint` (D-0116, D-0124)
 docs/                    plans, decisions, analysis (index: docs/README.md)
 docs/plan/               one document per planning session, numbered
 tools/check.sh           local gate
 tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
+tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it, removes it
 .github/                 CI workflow, Dependabot config, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes

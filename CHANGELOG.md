@@ -134,3 +134,10 @@ Each release lists its changes, every migration (and any that are slow on large 
   Sentry-compatible error reports with an allow-list scrubber. New dependencies `prometheus-client`, `sentry-sdk`.
   New settings: `OPEN_AMS_LOG_FORMAT`, `OPEN_AMS_LOG_LEVEL`, `OPEN_AMS_METRICS_TOKEN`, `PROMETHEUS_MULTIPROC_DIR`,
   `OPEN_AMS_SENTRY_DSN`, `OPEN_AMS_SENTRY_ENVIRONMENT`. Migrations: none.
+- Container image and Compose deployment (#28, D-0023, D-0094, D-0145): a `Dockerfile` (one image for web, worker
+  and migrations; Python 3.14 slim, non-root, static files collected with hashed names and served by WhiteNoise),
+  gunicorn settings in `open_ams.gunicorn_conf` (shared metrics across web processes), and `deploy/compose/` with
+  `db`, `migrate`, `web`, `worker` and `caddy` plus an install guide; `tools/compose-smoke.sh` and a CI job that
+  builds the image and checks the Compose setup. New settings: `MEDIA_ROOT`, `WEB_CONCURRENCY`, `OPEN_AMS_WEB_PORT`,
+  `OPEN_AMS_WEB_TIMEOUT`; `STATIC_ROOT` now also turns on hashed static file names. New dependencies: gunicorn,
+  WhiteNoise. The development database's Compose project is now `open-ams-dev` (same volume). Migrations: none.
