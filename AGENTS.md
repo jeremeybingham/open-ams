@@ -27,6 +27,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | Events, education, email sending and preferences | `docs/plan/08-events-and-communications.md` |
 | Staff UI, portal, website, saved lists and the report builder | `docs/plan/09-experience-and-reporting.md` |
 | REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |
+| Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -72,6 +73,12 @@ No build or run commands yet; they arrive with the first code.
   report runs with its publisher's permissions (D-0070, D-0072, D-0081).
 - The REALTOR® layer reaches M1 only through its `M1Adapter`; every exchange is logged; NAR's M1 Developers Guide
   text is not copied into this repository (D-0082, D-0085).
+- Every permission check goes through the one permission service: action permissions bundled in roles, the field
+  policy on catalogue fields (including M1 access codes and sensitive fields) and record scopes applied as query
+  filters; no view, export or API endpoint checks fields or records its own way (D-0106, D-0101).
+- An upgrade never needs a manual SQL step, and a release never renames or drops a column it stopped using in the
+  same release (D-0098).
+- No personal data in log lines, metrics or error reports (D-0099).
 
 ## Where things are
 

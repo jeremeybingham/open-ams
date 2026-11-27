@@ -99,6 +99,23 @@ documents in `plan/`, not here.
 | D-0091 | 2026-11-27 | RPAC: voluntary donation collected for others, personal funds only, solicitable types only, forwarding schedule, donor records | owner | accepted |
 | D-0092 | 2026-11-27 | Find a REALTOR® search and designations in the layer; marks used only as NAR's manual allows, never in the project name | owner | accepted |
 | D-0093 | 2026-11-27 | Ethics complaints and arbitration later; a restricted note and an open-case flag until then | owner | accepted |
+| D-0094 | 2026-11-27 | Docker Compose with web, worker, PostgreSQL and Caddy; minimum 2 CPUs, 4 GB, 40 GB disk (to confirm by load test); PostgreSQL 18, then 19 when CloudNativePG supports it | owner | accepted |
+| D-0095 | 2026-11-27 | Helm chart in the repo; cloud-managed PostgreSQL or CloudNativePG, both documented; migrations as a pre-upgrade job | owner | accepted |
+| D-0096 | 2026-11-27 | Namespace, database and database user per association on shared PostgreSQL servers; one fleet upgrade script; an operations kit, not app code | owner | accepted |
+| D-0097 | 2026-11-27 | Nightly encrypted dump off-site (30 daily, 12 monthly) on one server; WAL archiving and PITR on Kubernetes; quarterly restore test | owner | accepted |
+| D-0098 | 2026-11-27 | Migrations without downtime; never a manual SQL step; release notes list every migration; minor-to-minor and LTS-to-LTS paths | owner | accepted |
+| D-0099 | 2026-11-27 | JSON logs, Prometheus metrics, health and readiness checks, optional Sentry-compatible errors; job failures in the work queue | owner | accepted |
+| D-0100 | 2026-11-27 | 12-character passwords checked against breach lists; lockout and rate limits; staff sessions 8 h / 30 min idle, members 2 weeks; CSP and HSTS; CI scanning; SECURITY.md | owner | accepted |
+| D-0101 | 2026-11-27 | Sensitive fields marked in the catalogue and readable only with a separate permission; off by default; disk and backup encryption; member JSON export; deletion by anonymising | owner | accepted |
+| D-0102 | 2026-11-27 | Hosted pages or frames only; strict CSP with subresource integrity on payment pages and a CSP site-wide for SAQ A; an SAQ A walk-through in the docs | owner | accepted |
+| D-0103 | 2026-11-27 | GitHub Actions running `tools/check.sh` on real PostgreSQL; Playwright journeys; invented demo data generator from the first models; signed images on GHCR with SBOM | owner | accepted |
+| D-0104 | 2026-11-27 | 5,000 payments and 20,000 portal logins a day on the minimum server; 95% of pages under 500 ms at peak | owner | accepted |
+| D-0105 | 2026-11-27 | Not before there are hosted customers; audit trail and documented procedures keep it possible | owner | accepted |
+| D-0106 | 2026-11-27 | Action permissions bundled into editable staff roles; field-level policy on catalogue fields (see, edit, sync-only) that carries the M1 access codes; record scopes as registered query filters | owner | accepted |
+| D-0107 | 2026-11-27 | Hashed, scoped, expiring, revocable client tokens with per-client rate limits and call logs; OAuth client credentials when a partner needs them | owner | accepted |
+| D-0108 | 2026-11-27 | History forever; message bodies 2 years; report runs last 20 or 90 days; API, M1 and login logs 1 year; finished jobs 30 days | owner | accepted |
+| D-0109 | 2026-11-27 | Message records visible with the people view permission; bodies need the communications permission; members see their own in the portal | owner | accepted |
+| D-0110 | 2026-11-27 | Measured on the skeleton with the load test; hosted sizing follows the measurement | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -340,7 +357,7 @@ documents in `plan/`, not here.
   an email address; a custom user model from the first migration. Staff are persons too. MFA, SSO and API clients in
   session 9.
 - **Reason:** Owner accepted the proposed answer to 3.10, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
-- **Status:** MFA settled by D-0078 and SSO out by D-0079 (session 7); API clients still in session 9.
+- **Status:** MFA settled by D-0078 and SSO out by D-0079 (session 7); API clients by D-0107 (session 9).
 
 ## D-0032: Import framework
 
@@ -670,3 +687,88 @@ documents in `plan/`, not here.
 
 - **Decision:** Later (research N-03). Until then a restricted note type and a "has an open case" flag on the member page.
 - **Reason:** Owner accepted the proposed answer to 8.13, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
+
+## D-0094: Single server
+
+- **Decision:** Docker Compose with four services (web, worker, PostgreSQL, Caddy for TLS), named volumes and one `.env`, in `deploy/compose/`. Minimum server 2 CPUs, 4 GB memory, 40 GB disk, confirmed by the load test (D-0104). PostgreSQL 18 is supported at the start; 19 is added once CloudNativePG supports it, so both deployment paths run the same version. An outside PostgreSQL server may replace the `db` service.
+- **Reason:** Owner accepted the proposed answer to 9.1, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0095: Kubernetes
+
+- **Decision:** A Helm chart in `deploy/helm/`: web and worker Deployments, a migration Job as a pre-upgrade hook, an Ingress, settings from a Secret. The chart installs no database: a cloud-managed PostgreSQL or CloudNativePG, both documented. Files on S3-compatible storage; several web pods need the optional Redis or Valkey cache. No feature depends on Kubernetes.
+- **Reason:** Owner accepted the proposed answer to 9.2, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0096: Hosted option
+
+- **Decision:** One namespace, database and database user per association on shared PostgreSQL servers; per-association domains, backups and restore; one fleet upgrade script that runs a release on every association in order and stops at the first failed migration. An operations kit built only if the hosted service goes ahead; nothing in the application.
+- **Reason:** Owner accepted the proposed answer to 9.3, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0097: Backups and restore
+
+- **Decision:** One server: a nightly `pg_dump` plus media files, encrypted with a key the association holds, sent to S3-compatible storage off the server; 30 dailies and 12 monthlies by default. Kubernetes: WAL archiving for point-in-time recovery plus the nightly logical dump. A documented restore script that reports key row counts; the docs ask for a test restore every quarter. A missed backup goes to the work queue.
+- **Reason:** Owner accepted the proposed answer to 9.4, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0098: Upgrades
+
+- **Decision:** Migrations that need no downtime (add, fill in the background, constrain later; no rename or drop in the release that stops using a column). Never a manual SQL step: everything is a migration or a management command run by the migration job. Release notes list every migration, slow ones and changed settings. Supported paths: each minor version to the next and one LTS line to the next.
+- **Reason:** Owner accepted the proposed answer to 9.5, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0099: Monitoring
+
+- **Decision:** Structured JSON logs to standard output with request and user IDs and no personal data; a Prometheus `/metrics` endpoint kept off the public ingress or behind a token; `/healthz` and `/readyz`; an optional Sentry-compatible error service with personal data scrubbed. Failed and stuck jobs appear in the staff work queue.
+- **Reason:** Owner accepted the proposed answer to 9.6, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0100: Security baseline
+
+- **Decision:** From the first release: passwords of at least 12 characters checked against a breached-password list, no forced rotation; MFA for staff (D-0078); lockout after repeated failures and rate limits on login, reset, code login and the API; staff sessions end after 8 hours or 30 minutes idle, member sessions after 2 weeks (settings); secure cookies, sessions ended on password change; HSTS, CSP (Django's built-in support), frame and referrer policies; pip-audit, image and secret scans and automated dependency updates in CI; `SECURITY.md` with private reporting through GitHub security advisories.
+- **Reason:** Owner accepted the proposed answer to 9.7, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0101: Personal data
+
+- **Decision:** The reporting catalogue marks sensitive fields (birth date, gender, demographics, self-identified languages, military service, private notes, ethics case notes); seeing one needs a separate permission everywhere (member page, lists, reports, exports, API). Sensitive fields are off until an association turns them on. Full-disk and backup encryption and TLS everywhere; no per-column encryption. Members download their own data as JSON from the portal. A deletion request anonymises the person; money records, memberships and history stay linked to the anonymised record. Requests are logged.
+- **Reason:** Owner accepted the proposed answer to 9.8, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0102: Payment cards
+
+- **Decision:** Card data never touches our servers (D-0052, D-0089). For SAQ A's script criterion (PCI DSS v4.0.1), pages holding a payment frame send a strict CSP and load only our scripts with subresource integrity; the rest of the site sends a CSP too. The docs give associations an SAQ A walk-through, checked against current PCI SSC guidance before the payments release.
+- **Reason:** Owner accepted the proposed answer to 9.9, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0103: Testing and CI
+
+- **Decision:** GitHub Actions runs `tools/check.sh` (ruff, pytest, import-linter, migration checks) against a PostgreSQL service container. Playwright tests for join, renew and pay, event registration and the staff bill run. An invented demo data generator (a management command, any size) from the first models; it also feeds the load test and the demo site. A tag builds, scans, signs (cosign) and publishes the image to GHCR with an SBOM.
+- **Reason:** Owner accepted the proposed answer to 9.10, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0104: Load target
+
+- **Decision:** On the minimum server with 10,000 demo members: 5,000 payments and 20,000 portal logins in one day, a fifth of them in the peak hour; 95% of pages under 500 ms at that peak; a 10,000-invoice bill run finishes within an hour in the background without breaking the page target. Measured with Locust on the skeleton and before each release with money in it. If the minimum server misses, the minimum size changes, not the target.
+- **Reason:** Owner accepted the proposed answer to 9.11, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0105: SOC 2
+
+- **Decision:** No SOC 2 work before there are hosted customers. The audit trail, access logs, change history and documented backup, restore and upgrade procedures keep it possible later.
+- **Reason:** Owner accepted the proposed answer to 9.12, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0106: Permissions model
+
+- **Decision:** One permission service with three levels. Action permissions per module, bundled into staff roles shipped as editable data (executive, membership, accounting, education, read-only). Field-level rights: a policy on catalogue fields says per role or actor (staff, the member, a broker, an API client, the sync) whether a field is seen, edited or edited only by sync; forms, pages, portal, lists, reports, exports and API all read it; the REALTOR® layer registers the M1 access codes as policy entries (D-0084); sensitive fields are a field rule (D-0101). Record-level scopes (people related to my organization and branches, members of my group, my own records) are registered query filters applied in the database. Layers register permissions, field policies and scopes through extension points.
+- **Reason:** Owner accepted the proposed answer to 9.13, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0107: API clients
+
+- **Decision:** API client tokens created by staff with a permission, shown once and stored hashed, scoped (read or write per resource, or read-only to named published reports), with optional expiry, revocable, each with its own rate limit, every call logged. A client acts as a named API client with its own field policy and scopes, never as a staff user (published reports still run with their publisher's permissions, D-0081). OAuth client credentials through django-oauth-toolkit when a partner needs them, with the same scopes.
+- **Reason:** Owner accepted the proposed answer to 9.14, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0108: Retention defaults
+
+- **Decision:** Defaults, all settings: change history forever; message bodies 2 years (the message record stays); report runs the last 20 or 90 days, whichever keeps more; API call and M1 exchange logs 1 year; login and access logs 1 year; finished jobs 30 days, failed jobs 1 year. A nightly job prunes and logs what it pruned.
+- **Reason:** Owner accepted the proposed answer to 9.15, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0109: Communication history
+
+- **Decision:** Staff with the people view permission see message records (subject, time, status, opens where reported) on the member page; message bodies need the communications permission. Members see the messages sent to them in the portal.
+- **Reason:** Owner accepted the proposed answer to 9.16, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0110: Footprint
+
+- **Decision:** The per-install footprint estimate from session 2 is measured on the skeleton together with the load test (D-0104); session 10 schedules it. The hosted option's sizing comes from the measurement.
+- **Reason:** Owner accepted the proposed answer to 9.17, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).

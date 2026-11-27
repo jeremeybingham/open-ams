@@ -48,7 +48,7 @@ From the owner's brief and answers on 2026-11-27 (D-0001 to D-0007 in the decisi
 | 6 | Events, education and communications | `08-events-and-communications.md` | done 2026-11-27 |
 | 7 | Staff UI, member portal, website and reporting | `09-experience-and-reporting.md` | done 2026-11-27 |
 | 8 | REALTOR® layer | `10-realtor-layer.md` | done 2026-11-27 |
-| 9 | Deployment, security, privacy and operations | `11-operations.md` | |
+| 9 | Deployment, security, privacy and operations | `11-operations.md` | done 2026-11-27 |
 | 10 | Roadmap and first release | `12-roadmap.md`, GitHub issues | |
 
 Order: 1 and 2 first, because everything depends on them. 3 before 4 to 8. Session 5 can move to suit the
