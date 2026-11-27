@@ -35,11 +35,22 @@ open-ams does not build these; it connects to tools that do:
 - a general ledger (accounting is a thin layer over QuickBooks, Sage 50 or similar, D-0006);
 - an email marketing engine (transactional email yes; bulk campaigns hand off, question 6.9);
 - an LMS (courses are taught elsewhere; open-ams records classes, credits and certificates);
-- native mobile apps (the portal is a mobile-first website);
+- native mobile apps for app stores: there is no separate app, because the sites themselves work on phones and
+  tablets (see "Phones and tablets" below);
 - a general workflow builder (fixed workflows with settings);
 - forums or a community platform.
 
 A later decision can move one of these in; until then a request for one is answered with an integration.
+
+## Phones and tablets
+
+No separate mobile app, but every part of open-ams is usable on a handheld device:
+
+- **Member portal and public website:** designed for the phone first, then scaled up to desktop. Everything a member
+  does (pay dues, register, download a certificate, update a profile) works comfortably on a phone.
+- **Staff back office:** designed for a desktop screen, where the heavy work happens (bill runs, queues, reports), but
+  responsive, so staff can look up a member, check someone in at an event or approve an item from a phone or tablet.
+- The portal can later be made installable to a phone's home screen (a web app manifest) without an app store.
 
 ## License and contributions (1.5, 1.6)
 

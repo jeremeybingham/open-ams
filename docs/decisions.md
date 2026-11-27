@@ -15,7 +15,7 @@ documents in `plan/`, not here.
 | D-0007 | 2026-11-27 | Plan in markdown, session by session, with this log | owner | accepted |
 | D-0008 | 2026-11-27 | Product definition, users (staff first) and the one-year goal | owner | accepted |
 | D-0009 | 2026-11-27 | Design for 100 to 10,000 members; works at 50,000 | owner | accepted |
-| D-0010 | 2026-11-27 | Out of scope: ledger, email marketing engine, LMS, mobile apps, workflow builder, forums | owner | accepted |
+| D-0010 | 2026-11-27 | Out of scope: ledger, email marketing engine, LMS, native apps, workflow builder, forums; sites work on phones | owner | accepted |
 | D-0011 | 2026-11-27 | AGPL-3.0, everything open, DCO sign-off (no CLA) | owner | accepted |
 | D-0012 | 2026-11-27 | One install per association; no tenant concept in the code | owner | accepted |
 | D-0013 | 2026-11-27 | Repository private until plan and skeleton; keep the name open-ams for now | owner | accepted |
@@ -90,7 +90,9 @@ documents in `plan/`, not here.
 ## D-0010: Out of scope
 
 - **Decision:** No general ledger, email marketing engine, LMS, native mobile apps, general workflow builder or
-  forums. open-ams connects to tools that do these.
+  forums. open-ams connects to tools that do these. No separate mobile app, but the sites work on phones and tablets:
+  the member portal and website are designed phone first; the staff back office is designed for desktop and stays
+  usable on a phone or tablet.
 - **Reason:** Owner, question 1.4, 2026-11-27. Keeps a small team on what associations judge an AMS by
   (`plan/02` section 1).
 
