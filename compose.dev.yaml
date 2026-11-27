@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Local PostgreSQL 18 for development and tests (D-0094): docker compose -f compose.dev.yaml up -d
+name: open-ams-dev  # not "open-ams", which is the deploy/compose project
 services:
   db:
     image: postgres:18
@@ -17,3 +18,4 @@ services:
       retries: 15
 volumes:
   dev-db:
+    name: open-ams_dev-db

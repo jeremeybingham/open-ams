@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# open-ams on one server (D-0094): web, worker, PostgreSQL and Caddy, with a one-off migration job before web and
+# worker start. Settings in .env next to this file (copy env.example). Install guide: README.md.
+name: open-ams
+
+x-app: &app
+  image: ${OPEN_AMS_IMAGE:-ghcr.io/jeremeybingham/open-ams:latest}
+  env_file: .env
+  environment:
+    DATABASE_URL: ${DATABASE_URL:-postgres://open_ams:${POSTGRES_PASSWORD:-}@db:5432/open_ams}
+    OPEN_AMS_TRUST_FORWARDED_PROTO: "true"  # Caddy ends TLS and sets X-Forwarded-Proto
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: open_ams
+      POSTGRES_DB: open_ams
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U open_ams -d open_ams"]
+      interval: 5s
+      retries: 20
+    shm_size: 256m
+    restart: unless-stopped
+    profiles: [db]  # on through COMPOSE_PROFILES=db in .env; take it out to use an outside PostgreSQL
+
+  migrate:
+    <<: *app
+    command: ["django-admin", "migrate", "--noinput"]
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy, required: false}
+
+  web:
+    <<: *app
+    volumes:
+      - media:/data/media
+    healthcheck:
+      # /readyz: the database answers and every migration is applied (D-0144).
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=5)"]
+      interval: 15s
+      timeout: 6s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  worker:
+    <<: *app
+    command: ["django-admin", "worker"]
+    volumes:
+      - media:/data/media
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  caddy:
+    image: caddy:2
+    environment:
+      OPEN_AMS_DOMAIN: ${OPEN_AMS_DOMAIN:?set OPEN_AMS_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web: {condition: service_healthy}
+    restart: unless-stopped
+
+volumes:
+  db:
+  media:
+  caddy-data:
+  caddy-config:

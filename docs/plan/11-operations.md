@@ -42,6 +42,9 @@ The reference install for a small association:
   deployment paths run the same version. Supported versions are listed in the release notes.
 - The compose file and an install guide live in the repo (`deploy/compose/`). An association can use an outside
   PostgreSQL server instead of the `db` service.
+- **Built (#28, [D-0145](../decisions.md)):** a fifth, one-off `migrate` service runs the migrations before `web`
+  and `worker` start; the image adds WeasyPrint only once something makes PDFs. Install guide:
+  [`deploy/compose/README.md`](../../deploy/compose/README.md).
 
 ## Kubernetes (9.2)
 

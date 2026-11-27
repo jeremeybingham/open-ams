@@ -71,9 +71,12 @@ class RequestContext:
             seconds = time.perf_counter() - started
             match = getattr(request, "resolver_match", None)
             info.route = match.route if match else None
-            route = info.route if info.route is not None else "unmatched"
+            static = info.route is None and request.path.startswith(settings.STATIC_URL)
+            route = info.route if info.route is not None else ("static" if static else "unmatched")
             response[REQUEST_ID_HEADER] = request_id
             metrics.observe_request(request.method or "", route, response.status_code, seconds)
+            if static:
+                return response  # static files (WhiteNoise) are counted, not logged: a page load fetches several
             access_log.info(
                 "%s %s %s",
                 request.method,

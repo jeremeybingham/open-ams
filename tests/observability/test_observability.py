@@ -174,6 +174,14 @@ def test_the_access_line_has_route_user_and_request_id_but_no_path(client, log_l
     assert SECRET not in everything
 
 
+def test_static_files_are_counted_under_one_route_and_not_logged(client, settings, log_lines):
+    client.get("/static/no-such-file-987654.css")
+    assert not [line for line in log_lines() if line["logger"] == "open_ams.requests"]
+    text = scrape(client, settings)
+    assert 'route="static"' in text
+    assert "987654" not in text
+
+
 def test_django_lines_lose_the_path(client, rf, log_lines):
     request = rf.get(path := reverse("portal:edit_contact", args=["email", 987654]))
     request.resolver_match = resolve(path)

@@ -150,6 +150,7 @@ documents in `plan/`, not here.
 | D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | proposed |
 | D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | proposed |
 | D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | proposed |
+| D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1475,4 +1476,41 @@ documents in `plan/`, not here.
 - **Reason:** #27, 2026-11-27. The standard Prometheus and Sentry clients instead of home-grown ones; allow-lists
   rather than pattern scrubbing, since a missed pattern leaks and a missed field only loses detail; probes ahead of
   the host check so Kubernetes and Compose need no special host names. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0145: Container image and Compose details
+
+- **Decision:** #28 carries out D-0023 and D-0094:
+  - **Image:** a `Dockerfile` at the top of the repository, built in two stages with `uv sync --locked --no-dev`
+    on the official `python:3.14-slim` (Debian trixie); the app is installed as a package, not copied as source. Runs
+    as uid 10001. The command picks the role: gunicorn (the default), `django-admin worker`, `django-admin migrate`.
+    `django-admin` with `DJANGO_SETTINGS_MODULE` set in the image, so `manage.py` stays out of it. No system
+    packages are added: the C in the image comes inside the locked wheels (psycopg-binary with libpq, cryptography
+    with OpenSSL, Pillow and pillow-heif with their image libraries). A distroless base was not chosen: none ships
+    Python 3.14, and copying an interpreter into one is more to maintain than it saves.
+  - **WeasyPrint deferred:** D-0023 puts WeasyPrint and its system libraries in the image; nothing makes PDFs yet, so
+    they are added with the first feature that does (letters or invoices). The image is smaller until then.
+  - **Static files:** WhiteNoise right after Django's security middleware (static files keep `nosniff` and HSTS).
+    When `STATIC_ROOT` is set, as in the image, collected files get content-hashed names, are kept compressed and are
+    cached for good; without it (development, tests) files come from the apps unchanged. Static requests are counted
+    in the metrics under one route, `static`, and get no access line (a page load fetches several).
+  - **Uploads:** `MEDIA_ROOT` on a `media` volume shared by web and worker. Caddy serves only image renditions
+    (`/media/images/`); original uploads are not served, and documents go through Wagtail's view
+    (`WAGTAILDOCS_SERVE_METHOD = "serve_view"`), which checks permissions.
+  - **gunicorn:** settings in `open_ams.gunicorn_conf` (`WEB_CONCURRENCY`, default 3; `OPEN_AMS_WEB_PORT`;
+    `OPEN_AMS_WEB_TIMEOUT`); no gunicorn access log (the app writes its own, without paths); control socket off;
+    `PROMETHEUS_MULTIPROC_DIR` defaults to `/tmp/prometheus` for the web processes only, emptied at start, a dead
+    worker's files marked (D-0144). gunicorn does not decide HTTPS: Django does, by `OPEN_AMS_TRUST_FORWARDED_PROTO`.
+  - **Compose** (`deploy/compose/`): `db`, `web`, `worker`, `caddy` as D-0094 lists, plus a one-off `migrate` service
+    (the migration job of D-0098) that `web` and `worker` wait for. App containers run with a read-only file system,
+    a `/tmp` in memory, no capabilities and `no-new-privileges`. `web`'s health check is `/readyz`. `db` is in a
+    Compose profile turned on by `COMPOSE_PROFILES=db` in `.env`, so an outside PostgreSQL needs no file edits. Caddy
+    adds an `X-Request-ID` per request. The development database's Compose project is renamed `open-ams-dev` (its
+    volume keeps its name), so it never collides with an install named `open-ams`.
+  - **Checks:** `tools/compose-smoke.sh` starts the Compose setup on `https://localhost` with a given image, checks it
+    (readiness, HTTPS redirect, HSTS behind the proxy, hashed static files, metrics, uploads not served, worker up)
+    and removes it; a CI job, "image and Compose", builds the image and runs it on every pull request. It is not one
+    of the required checks (D-0129) until the owner makes it one.
+- **Reason:** #28, 2026-11-27. The lightest layout that keeps one image (D-0023) and needs no hand edits to change
+  databases or upgrade. Open for the owner to overrule.
 - **Status:** proposed.
