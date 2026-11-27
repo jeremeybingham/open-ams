@@ -12,6 +12,7 @@ import datetime
 from typing import TextIO
 
 from django.contrib.contenttypes.models import ContentType
+from django.db import connection
 
 from open_ams.core.models import CustomFieldDefinition
 from open_ams.demo import Demo, register
@@ -298,6 +299,12 @@ def build(demo: Demo) -> None:
 
     twins = _entered_twice(demo, members, contacts)
     contacts.save()
+    with connection.cursor() as cursor:
+        # Rows added in this transaction: the planner needs fresh statistics to use the trigram index, and the index
+        # its pending list merged (as a vacuum would), or the name scan takes minutes instead of seconds.
+        for model in (Person, EmailAddress, Phone):
+            cursor.execute(f"ANALYZE {model._meta.db_table}")
+        cursor.execute("SELECT gin_clean_pending_list('people_person_name_trgm'::regclass)")
     demo.count("possible duplicates flagged", flag_duplicates())
     open_pairs = DuplicatePair.objects.filter(status=DuplicatePair.Status.OPEN)
     original, twin = twins[0]

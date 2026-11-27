@@ -1193,6 +1193,9 @@ documents in `plan/`, not here.
   - **Example file:** `--files DIR` writes `people.csv` for `import_file people people.csv --user demo-staff
     --suggest --match-on member_number`: five updates, five new people, one like someone already there (flagged),
     one bad email address (an error).
+  - **Speed:** 10,000 members (11,100 people, 1,700 flagged pairs) build in about 25 s on the development machine.
+    Before the duplicate scan the step refreshes the table statistics and merges the trigram index's pending list,
+    which a vacuum would do for committed rows; without that the scan alone took 80 s.
   - **Covered by a test:** every model of our apps must have demo rows after a build, or be on the test's list of
     models the demo leaves empty, with the reason (D-0113).
 - **Reason:** Details #21 left open, settled while building it, 2026-11-27; open for the owner to overrule.
