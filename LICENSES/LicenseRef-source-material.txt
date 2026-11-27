@@ -1,5 +1,0 @@
-Third-party source material, kept in this repository as given for reference
-(M1_Schema_Complete.md, m1_schema.json, crm_research.pdf).
-
-Its rights belong to its authors. The open-ams project grants no licence to it,
-and the AGPL-3.0-or-later licence of the project does not apply to it.

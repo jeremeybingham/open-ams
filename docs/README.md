@@ -18,7 +18,7 @@
 | Deployment (Compose, Helm, hosted kit), backups, upgrades, monitoring, security baseline, personal data, PCI, CI, load target; permissions (roles, field policy, record scopes), API clients, retention | [`plan/11-operations.md`](plan/11-operations.md) |
 | Roadmap: milestones v0.1 to v1.0, the v0.1 issues, definition of done, pilot, going public, M1 mock repo, later features | [`plan/12-roadmap.md`](plan/12-roadmap.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
-| NAR M1 data reference (source material) | [`../M1_Schema_Complete.md`](../M1_Schema_Complete.md), `../m1_schema.json` |
+| NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, folder `open-ams/` |
 
 
 ## When you change something, check these

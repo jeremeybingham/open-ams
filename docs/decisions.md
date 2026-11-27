@@ -129,9 +129,10 @@ documents in `plan/`, not here.
 | D-0121 | 2026-11-27 | v0.2 reporting: catalogue, saved lists, builder with list and summary reports, JSON, published reports; cross-tabs, charts and scheduling after v1.0 | owner | accepted |
 | D-0122 | 2026-11-27 | A "Later" list of features built only when a pilot or a layer asks | owner | accepted |
 | D-0123 | 2026-11-27 | 0.x releases until v1.0; v1.0 on Django 6.2 LTS | owner | accepted |
-| D-0124 | 2026-11-27 | Licence data in REUSE.toml: docs and config AGPL, copyright "The open-ams contributors"; source material under a LicenseRef that grants nothing | Claude (#11) | proposed, owner to confirm |
-| D-0125 | 2026-11-27 | Both packages ship in one distribution (`open-ams`) until a layer needs its own release; settings from environment variables only | Claude (#11) | proposed, owner to confirm |
-| D-0126 | 2026-11-27 | CI tools: Dependabot (not Renovate), gitleaks, pip-audit on `uv.lock`, all in CI only; Dependabot PRs exempt from the DCO check; merge commits not checked | Claude (#12) | proposed, owner to confirm |
+| D-0124 | 2026-11-27 | Licence data in REUSE.toml: docs and config AGPL, copyright "The open-ams contributors"; source material under a LicenseRef that grants nothing | Claude (#11) | accepted (owner); source-material part superseded by D-0127 |
+| D-0125 | 2026-11-27 | Both packages ship in one distribution (`open-ams`) until a layer needs its own release; settings from environment variables only | Claude (#11) | accepted (owner) |
+| D-0126 | 2026-11-27 | CI tools: Dependabot (not Renovate), gitleaks, pip-audit on `uv.lock`, all in CI only; Dependabot PRs exempt from the DCO check; merge commits not checked | Claude (#12) | accepted (owner) |
+| D-0127 | 2026-11-27 | Source material (M1 schema files, research PDF) moved out of the repo to the private docs repo; git history cleaned at the going-public check | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -863,6 +864,7 @@ documents in `plan/`, not here.
   the source material may stay in the repository once it is public is part of the going-public check (D-0115).
 - **Reason:** `reuse lint` (D-0116) needs copyright and licence data for every file. Made while building #11,
   2026-11-27; open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-27, except the source-material part, which is superseded by D-0127.
 
 ## D-0125: One distribution, environment settings
 
@@ -872,6 +874,7 @@ documents in `plan/`, not here.
   environment variables only (`DATABASE_URL` via dj-database-url; no settings files per site, no `.env` loader).
 - **Reason:** The lightest layout that keeps the import rule checkable (import-linter) and one image (D-0023).
   Made while building #11, 2026-11-27; open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0126: CI tools
 
@@ -882,3 +885,15 @@ documents in `plan/`, not here.
   requests opened by Dependabot, which cannot sign off. Image scanning waits for the image (signed image issue, D-0103).
 - **Reason:** The lightest tools that cover D-0100 and D-0117 without a third-party app. Made while building #12,
   2026-11-27; open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0127: Source material out of the repository
+
+- **Decision:** Supersedes the source-material part of D-0124. `M1_Schema_Complete.md`, `m1_schema.json` and
+  `crm_research.pdf` leave this repository and live in the owner's private `jeremeybingham/docs` repository, folder
+  `open-ams/`, kept as given. `LicenseRef-source-material` and its `REUSE.toml` entry go with them. Notes about the
+  material stay in `docs/` (for example `plan/01-research-summary.md`). The files remain in this repository's git
+  history; removing them from history (a rewrite and force-push) is done at the going-public check (D-0115), with
+  the owner's go-ahead at that time.
+- **Reason:** Owner's choice when reviewing D-0124, 2026-11-27: third-party material with no licence to grant does
+  not belong in a repository that will go public.

@@ -20,7 +20,7 @@ Machine facts and standing preferences are in `~/.claude/CLAUDE.md`.
   with the owner, write the session's output document (`docs/plan/NN-*.md`), add the decisions to
   `docs/decisions.md`, and tick the session off in the session table. One session, one PR.
 - Questions the owner leaves open stay in the session document under "Open questions", with the proposed default.
-- `crm_research.pdf` has no text layer: read it as page images (render with pymupdf in a throwaway `uv run --with`).
+- `crm_research.pdf` (in the private docs repo, `open-ams/`, D-0127) has no text layer: read it as page images (render with pymupdf in a throwaway `uv run --with`).
 
 ## Local notes
 
