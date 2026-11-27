@@ -39,6 +39,8 @@ Left open in sessions 3 and 5. Settled:
 - **Communications is a platform piece, `open_ams.notifications`**, below every module, so billing (invoices,
   reminders), requirements (reminders, notices), memberships (renewals, applications) and events (confirmations) all
   send through it. It knows nothing about the modules: each sender registers its message kinds and merge fields.
+  (Built in #23: it sits just above people rather than below it, because a message record points at the person
+  and email address it went to; D-0139.)
 
 ## Events and courses (6.1)
 

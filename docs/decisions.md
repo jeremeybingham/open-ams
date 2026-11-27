@@ -144,6 +144,7 @@ documents in `plan/`, not here.
 | D-0136 | 2026-11-27 | Import framework built on our own (stdlib `csv`, openpyxl), not django-import-export; platform app `open_ams.imports` with importers registered by modules and layers; file rows kept per run, mapping checked through the permission service, test run rolled back, import as a job in chunks with per-row savepoints and resumable; people importer matches on UUID, member number, email or a text custom field, never clears values, adds contact points, flags duplicates; rows pruned after 90 days | Claude (#20) | accepted (owner) |
 | D-0137 | 2026-11-27 | Demo data generator: platform app `open_ams.demo`, `manage.py demo_data` into an empty database only; a `demo.py` step per module or layer; invented values from built-in lists (no Faker), RFC 2606 email domains, fictional 555-01xx phones; same seed, same data; `demo-staff` user; example people import file; a test that every model has demo rows | Claude (#21) | accepted (owner) |
 | D-0138 | 2026-11-27 | Staff shell: Wagtail admin carries the staff back office (prototype measured on 10,000 demo members); our screens are Django views inside it; member page panels registered by modules; htmx beside Wagtail's Stimulus | Claude (#22) | accepted (owner) |
+| D-0139 | 2026-11-27 | Minimal notifications: `open_ams.notifications` sits just above people; message kinds registered per module with merge fields and a topic key; render on send, claim-then-send for once-only delivery, failures recorded by error kind and not retried by themselves; secret kinds keep no merge data or body; email settings fill Django 6.1 `MAILERS` (Django 6.1 minimum), anymail for providers | Claude (#23) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1258,3 +1259,45 @@ documents in `plan/`, not here.
 - **Reason:** #22, 2026-11-27. The prototype met D-0120's test, so D-0017 stands. The details above were settled
   while building it and are open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-27.
+
+## D-0139: Minimal notifications details
+
+- **Decision:** How #23 builds the v0.1 part of D-0062. The details were settled while building it.
+  - **Place in the module stack:** `open_ams.notifications` sits **just above people** and below groups, not with
+    the platform apps below people as `08-events-and-communications.md` drew it. A message record points at the
+    Person and EmailAddress it went to (for the member page's communication history and the merge), and the bounce
+    handling of D-0063 will mark an EmailAddress undeliverable, so the module needs people. Every module that sends
+    (groups, memberships, billing, events) is above it, so it is still below every sender.
+  - **Message kinds:** each module registers its kinds in its `notifications.py`: a key (`module.name`, stored on
+    every record, never renamed), a label, a **topic key** and the merge fields. `send()` refuses merge data with
+    missing or extra fields. The topic is stored as text until the topic model of D-0066 (v0.4) exists; no opt-out is
+    checked yet, because there are none to check.
+  - **Recipients:** a Person (their preferred email address), an EmailAddress, or a plain address for someone with no
+    person record (a login code to a new account). The address used is copied onto the record.
+  - **Templates:** the default templates ship as files in `templates/notifications/<kind>/` (`subject.txt`,
+    `body.txt`, optional `body.html`); a system check fails on a missing one. Text parts render without HTML
+    escaping. Staff-edited templates and the restricted engine (D-0064) come in v0.4; the version stored is 1.
+  - **Rendering on send:** the direct backend's messages are rendered when `send()` creates the record (merge data
+    first goes through JSON, so the stored data renders the same), so a template error shows at once and the record
+    has its subject straight away. The job only hands it off.
+  - **Once only:** the delivery job claims the record (queued to a new status, `sending`) and commits before it
+    sends. A retried or duplicated job finds it claimed and does nothing. A message whose worker died while sending
+    stays `sending` for staff; it is never re-sent by itself.
+  - **Failures:** a backend error sets `failed` with the error's class name only (no text, which can quote the
+    address; D-0099). No automatic retry: a failed SMTP send may still have been delivered. Resending is a staff
+    action, which comes with the communication screens.
+  - **Secret kinds:** a kind marked `secret` (login codes, password resets) has its merge data and bodies cleared as
+    soon as it is handed off or fails; the subject stays.
+  - **Who sees what (9.16):** the record needs `notifications.view_message` (all starter roles); bodies need
+    `notifications.view_message_body` (executive and membership).
+  - **Retention:** bodies and merge data are cleared after `OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS` (default 730,
+    the two years of 9.15); the record stays.
+  - **Email settings:** `EMAIL_BACKEND` (`smtp`, `console`, an anymail provider name such as `postmark`, or a dotted
+    path), the SMTP variables and `ANYMAIL_*` variables fill Django 6.1's `MAILERS` setting (the `EMAIL_*` settings
+    are deprecated in 6.1). So **Django 6.1 is the minimum** (it was already the locked version). django-anymail is a
+    dependency, so a provider needs no extra install. `OPEN_AMS_FROM_EMAIL` is the sender; `check --deploy` warns
+    while it is unset.
+  - **Left for later:** a staff screen for messages and resending (the communications tab), the "stuck in sending"
+    and failed messages in the work queue (D-0069), per-backend throttling, batches split into chunks.
+- **Reason:** #23, 2026-11-27. Open for the owner to overrule.
+- **Status:** proposed.
