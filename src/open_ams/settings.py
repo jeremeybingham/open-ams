@@ -3,7 +3,7 @@
 
 Required: DATABASE_URL (PostgreSQL), and SECRET_KEY unless DEBUG is on.
 Optional: DEBUG, ALLOWED_HOSTS (comma-separated), OPEN_AMS_LAYERS (comma-separated layer packages to turn on,
-for example ``open_ams_realtor``), LANGUAGE_CODE, STATIC_ROOT,
+for example ``open_ams_realtor``), LANGUAGE_CODE,
 OPEN_AMS_TIME_ZONE (the association's time zone, an IANA name such as ``America/Chicago``; default UTC; used for
 schedules now and for display and deadlines later, D-0021),
 OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS (default 30) and OPEN_AMS_RETENTION_FAILED_JOBS_DAYS (default 365): how long
@@ -18,6 +18,8 @@ OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS (default 90): how long the rows of an import
 kept after it finishes, or after the upload if it never ran; the import record and its counts stay (D-0136),
 OPEN_AMS_BASE_URL: the address the staff shell is reached at, such as ``https://ams.example.org`` (default
 ``http://localhost:8000`` when DEBUG is on), for admin links outside a request.
+Files (D-0023, D-0094): STATIC_ROOT, where ``collectstatic`` puts static files (set in the container image; when set,
+file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree).
 Email (D-0062): OPEN_AMS_FROM_EMAIL, the address messages come from (a ``noreply@localhost`` placeholder until set;
 ``check --deploy`` warns); EMAIL_BACKEND, a Django email backend path, or a short name: ``smtp`` (the default),
 ``console`` (the default when DEBUG is on), or a django-anymail provider such as ``postmark``, ``amazon_ses``,
@@ -148,6 +150,7 @@ MIDDLEWARE = [
     "open_ams.observability.middleware.Probes",  # /healthz, /readyz, /metrics: before the host check and redirect
     "open_ams.observability.middleware.RequestContext",  # request ID, access line, request metrics
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # static files from the app (D-0023), before the CSP and sessions
     "open_ams.core.middleware.ContentSecurityPolicy",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -411,5 +414,21 @@ if os.environ.get("OPEN_AMS_SENTRY_DSN"):
 
     _errors.init(os.environ["OPEN_AMS_SENTRY_DSN"], os.environ.get("OPEN_AMS_SENTRY_ENVIRONMENT") or None)
 
+# Static files (D-0023): WhiteNoise serves them from the app. When STATIC_ROOT is set (the container image collects
+# them there at build time) names carry a content hash and files are kept compressed, so browsers may cache them for
+# good; without it (development, tests) files come straight from the apps.
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        if STATIC_ROOT
+        else "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+}
+# Uploaded files (Wagtail images and documents, D-0094): a directory on a volume. Only image renditions are served
+# from it, by the proxy (deploy/compose/Caddyfile); documents go through Wagtail's view, which checks permissions.
+MEDIA_URL = "media/"
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or str(BASE_DIR.parent.parent / "media")
+WAGTAILDOCS_SERVE_METHOD = "serve_view"

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Caddy in front of open-ams (D-0023, D-0094): HTTPS with automatic certificates for OPEN_AMS_DOMAIN (``localhost``
+# gets a local certificate, for a trial run), HTTP sent to HTTPS, everything else passed to the web service.
+{$OPEN_AMS_DOMAIN} {
+	encode zstd gzip
+
+	# Image renditions straight from the media volume; original uploads and documents are not served from here
+	# (documents go through the app, which checks permissions).
+	handle /media/images/* {
+		root * /srv
+		file_server
+		header Cache-Control "public, max-age=86400"
+	}
+	handle /media/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy web:8000 {
+			# Caddy sets X-Forwarded-For and X-Forwarded-Proto; a request ID ties its log to the app's (D-0144).
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+}

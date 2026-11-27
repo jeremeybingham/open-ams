@@ -19,3 +19,5 @@ node_modules/
 .vscode/
 *:Zone.Identifier
 .DS_Store
+/media/
+.env
