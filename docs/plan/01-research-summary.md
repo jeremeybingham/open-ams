@@ -98,9 +98,10 @@ Before any of it becomes a requirement, check these against primary sources:
 | Market share, prices, "Tangilla first" | marketing claims; affect positioning only | 1 |
 | 47 gaps | the tiers list 41 | none needed |
 
-**Session 8 update:** NAR's M1 Developers Guide (kept with the owner's `mock_one` mock server) settles the M1 sync
+**Session 8 update:** NAR's M1 Developers Guide (kept with the owner's `mock_one` mock server; the newest mock is in `frankenmock`) settles the M1 sync
 row: Basic auth, not OAuth2; 600 calls per minute; changes come in through the SUB queue. Access and eCommerce are
-still unavailable. See [`10-realtor-layer.md`](10-realtor-layer.md).
+still unavailable; the owner's earlier plan in `frankenmock` describes eCommerce's External Interface (hosted
+checkout, splits across up to 6 accounts). See [`10-realtor-layer.md`](10-realtor-layer.md).
 
 The "Assumed MVP" in Part 2 is the research author's guess at a basic app. Our scope is set by our own sessions, not
 by that list.

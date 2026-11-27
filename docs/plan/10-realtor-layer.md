@@ -4,7 +4,7 @@ Session 8, 2026-11-27. What the `open_ams_realtor` layer adds on top of the core
 NAR access. Questions are from [`00-plan-for-the-plan.md`](00-plan-for-the-plan.md) section "Session 8". The owner
 accepted every proposed answer. The owner answered the two homework questions: **there is no M1 access, and there
 won't be for now** (8.1); **NAR eCommerce is a standard payment portal like Stripe that we will support, also without
-access for now** (8.9). The owner also pointed to their own M1 mock server, `mock_one` (below). Decisions D-0082 to
+access for now** (8.9). The owner also pointed to their own M1 mock server and sync prototypes (below). Decisions D-0082 to
 D-0093 in [`../decisions.md`](../decisions.md).
 
 Builds on D-0005 (no M1 access), D-0016 (layer package), D-0025 (extension points), D-0029 (federation), D-0032
@@ -17,32 +17,45 @@ I-09, and the "How far to trust it" table in [`01-research-summary.md`](01-resea
 
 ## What we found out
 
-### The owner's `mock_one` repository
+### The owner's M1 repositories
 
-`jeremeybingham/mock_one` (private, last changed 2026-02-11) is a Flask and SQLite mock of the M1 API, about 3,500
-lines with 26 tests.
+The owner has three private repositories from February 2026, three stages of one earlier project (checked
+2026-11-27):
 
-- **It covers:** Member, Office and Association reads (`/Member/{id}`, `/Member/Full/{id}`, `/Member/prime/{id}`),
-  searches (`POST /Member/Search`, `/Office/Search`), creating records (`POST /Member/Full`, `/Office/Full`), PATCH
-  updates, DELETE of designations, certifications and COE records, Basic auth per POE, access-code permissions and
-  seed data generated with Faker. It ships a Postman collection.
+| Repository | What it is | Tests |
+|---|---|---|
+| `mock_one` (2026-02-05) | Flask and SQLite mock of the M1 API | 26 pass on Python 3.12; fail on 3.13 (SQLAlchemy pinned to 2.0.23) |
+| `mock1_sync_mvp` (2026-02-05 to 07) | Django app that pulls M1 members and offices into M1-shaped local models | 51 pass |
+| `frankenmock` (2026-02-07 to 10) | both of the above in one docker-compose, each a newer version | 21 pass, 30 fail: a missing migration for three `local_modified` fields |
+
+**`frankenmock` is the latest and holds the others.** Its `mock1_server` is `mock_one` plus member email and phone
+GET and PATCH, member search by local association, a `/health` check and a Dockerfile; the owner's unversioned
+`~/projects/mock1` is the same as it.
+
+- **The mock covers:** Member, Office and Association reads (`/Member/{id}`, `/Member/Full/{id}`,
+  `/Member/prime/{id}`), searches (`POST /Member/Search`, `/Office/Search`), creating records (`POST /Member/Full`,
+  `/Office/Full`), PATCH updates, member emails and phones, DELETE of designations, certifications and COE records,
+  Basic auth per POE, access-code permissions and seed data generated with Faker. It ships a Postman collection.
 - **It does not cover:** the SUB queue (the change feed), data extracts, Fair Housing, education, demographics and
-  dues payment records, or rate limiting.
-- **State:** the tests pass on Python 3.12 (`26 passed`) but fail on 3.13, because SQLAlchemy is pinned to 2.0.23. It
-  uses `pip` and `requirements.txt` and has no license file.
-- **Its `docs/` folder is the bigger find:** chapters of NAR's **M1 Developers Guide** (introduction, authentication,
-  GET/POST/PATCH/DELETE services, search, data extracts, SUB queue, reference codes, error messages, field
-  descriptions), with dates up to January 2026. They answer most of the M1 questions the research left open (below).
-  They are NAR's text, so they are **not copied into this repository**: our notes on them are in our own words, and
-  the guide stays with the mock.
-- Two related private repositories also exist: `mock1_sync_mvp` (a Django M1 sync prototype, "phase 1": models and
-  admin) and `frankenmock` (the mock and the sync prototype together). They are worth reading when the layer is
-  built; nothing in this plan depends on them.
+  dues payment records, or rate limiting. It uses `pip` and `requirements.txt` and has no license file.
+- **`frankenmock/sync_mvp`** adds pushing to M1 (`mock1_sync_mvp` only pulls): signals mark local changes, a push
+  service sends them, a failed push becomes a conflict for staff, and every run is logged; M1 credentials are stored
+  encrypted. Its models copy M1's shape (a `Person` with M1 fields) on Django 4.2 with Celery, unlike our Person +
+  `RealtorProfile` on the core (D-0083), so it is **reference code** for the M1 client, pull, push and conflict
+  handling, not a base.
+- **`mock_one/docs/` holds the bigger find:** chapters of NAR's **M1 Developers Guide** (introduction,
+  authentication, GET/POST/PATCH/DELETE services, search, data extracts, SUB queue, reference codes, error messages,
+  field descriptions), with dates up to January 2026. They answer most of the M1 questions the research left open
+  (below). They are NAR's text, so they are **not copied into this repository**: our notes on them are in our own
+  words, and the guide stays with the mock.
+- **`frankenmock/sync_mvp/Association_RMS_Technical_Plan_v3.md`**, an earlier plan for a Django/Wagtail association
+  system, has a section on NAR eCommerce's External Interface (summarised under 8.9). Its source document is not in
+  the repositories.
 
-**Use:** `mock_one` becomes the base of the mock M1 server in 8.2. It needs an upgrade (current SQLAlchemy, `uv`,
-a license) and the missing pieces (SUB queue, data extracts, Fair Housing and education, dues payments, the rate
-limit). It stays a **separate repository and a development tool**: it is not shipped with open-ams, and open-ams
-tests run against it as a container.
+**Use:** `frankenmock`'s `mock1_server` becomes the base of the mock M1 server in 8.2. It needs an upgrade (current
+SQLAlchemy, `uv`, a license) and the missing pieces (SUB queue, data extracts, Fair Housing and education, dues
+payments, the rate limit). It stays a **separate repository and a development tool**: it is not shipped with
+open-ams, and open-ams tests run against it as a container.
 
 ### The M1 API, from the developers guide
 
@@ -91,7 +104,7 @@ The layer talks to M1 only through an **`M1Adapter`** interface with three imple
 1. **File adapter:** imports and exports files in M1's layouts through the core import framework (D-0032),
    including NAR data extract files. With this an association can start from its own extract and check
    reconciliation without the API.
-2. **Mock adapter:** the API client pointed at the mock M1 server (from `mock_one`). Used in tests, in CI and in the
+2. **Mock adapter:** the API client pointed at the mock M1 server (from `frankenmock`). Used in tests, in CI and in the
    demo data.
 3. **API adapter:** the same client pointed at NAR's test or production address with real credentials. Written
    against the guide and the mock; switched on when access exists.
@@ -181,9 +194,23 @@ name, differences sent to the staff queue). The state is chosen when a pilot ass
   as liabilities, D-0049). NAR's own proration of national dues is a layer proration rule (D-0051). Remittance dates
   per body are layer settings.
 - **NAR eCommerce is a payment gateway adapter** in `open_ams.payments`, beside Stripe (owner's answer). A member pays
-  on NAR's hosted payment page; the payment is split at source into the local, state and national accounts, and the
+  on NAR's hosted checkout page; the payment is split at source into the local, state and national accounts, and the
   adapter records the state and national shares as **remittances settled by the processor** (D-0049), so the
   liabilities clear without a cheque. Card data never touches our servers (D-0052).
+- **What the earlier plan says about eCommerce** (`frankenmock`'s technical plan, February 2026; its NAR source
+  is not in the repositories, so confirm with NAR's External Interface guide when access comes):
+  - NAR's REALTOR Electronic Commerce Network has an **External Interface** over HTTPS, with test and production
+    addresses. Credentials (an association user ID and password) come from NAR through **poesupport@nar.realtor**;
+    production also needs a signed eCommerce agreement and bank accounts set up by NAR. Transaction IDs use a
+    4-digit prefix NAR assigns.
+  - One payment can be **split across up to 6 associations or bank accounts**; the parts must add up to the total,
+    the payment is marked as a member invoice with a billing year, and the association must turn on "dues split".
+  - **Hosted checkout** (`payform.realtors.org`, can be framed, supports Apple Pay) takes the card on NAR's page and
+    returns the result to a return URL on our server; a JavaScript tokenizer is the other option. The direct
+    interface takes raw card numbers, so **we use only hosted checkout (or the tokenizer), never the direct card
+    calls** (D-0052).
+  - It also offers authorise-then-settle, saved payment profiles for recurring payments (with a signed authorisation
+    on file) and eChecks through TeleCheck (with required agreement wording).
 - eCommerce invoicing records also arrive through the M1 SUB queue as dues payment records; they are matched to our
   invoices like a processor report.
 - **No access yet:** the adapter is designed now and built when access exists. Until then an association uses Stripe
@@ -250,6 +277,6 @@ None left open by the owner in this session. Carried:
 | Field-level permission mechanism that applies the access codes | 9 | defined in session 9 |
 | Sensitive M1 fields (demographics, military service, birth date) | 9 | permission-restricted; stored only when used |
 | NAR Policy Manual text for COE, Fair Housing, DR dues and reconciliation dates | build | checked before the layer is built |
-| Where the upgraded mock lives and its license | 10 | its own repository, `mock_one`, AGPL-3.0 or MIT; NAR's guide kept private with it |
+| Where the upgraded mock lives and its license | 10 | its own repository (from `frankenmock`'s `mock1_server`), AGPL-3.0 or MIT; NAR's guide kept private with it |
 | Which state's licence file first | pilot | the pilot's state |
 | Order of layer work in the roadmap | 10 | mock and file adapter, mapping and import, COE/Fair Housing, offices and DR, dues products; eCommerce and the API adapter when access exists |
