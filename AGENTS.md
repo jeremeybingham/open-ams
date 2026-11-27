@@ -24,6 +24,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | Modules, layers and the people/groups data model | `docs/plan/05-modules-and-data-model.md` |
 | Memberships, lifecycle and the requirement engine | `docs/plan/06-memberships-and-requirements.md` |
 | Money: ledger, billing, payments, accounting hand-off (provisional) | `docs/plan/07-money.md` |
+| Events, education, email sending and preferences | `docs/plan/08-events-and-communications.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -62,6 +63,8 @@ No build or run commands yet; they arrive with the first code.
 - Every money change goes through the one ledger service; an issued invoice or payment is never edited, only
   voided, credited, refunded or written off; card data never touches our servers (D-0044, D-0052, provisional).
 - Sales tax is calculated by the core and frozen on the invoice when it is issued (D-0055).
+- Every message goes through `open_ams.notifications`: stored as a message record, sent by the configured delivery
+  backend, and checked against the person's subscription topics; no module sends email directly (D-0062, D-0066).
 
 ## Where things are
 

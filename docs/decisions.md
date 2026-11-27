@@ -61,6 +61,18 @@ documents in `plan/`, not here.
 | D-0053 | 2026-11-27 | Refunds, credits, write-offs and voids by permission through the ledger service | owner | provisional (accountant review) |
 | D-0054 | 2026-11-27 | NAR eCommerce adds to Stripe; handled by collected-for-others products and remittances, plus a layer adapter | owner | provisional (accountant review) |
 | D-0055 | 2026-11-27 | Sales tax in scope, handled by the core: categories, dated rates, sourcing, exemptions, frozen tax lines, tax report | owner | accepted; details provisional (accountant review) |
+| D-0056 | 2026-11-27 | Module order: events above billing; communications is platform `open_ams.notifications` | owner | accepted |
+| D-0057 | 2026-11-27 | One Event model with types; courses as catalogue records; multi-session events, attendance per session | owner | accepted |
+| D-0058 | 2026-11-27 | Registration: ticket types as billing products, member prices, capacity, waitlist offers, refund policy per event, group registration; guests later | owner | accepted |
+| D-0059 | 2026-11-27 | Credits: credit types, staff close the roster, evidence per person and credit type; certificates and transcripts | owner | accepted |
+| D-0060 | 2026-11-27 | Check-in by QR token and staff list; virtual events by link and attendance import | owner | accepted |
+| D-0061 | 2026-11-27 | Instructors are persons with a role; sponsors are organizations with a level; pay later | owner | accepted |
+| D-0062 | 2026-11-27 | Every message is a stored JSON record; delivery backends: direct (anymail/SMTP), provider templates, hand-off to an outside system | owner | accepted |
+| D-0063 | 2026-11-27 | Delivery events by verified webhook; bounces and complaints mark addresses undeliverable; domain SPF/DKIM/DMARC check | owner | accepted |
+| D-0064 | 2026-11-27 | Staff-editable message templates with registered merge fields, restricted template engine | owner | accepted |
+| D-0065 | 2026-11-27 | Bulk email stays in the marketing tool: list sync with unsubscribes back; staff messages up to 500 recipients | owner | accepted |
+| D-0066 | 2026-11-27 | One subscription topic model (required or optional) checked by every sender; one-click unsubscribe, postal address | owner | accepted |
+| D-0067 | 2026-11-27 | SMS later as a notification backend; iCal feeds (public, personal, per event) | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -440,3 +452,63 @@ documents in `plan/`, not here.
 - **Decision:** Sales tax is in scope and handled by the core `billing` module. Products have a tax category (code list; dues and donations non-taxable by default). Jurisdictions with dated rates per category; sourcing per category (association location by default, event venue, ship-to address). A tax calculation interface with a built-in rate-table engine and optional adapters for outside tax services. Tax is calculated on drafts and frozen at issue as one tax line per jurisdiction; rounding and tax-inclusive pricing are settings. Exemptions per person or organization with a certificate on file and expiry, or per line with permission and reason. Corrections reverse tax proportionally. Tax collected is a liability per jurisdiction in the postings; a tax report per jurisdiction and period. Filing and paying the authority stay outside the AMS.
 - **Reason:** Owner's change to 5.12, session 5, 2026-11-27 (the proposal was "out of scope at first"): sales tax should be in scope and handled by the core app ([`plan/07-money.md`](plan/07-money.md)). The AMS is where taxable sales happen.
 - **Status:** that sales tax is core is accepted; the details are provisional until the accountant reviews `plan/07-money.md` (question 9).
+
+## D-0056: Module order and notifications
+
+- **Decision:** Core module order: people → groups → memberships → requirements → billing → events, with accounting above billing (D-0045). Events creates invoice lines and evidence through the billing and requirements services; neither imports events. Communications is the platform piece `open_ams.notifications`, below every module; senders register their message kinds and merge fields.
+- **Reason:** Owner accepted the proposed order, session 6, 2026-11-27, settling the question left open in sessions 3 and 5 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)). Billing, requirements and memberships all send messages, so sending must sit below them.
+
+## D-0057: Events, courses and sessions
+
+- **Decision:** One Event model with a type (code list); a class is an event that offers credits. A course is a catalogue record (credit hours per credit type, approving body, approval number, partial credit allowed); each run is an Event linked to it. An event has one or more sessions; attendance and credits are per session. Group meetings are events linked to the group. Tracks and recurrence later; "copy event" for repeat classes.
+- **Reason:** Owner accepted the proposed answer to 6.1 and 6.2, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)).
+
+## D-0058: Registration
+
+- **Decision:** Ticket types are billing products with dated prices, optionally limited to membership types (member and non-member prices); capacity per event and ticket type; waitlist with expiring offers; registration questions as custom fields; cancellation cutoff and a refund policy per event (full, partial, fee, credit only) through the ledger service; event cancellation refunds or credits in a staff-confirmed batch; group registration on one invoice; non-members register as Persons without a membership. Guests later.
+- **Reason:** Owner accepted the proposed answer to 6.3, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)).
+
+## D-0059: Credits
+
+- **Decision:** Credit types are a code list; layers add theirs. Staff close a class roster; closing creates one evidence record per person and credit type with source "event attendance". Corrections go through the requirements service. Completion certificates and transcripts use the D-0043 templates.
+- **Reason:** Owner accepted the proposed answer to 6.4, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)). Covers research C-08.
+
+## D-0060: Check-in and virtual events
+
+- **Decision:** Check-in by a QR code carrying a random token, scanned in the staff UI, and a staff list with one-tap check-in and walk-ins. Virtual sessions have a meeting link shown only to registrants; attendance is imported through the import framework (D-0032) with a minimum-minutes setting. Self check-in and live Zoom/Teams integration later.
+- **Reason:** Owner accepted the proposed answer to 6.5 and 6.6, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)).
+
+## D-0061: Instructors and sponsors
+
+- **Decision:** Instructors are Persons with a role on an event or session; regulator approval of instructors is a credential the course can require. Sponsors are Organizations with a sponsor level; sponsorship fees are billing products. Instructor pay later.
+- **Reason:** Owner accepted the proposed answer to 6.7, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)).
+
+## D-0062: Message records and delivery backends
+
+- **Decision:** Every message is stored first as a message record: kind, topic, recipient, template key and version, merge data as JSON, rendered content when rendered locally, batch, delivery status. A delivery backend interface, chosen in settings and per message kind or topic: direct (django-anymail or SMTP, default), provider templates (template ID plus JSON merge data in batches), and hand-off (message records as versioned JSON to an outside system by webhook or file, status back by webhook). Sending is a throttled, chunked, resumable background job; each record is handed off once (idempotent by UUID). The JSON format is documented and versioned.
+- **Reason:** Owner's change to 6.8, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)): the proposal sent transactional email ourselves; at some scales even transactional email is large, so all email, transactional included, must be able to go through an adapter to an outside system, with messages kept in the application as JSON.
+
+## D-0063: Delivery events and sending domain
+
+- **Decision:** Delivery events arrive by webhook, verified, stored and processed idempotently (as D-0052). A hard bounce or complaint marks the EmailAddress undeliverable and lists it in the staff queue. A staff page checks the sending domain's SPF, DKIM and DMARC before the first send.
+- **Reason:** Owner accepted the proposed answer to 6.8, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)). Gmail and Yahoo require authenticated domains and one-click unsubscribe from bulk senders.
+
+## D-0064: Message templates
+
+- **Decision:** Staff-editable message templates (subject, HTML and text bodies) per message kind; defaults ship with the code and layers add theirs. Senders register merge fields; templates are checked against them on save. Templates run in Django's engine with a restricted set of tags and filters, as for the PDF documents (D-0043).
+- **Reason:** Owner accepted the proposed answer to 6.8 (templates, raised during the session), session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)).
+
+## D-0065: Bulk email and list sync
+
+- **Decision:** Newsletters and campaigns stay in the association's email marketing tool. Saved lists sync one way to Mailchimp or Constant Contact through an adapter, with unsubscribes coming back. Staff may send small messages from the AMS (limit a setting, default 500 recipients) through the same records, backends and preference checks.
+- **Reason:** Owner accepted the proposed answer to 6.9, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)). Follows D-0006 and D-0010.
+
+## D-0066: Subscription topics and unsubscribe
+
+- **Decision:** One subscription topic model (code list), each topic required or optional, checked by every sender including list sync; every message kind has a topic. Optional messages carry one-click unsubscribe (RFC 8058 headers; the link is in the hand-off JSON too) and the association's postal address. Opt-outs are per person and topic with when and how. Contact-point flags (D-0027) stay for post, phone and SMS. Layers map their flags (M1 STOP_EMAIL_FLAG) onto topics.
+- **Reason:** Owner accepted the proposed answer to 6.10, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)). Meets CAN-SPAM and the mailbox providers' sender rules.
+
+## D-0067: SMS and calendar feeds
+
+- **Decision:** SMS comes later as another notification backend; the "no texts" flag is kept meanwhile. iCal: a public feed of public events (and visible groups' meetings), a personal feed of the member's registrations at a resettable secret URL, and an .ics per event.
+- **Reason:** Owner accepted the proposed answer to 6.11 and 6.12, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)).

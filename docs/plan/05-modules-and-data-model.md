@@ -32,7 +32,8 @@ Dependencies only point downward:
 - **import-linter** contracts check this in `tools/check.sh`: the layer order of the core modules, and that
   `open_ams` never imports `open_ams_realtor` (D-0016).
 - The exact order of events, billing and accounting is set when sessions 5 and 6 define them; the rule (downward only,
-  checked by a test) is fixed now.
+  checked by a test) is fixed now. *(Settled in session 6, D-0056: billing below events, accounting above
+  billing, communications in the platform.)*
 
 ## Layers and extension points (3.2)
 
