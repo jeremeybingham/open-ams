@@ -68,6 +68,7 @@ layers = [
     "(memberships)",
     "(groups)",
     "(people)",
+    "(permissions)",
     "(reporting)",
 ]
 

@@ -3,7 +3,7 @@
 
 import pgtrigger
 from django.conf import settings
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -28,6 +28,19 @@ class TrackedUserGroup(User.groups.through):
 
 @track()
 class TrackedUserPermission(User.user_permissions.through):
+    class Meta:
+        proxy = True
+
+
+# Roles are groups (D-0106): their names and permissions are tracked too.
+@track()
+class TrackedGroup(Group):
+    class Meta:
+        proxy = True
+
+
+@track()
+class TrackedGroupPermission(Group.permissions.through):
     class Meta:
         proxy = True
 

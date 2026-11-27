@@ -137,6 +137,7 @@ documents in `plan/`, not here.
 | D-0129 | 2026-11-27 | The four CI checks are required to merge into `main` (branch protection); no required reviews; admins can bypass | owner | accepted |
 | D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | accepted (owner) |
 | D-0131 | 2026-11-27 | Catalogue base: a registry in code (no tables) filled from each app's `catalogue.py`; fields personal unless declared otherwise; renamed keys kept as former keys; computed fields take the relation prefix; registrations checked by a system check and a generated test per field | Claude (#15) | proposed |
+| D-0132 | 2026-11-27 | Permission service details: roles are Django groups with a `Role` row for scopes; starter roles installed by `migrate`, each grant added once; field rules and scopes in code from each app's `access.py`; unruled fields staff and sync only; sensitive fields off until a switch is registered; roles union their scopes, an unknown scope allows nothing | Claude (#16) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -969,4 +970,42 @@ documents in `plan/`, not here.
 - **Reason:** Details #15 left open, settled while building it, 2026-11-27; open for the owner to overrule. A code
   registry keeps field keys under review in pull requests, where the deprecation policy can be enforced; personal by
   default means a forgotten flag hides data rather than publishing it.
+- **Status:** proposed.
+
+## D-0132: Permission service details
+
+- **Decision:** `open_ams.permissions` is the one permission service; checks take a subject built for an actor
+  (`staff(user)`, `member(user)`, `broker(user)`, `api_client(...)`, the sync).
+  - **Actions and roles:** action permissions are Django permissions (`app_label.codename`), declared by each module
+    on its models (`Meta.permissions`). A staff role is a Django group, so roles stay editable data and Wagtail's
+    admin, if chosen in #22, uses the same ones; a `Role` row beside the group holds its record scopes, a
+    description and the starter key, and is tracked in the change history, as are groups and their permission links.
+    The five starter roles (executive, membership, accounting, education, read-only) are registered in code, and
+    each module and layer adds its permissions to them with `grant()` in its `access.py`. After each `migrate` a
+    starter role not installed before is created (adopting a group of the same name), and a permission granted
+    since the last run is added once; a role the association deleted is not recreated, and a permission it took
+    away is not added back (`StarterRoleInstall` remembers both). Members and brokers hold no action permissions;
+    they act through views that apply scopes and the field policy. The sync has every action permission; the field
+    policy limits what it changes.
+  - **Field policy:** `FieldRule`s are registered in code next to the catalogue (D-0131), one per field; a layer may
+    replace a core rule (`replace=True`), which is how the M1 access codes (D-0084) override the default. A rule lists
+    the actors that see the field and those that edit it (`sync_only()` for edited by the sync only). A field with no
+    rule is seen and edited by staff and the sync, and by nobody else. Staff and API clients also need the
+    permissions the catalogue names on the path to see it, and the model's change permission (or the rule's
+    `edit_permission`) to edit it. Computed fields, and fields reached through a relation, are view-only. Per-role
+    field rules as data were not built: roles reach fields through permissions.
+  - **Sensitive fields (D-0101):** off for everyone until the module that stores the association's choice registers
+    a switch (`register_sensitive_switch`, #17); then staff, brokers and API clients need
+    `permissions.view_sensitive`; the member sees their own, and the sync moves them, without it.
+  - **Record scopes:** `Scope`s are registered query filters on a catalogue source. Members and brokers get the scopes
+    registered for their actor, and no rows when there is none. A staff user sees every row of a source unless each
+    of their roles carries a scope on it; then the rows of any of those scopes (roles add up). A role naming a scope
+    that is no longer registered (a layer turned off) sees nothing, so a missing layer never widens access. API
+    clients see the scopes their token names, or every row. Superusers and the sync see every row.
+  - A system check (`permissions.E001`) fails on an unknown permission named by a catalogue source or field, a field
+    rule or a starter-role grant, and on rules or scopes that do not fit the catalogue.
+- **Reason:** Details #16 left open, settled while building it, 2026-11-27; open for the owner to overrule. Django's
+  groups and permissions are the standard tools and avoid a second role system; registering rules in code keeps
+  them under review like catalogue keys; every default errs on hiding data (no rule: staff only; sensitive: off;
+  unknown scope: nothing).
 - **Status:** proposed.

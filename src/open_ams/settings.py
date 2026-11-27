@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "procrastinate.contrib.django",
     "pgtrigger",
     "pghistory",
@@ -82,6 +83,7 @@ INSTALLED_APPS = [
     "open_ams.jobs",
     "open_ams.history",
     "open_ams.reporting",
+    "open_ams.permissions",
     *LAYERS,
 ]
 
