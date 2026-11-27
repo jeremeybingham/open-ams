@@ -36,7 +36,7 @@ documents in `plan/`, not here.
 | D-0028 | 2026-11-27 | One generic Group with types, positions and terms; only persons are group members | owner | accepted |
 | D-0029 | 2026-11-27 | Federation in the core: associations are Organizations; primary/secondary memberships; person or organization holds a membership | owner | accepted; primary/secondary part superseded by D-0035 |
 | D-0030 | 2026-11-27 | Duplicates flagged by matching rules, merged by staff; histories kept, UUID redirects | owner | accepted |
-| D-0031 | 2026-11-27 | A person has at most one login (email); staff are persons | owner | accepted |
+| D-0031 | 2026-11-27 | A person has at most one login (email); staff are persons | owner | accepted; MFA settled by D-0078, SSO out by D-0079 |
 | D-0032 | 2026-11-27 | One import framework with mapping, test run and report, built early | owner | accepted |
 | D-0033 | 2026-11-27 | Editable code lists are data; lists that drive logic are code with data labels | owner | accepted |
 | D-0034 | 2026-11-27 | Membership types are data: holder kind, term rule, grace, eligibility checks, requirements, benefit flags, fee link | owner | accepted |
@@ -73,6 +73,20 @@ documents in `plan/`, not here.
 | D-0065 | 2026-11-27 | Bulk email stays in the marketing tool: list sync with unsubscribes back; staff messages up to 500 recipients | owner | accepted |
 | D-0066 | 2026-11-27 | One subscription topic model (required or optional) checked by every sender; one-click unsubscribe, postal address | owner | accepted |
 | D-0067 | 2026-11-27 | SMS later as a notification backend; iCal feeds (public, personal, per event) | owner | accepted |
+| D-0068 | 2026-11-27 | Staff member page with tabs, notes, light tasks and layer panels; one global staff search | owner | accepted |
+| D-0069 | 2026-11-27 | One "Needs attention" queue built from queue sources registered by modules | owner | accepted |
+| D-0070 | 2026-11-27 | Reporting is platform `open_ams.reporting` with one catalogue of sources, fields and relations; field keys are a public interface | owner | accepted |
+| D-0071 | 2026-11-27 | Saved lists: structured versioned JSON filters, dynamic or static, shared; drive exports, bulk actions, sends and list sync | owner | accepted |
+| D-0072 | 2026-11-27 | Our own report builder: list and summary reports, parameters, as-of dates, background runs, sharing, scheduled links | owner | accepted |
+| D-0073 | 2026-11-27 | Optional `reporting` schema of versioned views for outside tools through a read-only database user | owner | accepted |
+| D-0074 | 2026-11-27 | Standard reports (Appendix C, generic) shipped as report definitions; dashboard tiles from reports | owner | accepted |
+| D-0075 | 2026-11-27 | Mobile-first member portal; broker/office access as a portal role from a Relationship role | owner | accepted |
+| D-0076 | 2026-11-27 | Website is an optional module; portal stands alone at /portal/; directory as page, snippet and API with opt-out | owner | accepted |
+| D-0077 | 2026-11-27 | Theming by settings and CSS custom properties, template overrides; WCAG 2.2 AA with axe checks | owner | accepted |
+| D-0078 | 2026-11-27 | django-allauth: password, emailed code or link, passkeys, optional Google/Microsoft; MFA required for staff | owner | accepted |
+| D-0079 | 2026-11-27 | SSO out: OIDC provider (django-oauth-toolkit) built when a layer needs it; SAML later as an adapter | owner | accepted |
+| D-0080 | 2026-11-27 | JSON (and NDJSON) output for every report in a documented, versioned layout; money as strings | owner | accepted |
+| D-0081 | 2026-11-27 | Published reports: stable URLs, stored runs, hybrid refresh (max age, POST run), scoped API tokens, publisher's permissions, webhook push | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -314,6 +328,7 @@ documents in `plan/`, not here.
   an email address; a custom user model from the first migration. Staff are persons too. MFA, SSO and API clients in
   session 9.
 - **Reason:** Owner accepted the proposed answer to 3.10, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
+- **Status:** MFA settled by D-0078 and SSO out by D-0079 (session 7); API clients still in session 9.
 
 ## D-0032: Import framework
 
@@ -512,3 +527,73 @@ documents in `plan/`, not here.
 
 - **Decision:** SMS comes later as another notification backend; the "no texts" flag is kept meanwhile. iCal: a public feed of public events (and visible groups' meetings), a personal feed of the member's registrations at a resettable secret URL, and an .ics per event.
 - **Reason:** Owner accepted the proposed answer to 6.11 and 6.12, session 6, 2026-11-27 ([`plan/08-events-and-communications.md`](plan/08-events-and-communications.md)).
+
+## D-0068: Staff member page and search
+
+- **Decision:** Our own member page inside the Wagtail admin: header with status badges and alerts; tabs for overview, memberships, money, requirements and credentials, events and transcript, groups and relationships, communications, history; notes and a light task model (assignee, due date, link to any record; not a workflow engine). Organizations get the same page. Layers add tabs and panels through the hooks registry. One global staff search over names, emails, phones, member and license numbers with PostgreSQL full-text and trigram search; layers add identifiers.
+- **Reason:** Owner accepted the proposed answer to 7.1, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)). Tasks and global search were added during the session.
+
+## D-0069: Work queues
+
+- **Decision:** One "Needs attention" view filtered by kind, assignee and age. Modules register queue sources (queries returning records needing a person, with a link to resolve them); items are computed, and a small table stores only assignment, snooze and done. First sources: applications, failed payments, unmatched deposits, undeliverable addresses, requirement problems and pending evidence, duplicate pairs, import errors, failed webhooks and jobs.
+- **Reason:** Owner accepted the proposed answer to 7.2, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0070: Reporting catalogue
+
+- **Decision:** Reporting is a platform piece, `open_ams.reporting`, below every module. Modules and layers register sources (row kinds), their fields (stable key, label, type, filter/group/sum flags; computed fields as ORM expressions) and relations; custom fields join automatically. Fields and sources can require a permission, applied to viewing, filtering and export. Field keys are a public interface with a deprecation policy and automatic rewrite of saved definitions; every field has a generated test.
+- **Reason:** Owner's change to 7.5, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)): custom reports will be widely used and must be done well; saved lists, standard reports, the builder, dashboards and queues all need one well-built description of what can be reported on.
+
+## D-0071: Saved lists
+
+- **Decision:** A saved list is a source plus a structured filter stored as versioned JSON (never SQL): conditions on catalogue fields including related ones, AND/OR groups, relative dates. Dynamic or static snapshot; private, shared with roles or with all staff, in folders. Lists drive screen views, CSV and Excel export, bulk actions (staff-confirmed as in D-0036), small sends and list sync (D-0065).
+- **Reason:** Owner accepted the proposed answer to 7.3, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0072: Report builder
+
+- **Decision:** We build our own report builder. A report definition (versioned JSON, checked against the catalogue) has a source, filter, columns across relations, grouping, summaries (count, distinct, sum, average, min, max, subtotals, totals), sort, run-time parameters, an optional as-of date for sources with dated history, and an optional chart; list, summary and cross-tab shapes. Step-by-step htmx editor with live preview; standard reports are copyable definitions; drill-down from numbers to lists. Compiled to ORM querysets with permissions and a statement timeout; big runs as background jobs with kept results; CSV, Excel, PDF; sharing like saved lists; scheduled delivery as a permission-checked link through notifications; runs logged; definitions versioned with migrations and an upgrade check that lists broken reports. No free SQL, page designer or general BI tool.
+- **Reason:** Owner's change to 7.5, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)). The proposal was saved lists plus CSV plus an outside tool, with no builder; the owner expects custom reports to be among the most used features, so they are built in and designed with care.
+
+## D-0073: Reporting views for outside tools
+
+- **Decision:** An optional `reporting` schema of documented, versioned database views (one per catalogue source, columns named by field key), read by a read-only database user; raw tables are not offered. Permissioned fields are left out or put in views for a separate database role. Changes follow the catalogue's deprecation rules.
+- **Reason:** Owner accepted the proposed answer to 7.5, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)). (the outside-tool part, kept beside the builder); views rather than raw tables so migrations do not break outside reports.
+
+## D-0074: Standard reports and dashboard
+
+- **Decision:** The Appendix C reports, made generic (membership, financial, requirements, education, communications, groups), ship as report definitions; layers add theirs (the REALTOR® layer: COE, Fair Housing, unreported licensees, RPAC). The staff home dashboard shows tiles built from report definitions: members by status and type, joins and drops, renewal progress against last year, money received and receivables, requirements at risk, upcoming events, queue counts, own tasks and favourite reports; each links to its rows; users arrange their tiles; layers add tiles.
+- **Reason:** Owner accepted the proposed answer to 7.4 and 7.6, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0075: Member portal and broker role
+
+- **Decision:** A mobile-first portal: profile, contact details and topic preferences; dues, invoices, payment and autopay (at the processor); registrations, tickets, transcript and certificates; credentials, requirement status and evidence upload; letters; groups; join application and renewal; personal calendar feed; layer pages. Broker and office access is a portal role granted by a Relationship role on an Organization: see related people and their status and invoices, pay for several in one payment, register a group. REALTOR® details in session 8.
+- **Reason:** Owner accepted the proposed answer to 7.7 and 7.8, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0076: Website and directory
+
+- **Decision:** The public website is an optional module, `open_ams.website` (Wagtail pages, members-only pages, event pages from the events module, simple forms by Wagtail's form builder); Wagtail is always installed as the staff shell. The portal stands alone at `/portal/`. The member directory is a portal page, an embeddable snippet and an API endpoint, with per-person opt-out and settings for fields shown; layers add searches.
+- **Reason:** Owner accepted the proposed answer to 7.9, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0077: Theming and accessibility
+
+- **Decision:** Logo, colours and fonts in settings as CSS custom properties (no build step), contrast checked on save; full template overrides. WCAG 2.2 AA for the portal, website and our staff views; axe checks in the Playwright tests and a manual keyboard and screen reader check before each release.
+- **Reason:** Owner accepted the proposed answer to 7.10 and 7.11, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0078: Member and staff logins
+
+- **Decision:** django-allauth: email and password, login by emailed code or link, passkeys; Google and Microsoft sign-in optional by setting, linked by verified email to the existing user. MFA (TOTP or passkey) required for staff, optional for members. Settles the MFA part of D-0031; other security settings stay in session 9.
+- **Reason:** Owner accepted the proposed answer to 7.12, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)). Passkeys were added during the session.
+
+## D-0079: SSO out
+
+- **Decision:** The AMS can be an OIDC provider (django-oauth-toolkit), built when a layer needs it; SAML later as an adapter. The shared user ID is the Person UUID, and claims come from registered providers so layers can add theirs.
+- **Reason:** Owner accepted the proposed answer to 7.13, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0080: JSON report output
+
+- **Decision:** Every report and saved list can be output as JSON, beside CSV, Excel and PDF, in a documented, versioned layout: metadata (definition key and version, run ID and time, as-of date, parameters, row count), columns (field key, label, type), rows keyed by field key, summaries and totals. Money and decimals as strings, dates and times in ISO 8601 (UTC, time zone named). NDJSON for large results. Field keys follow the catalogue's deprecation rules (D-0070).
+- **Reason:** Owner's addition to session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)): reports must have a JSON output for other systems.
+
+## D-0081: Published reports
+
+- **Decision:** A report or saved list can be published: stable URLs per format under `/api/v1/reports/<key>/`, and stored, unchanging runs with IDs, pruned by count or age. Refresh is hybrid: `GET latest` answers at once, re-running first when the result is older than the report's maximum age and the run is small, otherwise returning the stale result and starting a background run; `POST run` starts a run and returns `202` with the run URL. ETags and Cache-Control; concurrent identical requests share a run; per-client rate limits. Access by API client tokens scoped read-only to named reports; a report runs with its publisher's permissions and stops (and is queued for staff) if they lose them; secret URLs only for reports with no personal-data fields; websites and dashboards fetch on the server side. Finished runs can be pushed to webhook targets as signed POSTs (metadata and links, or the body under a size limit), with retries and idempotency as in D-0062. Delta outputs and writing runs to storage later.
+- **Reason:** Owner's addition to session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)): reports as optionally repeatable processes that emit JSON and other formats and update when a URL is called. The owner chose the callers (other systems, website and dashboards, staff; not anonymous public), the hybrid refresh, scoped API tokens and webhook push.

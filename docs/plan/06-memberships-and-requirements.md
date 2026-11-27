@@ -88,7 +88,7 @@ States are code (D-0033): a fixed set, with labels staff may rename.
 - **Application checks** registered by layers run on submission and again before approval: the REALTOR® layer checks
   NRDS for an existing member ID and the license (I-17). A failed check is shown to staff; it does not reject the
   application on its own.
-- Applications show up in the staff work queue (session 7).
+- Applications show up in the staff work queue (session 7). *(Settled in session 7, D-0069.)*
 
 ## Requirement rules (4.5)
 

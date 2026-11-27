@@ -13,10 +13,11 @@
 | Memberships: types, lifecycle, terms, applications; requirement rules, evidence, credentials, letters | [`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md) |
 | Money (provisional): customer ledger, bill runs, payments, postings to the accounting package, NAR eCommerce | [`plan/07-money.md`](plan/07-money.md) |
 | Events, courses, registration, credits, check-in; sending email (message records, delivery backends), templates, preferences, list sync, iCal | [`plan/08-events-and-communications.md`](plan/08-events-and-communications.md) |
+| Staff member page, work queues, reporting catalogue, saved lists, report builder, JSON output and published reports, dashboards; member and broker portal, website, theming, accessibility, logins, SSO | [`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
 | NAR M1 data reference (source material) | [`../M1_Schema_Complete.md`](../M1_Schema_Complete.md), `../m1_schema.json` |
 
-Session outputs `plan/09-*.md` to `plan/12-*.md` are added as the sessions happen.
+Session outputs `plan/10-*.md` to `plan/12-*.md` are added as the sessions happen.
 
 ## When you change something, check these
 
