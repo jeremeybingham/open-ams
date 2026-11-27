@@ -26,6 +26,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | Money: ledger, billing, payments, accounting hand-off (provisional) | `docs/plan/07-money.md` |
 | Events, education, email sending and preferences | `docs/plan/08-events-and-communications.md` |
 | Staff UI, portal, website, saved lists and the report builder | `docs/plan/09-experience-and-reporting.md` |
+| REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -69,6 +70,8 @@ No build or run commands yet; they arrive with the first code.
 - Reports, saved lists, dashboards and queues read through the `open_ams.reporting` catalogue; report definitions are
   versioned JSON compiled to the ORM, never SQL from users; catalogue field keys are a public interface; a published
   report runs with its publisher's permissions (D-0070, D-0072, D-0081).
+- The REALTOR® layer reaches M1 only through its `M1Adapter`; every exchange is logged; NAR's M1 Developers Guide
+  text is not copied into this repository (D-0082, D-0085).
 
 ## Where things are
 

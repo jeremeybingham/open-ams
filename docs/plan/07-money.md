@@ -255,6 +255,9 @@ The REALTOR® layer adds the dues products, the remittance dates and, once we kn
 eCommerce adapter (as a gateway or as a remittance channel). How a vendor or an association connects to eCommerce is
 a question for session 8, alongside M1 access.
 
+**Session 8 update:** eCommerce is a payment gateway adapter beside Stripe, built when access exists (D-0089,
+which supersedes D-0054); see [`10-realtor-layer.md`](10-realtor-layer.md).
+
 ## Questions for the accountant
 
 These decide whether the provisional decisions stand. Each has the proposal in brackets.

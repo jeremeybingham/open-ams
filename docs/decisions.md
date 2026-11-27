@@ -59,7 +59,7 @@ documents in `plan/`, not here.
 | D-0051 | 2026-11-27 | Bill runs draft/review/issue; proration per type (monthly default); late fees staff-confirmed; paid rule and overdue balance | owner | provisional (accountant review) |
 | D-0052 | 2026-11-27 | Stripe first behind a gateway interface; hosted fields only; cards, ACH, autopay with consent, plans; deposits and payout reports | owner | provisional (accountant review) |
 | D-0053 | 2026-11-27 | Refunds, credits, write-offs and voids by permission through the ledger service | owner | provisional (accountant review) |
-| D-0054 | 2026-11-27 | NAR eCommerce adds to Stripe; handled by collected-for-others products and remittances, plus a layer adapter | owner | provisional (accountant review) |
+| D-0054 | 2026-11-27 | NAR eCommerce adds to Stripe; handled by collected-for-others products and remittances, plus a layer adapter | owner | superseded by D-0089 |
 | D-0055 | 2026-11-27 | Sales tax in scope, handled by the core: categories, dated rates, sourcing, exemptions, frozen tax lines, tax report | owner | accepted; details provisional (accountant review) |
 | D-0056 | 2026-11-27 | Module order: events above billing; communications is platform `open_ams.notifications` | owner | accepted |
 | D-0057 | 2026-11-27 | One Event model with types; courses as catalogue records; multi-session events, attendance per session | owner | accepted |
@@ -87,6 +87,18 @@ documents in `plan/`, not here.
 | D-0079 | 2026-11-27 | SSO out: OIDC provider (django-oauth-toolkit) built when a layer needs it; SAML later as an adapter | owner | accepted |
 | D-0080 | 2026-11-27 | JSON (and NDJSON) output for every report in a documented, versioned layout; money as strings | owner | accepted |
 | D-0081 | 2026-11-27 | Published reports: stable URLs, stored runs, hybrid refresh (max age, POST run), scoped API tokens, publisher's permissions, webhook push | owner | accepted |
+| D-0082 | 2026-11-27 | M1 through one adapter: file, mock (from `mock_one`) and API implementations; mock stays a separate dev tool | owner | accepted |
+| D-0083 | 2026-11-27 | M1 records mapped onto core people, organizations, memberships, credentials and evidence; layer records for the rest | owner | accepted |
+| D-0084 | 2026-11-27 | M1 access codes decide who may edit each mapped field | owner | accepted |
+| D-0085 | 2026-11-27 | M1 sync: coalesced outbound items with GET-then-PATCH, SUB queue inbound, conflicts to staff, every exchange logged, reconciliation by extract | owner | accepted |
+| D-0086 | 2026-11-27 | COE and Fair Housing as course-in-a-cycle rules with NAR dates as settings | owner | accepted |
+| D-0087 | 2026-11-27 | State licences: manual entry first, one state's public file as the adapter pattern later | owner | accepted |
+| D-0088 | 2026-11-27 | Offices, Designated REALTOR® role, DR certification and unreported-licensee dues lines; LFRO exempt | owner | accepted |
+| D-0089 | 2026-11-27 | NAR eCommerce is a payment gateway adapter beside Stripe; split at source recorded as remittances; built when access exists. Supersedes D-0054 | owner | provisional (accountant review) |
+| D-0090 | 2026-11-27 | MLS and lockbox via published reports, webhooks and SSO; vendor adapters wait for a pilot | owner | accepted |
+| D-0091 | 2026-11-27 | RPAC: voluntary donation collected for others, personal funds only, solicitable types only, forwarding schedule, donor records | owner | accepted |
+| D-0092 | 2026-11-27 | Find a REALTOR® search and designations in the layer; marks used only as NAR's manual allows, never in the project name | owner | accepted |
+| D-0093 | 2026-11-27 | Ethics complaints and arbitration later; a restricted note and an open-case flag until then | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -460,7 +472,7 @@ documents in `plan/`, not here.
 
 - **Decision:** NAR eCommerce is not a replacement for the core gateway. The core covers it with products collected for other bodies and remittances (D-0049), including processor-split remittances; the REALTOR® layer adds dues products, remittance dates and an eCommerce adapter once session 8 finds out how vendors connect.
 - **Reason:** Owner accepted the proposed answer to 5.13 after checking NAR and state association pages, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
-- **Status:** provisional until the accountant reviews `plan/07-money.md`.
+- **Status:** superseded by D-0089 (session 8): eCommerce is a gateway adapter, not "a gateway or a remittance channel".
 
 ## D-0055: Sales tax in the core
 
@@ -597,3 +609,64 @@ documents in `plan/`, not here.
 
 - **Decision:** A report or saved list can be published: stable URLs per format under `/api/v1/reports/<key>/`, and stored, unchanging runs with IDs, pruned by count or age. Refresh is hybrid: `GET latest` answers at once, re-running first when the result is older than the report's maximum age and the run is small, otherwise returning the stale result and starting a background run; `POST run` starts a run and returns `202` with the run URL. ETags and Cache-Control; concurrent identical requests share a run; per-client rate limits. Access by API client tokens scoped read-only to named reports; a report runs with its publisher's permissions and stops (and is queued for staff) if they lose them; secret URLs only for reports with no personal-data fields; websites and dashboards fetch on the server side. Finished runs can be pushed to webhook targets as signed POSTs (metadata and links, or the body under a size limit), with retries and idempotency as in D-0062. Delta outputs and writing runs to storage later.
 - **Reason:** Owner's addition to session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)): reports as optionally repeatable processes that emit JSON and other formats and update when a URL is called. The owner chose the callers (other systems, website and dashboards, staff; not anonymous public), the hybrid refresh, scoped API tokens and webhook push.
+
+## D-0082: M1 work through one adapter
+
+- **Decision:** The REALTOR® layer talks to M1 only through an `M1Adapter` interface with three implementations: a file adapter (M1 layouts and NAR data extract files through the import framework), a mock adapter (the API client against a mock M1 server) and an API adapter (the same client against NAR's test or production address, switched on when access exists). The client follows NAR's M1 Developers Guide: Basic auth, GET before PATCH with test/replace pairs, 600 calls per 60 seconds shared across the install. The mock is built from the owner's `mock_one` repository (Flask; upgraded, given a license, and extended with the SUB queue, data extracts, Fair Housing, education, dues payments and the rate limit); it stays a separate repository and development tool, run as a container in tests. NAR's guide text is not copied into open-ams. The Azure Service Bus client for the SUB queue is an optional dependency of the layer. D-0005 stands.
+- **Reason:** Owner's answer to 8.1 (no M1 access, none expected for now) and acceptance of the proposed answer to 8.2, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)). The owner pointed to `mock_one`, which already covers most of the member, office and association services and holds the developers guide chapters that answer the research's open M1 questions.
+
+## D-0083: M1 mapping
+
+- **Decision:** `MEMBER` maps to Person + `RealtorProfile` + Membership (type and A/I/P status mapped); `MEMBER_SECONDARY` to a second Membership with primary/secondary on `RealtorMembership`; member addresses, emails and phones to core contact points; designations and certifications to core credentials (source M1); COE, Fair Housing and education to evidence; dues payments to a layer record linked to invoice lines and remittances; demographics, languages and military service to restricted layer fields; `OFFICE` to Organization + `OfficeProfile` (main office as parent, DR as a Relationship role); `OFFICE_SECONDARY` to a Relationship; `ASSOCIATION` to a federation Organization. Layer records keep M1 keys and last-changed by/at.
+- **Reason:** Owner accepted the proposed answer to 8.3, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
+
+## D-0084: Field rights from M1 access codes
+
+- **Decision:** Each mapped field carries its M1 access code: code 2 fields are editable by the member in the portal (and by staff on request), code 3 by staff of the primary association (read-only to secondary associations), codes 4 to 8 are read-only and change only by inbound sync. Applied by the field-level permission mechanism from session 9.
+- **Reason:** Owner accepted the proposed answer to 8.4, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
+
+## D-0085: M1 sync design
+
+- **Decision:** Core signals create outbound items per M1 record, coalesced while waiting and sent in order per member (GET, PATCH test/replace or POST), retried with backoff on network and server errors; a failed test is a conflict. Inbound messages from the SUB queue (or files) are stored as inbound items and applied by field rights; a differing change to a field we own is a conflict. Conflicts go to the staff queue with both values. Every exchange is logged as a reporting catalogue source. A scheduled data extract (or uploaded file) drives a reconciliation report of members, offices, COE, Fair Housing and dues.
+- **Reason:** Owner accepted the proposed answer to 8.5, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)); refined from the developers guide (PATCH tests, SUB queue, extracts).
+
+## D-0086: COE and Fair Housing rules
+
+- **Decision:** Two course-in-a-cycle rules (D-0039) with settings: 2.5 hours, fixed three-year cycles (cycle 8 is 2025 to 2027), a new-member window, exempt types (Emeritus), sanctions on January 1 (suspend) and March 1 (terminate) as staff-confirmed batches, an optional reinstatement fee. Our completions are sent to M1 as COEC/COEN with the cycle number; NAR's course completions arrive by the SUB queue. Dates are checked against NAR's current policy text before building.
+- **Reason:** Owner accepted the proposed answer to 8.6, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)). Dates were confirmed only from association pages, not the NAR Policy Manual.
+
+## D-0087: State licences
+
+- **Decision:** Licences are core credentials entered by hand first. Later one state's public licensee file is the pattern for a credential check adapter (match by number and name, differences to the staff queue). The state is the first pilot's.
+- **Reason:** Owner accepted the proposed answer to 8.7, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
+
+## D-0088: Offices and Designated REALTORS®
+
+- **Decision:** Offices are Organizations with main/branch parents under a firm. One Designated REALTOR® per firm as a dated Relationship role with the broker portal role. The DR certifies the firm's licensees yearly in the portal (or staff upload it, or a state's unreported-licensee list is imported); the bill run adds a non-member licensee line per unreported licensee to the DR's invoice (price and mid-year credit are settings); licensees in a named limited-function referral office are exempt; a report shows counts per firm. The non-member salesperson count goes to M1.
+- **Reason:** Owner accepted the proposed answer to 8.8, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
+
+## D-0089: NAR eCommerce as a gateway adapter
+
+- **Decision:** Supersedes D-0054. NAR eCommerce is a payment gateway adapter in `open_ams.payments` beside Stripe: the member pays on NAR's hosted page, the payment is split at source, and the adapter records the state and national shares as remittances settled by the processor (D-0049). eCommerce invoicing records arriving by the M1 SUB queue are matched to our invoices. Local, state and national dues are layer products (state and national held for others); NAR's proration of national dues is a layer proration rule. Designed now, built when access exists; until then Stripe or cheques with manual remittances.
+- **Reason:** Owner's answer to 8.9, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)): eCommerce is a standard payment portal like Stripe that we will support; there is no access for now.
+- **Status:** provisional until the accountant reviews `plan/07-money.md` (with D-0049).
+
+## D-0090: MLS and lockbox
+
+- **Decision:** Regional MLSs and lockbox vendors get member status from published reports with scoped tokens or webhook pushes (D-0081) and logins through SSO (D-0079). MLS fields from M1 are read-only layer fields. Vendor adapters wait for a pilot.
+- **Reason:** Owner accepted the proposed answer to 8.10, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
+
+## D-0091: RPAC
+
+- **Decision:** An RPAC contribution is a donation product collected for the state association's PAC (a liability, never income), offered as an optional, separate line on the dues invoice with a disclosure text; paid from personal funds only (never on an organization's invoice or payment); offered only to membership types marked solicitable (not affiliates by default); forwarded on a remittance schedule (weekly by default) with a not-yet-forwarded report; donor name, address, employer and occupation (above a threshold), amount and date kept for donor reports. Rules are checked again before building.
+- **Reason:** Owner accepted the proposed answer to 8.11, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)), with the federal PAC rules NAR describes added.
+
+## D-0092: Find a REALTOR® and the marks
+
+- **Decision:** The layer adds a Find a REALTOR® directory search (active members not opted out) and shows designations from credentials. The REALTOR® marks appear only in the layer, as NAR's Membership Marks Manual allows; the project's name and logo never use them or suggest endorsement. The owner asks NAR's legal team about software use before going public.
+- **Reason:** Owner accepted the proposed answer to 8.12, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
+
+## D-0093: Ethics complaints and arbitration
+
+- **Decision:** Later (research N-03). Until then a restricted note type and a "has an open case" flag on the member page.
+- **Reason:** Owner accepted the proposed answer to 8.13, session 8, 2026-11-27 ([`plan/10-realtor-layer.md`](plan/10-realtor-layer.md)).
