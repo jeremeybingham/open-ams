@@ -20,6 +20,15 @@ documents in `plan/`, not here.
 | D-0012 | 2026-11-27 | One install per association; no tenant concept in the code | owner | accepted |
 | D-0013 | 2026-11-27 | Repository private until plan and skeleton; keep the name open-ams for now | owner | accepted |
 | D-0014 | 2026-11-27 | English only but translatable; US only without hard-coding the US | owner | accepted |
+| D-0015 | 2026-11-27 | Develop on the newest Django/Wagtail/Python; first release on Django 6.2 LTS; new LTS within six months | owner | accepted |
+| D-0016 | 2026-11-27 | One repo: `open_ams` package plus `open_ams_realtor` layer package | owner | accepted |
+| D-0017 | 2026-11-27 | Wagtail admin is the staff shell; server-rendered templates with htmx and Alpine.js | owner | accepted |
+| D-0018 | 2026-11-27 | Versioned REST API with OpenAPI; DRF or Ninja by prototype | owner | accepted |
+| D-0019 | 2026-11-27 | Procrastinate on PostgreSQL for jobs and schedules, behind `open_ams.jobs` | owner | accepted |
+| D-0020 | 2026-11-27 | No required services beyond PostgreSQL: DB sessions, PostgreSQL search, Django storage, optional Redis | owner | accepted |
+| D-0021 | 2026-11-27 | Data conventions: pghistory, Decimal money, UTC + association time zone, integer keys + UUIDs outside | owner | accepted |
+| D-0022 | 2026-11-27 | ruff, pytest with factories, Playwright; type checking later | owner | accepted |
+| D-0023 | 2026-11-27 | One container image for web and worker; WeasyPrint; WhiteNoise; Caddy in front | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -127,3 +136,71 @@ documents in `plan/`, not here.
 - **Decision:** English only at first, with every user-facing string marked for translation from the start. United
   States only at first, without hard-coding the US where a setting would do (address country, currency, time zone).
 - **Reason:** Owner, questions 1.11 and 1.12, 2026-11-27. Marking strings is cheap in Django; retrofitting is not.
+
+## D-0015: Versions and upgrades
+
+- **Decision:** Develop on the newest Python, Django and Wagtail that work together (2026-11-27: Python 3.14,
+  Django 6.0, Wagtail 7.4 LTS). The first release targets Django 6.2 LTS (due 2027-04) and the Wagtail LTS that
+  supports it. After that, move to each new Django LTS (from 2028, each yearly release) and Wagtail LTS within six
+  months. Dependencies pinned in `uv.lock`.
+- **Reason:** Owner accepted the proposed answer to 2.1, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)). No code ships before 2027, so starting on Django 5.2 would force an upgrade
+  before the first release.
+
+## D-0016: Project layout
+
+- **Decision:** One repository with two Python packages: `open_ams` (one Django app per core module) and
+  `open_ams_realtor` (the REALTOR® layer, installable on its own, depends on the core). The core never imports a
+  layer. Separate repositories only when layers made by others appear.
+- **Reason:** Owner accepted the proposed answer to 2.2, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)).
+
+## D-0017: Staff shell and front end
+
+- **Decision:** Wagtail admin is the one staff shell, with our own views inside it for the heavy work; Django admin
+  is not used by staff. Portal, website and staff views are server-rendered Django templates with htmx and a little
+  Alpine.js, no JavaScript build step at first. An early prototype confirms Wagtail admin carries the member page and
+  a bill run; the fallback is our own staff UI in the same style.
+- **Reason:** Owner accepted the proposed answers to 2.3 and 2.4, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)). One staff interface with permissions already built; one language;
+  fast pages that work on phones (D-0010).
+
+## D-0018: API
+
+- **Decision:** A REST API with an OpenAPI document, versioned in the path from the first public endpoint
+  (`/api/v1/`). Django REST Framework or Django Ninja is chosen by a prototype on the first endpoint.
+- **Reason:** Owner accepted the proposed answer to 2.5, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)).
+
+## D-0019: Background jobs and schedules
+
+- **Decision:** Procrastinate (PostgreSQL-backed queue with periodic tasks), called only through a thin wrapper in
+  `open_ams.jobs`. The queue lives in the install's own database. Move to Django's `django.tasks` interface once a
+  production-grade database backend exists.
+- **Reason:** Owner accepted the proposed answer to 2.6, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)). Checked 2026-11-27: `django.tasks` has no production worker, its database
+  backend is beta and has no schedules; Procrastinate is mature and needs no Redis; Celery needs a broker and beat.
+
+## D-0020: Supporting services
+
+- **Decision:** PostgreSQL is the only required service. Sessions in the database, local-memory cache (Redis or
+  Valkey optional for larger installs), PostgreSQL full-text and trigram search (a search service only if a real
+  limit shows up), files through Django's storage interface (local disk or S3-compatible), email through Django's
+  email backend (any provider). From the research stack, Celery, Celery Beat and Elasticsearch/Algolia are dropped.
+- **Reason:** Owner accepted the proposed answers to 2.7, 2.8, 2.9 and 2.16, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)). Fewest moving parts per install (D-0012).
+
+## D-0021: Data conventions
+
+- **Decision:** django-pghistory records every change to tracked tables (triggers, so bulk updates too). Money is
+  `Decimal` with 2 places, rounding half up, one currency per install. Times stored in UTC, shown and scheduled in the
+  association's time zone; fiscal year start is a setting. Integer primary keys inside; a readable member number;
+  UUIDs on records that leave the system.
+- **Reason:** Owner accepted the proposed answers to 2.11, 2.12 and 2.13, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)).
+
+## D-0022: Code quality tools
+
+- **Decision:** ruff (lint and format), pytest with pytest-django and factory_boy, coverage, Playwright for key
+  journeys. Type checking is added once the base models settle. `tools/check.sh` runs it all.
+- **Reason:** Owner accepted the proposed answer to 2.14, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)).
+
+## D-0023: Container image and serving
+
+- **Decision:** One image for web and worker (the command picks the role), slim Debian-based, non-root, with
+  WeasyPrint and its system libraries for PDFs. WhiteNoise serves static files; Caddy in front on one server, an
+  ingress on Kubernetes.
+- **Reason:** Owner accepted the proposed answers to 2.10 and 2.15, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)). WeasyPrint's libraries are the one notable non-Python dependency.

@@ -20,6 +20,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | All documentation by topic | `docs/README.md` |
 | The planning process and the session list | `docs/plan/00-plan-for-the-plan.md` |
 | Product definition: users, size, scope, license, tenancy | `docs/plan/03-product.md` |
+| Architecture and stack: versions, layout, staff shell, jobs | `docs/plan/04-architecture.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -46,6 +47,10 @@ No build or run commands yet; they arrive with the first code.
   (`git commit -s`); there is no contributor agreement (D-0011).
 - One install serves one association: no tenant column or schema switching in the code (D-0012).
 - Every user-facing string is marked for translation; nothing hard-codes the US where a setting would do (D-0014).
+- The core package `open_ams` never imports a layer package such as `open_ams_realtor` (D-0016).
+- Background jobs go through `open_ams.jobs`, never Procrastinate directly (D-0019).
+- PostgreSQL is the only required service; anything else (Redis, a search server) stays optional (D-0020).
+- Money is `Decimal`, never float; times are stored in UTC (D-0021).
 
 ## Where things are
 
