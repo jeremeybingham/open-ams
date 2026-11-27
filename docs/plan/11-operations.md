@@ -97,6 +97,8 @@ Following D-0012 (one install per association):
 - **Errors:** an optional Sentry-compatible service (Sentry, GlitchTip) by setting, with personal data scrubbed.
 - **Job health in the app:** failed and stuck jobs appear in the staff work queue, so a small association without
   a monitoring stack still sees them.
+- **Built (#27, [D-0144](../decisions.md)):** logs go to standard error rather than standard output, so command
+  output stays clean; `/metrics` is off until a token is set; the settings are in the settings docstring.
 
 ## Security (9.7)
 

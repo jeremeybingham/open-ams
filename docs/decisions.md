@@ -149,6 +149,7 @@ documents in `plan/`, not here.
 | D-0141 | 2026-11-27 | Login details: django-allauth with password, emailed code and passkeys; no emailed link (allauth has none); signup closed; addresses confirmed by code; staff must add TOTP or a passkey; lockout of 5 failures per 15 min per account through allauth rate limits on a database cache; breach check against Have I Been Pwned (k-anonymity) falling back to the common-password list; staff sessions 8 h with 30 min idle, member sessions 14 days; Wagtail login sends to allauth | Claude (#24) | accepted (owner) |
 | D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | proposed |
 | D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | proposed |
+| D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1435,4 +1436,43 @@ documents in `plan/`, not here.
 - **Reason:** #26, 2026-11-27. Django's own CSP needs no new package; a strict policy everywhere members go, and the
   loosest the Wagtail admin needs where only staff with MFA go, measured in a browser rather than guessed. The HSTS
   options that are hard to undo stay the association's choice. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0144: Monitoring details
+
+- **Decision:** #27 carries out D-0099:
+  - **Where:** a package `open_ams.observability` (not a Django app: no models), the lowest layer in the
+    import-linter contract. Modules add their own counts with `register_gauge` in a `metrics.py` imported from their
+    `AppConfig.ready`.
+  - **Logs:** one JSON object per line (`time` in UTC, `level`, `logger`, `message`, and during a request
+    `request_id`, `user_id`, `route`), on **standard error** rather than the standard output D-0099 named: management
+    commands print their results on standard output (`dumpdata > file`), and container log collectors read both.
+    `OPEN_AMS_LOG_FORMAT` (`json`, or `text` by default when `DEBUG` is on) and `OPEN_AMS_LOG_LEVEL` (default INFO).
+    One access line per request (method, route, status, duration, user ID). What could leak personal data is cut in
+    the formatter: an exception is written as its type, its causes' types and its frames, never its message (a
+    unique-constraint error quotes the value); a request path in a Django line becomes the route (paths hold record
+    IDs and one-time keys such as password-reset links); a Procrastinate line's job call loses its arguments; from
+    `extra` only our own `fields` are written. SQL is never logged, even at DEBUG. The text format for developers
+    keeps full tracebacks.
+  - **Request IDs:** a well-formed `X-Request-ID` from the proxy (8 to 64 letters, digits, `.`, `_`, `-`) is kept,
+    otherwise a new one is made; it goes back in the response's `X-Request-ID`.
+  - **Health:** `/healthz` touches nothing (a database outage does not get web processes restarted); `/readyz` checks
+    the database and, until it has once seen them all applied, the migrations. Both, and `/metrics`, are answered by
+    the first middleware, before the host check and the HTTPS redirect, since checks and scrapers call the pod's own
+    address over plain HTTP; they are not logged or counted. A failing `/readyz` names the check, never the error.
+  - **Metrics:** `/metrics` answers 404 until `OPEN_AMS_METRICS_TOKEN` is set, then needs it as a bearer token (401
+    otherwise). An unprotected endpoint relying on the ingress was not chosen: one forgotten ingress rule would
+    publish it. `prometheus-client`: `open_ams_http_requests_total` (method, route, status) and
+    `open_ams_http_request_duration_seconds` (method, route), labelled by URL pattern; gauges read at each scrape:
+    `open_ams_jobs` (queue, status: todo, doing, failed), `open_ams_jobs_stuck`, `open_ams_messages` (status:
+    queued, sending, failed, bounced, complained; delivered ones are left out since records are kept for years).
+    Several web processes share counts through `PROMETHEUS_MULTIPROC_DIR`.
+  - **Errors:** `sentry-sdk` (a regular dependency, idle until `OPEN_AMS_SENTRY_DSN` is set; works with Sentry and
+    GlitchTip), Django integration, `OPEN_AMS_SENTRY_ENVIRONMENT`. Each event is rebuilt from an allow-list (exception
+    types and frames with source lines but no variables, level, logger, the log template without its values, request
+    method, route, request ID, user ID, release, environment, runtime); messages, URLs, headers, cookies, bodies,
+    breadcrumbs and extra data are dropped. No performance tracing.
+- **Reason:** #27, 2026-11-27. The standard Prometheus and Sentry clients instead of home-grown ones; allow-lists
+  rather than pattern scrubbing, since a missed pattern leaks and a missed field only loses detail; probes ahead of
+  the host check so Kubernetes and Compose need no special host names. Open for the owner to overrule.
 - **Status:** proposed.

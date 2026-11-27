@@ -11,7 +11,8 @@ package, an email marketing tool or an LMS: it connects to those.
 
 **Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
-the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
+the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
+`/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
 federation, duplicates, merge and the people importer) and `open_ams.groups`, the message records and direct email
 backend `open_ams.notifications` (D-0139), logins in `open_ams.accounts` (django-allauth: password, emailed code,
@@ -86,6 +87,9 @@ inherits `HasCustomFields`, and a sensitive field stays hidden until a `Sensitiv
 The messages it sends are kinds registered in its `notifications.py` (`open_ams.notifications.register_kind`), with
 default templates in `templates/notifications/<kind>/`; it sends with `open_ams.notifications.send(kind, to=...,
 data=...)` (D-0062, D-0139).
+Counts worth watching (queue depths, failures) go in its `metrics.py` with `open_ams.observability.register_gauge`,
+imported from its `AppConfig.ready`; labels are kinds and statuses, never record IDs. Its log lines carry IDs and
+counts, never names or addresses; extra values go in `extra={"fields": {...}}` (D-0099, D-0144).
 What it can import goes in its `imports.py` (`open_ams.imports.register_importer`, `register_mapping`; D-0136).
 Its demo records go in its `demo.py` (`@open_ams.demo.register(key, fills=[...])`, D-0137); `tests/demo` fails when
 one of its models gets no demo rows.
@@ -165,6 +169,8 @@ src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth ada
                          session and MFA middleware; D-0031, D-0140, D-0141)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
+src/open_ams/observability/ monitoring: JSON log formatter, request IDs and access lines, /healthz, /readyz,
+                         /metrics (register_gauge), Sentry set-up and scrubber (D-0099, D-0144)
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches,
                          the Content Security Policy middleware (D-0143)
 src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
