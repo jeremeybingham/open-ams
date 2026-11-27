@@ -9,10 +9,11 @@
 | What a competitive AMS needs, and what we must plan for | [`plan/02-what-a-competitive-ams-needs.md`](plan/02-what-a-competitive-ams-needs.md) |
 | Product definition: users, size, scope, license, tenancy | [`plan/03-product.md`](plan/03-product.md) |
 | Architecture and stack: versions, layout, staff shell, jobs, services | [`plan/04-architecture.md`](plan/04-architecture.md) |
+| Modules, layers, extension points; people, organizations, groups, federation, merge, import | [`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
 | NAR M1 data reference (source material) | [`../M1_Schema_Complete.md`](../M1_Schema_Complete.md), `../m1_schema.json` |
 
-Session outputs `plan/05-*.md` to `plan/12-*.md` are added as the sessions happen.
+Session outputs `plan/06-*.md` to `plan/12-*.md` are added as the sessions happen.
 
 ## When you change something, check these
 

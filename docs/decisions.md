@@ -29,6 +29,16 @@ documents in `plan/`, not here.
 | D-0021 | 2026-11-27 | Data conventions: pghistory, Decimal money, UTC + association time zone, integer keys + UUIDs outside | owner | accepted |
 | D-0022 | 2026-11-27 | ruff, pytest with factories, Playwright; type checking later | owner | accepted |
 | D-0023 | 2026-11-27 | One container image for web and worker; WeasyPrint; WhiteNoise; Caddy in front | owner | accepted |
+| D-0024 | 2026-11-27 | Modules are Django apps; dependencies only downward, checked by import-linter | owner | accepted |
+| D-0025 | 2026-11-27 | Layers extend the core only through extension points (linked models, registries, signals, templates) | owner | accepted |
+| D-0026 | 2026-11-27 | Custom fields: JSON field per record plus a field definitions table | owner | accepted |
+| D-0027 | 2026-11-27 | Separate Person and Organization; Relationship with role and dates; contact points as child tables | owner | accepted |
+| D-0028 | 2026-11-27 | One generic Group with types, positions and terms; only persons are group members | owner | accepted |
+| D-0029 | 2026-11-27 | Federation in the core: associations are Organizations; primary/secondary memberships; person or organization holds a membership | owner | accepted |
+| D-0030 | 2026-11-27 | Duplicates flagged by matching rules, merged by staff; histories kept, UUID redirects | owner | accepted |
+| D-0031 | 2026-11-27 | A person has at most one login (email); staff are persons | owner | accepted |
+| D-0032 | 2026-11-27 | One import framework with mapping, test run and report, built early | owner | accepted |
+| D-0033 | 2026-11-27 | Editable code lists are data; lists that drive logic are code with data labels | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -204,3 +214,84 @@ documents in `plan/`, not here.
   WeasyPrint and its system libraries for PDFs. WhiteNoise serves static files; Caddy in front on one server, an
   ingress on Kubernetes.
 - **Reason:** Owner accepted the proposed answers to 2.10 and 2.15, session 2, 2026-11-27 ([`plan/04-architecture.md`](plan/04-architecture.md)). WeasyPrint's libraries are the one notable non-Python dependency.
+
+## D-0024: Modules and their dependencies
+
+- **Decision:** A module is one Django app in `open_ams` with its own models, settings, permissions and
+  templates. Dependencies point only downward (people at the bottom, then groups, memberships, requirements, then
+  events and billing/accounting) plus the platform pieces. import-linter contracts in `tools/check.sh` enforce the
+  order and that `open_ams` never imports a layer. A module reacts to modules above it only through signals or
+  registries.
+- **Reason:** Owner accepted the proposed answer to 3.1, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). A test keeps the structure from eroding as the code grows.
+
+## D-0025: Layers and extension points
+
+- **Decision:** A layer is a separate package of Django apps that extends the core only
+  through documented extension points: extra models linked to core records, registries (membership types,
+  requirement rule types, reports, import mappings, member page panels, menu items) in the style of Wagtail hooks in
+  `open_ams.core.hooks`, lifecycle signals, and template overrides. A layer never edits core tables. A missing
+  extension point is added to the core, not worked around.
+- **Reason:** Owner accepted the proposed answer to 3.2, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). Keeps the core clean and lets layers upgrade with it.
+
+## D-0026: Custom fields
+
+- **Decision:** Records staff can extend have a `custom` JSON field, described by a field definitions
+  table (record kind, key, label, type, choices, required, visibility, order). Values are validated against the
+  definitions on every way in (form, import, API). GIN index on the field; optional expression indexes for
+  searchable fields. Layers use real columns on their own models, not custom fields.
+- **Reason:** Owner accepted the proposed answer to 3.3, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
+
+## D-0027: People, organizations and contact data
+
+- **Decision:** Person and Organization are separate tables. Relationship joins
+  them with a role (code list), start and end dates and a primary flag; history is kept. An Organization has a kind
+  (company, office, association, other) and an optional parent (branch → main office). Emails, phones and addresses
+  are child tables, one row per item, owned by a person or an organization (database check: exactly one), with a
+  type, a preferred flag and opt-outs. Names are stored in full; outside length limits are checked only when sending.
+- **Reason:** Owner accepted the proposed answers to 3.4 and 3.5, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). Matches the Person + Office + Role pattern from the research and the M1 child tables.
+
+## D-0028: Groups
+
+- **Decision:** One generic Group with a type from a code list (committee, board, chapter, interest group and so
+  on), an optional parent and active dates. Group membership holds a person, a position (code list) and a term with
+  dates; past terms stay. Only persons are group members; offices and companies are Organizations.
+- **Reason:** Owner accepted the proposed answer to 3.6, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
+
+## D-0029: Federation and membership holders
+
+- **Decision:** Federation is in the core. Parent and sibling associations are
+  Organizations of kind "association" linked by parent; a setting names this install's association. A membership is
+  primary or secondary, with a given association (details in session 4); dues collected for other bodies are billing
+  (session 5). A membership belongs to a person or an organization; households only when a user needs them.
+- **Reason:** Owner accepted the proposed answers to 3.7 and 3.8, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). Many industries are federated (`plan/02` section 5); the REALTOR® layer then becomes mostly data and adapters.
+
+## D-0030: Duplicates and merge
+
+- **Decision:** Matching rules (trigram name similarity, same email, phone, license or member number;
+  thresholds are settings) flag likely pairs from a scheduled job and from imports. Nothing merges automatically:
+  staff with the merge permission choose the survivor and the values to keep. Child records move to the survivor,
+  both histories stay readable, the merge is recorded, the losing UUID redirects, and a signal lets layers react.
+- **Reason:** Owner accepted the proposed answer to 3.9, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
+
+## D-0031: Logins
+
+- **Decision:** Not every person is a user. A Person has at most one Django user (one-to-one), who logs in with
+  an email address; a custom user model from the first migration. Staff are persons too. MFA, SSO and API clients in
+  session 9.
+- **Reason:** Owner accepted the proposed answer to 3.10, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
+
+## D-0032: Import framework
+
+- **Decision:** One import framework for incumbents' exports, M1 files and other lists: upload, map
+  columns (saved and layer-registered mappings), a test run that writes nothing, the run as a background job, and a
+  downloadable report. Records match by UUID, member number or a chosen key; imports are recorded. Built early.
+  Whether it builds on django-import-export is decided when it is built.
+- **Reason:** Owner accepted the proposed answer to 3.11, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). Every new user starts with an import.
+
+## D-0033: Code lists
+
+- **Decision:** Lists staff may change (member types, event types, group types, positions, relationship
+  roles, contact types) are tables with code, label, order and active flag; layers add entries by data migration.
+  Lists that drive logic (lifecycle states, rule types, payment states) are Python enums whose labels staff may
+  rename.
+- **Reason:** Owner accepted the proposed answer to 3.12, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
