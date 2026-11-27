@@ -18,9 +18,18 @@ OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS (default 90): how long the rows of an import
 kept after it finishes, or after the upload if it never ran; the import record and its counts stay (D-0136),
 OPEN_AMS_BASE_URL: the address the staff shell is reached at, such as ``https://ams.example.org`` (default
 ``http://localhost:8000`` when DEBUG is on), for admin links outside a request.
+Email (D-0062): OPEN_AMS_FROM_EMAIL, the address messages come from (a ``noreply@localhost`` placeholder until set;
+``check --deploy`` warns); EMAIL_BACKEND, a Django email backend path, or a short name: ``smtp`` (the default),
+``console`` (the default when DEBUG is on), or a django-anymail provider such as ``postmark``, ``amazon_ses``,
+``sendgrid``, ``mailgun`` or ``brevo``; for SMTP, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD,
+EMAIL_USE_TLS, EMAIL_USE_SSL and EMAIL_TIMEOUT (seconds, default 30); for a provider, its anymail settings as
+ANYMAIL_<NAME> variables, for example ANYMAIL_POSTMARK_SERVER_TOKEN,
+OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS (default 730): how long message bodies and merge data are kept; the message
+record stays (D-0108).
 """
 
 import os
+import re
 import uuid
 import zoneinfo
 from pathlib import Path
@@ -103,6 +112,7 @@ INSTALLED_APPS = [
     "open_ams.imports",
     "open_ams.demo",
     "open_ams.people",
+    "open_ams.notifications",
     "open_ams.groups",
     "open_ams.billing",
     *LAYERS,
@@ -186,6 +196,43 @@ RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
 # messages sent outside a request.
 WAGTAIL_SITE_NAME = "open-ams"
 WAGTAILADMIN_BASE_URL = os.environ.get("OPEN_AMS_BASE_URL") or ("http://localhost:8000" if DEBUG else "")
+
+# Email (D-0062): every message goes through open_ams.notifications; its direct backend sends with EMAIL_BACKEND.
+FROM_EMAIL_SET = bool(os.environ.get("OPEN_AMS_FROM_EMAIL"))
+DEFAULT_FROM_EMAIL = SERVER_EMAIL = os.environ.get("OPEN_AMS_FROM_EMAIL") or "noreply@localhost"
+_EMAIL_BACKENDS = {
+    "smtp": "django.core.mail.backends.smtp.EmailBackend",
+    "console": "django.core.mail.backends.console.EmailBackend",
+}
+_email_backend = os.environ.get("EMAIL_BACKEND") or ("console" if DEBUG else "smtp")
+if "." in _email_backend:
+    _backend_path = _email_backend
+elif _email_backend in _EMAIL_BACKENDS:
+    _backend_path = _EMAIL_BACKENDS[_email_backend]
+elif re.fullmatch(r"[a-z_]+", _email_backend):
+    _backend_path = f"anymail.backends.{_email_backend}.EmailBackend"
+else:
+    raise ImproperlyConfigured("EMAIL_BACKEND must be smtp, console, an anymail provider name or a dotted path")
+_smtp_options = {
+    "host": os.environ.get("EMAIL_HOST") or "localhost",
+    "port": env_int("EMAIL_PORT", 25),
+    "username": os.environ.get("EMAIL_HOST_USER", ""),
+    "password": os.environ.get("EMAIL_HOST_PASSWORD", ""),
+    "use_tls": env_bool("EMAIL_USE_TLS"),
+    "use_ssl": env_bool("EMAIL_USE_SSL"),
+    "timeout": env_int("EMAIL_TIMEOUT", 30),
+}
+if _smtp_options["use_tls"] and _smtp_options["use_ssl"]:
+    raise ImproperlyConfigured("EMAIL_USE_TLS and EMAIL_USE_SSL cannot both be on")
+# Django 6.1's MAILERS (the EMAIL_* settings are deprecated); the SMTP options apply only to the SMTP backend.
+MAILERS = {
+    "default": {
+        "BACKEND": _backend_path,
+        "OPTIONS": _smtp_options if _backend_path == _EMAIL_BACKENDS["smtp"] else {},
+    }
+}
+ANYMAIL = {name.removeprefix("ANYMAIL_"): value for name, value in os.environ.items() if name.startswith("ANYMAIL_")}
+RETENTION_MESSAGE_BODIES_DAYS = env_int("OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS", 730)
 
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None

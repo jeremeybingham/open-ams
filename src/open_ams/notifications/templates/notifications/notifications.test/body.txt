@@ -1,0 +1,2 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% blocktranslate %}This is a test message from {{ site_name }}. If you can read it, sending email works.{% endblocktranslate %}

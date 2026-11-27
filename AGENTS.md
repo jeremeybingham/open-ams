@@ -13,7 +13,8 @@ package, an email marketing tool or an LMS: it connects to those.
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
-federation, duplicates, merge and the people importer) and `open_ams.groups`, and the staff shell in the Wagtail
+federation, duplicates, merge and the people importer) and `open_ams.groups`, the message records and direct email
+backend `open_ams.notifications` (D-0139), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
 
@@ -42,7 +43,7 @@ admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.
 
 ## Build and test
 
-Python 3.14 and Django 6.0 through `uv` (D-0015); dependencies pinned in `uv.lock`.
+Python 3.14 and Django 6.1 through `uv` (D-0015); dependencies pinned in `uv.lock`.
 
 ```sh
 uv sync                                         # create .venv with the app and dev tools
@@ -79,6 +80,9 @@ them to the starter roles (`open_ams.permissions.grant`) and registers field rul
 record scopes (`Scope`); `manage.py check` (`permissions.E001`) catches unknown names. A list staff may change is
 a model on `open_ams.core.models.CodeList` with starter entries from a data migration; a record staff may extend
 inherits `HasCustomFields`, and a sensitive field stays hidden until a `SensitiveField` row turns it on (D-0133).
+The messages it sends are kinds registered in its `notifications.py` (`open_ams.notifications.register_kind`), with
+default templates in `templates/notifications/<kind>/`; it sends with `open_ams.notifications.send(kind, to=...,
+data=...)` (D-0062, D-0139).
 What it can import goes in its `imports.py` (`open_ams.imports.register_importer`, `register_mapping`; D-0136).
 Its demo records go in its `demo.py` (`@open_ams.demo.register(key, fills=[...])`, D-0137); `tests/demo` fails when
 one of its models gets no demo rows.
@@ -90,6 +94,7 @@ service. A panel or tab on the member page is registered from its `AppConfig.rea
 ```sh
 uv run python manage.py import_file people members.csv --user NAME --suggest   # test run of a file; --run imports
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
+uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 ```
 
 ## Rules that must hold
@@ -150,6 +155,8 @@ src/open_ams/demo/       platform: demo data generator (demo_data command, steps
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
                          duplicate rules and the merge service; the people importer; staff list and member page
                          (views.py, staff.py panel registry, wagtail_hooks.py)
+src/open_ams/notifications/ message records and batches, message kinds, the direct backend and delivery job,
+                         send_test_message command (D-0062, D-0139)
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml

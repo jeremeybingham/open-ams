@@ -86,3 +86,16 @@ Each release lists its changes, every migration (and any that are slow on large 
   with `open_ams.people.staff.register_member_panel`. The starter roles get `wagtailadmin.access_admin`. Installs
   Wagtail's users, documents, images and search apps. htmx 2.0.11 is vendored. New setting: `OPEN_AMS_BASE_URL`.
   Migrations: Wagtail's own for the added apps (new tables, fast).
+- Notifications, minimal (#23, D-0062, D-0139): `open_ams.notifications` stores every message as a record (kind,
+  topic, recipient, template, merge data as JSON, rendered subject and bodies, batch, status) and hands it to the
+  direct backend from a background job, once per record. Modules register message kinds in their `notifications.py`
+  and send with `notifications.send(kind, to=..., data=...)`; default templates ship in
+  `templates/notifications/<kind>/` and a system check (`notifications.E001`) finds missing ones. Secret kinds (login
+  codes) keep no merge data or body after sending. `manage.py send_test_message ADDRESS [--now]` checks an install's
+  email setup. Catalogue source `messages` (bodies need the new `notifications.view_message_body` permission, granted
+  to the executive and membership roles); message bodies pruned nightly after two years. New settings:
+  `OPEN_AMS_FROM_EMAIL` (`check --deploy` warns when unset), `EMAIL_BACKEND` (`smtp`, `console`, an anymail
+  provider name or a dotted path), `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
+  `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`, `ANYMAIL_*`, `OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS`; they fill
+  Django 6.1's `MAILERS` setting, so Django 6.1 is now the minimum. New dependency: django-anymail. Migration:
+  `notifications.0001_initial` (two new tables; fast).
