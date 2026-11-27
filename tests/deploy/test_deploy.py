@@ -72,13 +72,31 @@ def test_static_names_carry_a_hash_only_when_collected():
 
 def test_compose_runs_migrations_before_web_and_worker():
     services = yaml.safe_load((COMPOSE / "compose.yaml").read_text())["services"]
-    assert set(services) == {"db", "migrate", "web", "worker", "caddy"}
+    assert set(services) == {"db", "migrate", "web", "worker", "caddy", "backup", "restore"}
     for name in ("web", "worker"):
         assert services[name]["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
     assert "/readyz" in " ".join(services["web"]["healthcheck"]["test"])
-    for name in ("migrate", "web", "worker"):
+    for name in ("migrate", "web", "worker", "backup", "restore"):
         assert services[name]["read_only"] is True
         assert services[name]["cap_drop"] == ["ALL"]
+
+
+def test_backups_read_media_and_only_a_restore_writes_it():
+    """D-0146: the nightly service reads the media volume; the hand-run restore replaces it. Only these two read
+    backup.env, so the storage keys are not in the app containers."""
+    services = yaml.safe_load((COMPOSE / "compose.yaml").read_text())["services"]
+    assert "media:/data/media:ro" in services["backup"]["volumes"]
+    assert "media:/data/media" in services["restore"]["volumes"]
+    assert services["backup"]["profiles"] == ["backup"] and services["restore"]["profiles"] == ["restore"]
+    assert services["restore"]["restart"] == "no"
+    for name, service in services.items():
+        assert ("backup.env" in str(service.get("env_file"))) == (name in {"backup", "restore"})
+
+
+def test_the_backup_settings_example_names_every_required_value():
+    lines = [line.split("#")[0].strip() for line in (COMPOSE / "backup.env.example").read_text().splitlines()]
+    names = {line.split("=")[0] for line in lines if "=" in line}
+    assert {"OPEN_AMS_BACKUP_REMOTE", "OPEN_AMS_BACKUP_AGE_RECIPIENTS"} <= names
 
 
 def test_the_example_settings_name_every_required_value():

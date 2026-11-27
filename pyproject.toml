@@ -82,7 +82,7 @@ layers = [
     "(groups) | (accounts)",
     "(notifications)",
     "(people)",
-    "(core) | (imports) | (demo)",
+    "(core) | (imports) | (demo) | (backups)",
     "(permissions)",
     "(reporting)",
     "(observability)",
