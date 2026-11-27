@@ -35,8 +35,11 @@ def context(**values: Any) -> Any:
     return pghistory.context(**values)
 
 
-def events_for(obj: models.Model) -> models.QuerySet:
+def events_for(obj: models.Model, *, former_pks: Iterable[Any] = ()) -> models.QuerySet:
     """The recorded changes to ``obj``, newest first.
+
+    ``former_pks`` adds the changes of records of the same model that were merged into ``obj`` and no longer exist
+    (D-0030), so both histories read as one.
 
     Each row has ``pgh_created_at``, ``pgh_label`` (insert, update or delete), ``pgh_data`` (the record after the
     change), ``pgh_diff`` (changed fields, old and new) and ``pgh_context`` (who and where, for example ``user`` and
@@ -44,7 +47,15 @@ def events_for(obj: models.Model) -> models.QuerySet:
     """
     from pghistory.models import Events
 
-    return Events.objects.tracks(obj).order_by("-pgh_created_at", "-pgh_id")
+    model = type(obj)
+    return Events.objects.tracks([obj, *(model(pk=pk) for pk in former_pks)]).order_by("-pgh_created_at", "-pgh_id")
+
+
+def is_event_model(model: type[models.Model]) -> bool:
+    """Whether ``model`` is a change-history event table (code that walks relations must leave these alone)."""
+    import pghistory.models
+
+    return issubclass(model, pghistory.models.Event)
 
 
 def log_action(obj: models.Model, action: str, *, user: Any = None, data: dict | None = None) -> Any:

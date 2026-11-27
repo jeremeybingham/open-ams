@@ -96,8 +96,12 @@ def _perms(actions: tuple[str, ...], models: tuple[str, ...]) -> list[str]:
     return [f"people.{action}_{model}" for action in actions for model in models]
 
 
+# Duplicates (D-0030, D-0135): pairs are viewed and dismissed (change); merge records are only viewed.
+_MERGE_VIEW = ("people.view_duplicatepair", "people.view_personmerge")
+_MERGING = ("people.merge_person", "people.change_duplicatepair", *_MERGE_VIEW)
+
 _ALL = ("view", "add", "change", "delete")
-grant("executive", *_perms(_ALL, _RECORDS + _CODE_LISTS))
-grant("membership", *_perms(_ALL, _RECORDS), *_perms(("view", "change"), _CODE_LISTS))
+grant("executive", *_perms(_ALL, _RECORDS + _CODE_LISTS), *_MERGING)
+grant("membership", *_perms(_ALL, _RECORDS), *_perms(("view", "change"), _CODE_LISTS), *_MERGING)
 for role in ("accounting", "education", "read_only"):
-    grant(role, *_perms(("view",), _RECORDS + _CODE_LISTS))
+    grant(role, *_perms(("view",), _RECORDS + _CODE_LISTS), *_MERGE_VIEW)
