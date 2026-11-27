@@ -38,7 +38,7 @@ Two core modules and one platform piece:
 | `open_ams.payments` (platform) | the payment gateway interface and its adapters (Stripe first) | below the modules |
 
 Proposed stack, to confirm in session 6: people → groups → memberships → requirements → billing → events and
-accounting. Events sit above billing because registrations create invoice lines; billing never imports events and
+accounting. *(Confirmed in session 6, D-0056.)* Events sit above billing because registrations create invoice lines; billing never imports events and
 links back to what was sold through a generic source reference.
 
 ## Where the AMS stops (5.1)
