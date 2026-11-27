@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The Content Security Policy breaks nothing (#26, D-0143): portal, login and staff pages load in a real browser with
+no CSP violation. Uses the ``browser`` fixture from ``tests/conftest.py``."""
+
+import pytest
+from django.urls import reverse
+from wagtail.models import Collection, Locale, Page
+
+from open_ams.accounts.models import User
+from open_ams.people.models import Person
+from tests.helpers import with_mfa
+
+pytestmark = [pytest.mark.browser, pytest.mark.django_db(transaction=True)]
+
+
+def _visit(browser, live_server, client, user, urls: list[str]) -> dict[str, list[str]]:
+    client.force_login(user)
+    context = browser.new_context()
+    context.add_cookies([{"name": "sessionid", "value": client.cookies["sessionid"].value, "url": live_server.url}])
+    page = context.new_page()
+    errors: list[str] = []
+    page.on("console", lambda message: errors.append(message.text) if "Content Security Policy" in message.text else 0)
+    found: dict[str, list[str]] = {}
+    for url in urls:
+        errors.clear()
+        response = page.goto(live_server.url + url)
+        assert response is not None and response.status == 200, url
+        page.wait_for_load_state("networkidle")
+        if errors:
+            found[url] = list(errors)
+    context.close()
+    return found
+
+
+def test_member_and_login_pages_load_without_violations(browser, live_server, client):
+    user = User.objects.create_user("ada@example.org")
+    Person.objects.create(given_name="Ada", family_name="Quill", account=user)
+    urls = [
+        reverse("portal:home"),
+        reverse("portal:profile"),
+        reverse("portal:edit_details"),
+        reverse("account_email"),
+        reverse("account_change_password"),
+        reverse("mfa_index"),
+        reverse("mfa_activate_totp"),
+        reverse("mfa_add_webauthn"),
+    ]
+    found = _visit(browser, live_server, client, user, urls)
+    anonymous = browser.new_page()
+    login_errors: list[str] = []
+    anonymous.on("console", lambda m: login_errors.append(m.text) if "Content Security Policy" in m.text else 0)
+    for name in ("account_login", "account_request_login_code", "account_reset_password"):
+        anonymous.goto(live_server.url + reverse(name))
+        anonymous.wait_for_load_state("networkidle")
+    anonymous.close()
+    assert not found and not login_errors, (found, login_errors)
+
+
+def test_staff_pages_load_without_violations(browser, live_server, client):
+    # A transaction test's flush removes the rows Wagtail's migrations make: the root page and collection.
+    if not Page.objects.exists():
+        Page.add_root(instance=Page(title="Root", locale=Locale.objects.get_or_create(language_code="en")[0]))
+    if not Collection.objects.exists():
+        Collection.add_root(name="Root")
+    staff = with_mfa(User.objects.create_superuser("staff@example.org", password="a long passphrase here"))
+    person = Person.objects.create(given_name="Ada", family_name="Quill", member_number="1001")
+    urls = [
+        reverse("wagtailadmin_home"),
+        reverse("open_ams_people:list"),
+        reverse("open_ams_people:member", args=[person.pk]),
+        reverse("open_ams_billing:start"),
+        reverse("wagtailusers_users:index"),
+        reverse("wagtailusers_users:edit", args=[staff.pk]),
+        reverse("wagtailusers_groups:index"),
+        reverse("wagtailusers_groups:add"),
+        reverse("wagtailimages:index"),
+        reverse("wagtailimages:add_multiple"),
+        reverse("wagtaildocs:index"),
+        reverse("wagtailadmin_account"),
+    ]
+    assert not (found := _visit(browser, live_server, client, staff, urls)), found

@@ -1,13 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Axe checks on every portal page and the login pages in a real browser (D-0077, the definition of done D-0113).
 
-Needs a Chromium for Playwright: ``uv run playwright install chromium`` (CI does), or point OPEN_AMS_CHROMIUM at a
-Chromium binary. Without one the test is skipped locally and fails in CI. Leave it out with ``-m "not browser"``.
+Uses the ``browser`` fixture from ``tests/conftest.py`` (Chromium through Playwright; skipped locally without one).
 """
-
-import glob
-import os
-from pathlib import Path
 
 import pytest
 from django.urls import reverse
@@ -19,28 +14,6 @@ pytestmark = [pytest.mark.browser, pytest.mark.django_db(transaction=True)]
 
 # WCAG 2.0, 2.1 and 2.2 at levels A and AA (D-0077).
 WCAG = {"runOnly": {"type": "tag", "values": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}}
-
-
-def _chromium(default: str) -> str | None:
-    candidates = [os.environ.get("OPEN_AMS_CHROMIUM", ""), default]
-    candidates += sorted(glob.glob(str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux64/chrome")))[::-1]
-    return next((path for path in candidates if path and Path(path).is_file()), None)
-
-
-@pytest.fixture
-def browser(monkeypatch):
-    sync_api = pytest.importorskip("playwright.sync_api")
-    # Playwright runs an event loop in this thread; the test's own database calls are still synchronous.
-    monkeypatch.setenv("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
-    with sync_api.sync_playwright() as playwright:
-        path = _chromium(playwright.chromium.executable_path)
-        if path is None:
-            if os.environ.get("CI"):
-                pytest.fail("No Chromium for the accessibility check: run `uv run playwright install chromium`")
-            pytest.skip("No Chromium for Playwright (uv run playwright install chromium, or set OPEN_AMS_CHROMIUM)")
-        browser = playwright.chromium.launch(executable_path=path)
-        yield browser
-        browser.close()
 
 
 def _member() -> Person:

@@ -121,3 +121,9 @@ Each release lists its changes, every migration (and any that are slow on large 
   `demo-member@example.org` (sign in with an emailed code). Portal and login pages are checked with axe-core in
   Playwright tests (new dev dependencies `playwright`, `axe-playwright-python`; CI installs Chromium). Migrations:
   none.
+- Security headers (#26, D-0100, D-0102, D-0143): a Content Security Policy on every page (no inline code; the Wagtail
+  admin allows inline scripts and styles), HSTS on HTTPS requests (one year by default), same-origin framing and
+  referrer policies, `nosniff`; Gravatar and Wagtail's upgrade check turned off; `SECURITY.md` with private
+  reporting. New settings: `OPEN_AMS_HSTS_SECONDS`, `OPEN_AMS_HSTS_INCLUDE_SUBDOMAINS`, `OPEN_AMS_HSTS_PRELOAD`,
+  `OPEN_AMS_TRUST_FORWARDED_PROTO`, `OPEN_AMS_SSL_REDIRECT`. Browser tests fail on any CSP violation. Migrations:
+  none.
