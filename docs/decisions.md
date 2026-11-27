@@ -58,8 +58,9 @@ documents in `plan/`, not here.
 | D-0050 | 2026-11-27 | Deferred revenue as a setting, off by default, using each line's service period | owner | provisional (accountant review) |
 | D-0051 | 2026-11-27 | Bill runs draft/review/issue; proration per type (monthly default); late fees staff-confirmed; paid rule and overdue balance | owner | provisional (accountant review) |
 | D-0052 | 2026-11-27 | Stripe first behind a gateway interface; hosted fields only; cards, ACH, autopay with consent, plans; deposits and payout reports | owner | provisional (accountant review) |
-| D-0053 | 2026-11-27 | Refunds, credits, write-offs and voids by permission through the ledger service; sales tax later with a taxable flag now | owner | provisional (accountant review) |
+| D-0053 | 2026-11-27 | Refunds, credits, write-offs and voids by permission through the ledger service | owner | provisional (accountant review) |
 | D-0054 | 2026-11-27 | NAR eCommerce adds to Stripe; handled by collected-for-others products and remittances, plus a layer adapter | owner | provisional (accountant review) |
+| D-0055 | 2026-11-27 | Sales tax in scope, handled by the core: categories, dated rates, sourcing, exemptions, frozen tax lines, tax report | owner | accepted; details provisional (accountant review) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -422,10 +423,10 @@ documents in `plan/`, not here.
 - **Reason:** Owner accepted the proposed answer to 5.8, 5.9 and 5.10, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
 - **Status:** provisional until the accountant reviews `plan/07-money.md`.
 
-## D-0053: Refunds, credits, write-offs; sales tax
+## D-0053: Refunds, credits, write-offs and voids
 
-- **Decision:** Each money action is its own permission, goes through the ledger service with a reason code and note, and shows on the member page; refunds go to the original method where possible; optional second approval above an amount (off by default). Sales tax is out of scope at first; products carry a taxable flag from the start.
-- **Reason:** Owner accepted the proposed answer to 5.11 and 5.12, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
+- **Decision:** Each money action is its own permission, goes through the ledger service with a reason code and note, and shows on the member page; refunds go to the original method where possible; optional second approval above an amount (off by default).
+- **Reason:** Owner accepted the proposed answer to 5.11, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
 - **Status:** provisional until the accountant reviews `plan/07-money.md`.
 
 ## D-0054: NAR eCommerce
@@ -433,3 +434,9 @@ documents in `plan/`, not here.
 - **Decision:** NAR eCommerce is not a replacement for the core gateway. The core covers it with products collected for other bodies and remittances (D-0049), including processor-split remittances; the REALTOR® layer adds dues products, remittance dates and an eCommerce adapter once session 8 finds out how vendors connect.
 - **Reason:** Owner accepted the proposed answer to 5.13 after checking NAR and state association pages, session 5, 2026-11-27, provisionally: the accountant has not reviewed it; building waits for that review ([`plan/07-money.md`](plan/07-money.md)).
 - **Status:** provisional until the accountant reviews `plan/07-money.md`.
+
+## D-0055: Sales tax in the core
+
+- **Decision:** Sales tax is in scope and handled by the core `billing` module. Products have a tax category (code list; dues and donations non-taxable by default). Jurisdictions with dated rates per category; sourcing per category (association location by default, event venue, ship-to address). A tax calculation interface with a built-in rate-table engine and optional adapters for outside tax services. Tax is calculated on drafts and frozen at issue as one tax line per jurisdiction; rounding and tax-inclusive pricing are settings. Exemptions per person or organization with a certificate on file and expiry, or per line with permission and reason. Corrections reverse tax proportionally. Tax collected is a liability per jurisdiction in the postings; a tax report per jurisdiction and period. Filing and paying the authority stay outside the AMS.
+- **Reason:** Owner's change to 5.12, session 5, 2026-11-27 (the proposal was "out of scope at first"): sales tax should be in scope and handled by the core app ([`plan/07-money.md`](plan/07-money.md)). The AMS is where taxable sales happen.
+- **Status:** that sales tax is core is accepted; the details are provisional until the accountant reviews `plan/07-money.md` (question 9).

@@ -4,9 +4,9 @@ Session 5, 2026-11-27. What the AMS records about money, and what it hands to th
 from [`00-plan-for-the-plan.md`](00-plan-for-the-plan.md) section "Session 5".
 
 **This session is provisional.** The owner's accountant has not reviewed it yet. The owner accepted the proposed
-answers below as working decisions so later sessions can build on them; building the money modules waits until the
+answers below as working decisions, with one change: **sales tax is in scope and handled by the core** (5.12) so later sessions can build on them; building the money modules waits until the
 accountant has reviewed this document, and the plan expects changes. Every decision from this session (D-0044 to
-D-0054 in [`../decisions.md`](../decisions.md)) has the status **provisional**. The questions for the accountant are
+D-0055 in [`../decisions.md`](../decisions.md)) has the status **provisional**. The questions for the accountant are
 at the end; their answers become new decisions that supersede these where they differ.
 
 Builds on D-0006 (accounting is a thin layer), D-0010 (no general ledger), D-0021 (Decimal money, UTC, one currency),
@@ -52,7 +52,7 @@ Records in `billing`:
 - **Account holder:** a Person or an Organization. Every invoice has a **bill-to** (who pays) and each line may name a
   **member** (who it is for), so a company or broker can pay for several people (session 8 details the broker case).
 - **Product (fee item):** code, label, kind (dues, application fee, late fee, event, donation, store, other), the
-  account mapping (5.4), and whether it is collected for another body (5.5). Products are data (D-0033); layers add
+  account mapping (5.4), its tax category (5.12), and whether it is collected for another body (5.5). Products are data (D-0033); layers add
   their own (NAR and state dues).
 - **Price:** dated price rows per product, so next year's dues can be set before the bill run without touching this
   year's. A membership type links to its dues products (D-0034); one type can carry several lines (local, state,
@@ -60,7 +60,8 @@ Records in `billing`:
 - **Invoice:** number (sequential, never reused), bill-to, issue date, due date, status (draft, open, paid, part paid,
   void, written off), source (bill run, application, registration, staff), PDF from a template (D-0023).
 - **Invoice line:** product, description, quantity, unit price, amount, the member it is for, the **service period**
-  (start and end date), the **membership term** it pays for (D-0037), and the body it is collected for, if any.
+  (start and end date), the **membership term** it pays for (D-0037), the body it is collected for, if any, and its
+  **tax lines** (5.12).
 - **Payment:** amount, date, method (card, ACH, cheque, cash, other), gateway reference, status, deposit batch.
 - **Allocation:** a payment applied to one or more invoices; an unapplied amount stays as **credit** on the account.
 - **Credit note, refund, write-off:** separate records that reference what they correct.
@@ -103,13 +104,13 @@ reports. A posting:
   (job through `open_ams.jobs`, D-0019).
 
 Typical journal lines: invoices issued (debit receivables, credit income, liability or deferred revenue per line),
-payments (debit the undeposited funds or clearing account per method, credit receivables), processor fees (debit fee
+sales tax (credit the tax liability per jurisdiction), payments (debit the undeposited funds or clearing account per method, credit receivables), processor fees (debit fee
 expense, credit clearing), refunds and write-offs.
 
 ## Chart of accounts mapping (5.4)
 
 Staff map each **product** to accounts: income (or liability for other bodies, 5.5), deferred revenue (if used, 5.6)
-and an optional class or department. Payment methods map to clearing accounts; processor fees and write-offs to
+and an optional class or department. Sales tax maps to a liability account per jurisdiction. Payment methods map to clearing accounts; processor fees and write-offs to
 expense accounts. A default account catches anything unmapped, and the staff queue lists unmapped products before a
 posting runs. Account codes are typed in (or picked from the connected package's list); the AMS does not manage the
 chart of accounts.
@@ -198,8 +199,39 @@ account empties when the payout is posted.
 
 ## Sales tax (5.12)
 
-Out of scope at first. Products carry a **taxable flag** from the start so a tax line can be added later without
-changing the data. Whether any association needs sales tax on store items or events is an accountant question.
+**Owner's change:** sales tax is **in scope and handled by the core** (D-0055), not left for later or to a layer. The
+proposal was "out of scope at first". Associations sell taxable things (store items, some events, publications), and
+the AMS is where the sale happens, so it is the place that must charge the tax.
+
+What the core does:
+
+- **Tax categories** (a code list, D-0033): each product has one (for example "exempt dues", "general goods",
+  "admission", "digital"). Dues and donations default to a non-taxable category. Layers add categories through data
+  migrations.
+- **Tax jurisdictions and rates:** tables of jurisdictions (state, county, city, district; any country, D-0014) with
+  **dated rates per category**, so a rate change takes effect on its date and old invoices keep the old rate. Staff
+  maintain them, or a rate source fills them (below).
+- **Where a sale is taxed:** a setting per tax category: at the **association's location** (default; most dues-paying
+  sales), at the **event's venue** (admission), or at the **ship-to address** (goods shipped). The engine picks the
+  jurisdictions from that address and adds up their rates.
+- **Tax calculation interface:** the built-in engine uses the rate tables; an **adapter** can hand the calculation to
+  an outside tax service (Stripe Tax, Avalara and similar) for associations that sell in many places. Same pattern as
+  the payment gateway (5.8); the built-in engine needs no outside service (D-0020).
+- **On the invoice:** tax is calculated when a draft is built and **frozen when the invoice is issued**: each line
+  keeps its category, taxable amount, and one **tax line per jurisdiction** (rate and amount). Rounding per line or per
+  invoice is a setting (per line by default). Prices are tax-exclusive by default; tax-inclusive pricing is a setting
+  for countries that use it.
+- **Exemptions:** a person or organization can be **tax-exempt** for given jurisdictions with a certificate on file
+  (a document with number and expiry, as in D-0039's "document on file"); an expired certificate stops the exemption
+  and shows in the staff queue. Staff with a permission can exempt a single invoice line, with a reason.
+- **Corrections:** credit notes, refunds and write-offs reverse tax in proportion to the amount they reverse, against
+  the jurisdictions of the original invoice.
+- **Accounting:** tax collected is a **liability** per jurisdiction (mapped like other accounts, 5.4) and goes into the
+  daily postings (5.3). A **tax report** per jurisdiction and period gives taxable sales, exempt sales and tax
+  collected, net of refunds, for filing.
+- **Not done by the core:** filing returns and paying the tax authority (the bookkeeper or the tax service does that;
+  the AMS can record the payment like a remittance, 5.5), and keeping a nationwide rate database up to date (staff
+  tables or the adapter).
 
 ## NAR eCommerce (5.13)
 
@@ -241,7 +273,10 @@ These decide whether the provisional decisions stand. Each has the proposal in b
    to appear? [clearing account per method, fees as expense, payout report per deposit]
 8. Write-offs and bad debt: which account, and is a second approval needed? [one expense account; second approval
    off by default]
-9. Sales tax on store items or events? [out of scope at first]
+9. Sales tax (in scope, owner's decision): which items are taxable where the associations operate; origin or
+   destination sourcing; own rate tables or a tax service; how exemption certificates are kept; filing frequency for
+   the tax report. [non-taxable dues and donations; association location by default; staff rate tables with an
+   optional tax service adapter]
 10. Fiscal year and period close: should the AMS lock periods the bookkeeper has closed? [postings are locked once
     sent; a closed-period date is a setting]
 11. Reports the bookkeeper needs each month. [receivables aging, deposits, remittances per body, revenue by product,
@@ -258,3 +293,4 @@ These decide whether the provisional decisions stand. Each has the proposal in b
 | Member page money panel, staff queue (failed payments, unmapped products), financial reports | 7 | as listed in 7.1, 7.2, 7.4 |
 | Broker or office paying for agents; NAR, state and local dues products; NAR proration; eCommerce connection | 8 | layer products and settings on core billing |
 | Roles for money actions; PCI self-assessment level | 9 | permissions per action; hosted fields only |
+| Taxable store and event items, ship-to address for goods | 6, 7 | categories and sourcing as in 5.12 |

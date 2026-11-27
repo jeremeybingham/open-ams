@@ -61,6 +61,7 @@ No build or run commands yet; they arrive with the first code.
   without staff confirming the batch (D-0036, D-0041).
 - Every money change goes through the one ledger service; an issued invoice or payment is never edited, only
   voided, credited, refunded or written off; card data never touches our servers (D-0044, D-0052, provisional).
+- Sales tax is calculated by the core and frozen on the invoice when it is issued (D-0055).
 
 ## Where things are
 

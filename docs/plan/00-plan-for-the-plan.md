@@ -156,7 +156,7 @@ accountant. Session 8 can come earlier if NAR access news arrives. Sessions 9 an
 | 5.9 | Cheques and cash entered by staff; batches for bank deposits. | Yes. |
 | 5.10 | Matching processor payouts to bank deposits. | A payout report per deposit. |
 | 5.11 | Refunds, credits, write-offs, voids: who may do them? | Role-based, all logged. |
-| 5.12 | Sales tax on non-dues items (store, events)? | Out of scope at first; ask the accountant. |
+| 5.12 | Sales tax on non-dues items (store, events)? | Out of scope at first; ask the accountant. (Changed: in scope, in the core, D-0055.) |
 | 5.13 | NAR eCommerce: what it is and whether it replaces or adds to Stripe. | Research it before the session (also session 8). |
 
 ## Session 6: Events, education and communications
