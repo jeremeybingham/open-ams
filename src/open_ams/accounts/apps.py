@@ -7,3 +7,6 @@ class AccountsConfig(AppConfig):
     name = "open_ams.accounts"
     label = "accounts"
     verbose_name = _("Logins")
+
+    def ready(self) -> None:
+        from open_ams.accounts import signals  # noqa: F401 (the session clock)

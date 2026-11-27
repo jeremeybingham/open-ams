@@ -26,6 +26,12 @@ EMAIL_USE_TLS, EMAIL_USE_SSL and EMAIL_TIMEOUT (seconds, default 30); for a prov
 ANYMAIL_<NAME> variables, for example ANYMAIL_POSTMARK_SERVER_TOKEN,
 OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS (default 730): how long message bodies and merge data are kept; the message
 record stays (D-0108).
+Logins (D-0078, D-0100): OPEN_AMS_LOGIN_FAILURES (default 5) failed logins for one address lock it for
+OPEN_AMS_LOCKOUT_MINUTES (default 15); OPEN_AMS_PASSWORD_BREACH_CHECK, ``online`` (the default: the Pwned Passwords
+range API, falling back to a local list when it cannot be reached) or ``local`` (the local list only, for an install
+without outside access); OPEN_AMS_STAFF_SESSION_HOURS (default 8) and OPEN_AMS_STAFF_IDLE_MINUTES (default 30): how
+long a staff session lasts and how long it may sit idle; OPEN_AMS_MEMBER_SESSION_DAYS (default 14): how long other
+sessions last; OPEN_AMS_SITE_NAME: the name authenticator apps show (default ``open-ams``).
 """
 
 import os
@@ -106,6 +112,9 @@ INSTALLED_APPS = [
     "wagtail",
     "open_ams.jobs",
     "open_ams.accounts",
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
     "open_ams.history",
     "open_ams.reporting",
     "open_ams.permissions",
@@ -126,6 +135,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+    "open_ams.accounts.middleware.StaffSessionMiddleware",
+    "open_ams.accounts.middleware.StaffMfaMiddleware",
     "pghistory.middleware.HistoryMiddleware",  # the user and path on every change recorded during a request
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -154,6 +166,63 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # One login per person, by email address (D-0031).
 AUTH_USER_MODEL = "accounts.User"
+
+# Logins (D-0078, D-0100): django-allauth with password, emailed code and passkey; MFA required for staff.
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+LOGIN_URL = "account_login"
+LOGIN_REDIRECT_URL = "mfa_index"  # members' landing page until the portal (#25); staff go to the staff shell
+ACCOUNT_ADAPTER = "open_ams.accounts.adapter.AccountAdapter"
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]  # signup itself is closed by the adapter
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True
+ACCOUNT_LOGIN_BY_CODE_TIMEOUT = 10 * 60  # the code goes out through the job queue: allow for a busy worker
+ACCOUNT_CHANGE_EMAIL = True  # one address per login: a new one replaces the old once confirmed
+ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
+ACCOUNT_EMAIL_NOTIFICATIONS = True
+ACCOUNT_SESSION_REMEMBER = True
+# Lockout (D-0100): after this many failed logins for one address, it is locked for this many minutes.
+# Rate limits are allauth's defaults (login, code requests, password resets) with the lockout added.
+ACCOUNT_RATE_LIMITS = {
+    "login_failed": f"10/m/ip,{env_int('OPEN_AMS_LOGIN_FAILURES', 5)}/{env_int('OPEN_AMS_LOCKOUT_MINUTES', 15)}m/key"
+}
+MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
+MFA_PASSKEY_LOGIN_ENABLED = True
+MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = DEBUG  # passkeys on http://localhost while developing
+MFA_TOTP_ISSUER = os.environ.get("OPEN_AMS_SITE_NAME") or "open-ams"
+# The staff shell uses the same login; Wagtail's own password and email screens are off.
+WAGTAILADMIN_LOGIN_URL = "account_login"
+WAGTAIL_PASSWORD_MANAGEMENT_ENABLED = False
+WAGTAIL_PASSWORD_RESET_ENABLED = False
+WAGTAIL_EMAIL_MANAGEMENT_ENABLED = False
+
+# Passwords (D-0100): at least 12 characters, not on a breach list; no forced rotation.
+PASSWORD_BREACH_CHECK = os.environ.get("OPEN_AMS_PASSWORD_BREACH_CHECK") or "online"
+if PASSWORD_BREACH_CHECK not in {"online", "local"}:
+    raise ImproperlyConfigured("OPEN_AMS_PASSWORD_BREACH_CHECK must be online or local")
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
+    {"NAME": "open_ams.accounts.passwords.BreachedPasswordValidator"},
+]
+
+# Sessions (D-0100): staff sessions end after 8 hours or 30 minutes idle, member sessions after 2 weeks. Changing a
+# password ends the login's other sessions (Django's session hash).
+STAFF_SESSION_SECONDS = env_int("OPEN_AMS_STAFF_SESSION_HOURS", 8) * 3600
+STAFF_IDLE_SECONDS = env_int("OPEN_AMS_STAFF_IDLE_MINUTES", 30) * 60
+SESSION_COOKIE_AGE = env_int("OPEN_AMS_MEMBER_SESSION_DAYS", 14) * 86400
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
+
+# The cache holds the login rate limits and lockouts, so every process must share it: a table in PostgreSQL (D-0020),
+# created by a migration (accounts.0002).
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "open_ams_cache"}}
 
 # Language and time (D-0014, D-0021): every string marked for translation; times stored in UTC.
 LANGUAGE_CODE = os.environ.get("LANGUAGE_CODE", "en-us")

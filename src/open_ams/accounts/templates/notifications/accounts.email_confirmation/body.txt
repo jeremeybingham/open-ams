@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% translate "Your confirmation code is:" %}
+
+{{ code }}
+
+{% translate "Enter it in the browser window where you added this address. If you did not, you can ignore this message." %}

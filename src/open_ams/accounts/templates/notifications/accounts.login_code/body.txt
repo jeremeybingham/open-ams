@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% translate "Your login code is:" %}
+
+{{ code }}
+
+{% translate "Enter it in the browser window where you asked for it. If you did not ask for a code, you can ignore this message." %}

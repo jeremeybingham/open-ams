@@ -1,0 +1,4 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n accounts %}{% notice_text event %}
+
+{% translate "If this was not you, contact the association's staff straight away." %}

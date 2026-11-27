@@ -146,6 +146,7 @@ documents in `plan/`, not here.
 | D-0138 | 2026-11-27 | Staff shell: Wagtail admin carries the staff back office (prototype measured on 10,000 demo members); our screens are Django views inside it; member page panels registered by modules; htmx beside Wagtail's Stimulus | Claude (#22) | accepted (owner) |
 | D-0139 | 2026-11-27 | Minimal notifications: `open_ams.notifications` sits just above people; message kinds registered per module with merge fields and a topic key; render on send, claim-then-send for once-only delivery, failures recorded by error kind and not retried by themselves; secret kinds keep no merge data or body; email settings fill Django 6.1 `MAILERS` (Django 6.1 minimum), anymail for providers | Claude (#23) | proposed |
 | D-0140 | 2026-11-27 | The custom user model of D-0031 built now: `accounts.User` in a new app `open_ams.accounts`, email as the login name (unique, case-insensitive), no username; accounts and their role links tracked there; history migrations regenerated (nothing released) | Claude (#24) | proposed |
+| D-0141 | 2026-11-27 | Login details: django-allauth with password, emailed code and passkeys; no emailed link (allauth has none); signup closed; addresses confirmed by code; staff must add TOTP or a passkey; lockout of 5 failures per 15 min per account through allauth rate limits on a database cache; breach check against Have I Been Pwned (k-anonymity) falling back to the common-password list; staff sessions 8 h with 30 min idle, member sessions 14 days; Wagtail login sends to allauth | Claude (#24) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1322,4 +1323,41 @@ documents in `plan/`, not here.
     `demo-staff@example.org` (D-0137).
 - **Reason:** #24, 2026-11-27. Swapping the user model later needs hand-made data migrations; before v0.1 it costs
   only regenerated migrations. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0141: Logins
+
+- **Decision:** #24 builds logins on django-allauth 65 (`allauth.account`, `allauth.mfa`) in `open_ams.accounts`:
+  - **Ways in (D-0078):** email and password, a 6-character code sent by email (valid 10 minutes), or a passkey
+    (WebAuthn, also usable as a second factor). allauth has no emailed sign-in link, so the "code or link" of D-0078
+    is the code only. Google and Microsoft sign-in are not built (allauth's `socialaccount` can add them later).
+  - **No self-signup:** accounts are made by staff, the importer or a later portal flow; the signup page is closed.
+    Unknown addresses get no message (`ACCOUNT_PREVENT_ENUMERATION` stays on, unknown-account mails off).
+  - **Addresses:** each login keeps an allauth address record for `User.email`; a login code or password reset
+    confirms it. A person changing their address confirms the new one by code before it replaces the old.
+  - **Who is staff:** anyone who can open the staff shell (`is_staff`, a superuser, or a role granting
+    `wagtailadmin.access_admin`, as the starter roles do), not only `is_staff`.
+  - **Staff MFA:** a staff user without TOTP or a passkey is sent to the MFA page on every request until they add one
+    (recovery codes alone do not count). Members may add MFA but need not.
+  - **Passwords:** at least 12 characters, not too like the account's own details, and not found in Have I Been
+    Pwned's breached-password list (range API with padding: only 5 hash characters leave the server). If the
+    service cannot be reached the check falls back to Django's common-password list and logs a warning;
+    `OPEN_AMS_PASSWORD_BREACH_CHECK=local` uses that list only (for installs without outbound access).
+  - **Lockout and rate limits:** allauth's rate limits: 10 failed logins a minute per IP, and
+    `OPEN_AMS_LOGIN_FAILURES` (5) per `OPEN_AMS_LOCKOUT_MINUTES` (15) per account; allauth's other limits (codes,
+    resets, confirmations) at their defaults. Rate-limit counters live in a database cache table (`open_ams_cache`,
+    created by migration `accounts.0002`) so they hold across worker processes without Redis.
+  - **Sessions (D-0100):** staff sessions end 8 hours after login or after 30 minutes idle
+    (`OPEN_AMS_STAFF_SESSION_HOURS`, `OPEN_AMS_STAFF_IDLE_MINUTES`); member sessions last 14 days
+    (`OPEN_AMS_MEMBER_SESSION_DAYS`). Cookies are secure outside `DEBUG`, SameSite Lax. A password change ends the
+    person's other sessions (Django's session hash) and keeps the current one.
+  - **Messages:** login codes, reset links and confirmation codes go through `open_ams.notifications` as secret kinds
+    (no merge data kept); allauth's security notices (password changed, MFA added or removed, and so on) are one
+    kind, `accounts.security_notice`, with the event as its merge field. Recipients are plain addresses, not people
+    records (the person may have no login link yet).
+  - **Wagtail:** `/admin/login/` sends to the allauth login; Wagtail's own password and email screens are off.
+    After login staff go to the admin and members to the MFA page until the portal exists (#25).
+  - **Not in the catalogue:** accounts are not a reporting source; login data is reached through people.
+- **Reason:** #24, 2026-11-27. allauth covers codes, passkeys, MFA and rate limits in one maintained package;
+  the database cache avoids a new service. Open for the owner to overrule.
 - **Status:** proposed.

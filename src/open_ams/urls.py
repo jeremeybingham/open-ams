@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from django.urls import include, path
+from django.views.generic import RedirectView
 from wagtail.admin import urls as wagtailadmin_urls
 
 urlpatterns: list = [
+    # One login page for everyone (D-0078): Wagtail's own would skip the second factor.
+    path("admin/login/", RedirectView.as_view(pattern_name="account_login", query_string=True)),
     # The staff shell (D-0017): Wagtail admin, with each module's own screens inside it (their wagtail_hooks.py).
     path("admin/", include(wagtailadmin_urls)),
+    path("accounts/", include("allauth.urls")),
 ]

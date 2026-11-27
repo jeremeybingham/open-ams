@@ -11,6 +11,7 @@ from django.urls import reverse
 from open_ams.accounts.models import User
 from open_ams.billing.prototype import SESSION_KEY
 from open_ams.people.models import Person
+from tests.helpers import with_mfa
 
 pytestmark = pytest.mark.django_db
 
@@ -19,7 +20,7 @@ DATES = {"year": "2027", "issue_date": "2026-12-01", "due_date": "2026-12-31"}
 
 @pytest.fixture
 def admin(client):
-    client.force_login(User.objects.create_superuser("proto@example.org", password="a long passphrase here"))
+    client.force_login(with_mfa(User.objects.create_superuser("proto@example.org", password="a long passphrase here")))
     return client
 
 

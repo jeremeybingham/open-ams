@@ -14,7 +14,8 @@ wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting ca
 the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
 federation, duplicates, merge and the people importer) and `open_ams.groups`, the message records and direct email
-backend `open_ams.notifications` (D-0139), and the staff shell in the Wagtail
+backend `open_ams.notifications` (D-0139), logins in `open_ams.accounts` (django-allauth: password, emailed code,
+passkeys, staff MFA; D-0141), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
 
@@ -147,7 +148,8 @@ uv run python manage.py send_test_message you@example.org --now              # c
 src/open_ams/            the core package: settings, urls, wsgi/asgi; one Django app per module
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
-src/open_ams/accounts/   the user model (`accounts.User`, login by email address; D-0031, D-0140)
+src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth adapter, password breach check, staff
+                         session and MFA middleware; D-0031, D-0140, D-0141)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches
