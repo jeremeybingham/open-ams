@@ -1,0 +1,52 @@
+# AGENTS.md
+
+Guidance for AI coding agents and people working in this repository (tool-neutral).
+
+open-ams is an open-source association management system (AMS): a Django and PostgreSQL application with a staff
+back office, a member portal and a Wagtail website. It has core modules (people, groups, memberships, requirements
+tracking, events and a thin accounting layer that hands off to QuickBooks or similar), plus optional **layers** that
+add what one industry needs. The first layer is for REALTOR® associations (NAR M1/NRDS data, Code of Ethics, licenses).
+It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
+package, an email marketing tool or an LMS: it connects to those.
+
+**Stage: planning.** There is no application code yet. We are settling the plan one session at a time; see
+`docs/plan/00-plan-for-the-plan.md`.
+
+## Finding things
+
+| You want | Go to |
+|---|---|
+| What the project is | `README.md` |
+| All documentation by topic | `docs/README.md` |
+| The planning process and the session list | `docs/plan/00-plan-for-the-plan.md` |
+| Decisions made so far, with reasons | `docs/decisions.md` |
+| NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
+| Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
+| Current state and next step (local, git-ignored) | `SESSION.md` |
+
+## Build and test
+
+```sh
+tools/check.sh            # the whole local gate; run before finishing any change
+```
+
+No build or run commands yet; they arrive with the first code.
+
+## Rules that must hold
+
+- A decision is recorded in `docs/decisions.md` (number, date, who decided, reason) in the same change that relies on
+  it. A decision is changed by a new entry that supersedes the old one, never by editing the old one.
+- Planning documents are plain markdown in `docs/`.
+- Source material (`crm_research.pdf`, the M1 files) is kept as given; notes about it go in `docs/`.
+- No real member data in the repo, issues or PRs; examples are invented.
+- Every bug fixed gets a regression test (once there is code).
+- Docs change in the same commit as the behavior they describe (`docs/README.md` lists what to check).
+
+## Where things are
+
+```
+docs/               plans, decisions, analysis (index: docs/README.md)
+docs/plan/          one document per planning session, numbered
+tools/check.sh      local gate
+M1_Schema_Complete.md, m1_schema.json, crm_research.pdf   source material
+```
