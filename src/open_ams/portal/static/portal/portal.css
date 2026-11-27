@@ -1,0 +1,98 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The portal's look (D-0077): mobile first, no build step. Associations change the custom properties (theming
+   settings come later) or override the templates. Colours meet WCAG 2.2 AA contrast on their backgrounds. */
+:root {
+  --portal-brand: #1d4e89;
+  --portal-brand-text: #ffffff;
+  --portal-text: #1f2328;
+  --portal-muted: #575f68;
+  --portal-background: #f5f6f8;
+  --portal-surface: #ffffff;
+  --portal-border: #c9ced6;
+  --portal-danger: #a4161a;
+  --portal-success: #1e6b35;
+  --portal-focus: #b35c00;
+  --portal-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --portal-radius: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--portal-font); font-size: 1rem; line-height: 1.5; color: var(--portal-text);
+  background: var(--portal-background); }
+a { color: var(--portal-brand); }
+/* Links beside form fields (allauth's "forgot your password?") get the WCAG 2.2 minimum target size. */
+form a, .form-actions a, main > a { display: inline-block; min-height: 24px; min-width: 24px; padding-block: 2px; }
+:focus-visible { outline: 3px solid var(--portal-focus); outline-offset: 2px; }
+
+.skip-link { position: absolute; left: 0.5rem; top: -3rem; padding: 0.5rem 1rem; background: var(--portal-surface);
+  z-index: 10; }
+.skip-link:focus { top: 0.5rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; }
+
+.site-header { background: var(--portal-brand); color: var(--portal-brand-text); padding: 0.75rem 1rem; }
+.site-name { margin: 0; font-weight: 700; font-size: 1.125rem; }
+.site-nav ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.site-nav a, .site-nav .link-button { color: var(--portal-brand-text); display: inline-block; padding: 0.5rem 0;
+  min-height: 44px; }
+.site-nav a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 3px; }
+.site-nav form { margin: 0; }
+.site-header :focus-visible { outline-color: var(--portal-brand-text); }
+.link-button { background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+
+main { display: block; max-width: 44rem; margin: 0 auto; padding: 1rem; }
+main:focus { outline: none; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0.5rem 0 1rem; }
+h2 { font-size: 1.125rem; margin: 0 0 0.75rem; }
+
+.panel, .card { background: var(--portal-surface); border: 1px solid var(--portal-border);
+  border-radius: var(--portal-radius); padding: 1rem; margin-bottom: 1rem; }
+.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.card a { font-weight: 600; font-size: 1.125rem; }
+.card p { margin: 0.25rem 0 0; color: var(--portal-muted); }
+
+.fields { margin: 0; }
+.fields div { padding: 0.375rem 0; border-bottom: 1px solid var(--portal-border); }
+.fields div:last-child { border-bottom: 0; }
+.fields dt { font-size: 0.875rem; color: var(--portal-muted); }
+.fields dd { margin: 0; overflow-wrap: anywhere; }
+.muted { color: var(--portal-muted); }
+
+.rows, .links { list-style: none; margin: 0; padding: 0; }
+.rows li { padding: 0.5rem 0; border-bottom: 1px solid var(--portal-border); display: flex; flex-wrap: wrap;
+  gap: 0.25rem 0.5rem; align-items: baseline; }
+.rows li:last-child { border-bottom: 0; }
+.row-text { overflow-wrap: anywhere; }
+.row-actions { display: flex; gap: 1rem; margin-left: auto; }
+.links li { padding: 0.375rem 0; }
+.tag { font-size: 0.8125rem; border: 1px solid var(--portal-border); border-radius: 999px; padding: 0 0.5rem;
+  color: var(--portal-muted); }
+.tag-strong { color: var(--portal-success); border-color: var(--portal-success); }
+
+.button, button[type="submit"]:not(.link-button) { display: inline-block; min-height: 44px; padding: 0.625rem 1rem;
+  border: 0; border-radius: var(--portal-radius); background: var(--portal-brand); color: var(--portal-brand-text);
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button-danger { background: var(--portal-danger); }
+.form-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+form p, form > div { margin: 0 0 1rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input[type="checkbox"] + label, label:has(input[type="checkbox"]) { display: inline; font-weight: 400; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea { width: 100%;
+  min-height: 44px; padding: 0.5rem; font: inherit; color: var(--portal-text); background: var(--portal-surface);
+  border: 1px solid var(--portal-muted); border-radius: var(--portal-radius); }
+input[type="checkbox"] { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
+.helptext, form span:not(.visually-hidden) { display: block; font-size: 0.875rem; color: var(--portal-muted); }
+.errorlist { list-style: none; margin: 0 0 0.25rem; padding: 0; color: var(--portal-danger); font-weight: 600; }
+.error-summary { color: var(--portal-danger); font-weight: 600; }
+.messages .message { padding: 0.75rem 1rem; border-radius: var(--portal-radius); background: var(--portal-surface);
+  border-left: 4px solid var(--portal-success); }
+.messages .message-error { border-left-color: var(--portal-danger); }
+
+@media (min-width: 40rem) {
+  .site-header { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1.5rem; }
+  .site-nav ul { margin: 0; }
+  main { padding: 1.5rem; }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .fields div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; }
+}

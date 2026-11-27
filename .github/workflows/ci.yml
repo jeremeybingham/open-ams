@@ -37,6 +37,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
+      - run: uv run playwright install --with-deps chromium  # for the axe checks (D-0077, D-0142)
       - run: tools/check.sh
 
   dco:

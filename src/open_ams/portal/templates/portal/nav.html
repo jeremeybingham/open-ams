@@ -1,0 +1,14 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% if signed_in %}
+<nav class="site-nav" aria-label="{% translate 'Portal' %}">
+  <ul>
+    {% for item in items %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>{% endfor %}
+    <li>
+      <form method="post" action="{% url 'account_logout' %}">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+        <button type="submit" class="link-button">{% translate "Log out" %}</button>
+      </form>
+    </li>
+  </ul>
+</nav>
+{% endif %}
