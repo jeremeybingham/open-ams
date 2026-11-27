@@ -55,3 +55,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   `OPEN_AMS_ASSOCIATION`. Migrations: `groups.0001_initial` (creates the `btree_gist` extension, new tables, indexes,
   the exclusion constraint and history triggers) and `groups.0002_starter_code_lists` (a few rows); all new tables, so
   fast. `people` has no new migration (the association rule is in `full_clean()`).
+- Duplicates and merge (#19, D-0030, D-0135): matching rules (similar names by trigram, the same email, the same
+  phone) flag likely duplicate people every night and for one person on request; staff dismiss a pair or merge it
+  (`merge_people`, permission `people.merge_person`): the survivor keeps its values unless staff take others, every
+  row pointing to the merged person moves, the merged UUID redirects (`resolve_person`), both histories read together
+  (`history_of`), and `person_merging` / `person_merged` signals let other modules refuse or react. Catalogue sources
+  `duplicate_pairs` and `person_merges`; grants to the starter roles. `open_ams.history.events_for` takes
+  `former_pks`. New settings: `OPEN_AMS_DUPLICATE_RULES`, `OPEN_AMS_DUPLICATE_NAME_SIMILARITY`. Migration:
+  `people.0003_duplicates_and_merges` (creates the `pg_trgm` extension, two new tables and a trigram index on the
+  names of people; the index is built in one step, which is fast at v0.1 sizes).

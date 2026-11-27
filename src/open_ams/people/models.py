@@ -83,6 +83,7 @@ class Person(HasCustomFields):
         verbose_name = _("person")
         verbose_name_plural = _("people")
         ordering = ("family_name", "given_name", "pk")
+        permissions = (("merge_person", _("Can merge duplicate people")),)
         constraints = (
             models.CheckConstraint(condition=~Q(given_name="", family_name=""), name="people_person_has_a_name"),
             models.CheckConstraint(condition=~Q(member_number=""), name="people_person_member_number_not_blank"),
@@ -327,3 +328,77 @@ class Address(ContactPoint):
 
     def __str__(self) -> str:
         return ", ".join(part for part in (self.line1, self.locality, self.region, self.postal_code) if part)
+
+
+# --- duplicates and merges (D-0030, D-0135) ---
+
+
+class DuplicatePair(models.Model):
+    """Two people the matching rules think may be one (``duplicates.py``). Staff merge them or dismiss the pair; a
+    dismissed pair is not flagged again. ``person_a`` is the one with the lower key."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("Open")
+        DISMISSED = "dismissed", _("Not duplicates")
+
+    # Hidden reverse names: the merge deletes the pairs of the merged person instead of moving them.
+    person_a = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="+", verbose_name=_("first person"))
+    person_b = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="+", verbose_name=_("second person"))
+    similar_name = models.BooleanField(_("similar name"), default=False)
+    same_email = models.BooleanField(_("same email address"), default=False)
+    same_phone = models.BooleanField(_("same phone"), default=False)
+    name_similarity = models.DecimalField(_("name similarity"), max_digits=4, decimal_places=3, null=True, blank=True)
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN)
+    found_at = models.DateTimeField(_("found"), auto_now_add=True)
+    decided_at = models.DateTimeField(_("decided"), null=True, blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("decided by"),
+    )
+
+    class Meta:
+        verbose_name = _("possible duplicate")
+        verbose_name_plural = _("possible duplicates")
+        ordering = ("-found_at", "pk")
+        constraints = (
+            models.UniqueConstraint(fields=["person_a", "person_b"], name="people_duplicatepair_unique_pair"),
+            models.CheckConstraint(condition=Q(person_a__lt=F("person_b")), name="people_duplicatepair_ordered"),
+        )
+        indexes = (models.Index(fields=["status"], name="people_duplicatepair_status"),)
+
+    def __str__(self) -> str:
+        return f"{self.person_a} / {self.person_b}"
+
+
+class PersonMerge(models.Model):
+    """One merge: who and when, the survivor, the merged person's former key and UUID, and which values were taken
+    from the merged person. The merged UUID redirects to the survivor (``merge.resolve_person``); when the survivor
+    is merged in turn, its merge records move to the new survivor, so a redirect never takes more than one step."""
+
+    survivor = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="merges", verbose_name=_("survivor"))
+    merged_uuid = models.UUIDField(_("merged UUID"), unique=True)
+    merged_pk = models.BigIntegerField(_("merged key"), unique=True)
+    taken = models.JSONField(
+        _("values taken"), default=list, blank=True, help_text=_("The fields whose value came from the merged person.")
+    )
+    merged_at = models.DateTimeField(_("merged"), auto_now_add=True)
+    merged_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("merged by"),
+    )
+
+    class Meta:
+        verbose_name = _("merge")
+        verbose_name_plural = _("merges")
+        ordering = ("-merged_at", "pk")
+
+    def __str__(self) -> str:
+        return str(self.merged_uuid)

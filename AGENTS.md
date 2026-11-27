@@ -12,8 +12,9 @@ package, an email marketing tool or an LMS: it connects to those.
 **Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
-sensitive-field switches) and the domain modules `open_ams.people` (with federation) and `open_ams.groups`. The plan
-is in `docs/plan/`; the build order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
+sensitive-field switches) and the domain modules `open_ams.people` (with federation, duplicates and merge) and
+`open_ams.groups`. The plan is in `docs/plan/`; the build order, milestones and definition of done are in
+`docs/plan/12-roadmap.md`.
 
 ## Finding things
 
@@ -131,7 +132,8 @@ src/open_ams/history/    change history (pghistory), Wagtail audit log helper, l
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches
-src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation
+src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
+                         duplicate rules and the merge service
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/

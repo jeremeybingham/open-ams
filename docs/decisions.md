@@ -138,6 +138,7 @@ documents in `plan/`, not here.
 | D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | accepted (owner) |
 | D-0131 | 2026-11-27 | Catalogue base: a registry in code (no tables) filled from each app's `catalogue.py`; fields personal unless declared otherwise; renamed keys kept as former keys; computed fields take the relation prefix; registrations checked by a system check and a generated test per field | Claude (#15) | proposed |
 | D-0132 | 2026-11-27 | Permission service details: roles are Django groups with a `Role` row for scopes; starter roles installed by `migrate`, each grant added once; field rules and scopes in code from each app's `access.py`; unruled fields staff and sync only; sensitive fields off until a switch is registered; roles union their scopes, an unknown scope allows nothing | Claude (#16) | proposed |
+| D-0135 | 2026-11-27 | Duplicates and merge details: people only; name, email and phone rules; pairs staff merge or dismiss; survivor keeps its values unless staff take others, blanks filled; every pointing row moves; two logins or clashing terms refuse the merge; merged person deleted, its UUID redirects in one step, its history read with the survivor's | Claude (#19) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1077,3 +1078,41 @@ documents in `plan/`, not here.
   default keeps to the plan's text where it is clear and hides data where it is not.
 - **Status:** accepted by the owner, 2026-11-27; whether `btree_gist` can be created by a database owner who is not
   a superuser is checked in the deployment work.
+
+## D-0135: Duplicates and merge details
+
+- **Decision:** How #19 carries out D-0030.
+  - **Scope:** people only. Organizations are not matched or merged yet; that comes when a module needs it (the
+    REALTOR® layer's offices are the likely first).
+  - **Rules:** `name` (trigram similarity of given and family name, `pg_trgm` with a GIN index; at or above
+    `OPEN_AMS_DUPLICATE_NAME_SIMILARITY`, default 0.6), `email` (the same address, any case) and `phone` (the same
+    digits, at least seven). `OPEN_AMS_DUPLICATE_RULES` picks the rules (default all three). The member number is
+    unique, so it cannot match; licence and other outside numbers are matched by the module that holds them, which
+    records what it finds with `flag_pairs`. A job runs the rules over everyone every night at 03:00 (association
+    time); `find_duplicates_of(person_id)` checks one person, for imports and new records.
+  - **Pairs:** a found pair is stored once (lower key first) with its reasons and the name similarity; a later run
+    adds new reasons to an open pair. Staff merge it or dismiss it ("not duplicates"); a dismissed pair is never
+    flagged again. Pairs are not in the change history; the pair keeps who dismissed it and when.
+  - **Values:** staff name the survivor and the fields to take from the merged person (`take`, including
+    `custom.<key>`); everything else keeps the survivor's value, except that a field empty on the survivor, or a
+    custom field only the merged person has, is filled from the merged person so nothing is lost silently. The merge
+    record lists every value taken.
+  - **Records:** every row that points to the merged person moves to the survivor, found by walking the model's
+    relations, so rows of later modules and of layers move without code of their own (history tables excepted). The
+    merged person's preferred contact points and current primary relationship lose their flag when the survivor
+    already has one. A login moves when the survivor has none; when both have one the merge is refused, as it is when
+    both have a row of any other one-to-one record. A module whose rows cannot simply move listens to
+    `person_merging` and refuses the merge (`ValidationError`) or fixes them: the groups module refuses when both
+    people hold the same position in the same group on overlapping days.
+  - **Afterwards:** the merged person is deleted; a `PersonMerge` row keeps the survivor, the merged UUID and key,
+    the values taken, who and when. `resolve_person(uuid)` follows a merged UUID to the survivor; when a survivor is
+    merged in turn its merge rows move too, so a redirect is always one step. `history_of(person)` reads the
+    survivor's history with that of everyone merged into it; the merge's own changes carry `merge_into`,
+    `merge_from` and `merged_by` (keys only) in their history context. `person_merged` is sent inside the
+    transaction, so a layer queues its outside report as a job that commits with the merge.
+  - **Access:** `people.merge_person`; executive and membership merge, view and dismiss pairs and view merges;
+    accounting, education and read-only view pairs and merges. Catalogue sources `duplicate_pairs` and
+    `person_merges`. The checks go through the permission service.
+- **Reason:** Details #19 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
+  default keeps to the plan's text where it is clear and refuses rather than guesses where data could be lost.
+- **Status:** proposed.

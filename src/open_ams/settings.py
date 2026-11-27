@@ -10,7 +10,10 @@ OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS (default 30) and OPEN_AMS_RETENTION_FAILED
 job records are kept before the nightly pruning job deletes them (D-0108),
 OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (default 365): how long login and access records are kept (D-0108),
 OPEN_AMS_ASSOCIATION: the UUID of the organization (kind "association") this install serves; unset until that record
-exists (D-0029, D-0134).
+exists (D-0029, D-0134),
+OPEN_AMS_DUPLICATE_RULES (comma-separated; default ``name,email,phone``) and OPEN_AMS_DUPLICATE_NAME_SIMILARITY
+(trigram similarity from 0 to 1 for the ``name`` rule; default 0.6): how likely duplicate people are found (D-0030,
+D-0135).
 """
 
 import os
@@ -143,6 +146,18 @@ try:
     ASSOCIATION_UUID = uuid.UUID(os.environ["OPEN_AMS_ASSOCIATION"]) if os.environ.get("OPEN_AMS_ASSOCIATION") else None
 except ValueError:
     raise ImproperlyConfigured("OPEN_AMS_ASSOCIATION must be the UUID of an organization") from None
+
+# Duplicates (D-0030, D-0135): the matching rules that flag likely pairs of people, and the name threshold.
+DUPLICATE_RULE_NAMES = ("name", "email", "phone")
+DUPLICATE_RULES = tuple(env_list("OPEN_AMS_DUPLICATE_RULES") or DUPLICATE_RULE_NAMES)
+if unknown := set(DUPLICATE_RULES) - set(DUPLICATE_RULE_NAMES):
+    raise ImproperlyConfigured(f"OPEN_AMS_DUPLICATE_RULES has unknown rules: {', '.join(sorted(unknown))}")
+try:
+    DUPLICATE_NAME_SIMILARITY = float(os.environ.get("OPEN_AMS_DUPLICATE_NAME_SIMILARITY") or 0.6)
+except ValueError:
+    raise ImproperlyConfigured("OPEN_AMS_DUPLICATE_NAME_SIMILARITY must be a number from 0 to 1") from None
+if not 0 < DUPLICATE_NAME_SIMILARITY <= 1:
+    raise ImproperlyConfigured("OPEN_AMS_DUPLICATE_NAME_SIMILARITY must be a number from 0 to 1")
 
 # Background jobs (D-0019): Procrastinate runs on the default database; workers import each app's tasks.py.
 # Retention of job records (D-0108).

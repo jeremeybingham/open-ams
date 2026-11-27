@@ -7,3 +7,6 @@ class GroupsConfig(AppConfig):
     name = "open_ams.groups"
     label = "groups"
     verbose_name = _("Groups")
+
+    def ready(self) -> None:
+        from open_ams.groups import merge  # noqa: F401 (connects the merge check)

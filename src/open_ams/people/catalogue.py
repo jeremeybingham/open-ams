@@ -132,4 +132,34 @@ register(
         ),
         relations=_OWNERS,
     ),
+    Source(
+        key="duplicate_pairs",
+        model="people.DuplicatePair",
+        label=_("Possible duplicates"),
+        permission="people.view_duplicatepair",
+        fields=(
+            Field("status", groupable=True, personal=False),
+            Field("similar_name", groupable=True, personal=False),
+            Field("same_email", groupable=True, personal=False),
+            Field("same_phone", groupable=True, personal=False),
+            Field("name_similarity", personal=False),
+            Field("found_at", personal=False),
+            Field("decided_at", personal=False),
+        ),
+        relations=(
+            Relation("person_a", target="people", label=_("first person")),
+            Relation("person_b", target="people", label=_("second person")),
+        ),
+    ),
+    Source(
+        key="person_merges",
+        model="people.PersonMerge",
+        label=_("Merges"),
+        permission="people.view_personmerge",
+        fields=(
+            Field("merged_uuid"),
+            Field("merged_at", personal=False),
+        ),
+        relations=(Relation("survivor", target="people", label=_("survivor")),),
+    ),
 )
