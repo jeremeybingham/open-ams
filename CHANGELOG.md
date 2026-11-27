@@ -113,3 +113,11 @@ Each release lists its changes, every migration (and any that are slow on large 
   `OPEN_AMS_LOCKOUT_MINUTES`, `OPEN_AMS_STAFF_SESSION_HOURS`, `OPEN_AMS_STAFF_IDLE_MINUTES`,
   `OPEN_AMS_MEMBER_SESSION_DAYS`. Migrations: allauth's own (new tables), `accounts.0002_cache_table` (the
   `open_ams_cache` table); all new, so fast.
+- Member portal shell (#25, D-0075, D-0106, D-0142): `open_ams.portal` at `/portal/`, mobile first, with a home page
+  and a profile page that shows and edits the member's own record only through the field policy (details, custom
+  fields, email addresses, phones, addresses) and links to login email, password and two-step settings. Modules add
+  pages with `open_ams.portal.register_page`. allauth's login pages take the portal look; members land on `/portal/`
+  after login. `OPEN_AMS_SITE_NAME` now also names the portal. The demo adds a member login,
+  `demo-member@example.org` (sign in with an emailed code). Portal and login pages are checked with axe-core in
+  Playwright tests (new dev dependencies `playwright`, `axe-playwright-python`; CI installs Chromium). Migrations:
+  none.

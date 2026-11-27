@@ -15,7 +15,8 @@ the permission service `open_ams.permissions`, the platform app `open_ams.core` 
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
 federation, duplicates, merge and the people importer) and `open_ams.groups`, the message records and direct email
 backend `open_ams.notifications` (D-0139), logins in `open_ams.accounts` (django-allauth: password, emailed code,
-passkeys, staff MFA; D-0141), and the staff shell in the Wagtail
+passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
+through the field policy; D-0142), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
 
@@ -91,12 +92,20 @@ Its staff screens are Django views inside the Wagtail admin (D-0138): URLs and a
 (`register_admin_urls`, `register_admin_menu_item`), views on Wagtail's base views, every check through the permission
 service. A panel or tab on the member page is registered from its `AppConfig.ready` with
 `open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
+Its member portal pages are views under its own URLs on the `portal/base.html` template, registered from its
+`AppConfig.ready` with `open_ams.portal.register_page(PortalPage(...))` so they appear in the portal navigation; they
+read and write only through the permission service with the `member(user)` subject (D-0142).
 
 ```sh
 uv run python manage.py import_file people members.csv --user EMAIL --suggest   # test run of a file; --run imports
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 ```
+
+Browser tests (marker `browser`, `tests/portal/test_accessibility.py`) run axe on the portal and login pages in
+Playwright's Chromium (D-0077, D-0142). Locally they skip when no Chromium is found; set `OPEN_AMS_CHROMIUM` to a
+Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a missing browser fails the test.
+`uv run pytest -m "not browser"` leaves them out.
 
 ## Rules that must hold
 
@@ -160,6 +169,8 @@ src/open_ams/people/     persons, organizations, relationships, email addresses,
                          (views.py, staff.py panel registry, wagtail_hooks.py)
 src/open_ams/notifications/ message records and batches, message kinds, the direct backend and delivery job,
                          send_test_message command (D-0062, D-0139)
+src/open_ams/portal/     the member portal shell at /portal/: page registry, home and profile views, templates
+                         (including the allauth layout override), portal.css (D-0075, D-0142)
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
