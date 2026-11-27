@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Local PostgreSQL 18 for development and tests (D-0094): docker compose -f compose.dev.yaml up -d
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: open_ams
+      POSTGRES_PASSWORD: open_ams
+      POSTGRES_DB: open_ams
+    ports:
+      - "${OPEN_AMS_DB_PORT:-5432}:5432"
+    volumes:
+      - dev-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U open_ams"]
+      interval: 2s
+      retries: 15
+volumes:
+  dev-db:

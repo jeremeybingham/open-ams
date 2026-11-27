@@ -129,6 +129,8 @@ documents in `plan/`, not here.
 | D-0121 | 2026-11-27 | v0.2 reporting: catalogue, saved lists, builder with list and summary reports, JSON, published reports; cross-tabs, charts and scheduling after v1.0 | owner | accepted |
 | D-0122 | 2026-11-27 | A "Later" list of features built only when a pilot or a layer asks | owner | accepted |
 | D-0123 | 2026-11-27 | 0.x releases until v1.0; v1.0 on Django 6.2 LTS | owner | accepted |
+| D-0124 | 2026-11-27 | Licence data in REUSE.toml: docs and config AGPL, copyright "The open-ams contributors"; source material under a LicenseRef that grants nothing | Claude (#11) | proposed, owner to confirm |
+| D-0125 | 2026-11-27 | Both packages ship in one distribution (`open-ams`) until a layer needs its own release; settings from environment variables only | Claude (#11) | proposed, owner to confirm |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -850,3 +852,22 @@ documents in `plan/`, not here.
 
 - **Decision:** Releases are 0.x until v1.0, which ships on Django 6.2 LTS (D-0015).
 - **Reason:** Owner accepted the proposed answer to 10.14, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0124: Licence data for files without headers
+
+- **Decision:** `REUSE.toml` gives every file the copyright line "The open-ams contributors" (no per-person copyright;
+  contributors keep theirs under the DCO). Markdown docs and config files that take no header are AGPL-3.0-or-later.
+  The source material (`M1_Schema_Complete.md`, `m1_schema.json`, `crm_research.pdf`) is marked
+  `LicenseRef-source-material`: kept as given, rights with its authors, no licence granted by this project. Whether
+  the source material may stay in the repository once it is public is part of the going-public check (D-0115).
+- **Reason:** `reuse lint` (D-0116) needs copyright and licence data for every file. Made while building #11,
+  2026-11-27; open for the owner to overrule.
+
+## D-0125: One distribution, environment settings
+
+- **Decision:** `open_ams` and `open_ams_realtor` are built from one `pyproject.toml` into one distribution,
+  `open-ams`; the layer is turned on by `OPEN_AMS_LAYERS` (its `INSTALLED_APPS` entry). The layer gets its own
+  distribution when it needs its own release cycle or another layer appears (D-0016). Settings are read from
+  environment variables only (`DATABASE_URL` via dj-database-url; no settings files per site, no `.env` loader).
+- **Reason:** The lightest layout that keeps the import rule checkable (import-linter) and one image (D-0023).
+  Made while building #11, 2026-11-27; open for the owner to overrule.
