@@ -135,7 +135,7 @@ documents in `plan/`, not here.
 | D-0127 | 2026-11-27 | Source material (M1 schema files, research PDF) moved out of the repo to the private docs repo; git history cleaned at the going-public check | owner | accepted |
 | D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | accepted (owner) |
 | D-0129 | 2026-11-27 | The four CI checks are required to merge into `main` (branch protection); no required reviews; admins can bypass | owner | accepted |
-| D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | proposed |
+| D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | accepted (owner) |
 | D-0131 | 2026-11-27 | Catalogue base: a registry in code (no tables) filled from each app's `catalogue.py`; fields personal unless declared otherwise; renamed keys kept as former keys; computed fields take the relation prefix; registrations checked by a system check and a generated test per field | Claude (#15) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
@@ -946,7 +946,7 @@ documents in `plan/`, not here.
 - **Reason:** Details #14 left open, settled while building it, 2026-11-27; open for the owner to overrule. Proxy models
   are pghistory's documented way to track another package's models. One setting covers login and access logs because
   D-0108 gives them one period.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0131: Catalogue base
 
