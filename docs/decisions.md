@@ -970,7 +970,7 @@ documents in `plan/`, not here.
 - **Reason:** Details #15 left open, settled while building it, 2026-11-27; open for the owner to overrule. A code
   registry keeps field keys under review in pull requests, where the deprecation policy can be enforced; personal by
   default means a forgotten flag hides data rather than publishing it.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0132: Permission service details
 
@@ -1008,7 +1008,7 @@ documents in `plan/`, not here.
   groups and permissions are the standard tools and avoid a second role system; registering rules in code keeps
   them under review like catalogue keys; every default errs on hiding data (no rule: staff only; sensitive: off;
   unknown scope: nothing).
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0133: People module details
 
@@ -1048,7 +1048,7 @@ documents in `plan/`, not here.
     rename code-list entries); accounting, education and read-only view them.
 - **Reason:** Details #17 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
   default keeps to the plan's text where it is clear and hides data where it is not.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0134: Groups and federation details
 
@@ -1075,4 +1075,5 @@ documents in `plan/`, not here.
     An association's parent must be an association (checked in `full_clean()`); other kinds are not restricted.
 - **Reason:** Details #18 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
   default keeps to the plan's text where it is clear and hides data where it is not.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27; whether `btree_gist` can be created by a database owner who is not
+  a superuser is checked in the deployment work.
