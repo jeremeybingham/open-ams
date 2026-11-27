@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "wagtail",
     "open_ams.jobs",
     "open_ams.history",
+    "open_ams.reporting",
     *LAYERS,
 ]
 

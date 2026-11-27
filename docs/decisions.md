@@ -136,6 +136,7 @@ documents in `plan/`, not here.
 | D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | accepted (owner) |
 | D-0129 | 2026-11-27 | The four CI checks are required to merge into `main` (branch protection); no required reviews; admins can bypass | owner | accepted |
 | D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | proposed |
+| D-0131 | 2026-11-27 | Catalogue base: a registry in code (no tables) filled from each app's `catalogue.py`; fields personal unless declared otherwise; renamed keys kept as former keys; computed fields take the relation prefix; registrations checked by a system check and a generated test per field | Claude (#15) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -945,4 +946,27 @@ documents in `plan/`, not here.
 - **Reason:** Details #14 left open, settled while building it, 2026-11-27; open for the owner to overrule. Proxy models
   are pghistory's documented way to track another package's models. One setting covers login and access logs because
   D-0108 gives them one period.
+- **Status:** proposed.
+
+## D-0131: Catalogue base
+
+- **Decision:** `open_ams.reporting` holds the catalogue as a registry built in code at start-up; it has no tables,
+  because what can be reported on is defined by the code that ships. Each app (core module or layer) declares its
+  sources in a `catalogue.py` module, imported at start-up like `admin.py`; a layer adds fields and relations to a core
+  source with `extend()` (D-0025). Source, field and relation keys are lower-case letters, digits and underscores; a
+  field path follows relations with dots (`person.office.name`). A renamed field or relation lists its old keys in
+  `former_keys` and old paths keep resolving, which is the hook the deprecation policy and the rewrite of saved
+  definitions (v0.2) build on. A field's type, label and choices come from the model field unless declared; money is
+  declared as `money`. A computed field is a function of the lookup prefix returning an ORM expression, so it works
+  through relations as well as on its own source. Every field is personal data unless declared `personal=False`
+  (the safe default for D-0081's secret URLs); a `sensitive` field (D-0101) is always personal. Sources and fields
+  name the permission they need as a string; `resolve()` collects every permission on a path, and the permission
+  service (#16) decides what they mean, including the sensitive-data permission. Registrations are checked against
+  the models by a Django system check (`reporting.E001`, so `manage.py check` and the tests fail on a broken one),
+  and `checks.check_field` runs each registered field through a filter, a grouping, a sum and an export: the
+  generated per-field test of D-0070. Whether an association has turned a sensitive field on is left to the module
+  that stores it (#17).
+- **Reason:** Details #15 left open, settled while building it, 2026-11-27; open for the owner to overrule. A code
+  registry keeps field keys under review in pull requests, where the deprecation policy can be enforced; personal by
+  default means a forgotten flag hides data rather than publishing it.
 - **Status:** proposed.
