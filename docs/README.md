@@ -1,0 +1,22 @@
+# Documentation
+
+## Pages by topic
+
+| Topic | Page |
+|---|---|
+| The planning process: sessions and their questions | [`plan/00-plan-for-the-plan.md`](plan/00-plan-for-the-plan.md) |
+| Summary of the market research PDF, and which claims to check | [`plan/01-research-summary.md`](plan/01-research-summary.md) |
+| What a competitive AMS needs, and what we must plan for | [`plan/02-what-a-competitive-ams-needs.md`](plan/02-what-a-competitive-ams-needs.md) |
+| Decisions and their reasons | [`decisions.md`](decisions.md) |
+| NAR M1 data reference (source material) | [`../M1_Schema_Complete.md`](../M1_Schema_Complete.md), `../m1_schema.json` |
+
+Session outputs `plan/03-*.md` to `plan/12-*.md` are added as the sessions happen.
+
+## When you change something, check these
+
+| You change | Check |
+|---|---|
+| A decision | a new entry in `decisions.md` (supersede, never edit); the session document that raised it |
+| A session's scope or order | the session table in `plan/00-plan-for-the-plan.md` |
+| Build commands, layout, CI | `AGENTS.md`; `CLAUDE.md`; this index |
+| A page added, renamed or removed | this index; `AGENTS.md` "Finding things" |
