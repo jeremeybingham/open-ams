@@ -151,6 +151,7 @@ documents in `plan/`, not here.
 | D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | proposed |
 | D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | proposed |
 | D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | proposed |
+| D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1513,4 +1514,41 @@ documents in `plan/`, not here.
     of the required checks (D-0129) until the owner makes it one.
 - **Reason:** #28, 2026-11-27. The lightest layout that keeps one image (D-0023) and needs no hand edits to change
   databases or upgrade. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0146: Backup details
+
+- **Decision:** #29 carries out D-0097 for one server:
+  - **Where it runs:** a `backup` service in `deploy/compose/`, in a Compose profile (`COMPOSE_PROFILES=db,backup`),
+    on its own image built from `deploy/compose/backup/` (the official `postgres:18` image for `pg_dump` 18, plus
+    Debian's `age` and `rclone`). The app image stays without a PostgreSQL client. It runs as uid 10001 (the app's),
+    read-only, no capabilities, and sleeps until `OPEN_AMS_BACKUP_AT` (default 01:30, before the 02:30 pruning)
+    every night. Its settings are in a separate `backup.env` that only it and `restore` read, so the storage keys are
+    not in the web and worker containers.
+  - **What a backup is:** one file per night, `open-ams-<UTC time>.tar.age`: a tar of the `pg_dump` custom-format
+    dump, the row count of every table read in the dump's own snapshot (so a restore can be checked exactly), a
+    manifest (time, server version, media file count and bytes) and the media files, streamed through `age` to the
+    association's public key(s) and straight to storage (no encrypted copy on the server). age, not GPG: one short
+    public key, nothing else to manage. The private key never goes on the server.
+  - **Where it goes:** any rclone remote (`OPEN_AMS_BACKUP_REMOTE`), configured by `RCLONE_CONFIG_<NAME>_*`
+    variables; the example is S3-compatible storage. `daily/` keeps 30, `monthly/` keeps 12 (the first backup of each
+    UTC month is copied there); both settings.
+  - **Restore:** `docker compose run --rm -T restore --test|--live NAME|latest < key.txt`. The key is piped in (or
+    mounted), so it need not be stored on the server. `--test` restores into a scratch database
+    (`open_ams_restore_test`, dropped after) and checks the row count of every table and the media file count and
+    bytes against the backup, printing key tables; `--live` refuses while other connections are open (stop `web` and
+    `worker`) and without `--yes`, then replaces the `public` schema and the media files, and checks the same way.
+    The backup is downloaded and decrypted before anything is dropped.
+  - **What the app knows:** each run writes a `backups.BackupRun` row with plain SQL (kind, status, times, file name,
+    size, table count, the failed step; nothing personal). `open_ams_backup_last_success_timestamp_seconds` (backup,
+    restore_test) is always in `/metrics`; with `OPEN_AMS_BACKUP_CHECK` on (Compose turns it on), a check at 08:00
+    logs an error when no backup succeeded for 26 hours (an install younger than that is spared), a warning when no
+    test restore succeeded for 92 days and an error when the last one failed, and `open_ams_backup_missed` is 1. The
+    work queue and dashboard entries of D-0097 come with those screens (v0.2), reading `open_ams.backups.health`.
+    Run records are pruned after a year.
+  - **Not here:** Kubernetes (WAL archiving and point-in-time recovery, D-0097) is for the Helm chart; an outside
+    PostgreSQL works with the same service as long as `pg_dump` 18 can reach it.
+- **Reason:** #29, 2026-11-27. The lightest set-up that keeps backups encrypted before they leave the server, needs
+  no host cron or tools beyond Docker, and makes the quarterly test restore one command with a pass/fail answer.
+  Open for the owner to overrule.
 - **Status:** proposed.

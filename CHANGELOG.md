@@ -141,3 +141,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   builds the image and checks the Compose setup. New settings: `MEDIA_ROOT`, `WEB_CONCURRENCY`, `OPEN_AMS_WEB_PORT`,
   `OPEN_AMS_WEB_TIMEOUT`; `STATIC_ROOT` now also turns on hashed static file names. New dependencies: gunicorn,
   WhiteNoise. The development database's Compose project is now `open-ams-dev` (same volume). Migrations: none.
+- Backups and restore for one server (#29, D-0097, D-0146): a `backup` Compose service (its own image in
+  `deploy/compose/backup/`: PostgreSQL 18 client, age, rclone) makes a nightly age-encrypted backup of the database
+  and media files to S3-compatible storage or any rclone remote, keeping 30 daily and 12 monthly copies; the
+  `restore` service restores one into a scratch database to check it (`--test`, row counts of every table and media
+  files compared) or over the live install (`--live --yes`). New app module `open_ams.backups`: run records, the
+  `open_ams_backup_last_success_timestamp_seconds` and `open_ams_backup_missed` gauges and a morning check. New
+  settings: `OPEN_AMS_BACKUP_CHECK` (app); `OPEN_AMS_BACKUP_*` and `RCLONE_CONFIG_*` in the new `backup.env`
+  (Compose). `COMPOSE_PROFILES` in `env.example` gains `backup`. Migrations: `backups.0001_initial` (a new table,
+  fast).

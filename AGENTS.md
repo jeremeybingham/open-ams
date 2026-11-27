@@ -41,7 +41,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Roadmap: milestones, v0.1 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, `open-ams/`; research summary in `docs/plan/01-research-summary.md` |
-| Installing on one server (Docker Compose), upgrades | `deploy/compose/README.md` |
+| Installing on one server (Docker Compose), upgrades, backups and restore | `deploy/compose/README.md` |
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
 | How to report a vulnerability; supported versions | `SECURITY.md` |
@@ -57,7 +57,8 @@ docker compose -f compose.dev.yaml up -d --wait # local PostgreSQL 18 on port 54
 tools/check.sh                                  # the whole local gate; run before finishing any change
 uv run pytest tests/test_scaffold.py -q         # one test file (needs the variables below)
 docker build -t open-ams:dev .                  # the container image (D-0023, D-0145)
-tools/compose-smoke.sh open-ams:dev             # deploy/compose on https://localhost, checked, then removed
+tools/compose-smoke.sh open-ams:dev             # deploy/compose on https://localhost, checked (backup and
+                                                # restore too), then removed
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
@@ -134,6 +135,8 @@ Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a 
 - Background jobs go through `open_ams.jobs`, never Procrastinate directly (D-0019); import-linter checks it.
 - Change history goes through `open_ams.history`, never pghistory directly (D-0130); import-linter checks it. Nothing
   personal goes into a history context or an access record's target (D-0099).
+- Backups and restores go through `deploy/compose/backup/open-ams-backup`; it writes `backups_backuprun` with plain
+  SQL, so a change to `open_ams.backups.models.BackupRun` changes the script too (`tests/backups` checks the columns).
 - PostgreSQL is the only required service; anything else (Redis, a search server) stays optional (D-0020).
 - Money is `Decimal`, never float; times are stored in UTC (D-0021).
 - Core modules depend only downward (people at the bottom); import-linter checks it once there is code (D-0024).
@@ -179,6 +182,7 @@ src/open_ams/core/       platform: code-list base, custom fields (definitions, v
                          the Content Security Policy middleware (D-0143)
 src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
+src/open_ams/backups/    platform: backup run records, the morning missed-backup check, backup gauges (D-0146)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
                          duplicate rules and the merge service; the people importer; staff list and member page
                          (views.py, staff.py panel registry, wagtail_hooks.py)
@@ -195,13 +199,16 @@ manage.py                Django commands (uv run python manage.py ...)
 pyproject.toml, uv.lock  dependencies and tool settings (ruff, pytest, import-linter)
 compose.dev.yaml         local PostgreSQL 18 for development and tests (Compose project `open-ams-dev`)
 Dockerfile, .dockerignore the container image: web (gunicorn), worker and migrations (D-0023, D-0145)
-deploy/compose/          the one-server install: compose.yaml, Caddyfile, env.example, install guide (D-0094)
+deploy/compose/          the one-server install: compose.yaml, Caddyfile, env.example, backup.env.example,
+                         install guide (D-0094)
+deploy/compose/backup/   the backup service's image and its script, open-ams-backup (backup, list, restore; D-0146)
 REUSE.toml, LICENSES/    licence data for `reuse lint` (D-0116, D-0124)
 docs/                    plans, decisions, analysis (index: docs/README.md)
 docs/plan/               one document per planning session, numbered
 tools/check.sh           local gate
 tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
-tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it, removes it
+tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it (backup and restore
+                         too), removes it
 .github/                 CI workflow, Dependabot config, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
