@@ -111,7 +111,8 @@ Federation is a core concept, not a realtor quirk (`02` section 5):
   hierarchy (national → state → local).
 - A setting names which association record is **this install** (D-0012: one install, one association).
 - A membership says whether it is the person's **primary** or **secondary** membership, and with which association;
-  session 4 defines the details.
+  session 4 defines the details. *(Changed in session 4: primary/secondary moved to the layers, D-0035; see
+  [`06-memberships-and-requirements.md`](06-memberships-and-requirements.md).)*
 - Dues collected on behalf of other bodies (state, national) are part of billing: session 5.
 
 ## Who holds a membership (3.8)
@@ -185,7 +186,7 @@ None left open by the owner in this session. Carried to later sessions:
 | Field-level permissions (M1 access codes) and record-level permissions (a broker sees their office) | 9 | a permission layer over the model, defined in session 9 |
 | Sensitive personal data: demographics, military service, birth dates | 9 | stored only when needed, shown only with a permission |
 | Exact order of events, billing and accounting in the module stack | 5, 6 | downward-only rule fixed now |
-| Primary and secondary membership details | 4 | a field on the membership |
+| Primary and secondary membership details | 4 | a field on the membership *(session 4: left to layers, D-0035)* |
 | Dues collected for other bodies | 5 | part of billing |
 | django-import-export as the import base | build | decided when the importer is built |
 | Household and family memberships | later | only when a user needs them |

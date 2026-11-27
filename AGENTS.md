@@ -22,6 +22,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | Product definition: users, size, scope, license, tenancy | `docs/plan/03-product.md` |
 | Architecture and stack: versions, layout, staff shell, jobs | `docs/plan/04-architecture.md` |
 | Modules, layers and the people/groups data model | `docs/plan/05-modules-and-data-model.md` |
+| Memberships, lifecycle and the requirement engine | `docs/plan/06-memberships-and-requirements.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -54,6 +55,9 @@ No build or run commands yet; they arrive with the first code.
 - Money is `Decimal`, never float; times are stored in UTC (D-0021).
 - Core modules depend only downward (people at the bottom); import-linter checks it once there is code (D-0024).
 - A layer extends the core only through its extension points; it never edits core tables (D-0025).
+- The core sets no ranking among memberships (no primary/secondary); such rules live in layers (D-0035).
+- Every membership status change goes through the one lifecycle service; no suspension or termination happens
+  without staff confirming the batch (D-0036, D-0041).
 
 ## Where things are
 

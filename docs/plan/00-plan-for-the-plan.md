@@ -43,7 +43,7 @@ From the owner's brief and answers on 2026-11-27 (D-0001 to D-0007 in the decisi
 | 1 | Product: vision, users, scope, license, tenancy | `03-product.md` | done 2026-11-27 |
 | 2 | Architecture and stack | `04-architecture.md` | done 2026-11-27 |
 | 3 | Modules, layers and the people/groups data model | `05-modules-and-data-model.md` | done 2026-11-27 |
-| 4 | Memberships and requirements tracking | `06-memberships-and-requirements.md` | |
+| 4 | Memberships and requirements tracking | `06-memberships-and-requirements.md` | done 2026-11-27 |
 | 5 | Money: billing, payments, accounting hand-off (with the accountant) | `07-money.md` | |
 | 6 | Events, education and communications | `08-events-and-communications.md` | |
 | 7 | Staff UI, member portal, website and reporting | `09-experience-and-reporting.md` | |
