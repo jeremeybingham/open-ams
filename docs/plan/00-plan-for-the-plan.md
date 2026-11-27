@@ -46,7 +46,7 @@ From the owner's brief and answers on 2026-11-27 (D-0001 to D-0007 in the decisi
 | 4 | Memberships and requirements tracking | `06-memberships-and-requirements.md` | done 2026-11-27 |
 | 5 | Money: billing, payments, accounting hand-off (with the accountant) | `07-money.md` | provisional 2026-11-27 (accountant review pending) |
 | 6 | Events, education and communications | `08-events-and-communications.md` | done 2026-11-27 |
-| 7 | Staff UI, member portal, website and reporting | `09-experience-and-reporting.md` | |
+| 7 | Staff UI, member portal, website and reporting | `09-experience-and-reporting.md` | done 2026-11-27 |
 | 8 | REALTOR® layer | `10-realtor-layer.md` | |
 | 9 | Deployment, security, privacy and operations | `11-operations.md` | |
 | 10 | Roadmap and first release | `12-roadmap.md`, GitHub issues | |

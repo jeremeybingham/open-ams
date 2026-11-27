@@ -92,7 +92,7 @@ In the first events release:
 - **Completion certificates** from templates with a check code, and a **transcript** (every credit, from events and
   from other sources) in the portal and for staff: the D-0043 template system.
 - Reports from Appendix C: class roster, credits by member, course revenue, instructor activity (session 7 builds the
-  reports).
+  reports). *(Settled in session 7, D-0074.)*
 
 ## Check-in (6.5)
 
@@ -175,7 +175,7 @@ offer one-click unsubscribe, so this is checked before the first send, not after
 ## Bulk email and newsletters (6.9)
 
 - Newsletters and campaigns stay in the association's email marketing tool (D-0006, D-0010). The AMS **syncs saved
-  lists** (session 7's saved searches) to **Mailchimp or Constant Contact** through an adapter: one way for members,
+  lists** (session 7's saved searches; settled as saved lists, D-0071) to **Mailchimp or Constant Contact** through an adapter: one way for members,
   with **unsubscribes coming back** into the preference model (6.10).
 - Staff can send **small messages** from the AMS (an email to a committee, an event's registrants): the recipient
   limit is a setting, default **500**. These go through the same message records, backends and preference checks as
