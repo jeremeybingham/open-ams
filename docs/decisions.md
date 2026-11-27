@@ -131,6 +131,7 @@ documents in `plan/`, not here.
 | D-0123 | 2026-11-27 | 0.x releases until v1.0; v1.0 on Django 6.2 LTS | owner | accepted |
 | D-0124 | 2026-11-27 | Licence data in REUSE.toml: docs and config AGPL, copyright "The open-ams contributors"; source material under a LicenseRef that grants nothing | Claude (#11) | proposed, owner to confirm |
 | D-0125 | 2026-11-27 | Both packages ship in one distribution (`open-ams`) until a layer needs its own release; settings from environment variables only | Claude (#11) | proposed, owner to confirm |
+| D-0126 | 2026-11-27 | CI tools: Dependabot (not Renovate), gitleaks, pip-audit on `uv.lock`, all in CI only; Dependabot PRs exempt from the DCO check; merge commits not checked | Claude (#12) | proposed, owner to confirm |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -871,3 +872,13 @@ documents in `plan/`, not here.
   environment variables only (`DATABASE_URL` via dj-database-url; no settings files per site, no `.env` loader).
 - **Reason:** The lightest layout that keeps the import rule checkable (import-linter) and one image (D-0023).
   Made while building #11, 2026-11-27; open for the owner to overrule.
+
+## D-0126: CI tools
+
+- **Decision:** Dependency updates by Dependabot (built into GitHub, no app to install; weekly, minor and patch
+  grouped) rather than Renovate. Secret scan by gitleaks run from its pinned container image over the whole history,
+  not the gitleaks Action. pip-audit on the packages exported from `uv.lock`. The audit and the secret scan run in CI
+  only, not in `tools/check.sh`, so the local gate needs no network. The DCO check skips merge commits and pull
+  requests opened by Dependabot, which cannot sign off. Image scanning waits for the image (signed image issue, D-0103).
+- **Reason:** The lightest tools that cover D-0100 and D-0117 without a third-party app. Made while building #12,
+  2026-11-27; open for the owner to overrule.

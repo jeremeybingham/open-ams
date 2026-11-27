@@ -52,6 +52,15 @@ Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `S
 and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
 (contracts in `pyproject.toml`), a database connection, `makemigrations --check`, `pytest`.
 
+CI (`.github/workflows/ci.yml`, D-0103, D-0126) runs on every pull request and on `main`: `check.sh` against a
+PostgreSQL 18 service, the DCO check (`tools/dco-check.sh BASE`, every non-merge commit needs `Signed-off-by`;
+Dependabot's PRs are exempt), `pip-audit` on the packages in `uv.lock`, and a gitleaks secret scan of the whole
+history. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
+
+```sh
+tools/dco-check.sh origin/main                  # the DCO check on your branch before pushing
+```
+
 Adding a module: a Django app under `src/open_ams/<module>/`, listed in `INSTALLED_APPS`; if it is one of the
 ordered core modules its place in the import-linter layers contract already exists (D-0024).
 
@@ -110,6 +119,8 @@ REUSE.toml, LICENSES/    licence data for `reuse lint` (D-0116); source material
 docs/                    plans, decisions, analysis (index: docs/README.md)
 docs/plan/               one document per planning session, numbered
 tools/check.sh           local gate
+tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
+.github/                 CI workflow, Dependabot config, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
 M1_Schema_Complete.md, m1_schema.json, crm_research.pdf   source material
