@@ -133,7 +133,8 @@ documents in `plan/`, not here.
 | D-0125 | 2026-11-27 | Both packages ship in one distribution (`open-ams`) until a layer needs its own release; settings from environment variables only | Claude (#11) | accepted (owner) |
 | D-0126 | 2026-11-27 | CI tools: Dependabot (not Renovate), gitleaks, pip-audit on `uv.lock`, all in CI only; Dependabot PRs exempt from the DCO check; merge commits not checked | Claude (#12) | accepted (owner) |
 | D-0127 | 2026-11-27 | Source material (M1 schema files, research PDF) moved out of the repo to the private docs repo; git history cleaned at the going-public check | owner | accepted |
-| D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | proposed |
+| D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | accepted (owner) |
+| D-0129 | 2026-11-27 | The four CI checks are required to merge into `main` (branch protection); no required reviews; admins can bypass | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -914,3 +915,12 @@ documents in `plan/`, not here.
 - **Reason:** Details #13 left open, settled while building it, 2026-11-27; open for the owner to overrule. Skipping
   missed runs is Procrastinate's behaviour and suits nightly housekeeping; the thresholds keep a normal backlog (a bill
   run queuing thousands of jobs) from looking stuck while still catching a worker that is down.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0129: Required CI checks on main
+
+- **Decision:** Branch protection on `main` requires the four CI checks (`check.sh`, `DCO sign-off`, `pip-audit`,
+  `secret scan`), each pinned to GitHub Actions so no other app can report them. The branch need not be up to date
+  with `main` before merging; no review is required (one maintainer); admins can bypass in an emergency. Dependabot
+  PRs pass the DCO check because the job is skipped for them, and a skipped job counts as passed.
+- **Reason:** Owner's choice, 2026-11-27, the open question left by D-0126. Set through the GitHub API.
