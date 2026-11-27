@@ -38,7 +38,8 @@ notifications module.
 
 ## Issues (10.3)
 
-- One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents.
+- One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents:
+  #32 (v0.1), #33 (v0.2), #34 (v0.3), #35 (v0.4), #36 (v0.5), #37 (v1.0).
 - **v0.1 has its child issues now** (list below). Later milestones keep a checklist in their tracker; their child
   issues are written when the milestone starts, from the session documents, so they match what we learned on the
   way.
@@ -46,29 +47,29 @@ notifications module.
 
 ### v0.1 child issues
 
-| # | Issue | Decisions |
-|---|---|---|
-| 1 | Project scaffold: uv, Django, `open_ams` and `open_ams_realtor` packages, settings, local PostgreSQL 18, `check.sh` with ruff, pytest, import-linter, migration checks and `reuse lint` | D-0015, D-0016, D-0022, D-0024, D-0116 |
-| 2 | CI: GitHub Actions running `check.sh` on a PostgreSQL service; DCO check; pip-audit, secret scan; Dependabot or Renovate | D-0103, D-0100, D-0117 |
-| 3 | `open_ams.jobs` on Procrastinate, the worker process, schedules, job pruning | D-0019, D-0108 |
-| 4 | Change history: django-pghistory, Wagtail's audit log, login and admin action records | D-0021, D-0100 |
-| 5 | Reporting catalogue base: sources, fields, relations, field keys, the sensitive flag | D-0070, D-0101 |
-| 6 | Permission service: action permissions, starter roles as data, field policy, record scopes | D-0106 |
-| 7 | People: Person, Organization, Relationship, contact points, code lists, custom fields | D-0026, D-0027, D-0033 |
-| 8 | Groups with types, positions and terms; associations as Organizations | D-0028, D-0029 |
-| 9 | Duplicates and merge with UUID redirects | D-0030 |
-| 10 | Import framework: mapping, test run, report | D-0032 |
-| 11 | Demo data generator (management command, any size) | D-0103 |
-| 12 | Staff-shell prototype: dense member page, 10,000-member list, mocked bill-run screen; decide Wagtail admin or our own staff UI | D-0017, D-0120 |
-| 13 | Minimal `open_ams.notifications`: message records and the direct backend | D-0062 |
-| 14 | Logins: django-allauth, password rules and breach check, email code, passkeys, staff MFA, lockout, rate limits, session lengths | D-0031, D-0078, D-0100 |
-| 15 | Portal shell at `/portal/`: login and profile page through the field policy | D-0075, D-0106 |
-| 16 | Security headers and CSP; `SECURITY.md` | D-0100 |
-| 17 | JSON logs, `/metrics`, `/healthz`, `/readyz`, optional Sentry-compatible errors | D-0099 |
-| 18 | Container image and Compose deployment with an install guide | D-0023, D-0094 |
-| 19 | Backups and restore script for one server | D-0097 |
-| 20 | Release build: image scan, cosign signature, SBOM, GHCR | D-0103 |
-| 21 | Load test (Locust: portal logins and staff pages) and footprint measurement; set the minimum server | D-0104, D-0110 |
+| # | GitHub | Issue | Decisions |
+|---|---|---|---|
+| 1 | #11 | Project scaffold: uv, Django, `open_ams` and `open_ams_realtor` packages, settings, local PostgreSQL 18, `check.sh` with ruff, pytest, import-linter, migration checks and `reuse lint` | D-0015, D-0016, D-0022, D-0024, D-0116 |
+| 2 | #12 | CI: GitHub Actions running `check.sh` on a PostgreSQL service; DCO check; pip-audit, secret scan; Dependabot or Renovate | D-0103, D-0100, D-0117 |
+| 3 | #13 | `open_ams.jobs` on Procrastinate, the worker process, schedules, job pruning | D-0019, D-0108 |
+| 4 | #14 | Change history: django-pghistory, Wagtail's audit log, login and admin action records | D-0021, D-0100 |
+| 5 | #15 | Reporting catalogue base: sources, fields, relations, field keys, the sensitive flag | D-0070, D-0101 |
+| 6 | #16 | Permission service: action permissions, starter roles as data, field policy, record scopes | D-0106 |
+| 7 | #17 | People: Person, Organization, Relationship, contact points, code lists, custom fields | D-0026, D-0027, D-0033 |
+| 8 | #18 | Groups with types, positions and terms; associations as Organizations | D-0028, D-0029 |
+| 9 | #19 | Duplicates and merge with UUID redirects | D-0030 |
+| 10 | #20 | Import framework: mapping, test run, report | D-0032 |
+| 11 | #21 | Demo data generator (management command, any size) | D-0103 |
+| 12 | #22 | Staff-shell prototype: dense member page, 10,000-member list, mocked bill-run screen; decide Wagtail admin or our own staff UI | D-0017, D-0120 |
+| 13 | #23 | Minimal `open_ams.notifications`: message records and the direct backend | D-0062 |
+| 14 | #24 | Logins: django-allauth, password rules and breach check, email code, passkeys, staff MFA, lockout, rate limits, session lengths | D-0031, D-0078, D-0100 |
+| 15 | #25 | Portal shell at `/portal/`: login and profile page through the field policy | D-0075, D-0106 |
+| 16 | #26 | Security headers and CSP; `SECURITY.md` | D-0100 |
+| 17 | #27 | JSON logs, `/metrics`, `/healthz`, `/readyz`, optional Sentry-compatible errors | D-0099 |
+| 18 | #28 | Container image and Compose deployment with an install guide | D-0023, D-0094 |
+| 19 | #29 | Backups and restore script for one server | D-0097 |
+| 20 | #30 | Release build: image scan, cosign signature, SBOM, GHCR | D-0103 |
+| 21 | #31 | Load test (Locust: portal logins and staff pages) and footprint measurement; set the minimum server | D-0104, D-0110 |
 
 Issue 12 comes right after issue 7, before other screens are built (10.11).
 
