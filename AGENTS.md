@@ -62,8 +62,8 @@ record by UUID (D-0029); the rest are listed in the settings docstring.
 CI (`.github/workflows/ci.yml`, D-0103, D-0126) runs on every pull request and on `main`: `check.sh` against a
 PostgreSQL 18 service, the DCO check (`tools/dco-check.sh BASE`, every non-merge commit needs `Signed-off-by`;
 Dependabot's PRs are exempt), `pip-audit` on the packages in `uv.lock`, and a gitleaks secret scan of the whole
-history. All four checks are required to merge into `main` (D-0129). Dependabot (`.github/dependabot.yml`) opens weekly
-update PRs for Python packages and Actions.
+history (reviewed false positives go in `.gitleaksignore` by fingerprint). All four checks are required to merge
+into `main` (D-0129). Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
 
 ```sh
 tools/dco-check.sh origin/main                  # the DCO check on your branch before pushing

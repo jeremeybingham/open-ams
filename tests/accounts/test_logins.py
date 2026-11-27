@@ -121,7 +121,8 @@ def test_changing_a_password_sends_a_security_notice_and_checks_the_rules(client
     url = reverse("account_change_password")
     response = client.post(url, {"oldpassword": PASSWORD, "password1": "too short", "password2": "too short"})
     assert response.status_code == 200 and "at least 12 characters" in response.text
-    response = client.post(url, {"oldpassword": PASSWORD, "password1": "q1w2e3r4t5y6", "password2": "q1w2e3r4t5y6"})
+    common = "q1w2e3r4t5y6"  # on Django's common-password list
+    response = client.post(url, {"oldpassword": PASSWORD, "password1": common, "password2": common})
     assert "data breach or is commonly used" in response.text
     new = "a quiet heron at dusk"
     response = client.post(url, {"oldpassword": PASSWORD, "password1": new, "password2": new})
