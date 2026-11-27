@@ -21,6 +21,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | The planning process and the session list | `docs/plan/00-plan-for-the-plan.md` |
 | Product definition: users, size, scope, license, tenancy | `docs/plan/03-product.md` |
 | Architecture and stack: versions, layout, staff shell, jobs | `docs/plan/04-architecture.md` |
+| Modules, layers and the people/groups data model | `docs/plan/05-modules-and-data-model.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -51,6 +52,8 @@ No build or run commands yet; they arrive with the first code.
 - Background jobs go through `open_ams.jobs`, never Procrastinate directly (D-0019).
 - PostgreSQL is the only required service; anything else (Redis, a search server) stays optional (D-0020).
 - Money is `Decimal`, never float; times are stored in UTC (D-0021).
+- Core modules depend only downward (people at the bottom); import-linter checks it once there is code (D-0024).
+- A layer extends the core only through its extension points; it never edits core tables (D-0025).
 
 ## Where things are
 
