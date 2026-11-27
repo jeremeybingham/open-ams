@@ -1,0 +1,11 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% blocktranslate trimmed with name=person.display_name %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+<ul class="cards">
+  {% for page in pages %}
+    <li class="card"><a href="{% url page.url_name %}">{{ page.label }}</a>{% if page.description %}<p>{{ page.description }}</p>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

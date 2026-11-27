@@ -31,7 +31,8 @@ OPEN_AMS_LOCKOUT_MINUTES (default 15); OPEN_AMS_PASSWORD_BREACH_CHECK, ``online`
 range API, falling back to a local list when it cannot be reached) or ``local`` (the local list only, for an install
 without outside access); OPEN_AMS_STAFF_SESSION_HOURS (default 8) and OPEN_AMS_STAFF_IDLE_MINUTES (default 30): how
 long a staff session lasts and how long it may sit idle; OPEN_AMS_MEMBER_SESSION_DAYS (default 14): how long other
-sessions last; OPEN_AMS_SITE_NAME: the name authenticator apps show (default ``open-ams``).
+sessions last; OPEN_AMS_SITE_NAME: the name the portal and the login pages show, and authenticator apps
+show (default ``open-ams``).
 """
 
 import os
@@ -112,6 +113,7 @@ INSTALLED_APPS = [
     "wagtail",
     "open_ams.jobs",
     "open_ams.accounts",
+    "open_ams.portal",  # before allauth: its layout template restyles allauth's pages (D-0142)
     "allauth",
     "allauth.account",
     "allauth.mfa",
@@ -173,7 +175,8 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 LOGIN_URL = "account_login"
-LOGIN_REDIRECT_URL = "mfa_index"  # members' landing page until the portal (#25); staff go to the staff shell
+LOGIN_REDIRECT_URL = "portal:home"  # members land in the portal; staff go to the staff shell (the adapter)
+ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
 ACCOUNT_ADAPTER = "open_ams.accounts.adapter.AccountAdapter"
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_LOGIN_METHODS = {"email"}
@@ -194,7 +197,8 @@ ACCOUNT_RATE_LIMITS = {
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
 MFA_PASSKEY_LOGIN_ENABLED = True
 MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = DEBUG  # passkeys on http://localhost while developing
-MFA_TOTP_ISSUER = os.environ.get("OPEN_AMS_SITE_NAME") or "open-ams"
+SITE_NAME = os.environ.get("OPEN_AMS_SITE_NAME") or "open-ams"
+MFA_TOTP_ISSUER = SITE_NAME
 # The staff shell uses the same login; Wagtail's own password and email screens are off.
 WAGTAILADMIN_LOGIN_URL = "account_login"
 WAGTAIL_PASSWORD_MANAGEMENT_ENABLED = False

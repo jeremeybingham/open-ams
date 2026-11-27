@@ -21,9 +21,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "axe-playwright-python>=0.1.9",
     "coverage",
     "factory-boy",
     "import-linter",
+    "playwright>=1.65.2",
     "pytest",
     "pytest-django",
     "reuse",
@@ -51,6 +53,7 @@ select = ["E", "W", "F", "I", "UP", "B", "SIM", "DJ", "RUF"]
 DJANGO_SETTINGS_MODULE = "open_ams.settings"
 testpaths = ["tests"]
 addopts = "--strict-markers"
+markers = ["browser: runs a real browser (Playwright); needs Chromium"]
 
 [tool.importlinter]
 root_packages = ["open_ams", "open_ams_realtor"]
@@ -70,6 +73,7 @@ layers = [
     "(accounting) | (billing) | (events)",
     "(requirements)",
     "(memberships)",
+    "(portal)",
     "(groups) | (accounts)",
     "(notifications)",
     "(people)",

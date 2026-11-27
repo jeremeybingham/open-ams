@@ -1,0 +1,10 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "No member record" %}</h1>
+<p>{% blocktranslate trimmed with email=user.email %}
+  You are logged in as {{ email }}, but this login is not linked to a member record. Please contact the association's
+  staff.
+{% endblocktranslate %}</p>
+{% endblock %}

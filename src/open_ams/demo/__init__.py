@@ -134,6 +134,7 @@ class NotEmpty(Exception):
 
 
 STAFF_EMAIL = "demo-staff@example.org"
+MEMBER_EMAIL = "demo-member@example.org"  # the people step links it to a member, for the portal
 
 
 def _staff_user() -> Any:

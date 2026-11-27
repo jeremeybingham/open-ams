@@ -1,0 +1,14 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+<p>{% blocktranslate trimmed %}Remove <strong>{{ text }}</strong> from your profile?{% endblocktranslate %}</p>
+<form method="post" class="form">
+  {% csrf_token %}
+  <p class="form-actions">
+    <button type="submit" class="button button-danger">{% translate "Remove" %}</button>
+    <a href="{% url 'portal:profile' %}">{% translate "Cancel" %}</a>
+  </p>
+</form>
+{% endblock %}

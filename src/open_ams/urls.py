@@ -9,4 +9,6 @@ urlpatterns: list = [
     # The staff shell (D-0017): Wagtail admin, with each module's own screens inside it (their wagtail_hooks.py).
     path("admin/", include(wagtailadmin_urls)),
     path("accounts/", include("allauth.urls")),
+    # The member portal (D-0075, D-0142).
+    path("portal/", include("open_ams.portal.urls")),
 ]

@@ -147,6 +147,7 @@ documents in `plan/`, not here.
 | D-0139 | 2026-11-27 | Minimal notifications: `open_ams.notifications` sits just above people; message kinds registered per module with merge fields and a topic key; render on send, claim-then-send for once-only delivery, failures recorded by error kind and not retried by themselves; secret kinds keep no merge data or body; email settings fill Django 6.1 `MAILERS` (Django 6.1 minimum), anymail for providers | Claude (#23) | accepted (owner) |
 | D-0140 | 2026-11-27 | The custom user model of D-0031 built now: `accounts.User` in a new app `open_ams.accounts`, email as the login name (unique, case-insensitive), no username; accounts and their role links tracked there; history migrations regenerated (nothing released) | Claude (#24) | accepted (owner) |
 | D-0141 | 2026-11-27 | Login details: django-allauth with password, emailed code and passkeys; no emailed link (allauth has none); signup closed; addresses confirmed by code; staff must add TOTP or a passkey; lockout of 5 failures per 15 min per account through allauth rate limits on a database cache; breach check against Have I Been Pwned (k-anonymity) falling back to the common-password list; staff sessions 8 h with 30 min idle, member sessions 14 days; Wagtail login sends to allauth | Claude (#24) | accepted (owner) |
+| D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1361,3 +1362,38 @@ documents in `plan/`, not here.
 - **Reason:** #24, 2026-11-27. allauth covers codes, passkeys, MFA and rate limits in one maintained package;
   the database cache avoids a new service. Open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-27.
+
+## D-0142: Portal shell details
+
+- **Decision:** #25 builds the member portal shell (D-0075) as the app `open_ams.portal` at `/portal/`:
+  - **Place:** a layer of its own in the import-linter contract, above `groups` and `accounts` and below
+    `memberships`, so later modules can add portal pages and the portal can read people and logins.
+  - **Pages:** a registry, `open_ams.portal.register_page(PortalPage(key, label, url_name, order, show=...))`, called
+    from a module's or layer's `AppConfig.ready`; the navigation and the home page list the registered pages the
+    request may see. The shell registers Home and Profile.
+  - **Login pages:** allauth's pages (login, codes, password, email, MFA) use the portal look through an override of
+    `allauth/layouts/base.html` (the portal app sits before allauth in `INSTALLED_APPS`); our own `account/login.html`
+    drops allauth's "sign up first" line because sign-up is closed (D-0141). Members land on `/portal/` after login
+    (`LOGIN_REDIRECT_URL`); staff still go to the staff shell; logout returns to the login page.
+  - **Profile through the field policy (D-0106):** the page shows the fields of the person's own record that the
+    member actor may see and offers a form only for the fields they may edit (as the policy stands after layers);
+    sensitive fields stay hidden until switched on (D-0133); custom fields follow their definitions' see and edit
+    lists. Contact points (email addresses, phones, addresses) are listed through the member's record scopes; a row
+    outside the scope is a 404. Adding or removing a contact point needs edit access to every required field of it;
+    a row saved as preferred unsets the other preferred row of the same type. Login email, password and two-step
+    settings link to allauth's pages.
+  - **No person:** a login with no person record sees a short notice (the association links it), not an error.
+  - **Theming:** CSS custom properties (`--portal-*`) in `portal/portal.css`; an association overrides them with its
+    own stylesheet for now. Theme settings in the staff shell come with the website work. The site name comes from
+    `OPEN_AMS_SITE_NAME`.
+  - **Accessibility (D-0077):** mobile first; skip link, visible focus, 44 px buttons and 24 px links, an error
+    summary on forms, `autocomplete` on personal fields. `tests/portal/test_accessibility.py` runs axe-core (through
+    `axe-playwright-python`, dev dependency with `playwright`) on every portal and login page at phone and desktop
+    widths, marked `browser`. It finds Chromium through `OPEN_AMS_CHROMIUM`, Playwright's own install or
+    `~/.cache/ms-playwright`; without one it skips locally and fails in CI, where the check job installs Chromium.
+  - **Demo:** the demo gives the first member a login, `demo-member@example.org`, with no usable password (sign in with
+    an emailed code), and the practice-area custom field is visible and editable by the member.
+- **Reason:** #25, 2026-11-27. A registry keeps the portal open to modules and layers without editing it; reusing
+  allauth's pages keeps one login flow; the field policy is the one place that says who sees and edits what. Open for
+  the owner to overrule.
+- **Status:** proposed.

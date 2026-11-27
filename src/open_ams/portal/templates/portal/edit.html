@@ -1,0 +1,15 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+{% if form.errors %}<p class="error-summary" role="alert">{% translate "Please correct the errors below." %}</p>{% endif %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <p class="form-actions">
+    <button type="submit" class="button">{% translate "Save" %}</button>
+    <a href="{% url 'portal:profile' %}">{% translate "Cancel" %}</a>
+  </p>
+</form>
+{% endblock %}

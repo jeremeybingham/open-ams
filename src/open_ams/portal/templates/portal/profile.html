@@ -1,0 +1,62 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "Your profile" %}</h1>
+
+<section class="panel" aria-labelledby="details-heading">
+  <h2 id="details-heading">{% translate "Details" %}</h2>
+  <dl class="fields">
+    {% for label, value in details %}
+      <div><dt>{{ label|capfirst }}</dt><dd>{% if value %}{{ value }}{% else %}<span class="muted">{% translate "Not given" %}</span>{% endif %}</dd></div>
+    {% endfor %}
+    {% for label, value in custom %}
+      <div><dt>{{ label }}</dt><dd>{% if value is True %}{% translate "Yes" %}{% elif value is False %}{% translate "No" %}{% else %}{{ value }}{% endif %}</dd></div>
+    {% endfor %}
+  </dl>
+  {% if can_edit_details %}<p><a class="button" href="{% url 'portal:edit_details' %}">{% translate "Edit details" %}</a></p>{% endif %}
+</section>
+
+{% for section in sections %}
+<section class="panel" aria-labelledby="{{ section.kind.key }}-heading">
+  <h2 id="{{ section.kind.key }}-heading">{{ section.kind.label }}</h2>
+  {% if section.rows %}
+    <ul class="rows">
+      {% for row in section.rows %}
+        <li>
+          <span class="row-text">{{ row.text }}</span>
+          {% if row.type %}<span class="tag">{{ row.type }}</span>{% endif %}
+          {% if row.preferred %}<span class="tag tag-strong">{% translate "Preferred" %}</span>{% endif %}
+          <span class="row-actions">
+            {% if row.can_edit %}<a href="{% url 'portal:edit_contact' section.kind.key row.pk %}">{% translate "Edit" %}<span class="visually-hidden"> {{ row.text }}</span></a>{% endif %}
+            {% if row.can_remove %}<a href="{% url 'portal:remove_contact' section.kind.key row.pk %}">{% translate "Remove" %}<span class="visually-hidden"> {{ row.text }}</span></a>{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{% translate "None yet." %}</p>
+  {% endif %}
+  {% if section.can_add %}<p><a class="button" href="{% url 'portal:add_contact' section.kind.key %}">{{ section.kind.titles.0 }}</a></p>{% endif %}
+</section>
+{% endfor %}
+
+{% if organizations %}
+<section class="panel" aria-labelledby="organizations-heading">
+  <h2 id="organizations-heading">{% translate "Organizations" %}</h2>
+  <ul class="rows">
+    {% for row in organizations %}<li><span class="row-text">{{ row.organization }}</span> <span class="tag">{{ row.role }}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="login-heading">
+  <h2 id="login-heading">{% translate "Login and security" %}</h2>
+  <dl class="fields"><div><dt>{% translate "Login email address" %}</dt><dd>{{ user.email }}</dd></div></dl>
+  <ul class="links">
+    <li><a href="{% url 'account_email' %}">{% translate "Change your login email address" %}</a></li>
+    <li><a href="{% url 'account_change_password' %}">{% translate "Change your password" %}</a></li>
+    <li><a href="{% url 'mfa_index' %}">{% translate "Two-step login and passkeys" %}</a></li>
+  </ul>
+</section>
+{% endblock %}
