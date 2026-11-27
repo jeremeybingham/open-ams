@@ -25,6 +25,7 @@ are Django groups installed by ``migrate``.
 """
 
 from open_ams.permissions.core import (
+    DEFAULT_SEE,
     SENSITIVE_PERMISSION,
     SYNC_SUBJECT,
     Access,
@@ -57,6 +58,7 @@ visible_paths = service.visible_paths
 scoped = service.scoped
 
 __all__ = [
+    "DEFAULT_SEE",
     "SENSITIVE_PERMISSION",
     "SYNC_SUBJECT",
     "Access",

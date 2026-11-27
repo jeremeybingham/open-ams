@@ -235,22 +235,45 @@ class PermissionService:
         """What the subject may do with a field path from a source: ``Access.NONE``, ``VIEW`` or ``EDIT``."""
         resolved = self.catalogue.resolve(source_key, path)
         rule = self.rule_for(resolved)
-        actor = subject.actor
-        if actor not in rule.see:
-            return Access.NONE
         if resolved.sensitive:
             if not self.sensitive_on(resolved):
                 return Access.NONE
-            if actor not in _SENSITIVE_WITHOUT_PERMISSION and not subject.has_perm(SENSITIVE_PERMISSION):
+            if subject.actor not in _SENSITIVE_WITHOUT_PERMISSION and not subject.has_perm(SENSITIVE_PERMISSION):
                 return Access.NONE
+        return self.rule_access(
+            subject,
+            rule,
+            permissions=resolved.permissions,
+            change_permission=_change_permission(resolved),
+            # Fields reached through a relation are edited on their own record, not from here.
+            view_only=resolved.field.computed or bool(resolved.relations),
+        )
+
+    def rule_access(
+        self,
+        subject: Subject,
+        rule: FieldRule,
+        *,
+        permissions: Iterable[str] = (),
+        change_permission: str = "",
+        view_only: bool = False,
+    ) -> Access:
+        """What the subject may do with a field under ``rule``: the field policy without the catalogue.
+
+        ``field_access`` uses it for catalogue fields; fields defined as data (custom fields, D-0026) use it with the
+        rule their definition gives. ``permissions`` are needed to see (unless the rule names ``see_permission``),
+        ``change_permission`` to edit (unless the rule names ``edit_permission``); both apply to staff and API clients.
+        """
+        actor = subject.actor
+        if actor not in rule.see:
+            return Access.NONE
         if actor in _PERMISSION_ACTORS:
-            needed = {rule.see_permission} if rule.see_permission else resolved.permissions
+            needed = {rule.see_permission} if rule.see_permission else set(permissions)
             if not all(subject.has_perm(p) for p in needed):
                 return Access.NONE
-        if actor not in rule.edit or resolved.field.computed or resolved.relations:
-            # Fields reached through a relation are edited on their own record, not from here.
+        if actor not in rule.edit or view_only:
             return Access.VIEW
-        if actor in _PERMISSION_ACTORS and not subject.has_perm(rule.edit_permission or _change_permission(resolved)):
+        if actor in _PERMISSION_ACTORS and not subject.has_perm(rule.edit_permission or change_permission):
             return Access.VIEW
         return Access.EDIT
 
