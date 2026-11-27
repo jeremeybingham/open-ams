@@ -15,10 +15,11 @@
 | Events, courses, registration, credits, check-in; sending email (message records, delivery backends), templates, preferences, list sync, iCal | [`plan/08-events-and-communications.md`](plan/08-events-and-communications.md) |
 | Staff member page, work queues, reporting catalogue, saved lists, report builder, JSON output and published reports, dashboards; member and broker portal, website, theming, accessibility, logins, SSO | [`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md) |
 | REALTOR® layer: M1 adapters and mock, mapping, field rights, sync, COE and Fair Housing, licences, offices and DR dues, eCommerce, MLS, RPAC, Find a REALTOR® | [`plan/10-realtor-layer.md`](plan/10-realtor-layer.md) |
+| Deployment (Compose, Helm, hosted kit), backups, upgrades, monitoring, security baseline, personal data, PCI, CI, load target; permissions (roles, field policy, record scopes), API clients, retention | [`plan/11-operations.md`](plan/11-operations.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
 | NAR M1 data reference (source material) | [`../M1_Schema_Complete.md`](../M1_Schema_Complete.md), `../m1_schema.json` |
 
-Session outputs `plan/11-*.md` and `plan/12-*.md` are added as the sessions happen.
+The session output `plan/12-*.md` is added as the sessions happen.
 
 ## When you change something, check these
 
