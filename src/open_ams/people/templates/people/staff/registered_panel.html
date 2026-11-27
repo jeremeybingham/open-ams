@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# A panel another module registered (open_ams.people.staff); its template gets the panel's own context. #}
+{% load wagtailadmin_tags %}
+{% panel id=item.panel.key heading=item.panel.label %}
+    {% include item.panel.template with person=person panel=item.context only %}
+{% endpanel %}

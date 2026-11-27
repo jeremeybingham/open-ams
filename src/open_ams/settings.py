@@ -15,7 +15,9 @@ OPEN_AMS_DUPLICATE_RULES (comma-separated; default ``name,email,phone``) and OPE
 (trigram similarity from 0 to 1 for the ``name`` rule; default 0.6): how likely duplicate people are found (D-0030,
 D-0135),
 OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS (default 90): how long the rows of an import (a copy of the uploaded file) are
-kept after it finishes, or after the upload if it never ran; the import record and its counts stay (D-0136).
+kept after it finishes, or after the upload if it never ran; the import record and its counts stay (D-0136),
+OPEN_AMS_BASE_URL: the address the staff shell is reached at, such as ``https://ams.example.org`` (default
+``http://localhost:8000`` when DEBUG is on), for admin links outside a request.
 """
 
 import os
@@ -87,6 +89,11 @@ INSTALLED_APPS = [
     "pghistory",
     "taggit",
     "modelcluster",
+    "wagtail.users",
+    "wagtail.documents",
+    "wagtail.images",
+    "wagtail.search",
+    "wagtail.admin",
     "wagtail",
     "open_ams.jobs",
     "open_ams.history",
@@ -97,6 +104,7 @@ INSTALLED_APPS = [
     "open_ams.demo",
     "open_ams.people",
     "open_ams.groups",
+    "open_ams.billing",
     *LAYERS,
 ]
 
@@ -173,6 +181,11 @@ RETENTION_ACCESS_RECORDS_DAYS = env_int("OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS"
 
 # Imports (D-0136): the uploaded rows are personal data, pruned after this many days.
 RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
+
+# The staff shell (D-0017): Wagtail admin at /admin/. OPEN_AMS_BASE_URL is the address staff reach it at, for links in
+# messages sent outside a request.
+WAGTAIL_SITE_NAME = "open-ams"
+WAGTAILADMIN_BASE_URL = os.environ.get("OPEN_AMS_BASE_URL") or ("http://localhost:8000" if DEBUG else "")
 
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None

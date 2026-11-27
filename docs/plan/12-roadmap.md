@@ -129,7 +129,7 @@ it (it stays in `mock_one`). It goes public only once it holds nothing from NAR.
 
 Early in v0.1, right after the people models (#22): a dense member page, a list of 10,000 demo members, and a
 mocked bill-run screen. It decides between Wagtail admin and our own staff UI (2.3 in
-[`04-architecture.md`](04-architecture.md)) before more screens are built. The result is recorded as a decision.
+[`04-architecture.md`](04-architecture.md)) before more screens are built. The result is recorded as a decision. Done: Wagtail admin (D-0138).
 
 ## Reporting in the first releases (10.12)
 
@@ -161,7 +161,7 @@ None left open by the owner in this session. Carried:
 | Question | When | Proposed default |
 |---|---|---|
 | The accountant's review of [`07-money.md`](07-money.md) | before v0.3 | answers supersede the provisional decisions |
-| Wagtail admin or our own staff UI | v0.1, #22 | Wagtail admin |
+| Wagtail admin or our own staff UI | v0.1, #22 | answered: Wagtail admin (D-0138) |
 | DRF or Django Ninja | v0.2, first endpoint | the simpler of the two on one endpoint |
 | Measured footprint and minimum server size | v0.1, #31 | change the minimum, not the target |
 | Trademark search and NAR legal's answer | before going public | owner |

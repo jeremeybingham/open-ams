@@ -1,0 +1,57 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n wagtailadmin_tags %}
+{% if details %}
+    {% trans "Details" as heading %}
+    {% panel id="details" heading=heading %}
+        <dl class="oams-fields">
+            {% for label, value in details %}<dt>{{ label|capfirst }}</dt><dd>{{ value|default_if_none:""|default:"—" }}</dd>{% endfor %}
+        </dl>
+    {% endpanel %}
+{% endif %}
+
+{% for section in contacts %}
+    {% panel id=section.key heading=section.label %}
+        {% if section.rows %}
+            <table class="oams-table">
+                <thead><tr><th scope="col">{{ section.label }}</th><th scope="col">{% trans "Type" %}</th><th scope="col">{% trans "Preferred" %}</th></tr></thead>
+                <tbody>
+                    {% for row in section.rows %}
+                        <tr><td>{{ row.text }}</td><td>{{ row.type }}</td><td>{% if row.preferred %}{% trans "Yes" %}{% endif %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="oams-muted">{% trans "None." %}</p>
+        {% endif %}
+    {% endpanel %}
+{% endfor %}
+
+{% if relationships %}
+    {% trans "Organizations" as heading %}
+    {% panel id="relationships" heading=heading %}
+        {% if relationships.current or relationships.past %}
+            <table class="oams-table">
+                <thead><tr><th scope="col">{% trans "Organization" %}</th><th scope="col">{% trans "Role" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th></tr></thead>
+                <tbody>
+                    {% for row in relationships.current %}
+                        <tr><td>{{ row.organization }}{% if row.primary %} {% trans "(primary)" %}{% endif %}</td><td>{{ row.role }}</td><td>{{ row.start_date|default_if_none:"" }}</td><td></td></tr>
+                    {% endfor %}
+                    {% for row in relationships.past %}
+                        <tr class="oams-muted"><td>{{ row.organization }}</td><td>{{ row.role }}</td><td>{{ row.start_date|default_if_none:"" }}</td><td>{{ row.end_date|default_if_none:"" }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="oams-muted">{% trans "None." %}</p>
+        {% endif %}
+    {% endpanel %}
+{% endif %}
+
+{% if custom %}
+    {% trans "More details" as heading %}
+    {% panel id="custom" heading=heading %}
+        <dl class="oams-fields">
+            {% for label, value in custom %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+        </dl>
+    {% endpanel %}
+{% endif %}

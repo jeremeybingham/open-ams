@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Dense layouts for our own staff screens inside the Wagtail admin (D-0017, D-0120). Wagtail's own classes and
+   colour variables do the rest, so the screens follow its light, dark and high-contrast themes. */
+
+.oams-summary { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin: 0 0 1rem; }
+.oams-summary dt { font-weight: 600; }
+.oams-summary dd { margin: 0; }
+.oams-columns { display: grid; gap: 1rem 2rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 50em) { .oams-columns { grid-template-columns: minmax(0, 1fr); } }
+.oams-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
+.oams-fields dt { font-weight: 600; }
+.oams-fields dd { margin: 0; }
+.oams-table { width: 100%; border-collapse: collapse; }
+.oams-table th, .oams-table td { text-align: start; padding: 0.25rem 0.5rem 0.25rem 0; vertical-align: top; }
+.oams-table th { font-weight: 600; border-bottom: 1px solid var(--w-color-border-furniture); }
+.oams-muted { color: var(--w-color-text-meta); }
+.oams-number { font-variant-numeric: tabular-nums; text-align: end; }

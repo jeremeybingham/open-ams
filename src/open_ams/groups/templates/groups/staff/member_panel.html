@@ -1,0 +1,17 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if panel.current or panel.past %}
+    <table class="oams-table">
+        <thead><tr><th scope="col">{% trans "Group" %}</th><th scope="col">{% trans "Position" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th></tr></thead>
+        <tbody>
+            {% for term in panel.current %}
+                <tr><td>{{ term.group.name }}</td><td>{{ term.position.label }}</td><td>{{ term.start_date|default_if_none:"" }}</td><td>{{ term.end_date|default_if_none:"" }}</td></tr>
+            {% endfor %}
+            {% for term in panel.past %}
+                <tr class="oams-muted"><td>{{ term.group.name }}</td><td>{{ term.position.label }}</td><td>{{ term.start_date|default_if_none:"" }}</td><td>{{ term.end_date|default_if_none:"" }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="oams-muted">{% trans "None." %}</p>
+{% endif %}

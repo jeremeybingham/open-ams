@@ -13,3 +13,10 @@ path = ["**/*.md", ".python-version", ".gitignore", "uv.lock"]
 precedence = "override"
 SPDX-FileCopyrightText = "The open-ams contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Vendored front-end libraries (D-0017): pinned copies, served as static files. htmx 2.0.11 from npm (htmx.org).
+[[annotations]]
+path = "src/open_ams/core/static/vendor/htmx-*.min.js"
+precedence = "override"
+SPDX-FileCopyrightText = "Big Sky Software and the htmx contributors"
+SPDX-License-Identifier = "0BSD"

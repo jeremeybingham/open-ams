@@ -1,0 +1,41 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        {% if member_number %}<dt>{% trans "Member number" %}</dt><dd>{{ member_number }}</dd>{% endif %}
+        {% for badge in badges %}<dd>{% status badge.label classname=badge.classname %}</dd>{% endfor %}
+    </dl>
+
+    <div class="w-tabs" data-controller="w-tabs" data-action="popstate@window->w-tabs#select" data-w-tabs-use-location-value="true">
+        <div class="w-tabs__wrapper">
+            <div role="tablist" class="w-tabs__list">
+                {% for tab in tabs %}
+                    {% include "wagtailadmin/shared/tabs/tab_nav_link.html" with tab_id=tab.key title=tab.label %}
+                {% endfor %}
+                {% trans "History" as history_label %}
+                {% include "wagtailadmin/shared/tabs/tab_nav_link.html" with tab_id="history" title=history_label %}
+            </div>
+        </div>
+        <div class="tab-content">
+            {% for tab in tabs %}
+                <section id="tab-{{ tab.key }}" class="w-tabs__panel" role="tabpanel" aria-labelledby="tab-label-{{ tab.key }}" hidden data-w-tabs-target="panel">
+                    {% if tab.key == "overview" %}
+                        <div class="oams-columns">
+                            <div>{% include "people/staff/member_overview.html" %}</div>
+                            <div>{% for item in tab.panels %}{% include "people/staff/registered_panel.html" %}{% endfor %}</div>
+                        </div>
+                    {% else %}
+                        {% for item in tab.panels %}{% include "people/staff/registered_panel.html" %}{% endfor %}
+                    {% endif %}
+                </section>
+            {% endfor %}
+            <section id="tab-history" class="w-tabs__panel" role="tabpanel" aria-labelledby="tab-label-history" hidden data-w-tabs-target="panel">
+                {% include "people/staff/member_history.html" %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

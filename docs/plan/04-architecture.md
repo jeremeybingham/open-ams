@@ -80,7 +80,9 @@ permissions by group, menus, listing and filter views, snippets, reports and aud
 Django's own admin is not used by staff (it may stay on for developers, off in production). A prototype early in the
 build (session 10 places it) confirms that Wagtail's admin handles a dense member page and a bill run comfortably; if
 it does not, the fallback is our own staff UI in the same templates and htmx style, keeping Wagtail admin for the
-website only.
+website only. The prototype (#22, D-0138) confirmed Wagtail admin: a 10,000-member list, the member page and a
+mocked bill run each render in under 80 ms. Modules add panels to the member page through
+`open_ams.people.staff.register_member_panel`.
 
 ## Front end (2.4)
 
