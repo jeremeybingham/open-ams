@@ -116,6 +116,19 @@ documents in `plan/`, not here.
 | D-0108 | 2026-11-27 | History forever; message bodies 2 years; report runs last 20 or 90 days; API, M1 and login logs 1 year; finished jobs 30 days | owner | accepted |
 | D-0109 | 2026-11-27 | Message records visible with the people view permission; bodies need the communications permission; members see their own in the portal | owner | accepted |
 | D-0110 | 2026-11-27 | Measured on the skeleton with the load test; hosted sizing follows the measurement | owner | accepted |
+| D-0111 | 2026-11-27 | Milestones in order: v0.1 skeleton, v0.2 memberships and reporting, v0.3 money (after the accountant), v0.4 events and communications, v0.5 REALTOR® layer, v1.0 | owner | accepted |
+| D-0112 | 2026-11-27 | One GitHub milestone and tracker issue per release; v0.1 child issues now, later ones when each milestone starts | owner | accepted |
+| D-0113 | 2026-11-27 | Definition of done for a feature | owner | accepted |
+| D-0114 | 2026-11-27 | Look for a pilot association when v0.3 (money) starts | owner | accepted |
+| D-0115 | 2026-11-27 | Repository public at v0.1, once the trademark search and NAR legal's answer are in | owner | accepted |
+| D-0116 | 2026-11-27 | SPDX `AGPL-3.0-or-later` header on every file, checked by `reuse lint`; layers in this repo AGPL | owner | accepted |
+| D-0117 | 2026-11-27 | DCO sign-off checked by a GitHub Actions job on pull requests | owner | accepted |
+| D-0118 | 2026-11-27 | The upgraded M1 mock lives in its own private repo `m1-mock`, MIT, without NAR's guide | owner | accepted |
+| D-0119 | 2026-11-27 | Layer order: mock and file adapter, mapping and import, COE/Fair Housing, offices and DR, dues products, RPAC and Find a REALTOR®; eCommerce and API adapter when access exists | owner | accepted |
+| D-0120 | 2026-11-27 | Staff-shell prototype early in v0.1, right after the people models; it decides Wagtail admin or our own staff UI | owner | accepted |
+| D-0121 | 2026-11-27 | v0.2 reporting: catalogue, saved lists, builder with list and summary reports, JSON, published reports; cross-tabs, charts and scheduling after v1.0 | owner | accepted |
+| D-0122 | 2026-11-27 | A "Later" list of features built only when a pilot or a layer asks | owner | accepted |
+| D-0123 | 2026-11-27 | 0.x releases until v1.0; v1.0 on Django 6.2 LTS | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -772,3 +785,68 @@ documents in `plan/`, not here.
 
 - **Decision:** The per-install footprint estimate from session 2 is measured on the skeleton together with the load test (D-0104); session 10 schedules it. The hosted option's sizing comes from the measurement.
 - **Reason:** Owner accepted the proposed answer to 9.17, session 9, 2026-11-27 ([`plan/11-operations.md`](plan/11-operations.md)).
+
+## D-0111: Milestones and their order
+
+- **Decision:** Milestones in this order, with no calendar dates: v0.1 skeleton (scaffold, CI, permission service, reporting catalogue base, jobs, minimal notifications, change history, people, organizations, groups, merge, import, staff-shell prototype, logins with staff MFA, portal profile, security baseline, demo data, Compose deployment, backups, observability, signed image, load test and footprint); v0.2 memberships, requirements and reporting (saved lists, builder, JSON, published reports, work queue, first API); v0.3 money, started only when the accountant's review is in; v0.4 events and communications; v0.5 the REALTOR® layer; v1.0 renewal-cycle ready on Django 6.2 LTS. If the accountant is late when v0.2 ends, the layer's work that needs no money goes next.
+- **Reason:** Owner accepted the proposed answer to 10.1 and 10.2, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0112: Issues
+
+- **Decision:** One GitHub milestone and one tracker issue per release. The v0.1 child issues are written now; later milestones keep a checklist in their tracker and get child issues when they start. Each child issue names the decisions it carries out.
+- **Reason:** Owner accepted the proposed answer to 10.3, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0113: Definition of done
+
+- **Decision:** A feature is done when check.sh passes locally and in CI; it has tests (Playwright for key journeys); its docs and the demo data generator are updated; migrations follow D-0098; catalogue fields, permissions, field policy and scopes are registered; strings are marked for translation; portal and website pages pass axe; no personal data in logs, metrics or errors; the release notes have a line.
+- **Reason:** Owner accepted the proposed answer to 10.4, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0114: Pilot
+
+- **Decision:** Look for a pilot association once v0.3 starts, so the pilot can run a renewal cycle on v1.0.
+- **Reason:** Owner accepted the proposed answer to 10.5, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0115: Going public
+
+- **Decision:** The repository goes public at the v0.1 release (D-0013), once the owner's trademark search and NAR legal's answer about the marks are in; otherwise it stays private until they are.
+- **Reason:** Owner accepted the proposed answer to 10.6, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0116: License headers
+
+- **Decision:** Every source file carries `SPDX-License-Identifier: AGPL-3.0-or-later`, enforced by `reuse lint` in check.sh. Layers in this repository are AGPL too.
+- **Reason:** Owner accepted the proposed answer to 10.7, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0117: DCO check
+
+- **Decision:** A GitHub Actions job fails a pull request if any commit lacks a Signed-off-by line; no third-party app.
+- **Reason:** Owner accepted the proposed answer to 10.8, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0118: M1 mock repository
+
+- **Decision:** The upgraded mock M1 server (from frankenmock's mock1_server, D-0082) lives in its own private repository `m1-mock` under the MIT license. NAR's M1 Developers Guide stays out of it (in mock_one). It goes public only once it holds nothing from NAR.
+- **Reason:** Owner accepted the proposed answer to 10.9, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0119: Order of REALTOR® layer work
+
+- **Decision:** The layer is built in this order: the mock and file adapter; mapping and import with access codes as field policy; COE and Fair Housing rules; offices, DR role and certification; dues products (needs v0.3); RPAC and Find a REALTOR®; eCommerce and the real M1 API adapter when access exists.
+- **Reason:** Owner accepted the proposed answer to 10.10, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0120: Staff-shell prototype
+
+- **Decision:** Early in v0.1, right after the people models: a dense member page, a 10,000-member list and a mocked bill-run screen decide between Wagtail admin and our own staff UI before more screens are built. The result is recorded as a decision.
+- **Reason:** Owner accepted the proposed answer to 10.11, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0121: Reporting in the first releases
+
+- **Decision:** v0.2 ships the catalogue, saved lists and the builder with list and summary reports, JSON output and published reports. Cross-tabs, charts and scheduling come after v1.0 at the earliest.
+- **Reason:** Owner accepted the proposed answer to 10.12, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0122: Later features
+
+- **Decision:** Event guests, self check-in, recurring events, tracks, live Zoom/Teams, instructor pay; SMS; ethics cases; the OIDC provider and SAML; OAuth client credentials; the hosted-option kit; report cross-tabs, charts and scheduling; state licence, MLS and lockbox adapters; household memberships: none is in the releases up to v1.0; each is built when a pilot or a layer asks for it.
+- **Reason:** Owner accepted the proposed answer to 10.13, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+
+## D-0123: Versioning
+
+- **Decision:** Releases are 0.x until v1.0, which ships on Django 6.2 LTS (D-0015).
+- **Reason:** Owner accepted the proposed answer to 10.14, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).

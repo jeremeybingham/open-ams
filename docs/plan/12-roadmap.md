@@ -1,0 +1,167 @@
+# Roadmap and first release
+
+Session 10, 2026-11-27. Turns the decisions of sessions 0 to 9 into an ordered build plan with GitHub issues.
+Questions 10.1 to 10.6 are from [`00-plan-for-the-plan.md`](00-plan-for-the-plan.md) section "Session 10"; 10.7 to
+10.14 are the items earlier sessions left for this one. The owner accepted every proposed answer. Decisions D-0111 to
+D-0123 in [`../decisions.md`](../decisions.md).
+
+Read for this session: every session output, [`03-product.md`](03-product.md) (the one-year goal: one association
+runs a full renewal cycle) and the research's 60-week roadmap ([`01-research-summary.md`](01-research-summary.md)).
+
+## Why not the research's roadmap
+
+The research puts M1 sync, COE, dues and Stripe in its first 16 weeks. That order does not fit our decisions: M1
+access does not exist (D-0005), money is provisional until the accountant's review (D-0044 to D-0055), and the core
+must stand on its own before a layer (D-0002, D-0025). So the core comes first, money starts when the accountant's
+answers are in, and the REALTOR® layer's work that needs no money can move ahead if they are late.
+
+No calendar dates. The order is fixed; the only date target is the one-year goal (D-0008).
+
+## Milestones (10.1, 10.2)
+
+| Milestone | Contents | Starts |
+|---|---|---|
+| **v0.1 Skeleton** | Repository scaffold and CI; the platform pieces everything else stands on: the permission service (D-0106), the reporting catalogue base (D-0070; the field policy sits on catalogue fields), `open_ams.jobs`, a minimal `open_ams.notifications` with the direct backend (login codes need email), change history; people, organizations, relationships, contact points, custom fields, groups, merge, import; the staff-shell prototype; logins with staff MFA and a portal profile page; the security baseline; the demo data generator; Compose deployment, backups, health, metrics and logs; a signed image; the load test and footprint measurement | now |
+| **v0.2 Memberships and reporting** | Membership types, the lifecycle service, terms, applications (without payment), the requirement engine, evidence, credentials, letters; saved lists, the report builder (list and summary reports), JSON output, published reports, the work queue, dashboard tiles, standard membership reports; the first API endpoints and API client tokens | after v0.1 |
+| **v0.3 Money** | Ledger service, products and prices, bill runs, Stripe, cheques and deposit batches, refunds, credits and write-offs, sales tax, the posting file export, payment at application, money reports; the load test again with payments | when the accountant's review is in |
+| **v0.4 Events and communications** | Events and courses, registration with ticket products, waitlists, credits and transcripts, check-in, attendance import; message templates, subscription topics and one-click unsubscribe, delivery webhooks and bounces, provider and hand-off backends, list sync, iCal | after v0.3 |
+| **v0.5 REALTOR® layer** | In the order of 10.10 | after v0.4, or earlier (below) |
+| **v1.0** | Renewal-cycle ready: hardening, the SAQ A check against current PCI SSC guidance, install and upgrade docs, the QuickBooks Online connection if the accountant wants it, on Django 6.2 LTS | after v0.5 |
+
+**If the accountant is late:** when v0.2 is done and the review is not in, the REALTOR® layer's work that needs no
+money (mock and file adapter, mapping and import, COE and Fair Housing, offices and DR) goes next; its dues products
+wait for v0.3.
+
+The skeleton is bigger than "people and logins" because three of its pieces are foundations other modules must
+not build around later: the permission service, the catalogue base that carries the field policy, and the
+notifications module.
+
+## Issues (10.3)
+
+- One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents.
+- **v0.1 has its child issues now** (list below). Later milestones keep a checklist in their tracker; their child
+  issues are written when the milestone starts, from the session documents, so they match what we learned on the
+  way.
+- Every child issue names the decisions it carries out and links the session document.
+
+### v0.1 child issues
+
+| # | Issue | Decisions |
+|---|---|---|
+| 1 | Project scaffold: uv, Django, `open_ams` and `open_ams_realtor` packages, settings, local PostgreSQL 18, `check.sh` with ruff, pytest, import-linter, migration checks and `reuse lint` | D-0015, D-0016, D-0022, D-0024, D-0116 |
+| 2 | CI: GitHub Actions running `check.sh` on a PostgreSQL service; DCO check; pip-audit, secret scan; Dependabot or Renovate | D-0103, D-0100, D-0117 |
+| 3 | `open_ams.jobs` on Procrastinate, the worker process, schedules, job pruning | D-0019, D-0108 |
+| 4 | Change history: django-pghistory, Wagtail's audit log, login and admin action records | D-0021, D-0100 |
+| 5 | Reporting catalogue base: sources, fields, relations, field keys, the sensitive flag | D-0070, D-0101 |
+| 6 | Permission service: action permissions, starter roles as data, field policy, record scopes | D-0106 |
+| 7 | People: Person, Organization, Relationship, contact points, code lists, custom fields | D-0026, D-0027, D-0033 |
+| 8 | Groups with types, positions and terms; associations as Organizations | D-0028, D-0029 |
+| 9 | Duplicates and merge with UUID redirects | D-0030 |
+| 10 | Import framework: mapping, test run, report | D-0032 |
+| 11 | Demo data generator (management command, any size) | D-0103 |
+| 12 | Staff-shell prototype: dense member page, 10,000-member list, mocked bill-run screen; decide Wagtail admin or our own staff UI | D-0017, D-0120 |
+| 13 | Minimal `open_ams.notifications`: message records and the direct backend | D-0062 |
+| 14 | Logins: django-allauth, password rules and breach check, email code, passkeys, staff MFA, lockout, rate limits, session lengths | D-0031, D-0078, D-0100 |
+| 15 | Portal shell at `/portal/`: login and profile page through the field policy | D-0075, D-0106 |
+| 16 | Security headers and CSP; `SECURITY.md` | D-0100 |
+| 17 | JSON logs, `/metrics`, `/healthz`, `/readyz`, optional Sentry-compatible errors | D-0099 |
+| 18 | Container image and Compose deployment with an install guide | D-0023, D-0094 |
+| 19 | Backups and restore script for one server | D-0097 |
+| 20 | Release build: image scan, cosign signature, SBOM, GHCR | D-0103 |
+| 21 | Load test (Locust: portal logins and staff pages) and footprint measurement; set the minimum server | D-0104, D-0110 |
+
+Issue 12 comes right after issue 7, before other screens are built (10.11).
+
+## Definition of done (10.4)
+
+A feature is done when:
+
+- `tools/check.sh` passes, locally and in CI;
+- it has tests, and a Playwright test if it is part of a key journey (join, renew and pay, event registration,
+  staff bill run);
+- the docs it changes are updated (`docs/README.md` lists them);
+- the demo data generator covers its records;
+- its migrations follow D-0098 (no downtime, no manual SQL, no rename or drop in the same release);
+- its catalogue fields, permissions, field policy entries and scopes are registered;
+- every user-facing string is marked for translation;
+- portal and website pages pass the axe check (D-0077);
+- its log lines, metrics and error reports carry no personal data (D-0099);
+- the release notes have a line for it.
+
+## Pilot (10.5)
+
+Look for a pilot association once v0.3 starts, when memberships and money are on the way to working end to end, so
+the pilot can run its renewal cycle on v1.0.
+
+## Going public (10.6)
+
+The repository goes public at the v0.1 release (D-0013), once the owner's trademark search for the name and NAR
+legal's answer about the marks are in. If either is still out, it stays private until they are.
+
+## License headers (10.7)
+
+Every source file carries an SPDX header `SPDX-License-Identifier: AGPL-3.0-or-later`; `reuse lint` in `check.sh`
+enforces it. Layers in this repository are AGPL as well.
+
+## DCO check (10.8)
+
+A small GitHub Actions job fails a pull request if any of its commits lacks a `Signed-off-by` line. No third-party
+app.
+
+## The M1 mock (10.9)
+
+The upgraded mock M1 server lives in its own **private** repository, `m1-mock`, built from `frankenmock`'s
+`mock1_server` (D-0082), under the **MIT** license so other vendors can use it. NAR's M1 Developers Guide stays out of
+it (it stays in `mock_one`). It goes public only once it holds nothing from NAR.
+
+## Order of the REALTOR® layer (10.10)
+
+1. The mock (`m1-mock`) and the file adapter.
+2. Mapping and import of M1 records onto core records (D-0083), with the access codes as field policy (D-0084).
+3. COE and Fair Housing rules (D-0086), after checking the NAR Policy Manual dates.
+4. Offices, the Designated REALTOR® role and DR certification (D-0088).
+5. Dues products: NAR, state and local dues and unreported-licensee lines (needs v0.3).
+6. RPAC and Find a REALTOR® (D-0091, D-0092).
+7. eCommerce (D-0089) and the real M1 API adapter: when access exists.
+
+## Staff-shell prototype (10.11)
+
+Early in v0.1, right after the people models (issue 12): a dense member page, a list of 10,000 demo members, and a
+mocked bill-run screen. It decides between Wagtail admin and our own staff UI (2.3 in
+[`04-architecture.md`](04-architecture.md)) before more screens are built. The result is recorded as a decision.
+
+## Reporting in the first releases (10.12)
+
+The catalogue, saved lists and the builder with list and summary reports, JSON output and published reports in
+v0.2. Cross-tabs, charts and scheduling come after v1.0 at the earliest.
+
+## Later (10.13)
+
+Built when a pilot or a layer asks for them, not in the releases above:
+
+- Events: guests, self check-in, recurring events, tracks, live Zoom/Teams connections, instructor pay.
+- SMS as a notification backend (D-0067).
+- Ethics complaints and arbitration (D-0093).
+- The OIDC provider for SSO out (D-0079), SAML.
+- OAuth client credentials for API partners (D-0107).
+- The hosted-option operations kit (D-0096).
+- Report cross-tabs, charts and scheduling.
+- State licence file adapters (D-0087), MLS and lockbox vendor adapters (D-0090).
+- Household and family memberships.
+
+## Versioning (10.14)
+
+0.x releases until v1.0; v1.0 ships on Django 6.2 LTS (D-0015).
+
+## Open questions
+
+None left open by the owner in this session. Carried:
+
+| Question | When | Proposed default |
+|---|---|---|
+| The accountant's review of [`07-money.md`](07-money.md) | before v0.3 | answers supersede the provisional decisions |
+| Wagtail admin or our own staff UI | v0.1, issue 12 | Wagtail admin |
+| DRF or Django Ninja | v0.2, first endpoint | the simpler of the two on one endpoint |
+| Measured footprint and minimum server size | v0.1, issue 21 | change the minimum, not the target |
+| Trademark search and NAR legal's answer | before going public | owner |
+| NAR Policy Manual dates for COE, Fair Housing and DR dues | before the layer's step 3 | checked then |
