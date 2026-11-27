@@ -4,11 +4,12 @@
 import datetime
 
 import pytest
-from django.contrib.auth.models import Permission, User
+from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 
+from open_ams.accounts.models import User
 from open_ams.core import custom_field_access, validate_custom
 from open_ams.core.models import CustomFieldDefinition
 from open_ams.people.models import Organization, Person
@@ -122,7 +123,7 @@ def test_definitions_are_checked():
 
 
 def user_with(*perms: str) -> User:
-    user = User.objects.create_user(f"user{User.objects.count()}", password="a long passphrase here")
+    user = User.objects.create_user(f"user{User.objects.count()}@example.org", password="a long passphrase here")
     for perm in perms:
         app_label, _, codename = perm.partition(".")
         user.user_permissions.add(Permission.objects.get(content_type__app_label=app_label, codename=codename))

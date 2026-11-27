@@ -98,7 +98,7 @@ def test_the_command_prints_counts_and_writes_an_import_file_the_importer_takes(
 
     out = io.StringIO()
     call_command(
-        "import_file", "people", str(tmp_path / "people.csv"), "--user", demo.STAFF_USERNAME, "--suggest",
+        "import_file", "people", str(tmp_path / "people.csv"), "--user", demo.STAFF_EMAIL, "--suggest",
         "--match-on", "member_number", "--run", stdout=out,
     )  # fmt: skip
     counts = out.getvalue().splitlines()[-1]

@@ -8,7 +8,6 @@ import uuid
 
 import pytest
 from django.contrib.auth.models import Group as Role
-from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import call_command
@@ -18,6 +17,7 @@ from django.utils import timezone
 from openpyxl import Workbook
 
 from open_ams import history, imports
+from open_ams.accounts.models import User
 from open_ams.core.models import CustomFieldDefinition
 from open_ams.history.models import AccessRecord
 from open_ams.imports import service
@@ -32,7 +32,7 @@ pytestmark = pytest.mark.django_db
 
 
 def make_user(name: str, *roles: str) -> User:
-    user = User.objects.create_user(name, password="a long passphrase here")
+    user = User.objects.create_user(f"{name}@example.org", password="a long passphrase here")
     for role in roles:
         user.groups.add(Role.objects.get(role__starter=role))
     return User.objects.get(pk=user.pk)
@@ -367,7 +367,7 @@ def test_the_command_tests_imports_and_writes_the_report(clerk, tmp_path):
         "import_file",
         "people",
         str(path),
-        "--user=clerk",
+        "--user=clerk@example.org",
         "--suggest",
         "--column=Last Name=family_name",
         "--match-on=member_number",

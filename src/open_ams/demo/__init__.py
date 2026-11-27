@@ -133,19 +133,18 @@ class NotEmpty(Exception):
     """The database has records of a model a step fills."""
 
 
-STAFF_USERNAME = "demo-staff"
+STAFF_EMAIL = "demo-staff@example.org"
 
 
 def _staff_user() -> Any:
-    """The staff member the steps act as (merges, dismissals): ``demo-staff`` in the executive starter role, without
-    a usable password."""
+    """The staff member the steps act as (merges, dismissals): ``demo-staff@example.org`` in the executive starter
+    role, without a usable password."""
     from django.contrib.auth import get_user_model
     from django.contrib.auth.models import Group
 
-    user, created = get_user_model().objects.get_or_create(username=STAFF_USERNAME, defaults={"is_staff": True})
-    if created:
-        user.set_unusable_password()
-        user.save(update_fields=["password"])
+    user = get_user_model().objects.filter(email=STAFF_EMAIL).first()
+    if user is None:
+        user = get_user_model().objects.create_user(STAFF_EMAIL, is_staff=True)  # no usable password
     user.groups.add(Group.objects.get(role__starter="executive"))
     return get_user_model().objects.get(pk=user.pk)  # no cached permissions
 

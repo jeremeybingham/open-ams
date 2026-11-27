@@ -16,6 +16,7 @@ dependencies = [
     "openpyxl>=3.1",
     "defusedxml>=0.7",
     "django-anymail>=13",
+    "django-allauth[mfa]>=65.23",
 ]
 
 [dependency-groups]
@@ -69,7 +70,7 @@ layers = [
     "(accounting) | (billing) | (events)",
     "(requirements)",
     "(memberships)",
-    "(groups)",
+    "(groups) | (accounts)",
     "(notifications)",
     "(people)",
     "(core) | (imports) | (demo)",

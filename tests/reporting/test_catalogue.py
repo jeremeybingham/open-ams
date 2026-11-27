@@ -5,12 +5,13 @@ There are no domain modules yet, so these tests register sources on Django's acc
 """
 
 import pytest
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Group
 from django.core import checks
 from django.db.models import F
 from django.db.models.functions import ExtractYear
 
 from open_ams import reporting
+from open_ams.accounts.models import User
 from open_ams.reporting import Catalogue, CatalogueError, Field, FieldType, Relation, Source
 from open_ams.reporting.checks import check_field, problems
 
@@ -22,9 +23,9 @@ def account_catalogue() -> Catalogue:
             key="accounts",
             model=User,
             label="Accounts",
-            permission="auth.view_user",
+            permission="accounts.view_user",
             fields=(
-                Field("username", former_keys=("login",)),
+                Field("username", path="email", former_keys=("login",)),
                 Field("email_address", path="email"),
                 Field("is_staff", groupable=True, personal=False),
                 Field("joined", path="date_joined"),
@@ -58,14 +59,14 @@ def test_a_field_resolves_with_its_type_and_label_taken_from_the_model():
     assert resolved.type == FieldType.TEXT
     assert str(resolved.label) == "email address"
     assert resolved.lookup == "email"
-    assert resolved.permissions == {"auth.view_user"}
+    assert resolved.permissions == {"accounts.view_user"}
     assert resolved.personal and not resolved.sensitive and not resolved.many
 
 
 def test_a_path_across_a_relation_collects_every_permission_on_the_way():
     resolved = account_catalogue().resolve("accounts", "groups.name")
     assert resolved.lookup == "groups__name"
-    assert resolved.permissions == {"auth.view_user", "auth.view_group", "auth.view_permission"}
+    assert resolved.permissions == {"accounts.view_user", "auth.view_group", "auth.view_permission"}
     assert resolved.many
     assert [s.key for s in resolved.sources] == ["accounts", "account_groups"]
 
@@ -89,7 +90,7 @@ def test_fields_are_personal_unless_declared_otherwise_and_sensitive_ones_always
 def test_values_and_computed_fields_work_in_filters_and_grouping():
     group = Group.objects.create(name="Board")
     for name, staff in (("a1", True), ("a2", True), ("a3", False)):
-        User.objects.create_user(name, is_staff=staff).groups.add(group)
+        User.objects.create_user(f"{name}@example.org", is_staff=staff).groups.add(group)
     catalogue = account_catalogue()
     staff = catalogue.resolve("accounts", "is_staff")
     year = catalogue.resolve("accounts", "joined_year")
@@ -128,8 +129,8 @@ def test_a_layer_extends_a_source_without_replacing_it():
     catalogue = account_catalogue()
     catalogue.extend("accounts", fields=(Field("last_name", personal=True),))
     assert catalogue.resolve("accounts", "last_name").lookup == "last_name"
-    assert catalogue.resolve("accounts", "username").lookup == "username"
-    assert catalogue.source("accounts").permission == "auth.view_user"
+    assert catalogue.resolve("accounts", "username").lookup == "email"
+    assert catalogue.source("accounts").permission == "accounts.view_user"
 
 
 @pytest.mark.parametrize(
@@ -168,9 +169,9 @@ def test_the_check_finds_broken_registrations():
     catalogue.register(
         Source(
             "broken",
-            "auth.User",
+            "accounts.User",
             "Broken",
-            fields=(Field("nope"), Field("username", summable=True)),
+            fields=(Field("nope"), Field("email", summable=True)),
             relations=(
                 Relation("lost", target="missing"),
                 Relation("wrong", target="accounts", path="groups"),
@@ -182,7 +183,7 @@ def test_the_check_finds_broken_registrations():
     )
     found = problems(catalogue)
     assert any("broken.nope" in p for p in found)
-    assert any("broken.username" in p and "summed" in p for p in found)
+    assert any("broken.email" in p and "summed" in p for p in found)
     assert any("no target source 'missing'" in p for p in found)
     assert any("broken.wrong" in p and "Group" in p for p in found)
     assert any("broken.not_a_link" in p for p in found)

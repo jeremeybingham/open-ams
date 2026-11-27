@@ -341,7 +341,7 @@ class MemberPageView(WagtailAdminTemplateMixin, TemplateView):
         events = list(events_for(self.person, former_pks=former)[:HISTORY_ROWS])
         source = catalogue.source("people")
         user_ids = {e.pgh_context.get("user") for e in events if e.pgh_context and e.pgh_context.get("user")}
-        users = dict(get_user_model().objects.filter(pk__in=user_ids).values_list("pk", "username"))
+        users = dict(get_user_model().objects.filter(pk__in=user_ids).values_list("pk", "email"))
         rows = []
         for event in events:
             changes = []

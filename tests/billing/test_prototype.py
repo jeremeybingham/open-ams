@@ -6,11 +6,12 @@ import datetime
 
 import pytest
 from django.contrib.auth.models import Group as Role
-from django.contrib.auth.models import User
 from django.urls import reverse
 
+from open_ams.accounts.models import User
 from open_ams.billing.prototype import SESSION_KEY
 from open_ams.people.models import Person
+from tests.helpers import with_mfa
 
 pytestmark = pytest.mark.django_db
 
@@ -19,7 +20,7 @@ DATES = {"year": "2027", "issue_date": "2026-12-01", "due_date": "2026-12-31"}
 
 @pytest.fixture
 def admin(client):
-    client.force_login(User.objects.create_superuser("proto", password="a long passphrase here"))
+    client.force_login(with_mfa(User.objects.create_superuser("proto@example.org", password="a long passphrase here")))
     return client
 
 
@@ -31,7 +32,7 @@ def members():
 
 
 def test_staff_roles_do_not_see_the_prototype(client):
-    user = User.objects.create_user("clerk", password="a long passphrase here")
+    user = User.objects.create_user("clerk@example.org", password="a long passphrase here")
     user.groups.add(Role.objects.get(role__starter="executive"))
     client.force_login(user)
     assert client.get(reverse("open_ams_billing:start")).status_code != 200

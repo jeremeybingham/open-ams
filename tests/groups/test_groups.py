@@ -7,13 +7,13 @@ import uuid
 
 import pytest
 from django.contrib.auth.models import Group as Role
-from django.contrib.auth.models import User
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.test import override_settings
 
 from open_ams import history, permissions, reporting
+from open_ams.accounts.models import User
 from open_ams.groups.models import Group, GroupMembership, GroupType, Position
 from open_ams.people.federation import federation, this_association
 from open_ams.people.models import Organization, Person
@@ -211,7 +211,7 @@ def test_people_reach_their_group_terms_through_the_catalogue(board, ada):
 
 
 def make_user(name: str, *roles: str) -> User:
-    user = User.objects.create_user(name, password="a long passphrase here")
+    user = User.objects.create_user(f"{name}@example.org", password="a long passphrase here")
     for role in roles:
         user.groups.add(Role.objects.get(role__starter=role))
     return User.objects.get(pk=user.pk)

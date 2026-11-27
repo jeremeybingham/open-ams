@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Import a file from the command line, as a named staff user, until the staff screens exist.
 
-    manage.py import_file people members.csv --user clerk --mapping m1_members
-    manage.py import_file people members.xlsx --user clerk --column "Last Name=family_name" --match-on member_number
-    manage.py import_file people members.csv --user clerk --suggest --run --report report.csv
+    manage.py import_file people members.csv --user EMAIL --mapping m1_members
+    manage.py import_file people members.xlsx --user EMAIL --column "Last Name=family_name" --match-on member_number
+    manage.py import_file people members.csv --user EMAIL --suggest --run --report report.csv
 
 Without ``--run`` it stops after the test run. It runs the steps inline, not as jobs; prints counts, never rows.
 """
@@ -25,7 +25,9 @@ class Command(BaseCommand):
     def add_arguments(self, parser) -> None:
         parser.add_argument("importer", help="the importer key, for example people")
         parser.add_argument("file", type=Path)
-        parser.add_argument("--user", required=True, help="the staff user the import acts as (their permissions)")
+        parser.add_argument(
+            "--user", required=True, help="the email address of the staff user the import acts as (their permissions)"
+        )
         parser.add_argument("--mapping", help="a ready-made mapping key or the name of a saved mapping")
         parser.add_argument("--column", action="append", default=[], help='"File column=field key"; repeatable')
         parser.add_argument("--suggest", action="store_true", help="map columns whose names match field names")
@@ -34,9 +36,9 @@ class Command(BaseCommand):
         parser.add_argument("--report", type=Path, help="write the report CSV here")
 
     def handle(self, *args, **options) -> None:
-        user = get_user_model().objects.filter(username=options["user"], is_active=True).first()
+        user = get_user_model().objects.filter(email__iexact=options["user"], is_active=True).first()
         if user is None:
-            raise CommandError("no active user with that name")
+            raise CommandError("no active user with that email address")
         subject = staff(user)
         try:
             with options["file"].open("rb") as file:

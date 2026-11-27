@@ -99,3 +99,17 @@ Each release lists its changes, every migration (and any that are slow on large 
   `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`, `ANYMAIL_*`, `OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS`; they fill
   Django 6.1's `MAILERS` setting, so Django 6.1 is now the minimum. New dependency: django-anymail. Migration:
   `notifications.0001_initial` (two new tables; fast).
+- User model (#24, D-0031, D-0140): `open_ams.accounts` with `accounts.User`, logging in by email address (no
+  username), tracked in the change history with its role and permission links. `import_file --user` takes an email
+  address; the demo staff user is `demo-staff@example.org`. Migrations: `accounts.0001_initial` (new); the history
+  migrations are regenerated as `history.0001_initial` (development databases must be recreated; nothing was
+  released).
+- Logins (#24, D-0078, D-0100, D-0141): django-allauth 65 with MFA (new dependency `django-allauth[mfa]`) at
+  `/accounts/`: password, emailed code, passkeys and TOTP; staff must add TOTP or a passkey; no self-signup; passwords
+  of 12 characters or more checked against breached passwords (Have I Been Pwned, falling back to the common-password
+  list); lockout after repeated failures; staff sessions of 8 hours with 30 minutes idle, member sessions of 14 days.
+  Login codes, resets and security notices are sent as notification kinds. `/admin/login/` sends to the new login.
+  New settings: `OPEN_AMS_SITE_NAME`, `OPEN_AMS_PASSWORD_BREACH_CHECK`, `OPEN_AMS_LOGIN_FAILURES`,
+  `OPEN_AMS_LOCKOUT_MINUTES`, `OPEN_AMS_STAFF_SESSION_HOURS`, `OPEN_AMS_STAFF_IDLE_MINUTES`,
+  `OPEN_AMS_MEMBER_SESSION_DAYS`. Migrations: allauth's own (new tables), `accounts.0002_cache_table` (the
+  `open_ams_cache` table); all new, so fast.

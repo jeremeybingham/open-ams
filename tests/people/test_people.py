@@ -5,11 +5,12 @@ D-0033, D-0101, D-0106). Names and addresses are invented."""
 import datetime
 
 import pytest
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from open_ams import history, permissions, reporting
+from open_ams.accounts.models import User
 from open_ams.core.models import SensitiveField
 from open_ams.people.models import (
     Address,
@@ -187,7 +188,7 @@ def test_the_name_field_works_through_a_relation(ada, office):
 
 
 def make_user(name: str, *groups: str, **extra) -> User:
-    user = User.objects.create_user(name, password="a long passphrase here", **extra)
+    user = User.objects.create_user(f"{name}@example.org", password="a long passphrase here", **extra)
     for group in groups:
         user.groups.add(Group.objects.get(role__starter=group))
     return User.objects.get(pk=user.pk)

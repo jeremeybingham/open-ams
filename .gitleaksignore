@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Reviewed false positives (commit:file:rule:line). Add a line only after checking the finding is not a secret.
+# A common password from Django's list, used by a test to show it is refused (#24).
+cdde61622a760367d3eb746cd0fc7362dde1c960:tests/accounts/test_logins.py:generic-api-key:124

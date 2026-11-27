@@ -14,7 +14,8 @@ wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting ca
 the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
 federation, duplicates, merge and the people importer) and `open_ams.groups`, the message records and direct email
-backend `open_ams.notifications` (D-0139), and the staff shell in the Wagtail
+backend `open_ams.notifications` (D-0139), logins in `open_ams.accounts` (django-allauth: password, emailed code,
+passkeys, staff MFA; D-0141), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
 
@@ -61,8 +62,8 @@ record by UUID (D-0029); the rest are listed in the settings docstring.
 CI (`.github/workflows/ci.yml`, D-0103, D-0126) runs on every pull request and on `main`: `check.sh` against a
 PostgreSQL 18 service, the DCO check (`tools/dco-check.sh BASE`, every non-merge commit needs `Signed-off-by`;
 Dependabot's PRs are exempt), `pip-audit` on the packages in `uv.lock`, and a gitleaks secret scan of the whole
-history. All four checks are required to merge into `main` (D-0129). Dependabot (`.github/dependabot.yml`) opens weekly
-update PRs for Python packages and Actions.
+history (reviewed false positives go in `.gitleaksignore` by fingerprint). All four checks are required to merge
+into `main` (D-0129). Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
 
 ```sh
 tools/dco-check.sh origin/main                  # the DCO check on your branch before pushing
@@ -92,7 +93,7 @@ service. A panel or tab on the member page is registered from its `AppConfig.rea
 `open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
 
 ```sh
-uv run python manage.py import_file people members.csv --user NAME --suggest   # test run of a file; --run imports
+uv run python manage.py import_file people members.csv --user EMAIL --suggest   # test run of a file; --run imports
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 ```
@@ -147,6 +148,8 @@ uv run python manage.py send_test_message you@example.org --now              # c
 src/open_ams/            the core package: settings, urls, wsgi/asgi; one Django app per module
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
+src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth adapter, password breach check, staff
+                         session and MFA middleware; D-0031, D-0140, D-0141)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches

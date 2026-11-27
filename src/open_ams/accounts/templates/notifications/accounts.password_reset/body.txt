@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% translate "Someone asked to reset the password of your login. To choose a new password, open this link:" %}
+
+{{ reset_url }}
+
+{% translate "If you did not ask for this, you can ignore this message; your password stays as it is." %}

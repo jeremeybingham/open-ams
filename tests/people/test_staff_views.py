@@ -4,24 +4,25 @@ admin, the panel registry, scoping, field visibility and access records. Names a
 
 import pytest
 from django.contrib.auth.models import Group as Role
-from django.contrib.auth.models import User
 from django.urls import reverse
 
+from open_ams.accounts.models import User
 from open_ams.history.models import AccessRecord
 from open_ams.people.merge import merge_people
 from open_ams.people.models import Person
 from open_ams.people.staff import MemberPanel, member_panels, register_member_panel
 from open_ams.permissions import staff
 from open_ams.permissions.models import Role as RoleRecord
+from tests.helpers import with_mfa
 
 pytestmark = pytest.mark.django_db
 
 
 def make_user(name: str, *roles: str) -> User:
-    user = User.objects.create_user(name, password="a long passphrase here")
+    user = User.objects.create_user(f"{name}@example.org", password="a long passphrase here")
     for role in roles:
         user.groups.add(Role.objects.get(role__starter=role))
-    return User.objects.get(pk=user.pk)
+    return with_mfa(User.objects.get(pk=user.pk))
 
 
 @pytest.fixture
@@ -88,7 +89,7 @@ def test_the_member_page_shows_the_record_and_writes_an_access_record(client, ad
     assert b"Quill" in page.content and b"1001" in page.content
     assert b'id="tab-groups"' not in page.content  # the groups panel sits on the overview tab
     record = AccessRecord.objects.get(action="view", object_id=str(ada.pk))
-    assert record.user.username == "clerk"
+    assert record.user.email == "clerk@example.org"
 
 
 def test_birth_date_stays_off_the_page_until_switched_on(client, ada):

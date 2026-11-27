@@ -5,7 +5,7 @@ import datetime
 
 import pgtrigger
 import pytest
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Group
 from django.db import ProgrammingError, connection, transaction
 from django.http import HttpResponse
 from django.test import RequestFactory
@@ -14,6 +14,7 @@ from pghistory.middleware import HistoryMiddleware
 from wagtail.models import ModelLogEntry
 
 from open_ams import history
+from open_ams.accounts.models import User
 from open_ams.history.models import AccessRecord, LoginRecord
 from open_ams.history.retention import prune_access_records, prune_login_records
 from tests.test_scaffold import load_settings
@@ -26,7 +27,7 @@ def labels(obj) -> list[str]:
 
 
 def test_inserts_updates_and_deletes_of_accounts_are_recorded():
-    user = User.objects.create_user("staff1", password="a long passphrase here")
+    user = User.objects.create_user("staff1@example.org", password="a long passphrase here")
     user.first_name = "Pat"
     user.save()
     User.objects.filter(pk=user.pk).update(is_staff=True)  # bulk updates too: the trigger sees them
@@ -39,7 +40,7 @@ def test_inserts_updates_and_deletes_of_accounts_are_recorded():
 
 
 def test_password_hashes_and_logins_stay_out_of_the_history():
-    user = User.objects.create_user("staff2", password="a long passphrase here")
+    user = User.objects.create_user("staff2@example.org", password="a long passphrase here")
     user.set_password("another long passphrase")
     user.last_login = timezone.now()
     user.save()
@@ -48,18 +49,18 @@ def test_password_hashes_and_logins_stay_out_of_the_history():
 
 
 def test_group_membership_changes_are_recorded():
-    user = User.objects.create_user("staff3")
+    user = User.objects.create_user("staff3@example.org")
     group = Group.objects.create(name="Front office")
     user.groups.add(group)
     user.groups.remove(group)
     with connection.cursor() as cursor:
-        cursor.execute("SELECT pgh_label FROM history_trackedusergroupevent ORDER BY pgh_id")
+        cursor.execute("SELECT pgh_label FROM accounts_trackedusergroupevent ORDER BY pgh_id")
         assert [row[0] for row in cursor.fetchall()] == ["insert", "delete"]
 
 
 def test_a_change_during_a_request_records_who_made_it_and_where():
-    actor = User.objects.create_user("actor")
-    target = User.objects.create_user("target")
+    actor = User.objects.create_user("actor@example.org")
+    target = User.objects.create_user("target@example.org")
 
     def view(request):
         target.first_name = "Sam"
@@ -74,16 +75,16 @@ def test_a_change_during_a_request_records_who_made_it_and_where():
 
 def test_context_adds_values_to_the_events_inside_it():
     with history.context(source="import"):
-        user = User.objects.create_user("imported")
+        user = User.objects.create_user("imported@example.org")
     assert history.events_for(user).first().pgh_context == {"source": "import"}
 
 
 def test_logins_logouts_and_failures_are_recorded_without_the_name_typed(client):
-    user = User.objects.create_user("member1", password="a long passphrase here")
-    assert client.login(username="member1", password="a long passphrase here")
+    user = User.objects.create_user("member1@example.org", password="a long passphrase here")
+    assert client.login(email="member1@example.org", password="a long passphrase here")
     client.logout()
-    assert not client.login(username="member1", password="wrong")
-    assert not client.login(username="nobody-by-this-name", password="wrong")
+    assert not client.login(email="member1@example.org", password="wrong")
+    assert not client.login(email="nobody@example.org", password="wrong")
     records = list(LoginRecord.objects.order_by("id").values_list("event", "user"))
     assert records == [("login", user.pk), ("logout", user.pk), ("failed", user.pk), ("failed", None)]
 
@@ -91,7 +92,7 @@ def test_logins_logouts_and_failures_are_recorded_without_the_name_typed(client)
 def test_a_login_records_the_address_and_browser():
     from django.contrib.auth.signals import user_logged_in
 
-    user = User.objects.create_user("member2")
+    user = User.objects.create_user("member2@example.org")
     request = RequestFactory().get("/", REMOTE_ADDR="192.0.2.10", HTTP_USER_AGENT="x" * 400)
     user_logged_in.send(sender=User, request=request, user=user)
     record = LoginRecord.objects.get()
@@ -99,8 +100,8 @@ def test_a_login_records_the_address_and_browser():
 
 
 def test_access_is_recorded_for_a_record_or_a_named_target():
-    staff = User.objects.create_user("staff4")
-    member = User.objects.create_user("member3")
+    staff = User.objects.create_user("staff4@example.org")
+    member = User.objects.create_user("member3@example.org")
     history.record_access(staff, "view", obj=member)
     history.record_access(staff, "export", target="report:active-members")
     rows = list(AccessRecord.objects.order_by("id").values_list("user", "action", "object_id", "target"))
@@ -130,8 +131,8 @@ def test_login_and_access_records_are_pruned_after_a_year():
 
 
 def test_admin_actions_go_to_wagtails_audit_log():
-    staff = User.objects.create_user("staff5")
-    member = User.objects.create_user("member4")
+    staff = User.objects.create_user("staff5@example.org")
+    member = User.objects.create_user("member4@example.org")
     history.log_action(member, "wagtail.edit", user=staff)
     entry = ModelLogEntry.objects.get()
     assert (entry.action, entry.user_id, entry.object_id) == ("wagtail.edit", staff.pk, str(member.pk))

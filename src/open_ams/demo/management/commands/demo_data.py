@@ -34,7 +34,7 @@ class Command(BaseCommand):
             self.stdout.write(f"{what}: {n}")
         if association := built.made.get("association"):
             self.stdout.write(f"OPEN_AMS_ASSOCIATION={association.uuid}")
-        self.stdout.write(f"staff user: {built.staff.user.username} (no password; set one with changepassword)")
+        self.stdout.write(f"staff user: {built.staff.user.email} (no password; log in with an emailed code)")
         if options["files"]:
             options["files"].mkdir(parents=True, exist_ok=True)
             for name, write in built.files.items():
