@@ -13,10 +13,3 @@ path = ["**/*.md", ".python-version", ".gitignore", "uv.lock"]
 precedence = "override"
 SPDX-FileCopyrightText = "The open-ams contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
-
-# Source material kept as given (AGENTS.md); this project grants no licence to it.
-[[annotations]]
-path = ["M1_Schema_Complete.md", "m1_schema.json", "crm_research.pdf"]
-precedence = "override"
-SPDX-FileCopyrightText = "Third-party source material; rights held by its authors"
-SPDX-License-Identifier = "LicenseRef-source-material"

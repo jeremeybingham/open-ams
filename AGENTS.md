@@ -30,8 +30,7 @@ plan is in `docs/plan/`; the build order, milestones and definition of done are 
 | Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
 | Roadmap: milestones, v0.1 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
-| NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
-| Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
+| NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, `open-ams/`; research summary in `docs/plan/01-research-summary.md` |
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
 | Current state and next step (local, git-ignored) | `SESSION.md` |
@@ -69,7 +68,7 @@ ordered core modules its place in the import-linter layers contract already exis
 - A decision is recorded in `docs/decisions.md` (number, date, who decided, reason) in the same change that relies on
   it. A decision is changed by a new entry that supersedes the old one, never by editing the old one.
 - Planning documents are plain markdown in `docs/`.
-- Source material (`crm_research.pdf`, the M1 files) is kept as given; notes about it go in `docs/`.
+- Source material (the M1 schema files, `crm_research.pdf`) stays out of this repository (D-0127); notes about it go in `docs/`.
 - No real member data in the repo, issues or PRs; examples are invented.
 - Every bug fixed gets a regression test (once there is code).
 - Docs change in the same commit as the behavior they describe (`docs/README.md` lists what to check).
@@ -115,7 +114,7 @@ tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)
 pyproject.toml, uv.lock  dependencies and tool settings (ruff, pytest, import-linter)
 compose.dev.yaml         local PostgreSQL 18 for development and tests
-REUSE.toml, LICENSES/    licence data for `reuse lint` (D-0116); source material has its own LicenseRef
+REUSE.toml, LICENSES/    licence data for `reuse lint` (D-0116, D-0124)
 docs/                    plans, decisions, analysis (index: docs/README.md)
 docs/plan/               one document per planning session, numbered
 tools/check.sh           local gate
@@ -123,5 +122,4 @@ tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
 .github/                 CI workflow, Dependabot config, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
-M1_Schema_Complete.md, m1_schema.json, crm_research.pdf   source material
 ```
