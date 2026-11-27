@@ -16,10 +16,10 @@
 | Staff member page, work queues, reporting catalogue, saved lists, report builder, JSON output and published reports, dashboards; member and broker portal, website, theming, accessibility, logins, SSO | [`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md) |
 | REALTOR® layer: M1 adapters and mock, mapping, field rights, sync, COE and Fair Housing, licences, offices and DR dues, eCommerce, MLS, RPAC, Find a REALTOR® | [`plan/10-realtor-layer.md`](plan/10-realtor-layer.md) |
 | Deployment (Compose, Helm, hosted kit), backups, upgrades, monitoring, security baseline, personal data, PCI, CI, load target; permissions (roles, field policy, record scopes), API clients, retention | [`plan/11-operations.md`](plan/11-operations.md) |
+| Roadmap: milestones v0.1 to v1.0, the v0.1 issues, definition of done, pilot, going public, M1 mock repo, later features | [`plan/12-roadmap.md`](plan/12-roadmap.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
 | NAR M1 data reference (source material) | [`../M1_Schema_Complete.md`](../M1_Schema_Complete.md), `../m1_schema.json` |
 
-The session output `plan/12-*.md` is added as the sessions happen.
 
 ## When you change something, check these
 

@@ -9,8 +9,8 @@ add what one industry needs. The first layer is for REALTOR® associations (NAR 
 It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
 package, an email marketing tool or an LMS: it connects to those.
 
-**Stage: planning.** There is no application code yet. We are settling the plan one session at a time; see
-`docs/plan/00-plan-for-the-plan.md`.
+**Stage: planning done, building v0.1.** There is no application code yet. The plan is in `docs/plan/`; the build
+order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
 
 ## Finding things
 
@@ -28,6 +28,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | Staff UI, portal, website, saved lists and the report builder | `docs/plan/09-experience-and-reporting.md` |
 | REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |
 | Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
+| Roadmap: milestones, v0.1 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -79,6 +80,8 @@ No build or run commands yet; they arrive with the first code.
 - An upgrade never needs a manual SQL step, and a release never renames or drops a column it stopped using in the
   same release (D-0098).
 - No personal data in log lines, metrics or error reports (D-0099).
+- Every source file starts with `SPDX-License-Identifier: AGPL-3.0-or-later` (D-0116).
+- A feature is finished only when it meets the definition of done in `docs/plan/12-roadmap.md` (D-0113).
 
 ## Where things are
 
