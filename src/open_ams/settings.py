@@ -94,6 +94,7 @@ INSTALLED_APPS = [
     "open_ams.permissions",
     "open_ams.core",
     "open_ams.imports",
+    "open_ams.demo",
     "open_ams.people",
     "open_ams.groups",
     *LAYERS,

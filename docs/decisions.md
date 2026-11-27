@@ -136,10 +136,13 @@ documents in `plan/`, not here.
 | D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | accepted (owner) |
 | D-0129 | 2026-11-27 | The four CI checks are required to merge into `main` (branch protection); no required reviews; admins can bypass | owner | accepted |
 | D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | accepted (owner) |
-| D-0131 | 2026-11-27 | Catalogue base: a registry in code (no tables) filled from each app's `catalogue.py`; fields personal unless declared otherwise; renamed keys kept as former keys; computed fields take the relation prefix; registrations checked by a system check and a generated test per field | Claude (#15) | proposed |
-| D-0132 | 2026-11-27 | Permission service details: roles are Django groups with a `Role` row for scopes; starter roles installed by `migrate`, each grant added once; field rules and scopes in code from each app's `access.py`; unruled fields staff and sync only; sensitive fields off until a switch is registered; roles union their scopes, an unknown scope allows nothing | Claude (#16) | proposed |
+| D-0131 | 2026-11-27 | Catalogue base: a registry in code (no tables) filled from each app's `catalogue.py`; fields personal unless declared otherwise; renamed keys kept as former keys; computed fields take the relation prefix; registrations checked by a system check and a generated test per field | Claude (#15) | accepted (owner) |
+| D-0132 | 2026-11-27 | Permission service details: roles are Django groups with a `Role` row for scopes; starter roles installed by `migrate`, each grant added once; field rules and scopes in code from each app's `access.py`; unruled fields staff and sync only; sensitive fields off until a switch is registered; roles union their scopes, an unknown scope allows nothing | Claude (#16) | accepted (owner) |
+| D-0133 | 2026-11-27 | People module details: platform app `open_ams.core` for code lists, custom fields and the sensitive-field switch; persons, organizations, relationships and contact points as planned | Claude (#17) | accepted (owner) |
+| D-0134 | 2026-11-27 | Groups and federation details: groups with type, parent, dates and visibility; terms as rows with no overlapping terms for the same position; an association's parent must be an association | Claude (#18) | accepted (owner) |
 | D-0135 | 2026-11-27 | Duplicates and merge details: people only; name, email and phone rules; pairs staff merge or dismiss; survivor keeps its values unless staff take others, blanks filled; every pointing row moves; two logins or clashing terms refuse the merge; merged person deleted, its UUID redirects in one step, its history read with the survivor's | Claude (#19) | proposed |
 | D-0136 | 2026-11-27 | Import framework built on our own (stdlib `csv`, openpyxl), not django-import-export; platform app `open_ams.imports` with importers registered by modules and layers; file rows kept per run, mapping checked through the permission service, test run rolled back, import as a job in chunks with per-row savepoints and resumable; people importer matches on UUID, member number, email or a text custom field, never clears values, adds contact points, flags duplicates; rows pruned after 90 days | Claude (#20) | proposed |
+| D-0137 | 2026-11-27 | Demo data generator: platform app `open_ams.demo`, `manage.py demo_data` into an empty database only; a `demo.py` step per module or layer; invented values from built-in lists (no Faker), RFC 2606 email domains, fictional 555-01xx phones; same seed, same data; `demo-staff` user; example people import file; a test that every model has demo rows | Claude (#21) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1161,4 +1164,36 @@ documents in `plan/`, not here.
   - **Until the staff screens exist:** `manage.py import_file` runs the steps from the command line as a named
     staff user.
 - **Reason:** Details D-0032 left open, settled while building #20, 2026-11-27; open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0137: Demo data generator details
+
+- **Decision:** How #21 carries out the demo data part of D-0103 and D-0113.
+  - **Where:** a platform app `open_ams.demo` (beside `core` and `imports` in the module stack) with the command
+    `manage.py demo_data --members N --seed S [--files DIR]` (default 1,000 members, seed 1). Each module or layer
+    adds its records in its `demo.py` with `@register(key, fills=[models])`; steps run in `INSTALLED_APPS` order
+    (layers last) and pass what they made to later steps in `demo.made`. Every step runs in one transaction.
+  - **Empty databases only:** the command refuses when any model a step fills has rows. It never adds to or clears
+    real data, so it cannot be pointed at a live install by mistake.
+  - **Invented values, no new dependency:** names come from built-in lists (family names joined from two parts, such
+    as Ash + ford, so 10,000 people have few exact repeats), not Faker. Email addresses use the reserved
+    `example.com`/`.org`/`.net` domains (RFC 2606). Phone numbers are in the fictional `555-0100`–`555-0199` range,
+    unique up to 79,900 numbers. Addresses are in invented towns of an "Example State". The formats are US-style:
+    there is no country setting yet, and demo data is not user-facing text.
+  - **Same seed, same data:** apart from UUIDs and timestamps.
+  - **What people and groups add:** the federation (national, state, local; the local one's UUID is printed for
+    `OPEN_AMS_ASSOCIATION`); firms, a quarter of them with branch offices; members with member numbers, plus a tenth
+    more people without; contact points, birth dates and a "Practice area" custom field; employee, owner, office-
+    manager and past relationships; one person in 100 entered a second time (short or misspelled name, same email in
+    other case or same phone); the nightly duplicate scan's pairs, one merged and one dismissed; a board with yearly
+    officer terms over three years, six committees and a subcommittee, chapters (one per 1,500 members), two
+    interest groups with open-ended terms, and a dissolved task force.
+  - **Acting staff:** a `demo-staff` user in the executive starter role, without a usable password, does the merge
+    and dismissal and is the user for `import_file` on the example file.
+  - **Example file:** `--files DIR` writes `people.csv` for `import_file people people.csv --user demo-staff
+    --suggest --match-on member_number`: five updates, five new people, one like someone already there (flagged),
+    one bad email address (an error).
+  - **Covered by a test:** every model of our apps must have demo rows after a build, or be on the test's list of
+    models the demo leaves empty, with the reason (D-0113).
+- **Reason:** Details #21 left open, settled while building it, 2026-11-27; open for the owner to overrule.
 - **Status:** proposed.

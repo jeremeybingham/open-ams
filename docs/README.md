@@ -32,5 +32,6 @@
 | Any feature, migration or setting that ships | a line in `../CHANGELOG.md` (D-0098, D-0113) |
 | A catalogue field or relation key | never rename or remove it silently: keep the old key in `former_keys` (D-0070, D-0131); `../CHANGELOG.md` |
 | A permission codename or a record scope key | roles hold them by name: a rename needs a data migration that moves them (D-0098, D-0132); `../CHANGELOG.md` |
+| A model (new or with new kinds of rows) | its module's `demo.py` step, or the list of models the demo leaves empty in `../tests/demo/test_demo.py` (D-0113, D-0137) |
 | A file that cannot carry an SPDX header | `../REUSE.toml` (D-0116, D-0124) |
 | A page added, renamed or removed | this index; `AGENTS.md` "Finding things" |
