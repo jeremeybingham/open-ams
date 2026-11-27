@@ -10,6 +10,7 @@ dependencies = [
     "django>=6.0,<6.2",
     "dj-database-url>=3.0",
     "psycopg[binary]>=3.2",
+    "procrastinate[django]>=3.0",
 ]
 
 [dependency-groups]
@@ -44,6 +45,7 @@ addopts = "--strict-markers"
 
 [tool.importlinter]
 root_packages = ["open_ams", "open_ams_realtor"]
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "The core never imports a layer (D-0016)"
@@ -62,3 +64,10 @@ layers = [
     "(groups)",
     "(people)",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Only open_ams.jobs imports Procrastinate (D-0019)"
+type = "forbidden"
+source_modules = ["open_ams", "open_ams_realtor"]
+forbidden_modules = ["procrastinate"]
+ignore_imports = ["open_ams.jobs.** -> procrastinate"]

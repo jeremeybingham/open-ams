@@ -133,6 +133,7 @@ documents in `plan/`, not here.
 | D-0125 | 2026-11-27 | Both packages ship in one distribution (`open-ams`) until a layer needs its own release; settings from environment variables only | Claude (#11) | accepted (owner) |
 | D-0126 | 2026-11-27 | CI tools: Dependabot (not Renovate), gitleaks, pip-audit on `uv.lock`, all in CI only; Dependabot PRs exempt from the DCO check; merge commits not checked | Claude (#12) | accepted (owner) |
 | D-0127 | 2026-11-27 | Source material (M1 schema files, research PDF) moved out of the repo to the private docs repo; git history cleaned at the going-public check | owner | accepted |
+| D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -897,3 +898,19 @@ documents in `plan/`, not here.
   the owner's go-ahead at that time.
 - **Reason:** Owner's choice when reviewing D-0124, 2026-11-27: third-party material with no licence to grant does
   not belong in a repository that will go public.
+
+## D-0128: Job wrapper details
+
+- **Decision:** `open_ams.jobs` offers `@task` (`.defer()`, `.defer_at()`, still callable inline), `@schedule(cron)`
+  for functions with no arguments, `failed_jobs()`, `stuck_jobs()` and `register_pruner()`. The worker is
+  `manage.py worker` (`--queues`, `--concurrency`, `--one-shot`). Schedules run in the association's time zone, a new
+  setting `OPEN_AMS_TIME_ZONE` (default UTC; D-0021 names it); a run missed while no worker was up is skipped, not caught
+  up, and each schedule holds a lock so two runs never overlap. The nightly pruning job runs at 02:30 and calls each
+  module's pruner; cancelled and aborted jobs count as finished (30 days), failed jobs are kept a year (D-0108); a
+  failing pruner does not stop the others, but the job then fails so it shows in the work queue. A job is stuck when
+  it is running on a worker that sent no heartbeat for 5 minutes, or has been due for an hour with no worker taking it.
+  Job arguments are not shown in these lists (D-0099). Retention days are `OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS` and
+  `OPEN_AMS_RETENTION_FAILED_JOBS_DAYS`.
+- **Reason:** Details #13 left open, settled while building it, 2026-11-27; open for the owner to overrule. Skipping
+  missed runs is Procrastinate's behaviour and suits nightly housekeeping; the thresholds keep a normal backlog (a bill
+  run queuing thousands of jobs) from looking stuck while still catching a worker that is down.

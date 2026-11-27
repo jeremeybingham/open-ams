@@ -3,10 +3,15 @@
 
 Required: DATABASE_URL (PostgreSQL), and SECRET_KEY unless DEBUG is on.
 Optional: DEBUG, ALLOWED_HOSTS (comma-separated), OPEN_AMS_LAYERS (comma-separated layer packages to turn on,
-for example ``open_ams_realtor``), LANGUAGE_CODE.
+for example ``open_ams_realtor``), LANGUAGE_CODE, STATIC_ROOT,
+OPEN_AMS_TIME_ZONE (the association's time zone, an IANA name such as ``America/Chicago``; default UTC; used for
+schedules now and for display and deadlines later, D-0021),
+OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS (default 30) and OPEN_AMS_RETENTION_FAILED_JOBS_DAYS (default 365): how long
+job records are kept before the nightly pruning job deletes them (D-0108).
 """
 
 import os
+import zoneinfo
 from pathlib import Path
 
 import dj_database_url
@@ -22,6 +27,19 @@ def env_bool(name: str, default: bool = False) -> bool:
     if value.lower() in {"0", "false", "no", "off"}:
         return False
     raise ImproperlyConfigured(f"{name} must be true or false")
+
+
+def env_int(name: str, default: int, minimum: int = 1) -> int:
+    value = os.environ.get(name)
+    if value is None or value == "":
+        return default
+    try:
+        number = int(value)
+    except ValueError:
+        raise ImproperlyConfigured(f"{name} must be a whole number") from None
+    if number < minimum:
+        raise ImproperlyConfigured(f"{name} must be at least {minimum}")
+    return number
 
 
 def env_list(name: str) -> list[str]:
@@ -54,6 +72,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "procrastinate.contrib.django",
+    "open_ams.jobs",
     *LAYERS,
 ]
 
@@ -95,6 +115,16 @@ USE_I18N = True
 LOCALE_PATHS = [BASE_DIR / "locale"]
 USE_TZ = True
 TIME_ZONE = "UTC"
+ASSOCIATION_TIME_ZONE = os.environ.get("OPEN_AMS_TIME_ZONE") or "UTC"
+try:
+    zoneinfo.ZoneInfo(ASSOCIATION_TIME_ZONE)
+except zoneinfo.ZoneInfoNotFoundError, ValueError:
+    raise ImproperlyConfigured("OPEN_AMS_TIME_ZONE must be an IANA time zone name, for example Europe/Dublin") from None
+
+# Background jobs (D-0019): Procrastinate runs on the default database; workers import each app's tasks.py.
+# Retention of job records (D-0108).
+RETENTION_FINISHED_JOBS_DAYS = env_int("OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS", 30)
+RETENTION_FAILED_JOBS_DAYS = env_int("OPEN_AMS_RETENTION_FAILED_JOBS_DAYS", 365)
 
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None

@@ -57,7 +57,7 @@ One repository, two Python packages:
 ```
 src/open_ams/            the core: one Django app per module
     people/  groups/  memberships/  requirements/  events/  billing/  accounting/  portal/  website/  ...
-    jobs.py              the job wrapper (2.6)
+    jobs/                the job wrapper (2.6)
 src/open_ams_realtor/    the REALTOR® layer, installable on its own, depends on open_ams
 tests/                   pytest, mirrors src/
 ```
@@ -112,7 +112,7 @@ Checked 2026-11-27:
 **Decision:** Procrastinate, called only through a thin wrapper in `open_ams.jobs` (enqueue, schedule, the task
 decorator). No module imports Procrastinate directly, so the queue can move to `django.tasks` once a production-grade
 database backend exists. The queue lives in the install's own PostgreSQL database; workers run the same container
-image with a different command.
+image with a different command (`manage.py worker`). Built in #13; its details are D-0128.
 
 ## Cache and sessions (2.7)
 
