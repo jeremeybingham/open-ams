@@ -34,11 +34,21 @@ documents in `plan/`, not here.
 | D-0026 | 2026-11-27 | Custom fields: JSON field per record plus a field definitions table | owner | accepted |
 | D-0027 | 2026-11-27 | Separate Person and Organization; Relationship with role and dates; contact points as child tables | owner | accepted |
 | D-0028 | 2026-11-27 | One generic Group with types, positions and terms; only persons are group members | owner | accepted |
-| D-0029 | 2026-11-27 | Federation in the core: associations are Organizations; primary/secondary memberships; person or organization holds a membership | owner | accepted |
+| D-0029 | 2026-11-27 | Federation in the core: associations are Organizations; primary/secondary memberships; person or organization holds a membership | owner | accepted; primary/secondary part superseded by D-0035 |
 | D-0030 | 2026-11-27 | Duplicates flagged by matching rules, merged by staff; histories kept, UUID redirects | owner | accepted |
 | D-0031 | 2026-11-27 | A person has at most one login (email); staff are persons | owner | accepted |
 | D-0032 | 2026-11-27 | One import framework with mapping, test run and report, built early | owner | accepted |
 | D-0033 | 2026-11-27 | Editable code lists are data; lists that drive logic are code with data labels | owner | accepted |
+| D-0034 | 2026-11-27 | Membership types are data: holder kind, term rule, grace, eligibility checks, requirements, benefit flags, fee link | owner | accepted |
+| D-0035 | 2026-11-27 | Core records memberships with any association, any number; primary/secondary and their rules belong to layers | owner | accepted |
+| D-0036 | 2026-11-27 | Fixed lifecycle states and allowed moves; every move through one service, logged with reason, can be dated ahead | owner | accepted |
+| D-0037 | 2026-11-27 | Calendar or anniversary terms per type, grace period per type, terms as child rows | owner | accepted |
+| D-0038 | 2026-11-27 | Online applications: payment with the application, one approval step, optional checklist steps, layer checks | owner | accepted |
+| D-0039 | 2026-11-27 | Requirement engine: built-in rule types with settings, fixed or rolling cycles, exemptions, stored status; no rule language | owner | accepted |
+| D-0040 | 2026-11-27 | One evidence record with its source; member submissions need staff approval | owner | accepted |
+| D-0041 | 2026-11-27 | Reminders automatic; suspensions and terminations prepared as batches that staff confirm | owner | accepted |
+| D-0042 | 2026-11-27 | Credentials (licenses, designations, certifications) in the core; outside checks are layer adapters | owner | accepted |
+| D-0043 | 2026-11-27 | Letters and certificates from templates, in the portal and in batches, with a public check code | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -264,6 +274,7 @@ documents in `plan/`, not here.
   primary or secondary, with a given association (details in session 4); dues collected for other bodies are billing
   (session 5). A membership belongs to a person or an organization; households only when a user needs them.
 - **Reason:** Owner accepted the proposed answers to 3.7 and 3.8, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). Many industries are federated (`plan/02` section 5); the REALTOR® layer then becomes mostly data and adapters.
+- **Status:** the "primary or secondary" part is superseded by D-0035 (session 4); the rest stands.
 
 ## D-0030: Duplicates and merge
 
@@ -295,3 +306,53 @@ documents in `plan/`, not here.
   Lists that drive logic (lifecycle states, rule types, payment states) are Python enums whose labels staff may
   rename.
 - **Reason:** Owner accepted the proposed answer to 3.12, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)).
+
+## D-0034: Membership types
+
+- **Decision:** Membership types are data per association; layers add types through the registry. A type carries holder kind (person, organization, either), term rule and grace period, eligibility checks (core ones plus layer-registered ones), the requirements that apply, benefit flags (portal, directory, member prices, voting) and a link to its fee (session 5).
+- **Reason:** Owner accepted the proposed answer to 4.1, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)).
+
+## D-0035: Memberships in other associations
+
+- **Decision:** A membership records which association it is with (an Organization of kind association; this install's by default). A person or organization may hold any number of memberships, here or elsewhere; the core sets no ranking or limit. Primary and secondary membership and every rule about them belong to industry layers, through a layer model linked to the membership and layer checks. Supersedes the "primary or secondary" part of D-0029.
+- **Reason:** Owner's change to 4.1b, session 4, 2026-11-27: the core must not assume membership works the way REALTOR® membership does; acknowledge other memberships, leave their rules to layers, with minimal defaults ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)).
+
+## D-0036: Membership lifecycle
+
+- **Decision:** Fixed states in code: applied, rejected, withdrawn, provisional, active, suspended, lapsed, terminated, resigned, deceased. Allowed moves are a table in code; reinstatement is a move back to active with its date. Every move goes through one service function (staff, jobs, imports, layers), is logged with from, to, reason code, note, who and effective date, can be dated ahead, and sends a signal. Layers map their own codes (M1 A/I/P) onto the core states.
+- **Reason:** Owner accepted the proposed answer to 4.2, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)).
+
+## D-0037: Terms and grace
+
+- **Decision:** Each type uses a calendar term (fixed renewal date) or an anniversary term, with a term length. A grace period per type keeps the membership active and marked renewal due; when it ends a job moves the membership to lapsed. Terms are child rows of the membership so billing can link invoices to them.
+- **Reason:** Owner accepted the proposed answer to 4.3, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)).
+
+## D-0038: Applications
+
+- **Decision:** An online application form per type, payment taken with the application, one staff approval step, optional checklist steps per type (orientation, board approval, documents). Admitted with steps open means provisional. Layer-registered application checks (NRDS, license) run on submission and before approval and inform staff; they do not reject on their own.
+- **Reason:** Owner accepted the proposed answer to 4.4, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)). Covers research I-17.
+
+## D-0039: Requirement engine
+
+- **Decision:** Built-in rule types with settings (credit hours in a cycle, a named course in a cycle, a valid credential, a document on file; "paid" registered by billing); layers register more. No rule language. Cycles are fixed periods or rolling; a rule may have a new-member window. Rules attach to membership types; exemptions per type or per person with reason and dates. A stored status per person, rule and cycle (met, due, overdue, exempt), recalculated on change and nightly.
+- **Reason:** Owner accepted the proposed answer to 4.5, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)). Covers research C-02 and I-09 in general form.
+
+## D-0040: Evidence
+
+- **Decision:** One evidence record: person, kind, hours, completion date, source (event, staff, import, outside sync, member submission), who entered it, optional file, link to what created it. Members may submit outside courses; they count after staff approval.
+- **Reason:** Owner accepted the proposed answer to 4.6, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)).
+
+## D-0041: Consequences
+
+- **Decision:** Each rule has a schedule. Reminders before and after the deadline (default 90/60/30 days) are automatic. Sanctions (suspend, terminate) on set dates are prepared by a job as a batch that staff review and confirm; nothing is suspended or terminated without a person confirming. Reinstatement is suggested when an overdue requirement becomes met. Industry dates (NAR January 1 / March 1) are layer settings.
+- **Reason:** Owner accepted the proposed answer to 4.7, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)). Covers research C-06.
+
+## D-0042: Credentials
+
+- **Decision:** A core credential record: person, type (license, designation, certification; code list), issuer, number, region, issue and expiry dates, status, source, when last checked. Expiry alerts use the requirement reminder schedule. Checks with outside issuers are layer adapters; manual entry always works.
+- **Reason:** Owner accepted the proposed answer to 4.8, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)).
+
+## D-0043: Letters of good standing and certificates
+
+- **Decision:** Letters and certificates come from HTML templates rendered by WeasyPrint, from the portal or in staff batches. Good standing = active membership, no overdue requirement, no overdue balance, plus layer-registered checks. Each document has a check code and a public check page that shows only name, document type, date and validity.
+- **Reason:** Owner accepted the proposed answer to 4.9, session 4, 2026-11-27 ([`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md)). Covers research I-07.
