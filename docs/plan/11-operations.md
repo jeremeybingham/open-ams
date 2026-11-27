@@ -77,6 +77,9 @@ Following D-0012 (one install per association):
 - **Restore** is a documented procedure with a script; the docs ask the association to run a test restore every
   quarter, and the script reports the row counts of key tables so the test is checkable.
 - The backup job's last success shows on the staff dashboard; a missed night goes to the work queue (D-0069).
+- **Built (#29, D-0146):** the `backup` and `restore` Compose services (`deploy/compose/backup/`), age and rclone;
+  the test restore compares every table's row count with the backup; until the dashboard and work queue exist
+  (v0.2), a missed backup is a logged error and a metric (`OPEN_AMS_BACKUP_CHECK`).
 
 ## Upgrades (9.5)
 

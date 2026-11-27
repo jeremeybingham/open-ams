@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # open-ams on one server (D-0094): web, worker, PostgreSQL and Caddy, with a one-off migration job before web and
-# worker start. Settings in .env next to this file (copy env.example). Install guide: README.md.
+# worker start, and nightly backups (D-0097). Settings in .env next to this file (copy env.example); backup settings
+# in backup.env (copy backup.env.example). Install guide: README.md.
 name: open-ams
 
 x-app: &app
@@ -78,8 +79,44 @@ services:
       web: {condition: service_healthy}
     restart: unless-stopped
 
+  # Nightly encrypted backups off the server (D-0097, D-0146). Its settings (storage keys, the public key) are in
+  # backup.env, which only this service and restore read.
+  backup: &backup
+    build: ./backup
+    image: ${OPEN_AMS_BACKUP_IMAGE:-open-ams-backup:local}
+    pull_policy: missing
+    env_file: backup.env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://open_ams:${POSTGRES_PASSWORD:-}@db:5432/open_ams}
+      TZ: ${OPEN_AMS_TIME_ZONE:-UTC}
+    volumes:
+      - media:/data/media:ro
+      - backup-work:/work
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    profiles: [backup]  # on through COMPOSE_PROFILES=db,backup in .env
+
+  # Restoring: docker compose run --rm -T restore --test latest < key.txt  (README.md, "Backups"). Run by hand only.
+  restore:
+    <<: *backup
+    entrypoint: ["open-ams-backup", "restore"]
+    command: []
+    volumes:
+      - media:/data/media
+      - backup-work:/work
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy, required: false}
+    profiles: [restore]
+
 volumes:
   db:
   media:
+  backup-work:
   caddy-data:
   caddy-config:

@@ -22,6 +22,7 @@ TODAY = datetime.date(2026, 6, 15)
 
 # Models of our apps the demo does not fill, and why. A new model goes into a demo step or onto this list.
 NOT_FILLED = {
+    "backups.backuprun": "written by the backup service",
     "core.sensitivefield": "sensitive fields stay off until an association turns them on (D-0101)",
     "history.accessrecord": "written when staff open records",
     "history.loginrecord": "written when people log in",

@@ -1,0 +1,360 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Backups and restore for open-ams on one server (D-0097, D-0146). Runs in the backup image (Dockerfile here).
+#
+#   open-ams-backup run                       every night at OPEN_AMS_BACKUP_AT, until stopped (the Compose service)
+#   open-ams-backup now                       one backup now
+#   open-ams-backup list                      the backups kept off the server
+#   open-ams-backup restore --test NAME       restore into a scratch database and check it; the live data is untouched
+#   open-ams-backup restore --live NAME --yes replace the live database and media files with the backup
+#
+# NAME is a backup's file name, or "latest". A backup is one file, open-ams-<UTC time>.tar.age: a tar of the
+# database dump (pg_dump custom format), the row count of every table in the same snapshot, a manifest and the media
+# files, encrypted with age to the association's public key and sent to OPEN_AMS_BACKUP_REMOTE (an rclone path) under
+# daily/; the first of each month is also copied to monthly/. 30 daily and 12 monthly copies are kept by default.
+# Restoring needs the private key: a file at OPEN_AMS_BACKUP_IDENTITY, or piped on standard input.
+#
+# Each run writes a row to the app's backups_backuprun table, which the app turns into a metric and a missed-backup
+# alert. Output carries table names, counts and sizes only, never data (D-0099).
+#
+# Settings (environment): DATABASE_URL; OPEN_AMS_BACKUP_REMOTE (required; such as offsite:my-bucket/open-ams, with the
+# remote set by RCLONE_CONFIG_OFFSITE_* variables, or a local directory); OPEN_AMS_BACKUP_AGE_RECIPIENTS (required for
+# backups: one or more age public keys, space-separated); OPEN_AMS_BACKUP_AT (default 01:30, local time from TZ);
+# OPEN_AMS_BACKUP_KEEP_DAILY (default 30); OPEN_AMS_BACKUP_KEEP_MONTHLY (default 12); OPEN_AMS_BACKUP_MEDIA (default
+# /data/media); OPEN_AMS_BACKUP_WORK (scratch space, default /work); OPEN_AMS_BACKUP_IDENTITY (default
+# /run/secrets/age-identity).
+set -euo pipefail
+shopt -s inherit_errexit
+
+MEDIA=${OPEN_AMS_BACKUP_MEDIA:-/data/media}
+WORK=${OPEN_AMS_BACKUP_WORK:-/work}
+IDENTITY=${OPEN_AMS_BACKUP_IDENTITY:-/run/secrets/age-identity}
+AT=${OPEN_AMS_BACKUP_AT:-01:30}
+KEEP_DAILY=${OPEN_AMS_BACKUP_KEEP_DAILY:-30}
+KEEP_MONTHLY=${OPEN_AMS_BACKUP_KEEP_MONTHLY:-12}
+TEST_DB=open_ams_restore_test
+# The tables whose counts the restore report always shows; every table is compared.
+KEY_TABLES="accounts_user people_person people_organization people_emailaddress groups_group groups_groupmembership
+notifications_message history_loginrecord procrastinate_jobs wagtailimages_image wagtaildocs_document"
+export RCLONE_CONFIG=${RCLONE_CONFIG:-/dev/null} # remotes come from RCLONE_CONFIG_<NAME>_* variables
+# A backup is streamed to S3 in parts of this size, at most 10,000 of them: 32 MiB allows a backup of about 312 GiB
+# (rclone's 5 MiB default stops at 48 GiB) and uses about 128 MB of memory while uploading.
+export RCLONE_S3_CHUNK_SIZE=${RCLONE_S3_CHUNK_SIZE:-32M}
+
+# Row count of every table in the public schema, as "table<TAB>count" lines, in one query (one snapshot).
+COUNT_SQL="SELECT c.relname || E'\\t' || (xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM public.%I', c.relname), false, true, '')))[1]::text FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' ORDER BY 1;"
+
+log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
+die() {
+  log "error: $*"
+  exit 1
+}
+
+need() { [ -n "${!1:-}" ] || die "$1 is not set"; }
+
+remote() {
+  need OPEN_AMS_BACKUP_REMOTE
+  printf '%s' "${OPEN_AMS_BACKUP_REMOTE%/}"
+}
+
+# psql on the app's database with errors stopping it; extra arguments pass through.
+q() { psql -X -q -A -t -v ON_ERROR_STOP=1 -d "${DB_URL:-$DATABASE_URL}" "$@"; }
+
+# DATABASE_URL with its database name replaced.
+url_for() { printf '%s' "$DATABASE_URL" | sed -E "s#^([a-z]+://[^/]*)/[^?]*#\1/$1#"; }
+
+# Write a row to backups_backuprun. Never fails the run: before the first migration there is no table.
+record() { # kind status started name size tables message
+  q -v kind="$1" -v status="$2" -v started="$3" -v name="$4" -v size="$5" -v tables="$6" -v message="$7" << 'SQL' ||
+INSERT INTO backups_backuprun (kind, status, started_at, finished_at, name, size_bytes, tables, message)
+VALUES (:'kind', :'status', :'started', now(), :'name', NULLIF(:'size', '')::bigint, NULLIF(:'tables', '')::int,
+        :'message');
+SQL
+    log "warning: could not record the run in the database"
+}
+
+media_stats() { # dir -> "files bytes"
+  if [ -d "$1" ]; then
+    find "$1" -type f -printf '%s\n' | awk '{ n++; b += $1 } END { printf "%d %d\n", n, b }'
+  else
+    echo "0 0"
+  fi
+}
+
+recipient_args() {
+  need OPEN_AMS_BACKUP_AGE_RECIPIENTS
+  local r
+  for r in $OPEN_AMS_BACKUP_AGE_RECIPIENTS; do printf -- '-r\n%s\n' "$r"; done
+}
+
+# ---- backup ----
+
+# The step a backup is at, in a file: backup_steps runs in a subshell, so a variable would not reach backup_once.
+step() { echo "$1" > "$WORK/step"; }
+
+backup_steps() {
+  local name=$1 dir="$WORK/backup" snapshot line ended=0
+  local -a recipients
+  mapfile -t recipients < <(recipient_args)
+  rm -rf "$dir" && mkdir -p "$dir"
+
+  step dump
+  # One REPEATABLE READ transaction holds the snapshot: pg_dump uses it, and the counts are read in it afterwards,
+  # so they describe exactly what the dump holds.
+  coproc SNAP { psql -X -q -A -t -v ON_ERROR_STOP=1 -d "$DATABASE_URL" 2>&1; }
+  printf '%s\n' "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;" "SELECT pg_export_snapshot();" >&"${SNAP[1]}"
+  read -r snapshot <&"${SNAP[0]}" || true
+  [[ $snapshot =~ ^[0-9A-F-]+$ ]] || die "could not start a snapshot (is the database up?)"
+  pg_dump -d "$DATABASE_URL" -Fc --snapshot="$snapshot" -f "$dir/db.dump"
+  step count
+  printf '%s\n' "$COUNT_SQL" "SELECT '--end--';" >&"${SNAP[1]}"
+  while read -r line <&"${SNAP[0]}"; do
+    [ "$line" = --end-- ] && ended=1 && break
+    printf '%s\n' "$line"
+  done > "$dir/counts.tsv"
+  printf 'COMMIT;\n\\q\n' >&"${SNAP[1]}"
+  wait "$SNAP_PID" || true
+  [ "$ended" = 1 ] || die "counting rows failed"
+
+  local media_files media_bytes
+  read -r media_files media_bytes < <(media_stats "$MEDIA")
+  {
+    echo "format=1"
+    echo "created=$(date -u +%FT%TZ)"
+    echo "server_version=$(q -c 'SHOW server_version')"
+    echo "tables=$(wc -l < "$dir/counts.tsv")"
+    echo "media_files=$media_files"
+    echo "media_bytes=$media_bytes"
+  } > "$dir/manifest.txt"
+
+  step upload
+  local -a media=()
+  [ -d "$MEDIA" ] && media=(-C "$(dirname "$MEDIA")" "$(basename "$MEDIA")")
+  tar -cf - -C "$dir" manifest.txt counts.tsv db.dump "${media[@]}" |
+    age "${recipients[@]}" |
+    rclone rcat "$(remote)/daily/$name"
+
+  step monthly
+  local month
+  month=$(date -u +%Y%m)
+  if ! rclone lsf --files-only "$(remote)/monthly/" 2> /dev/null | grep -q "^open-ams-$month"; then
+    rclone copyto "$(remote)/daily/$name" "$(remote)/monthly/$name"
+    log "copied to monthly/"
+  fi
+
+  step prune
+  prune daily "$KEEP_DAILY"
+  prune monthly "$KEEP_MONTHLY"
+  wc -l < "$dir/counts.tsv" > "$WORK/last-tables"
+  rm -rf "$dir"
+}
+
+prune() { # folder keep
+  local old
+  rclone lsf --files-only "$(remote)/$1/" 2> /dev/null | grep -E '^open-ams-[0-9TZ]+\.tar\.age$' | sort -r |
+    tail -n +$(($2 + 1)) | while read -r old; do
+    rclone deletefile "$(remote)/$1/$old"
+    log "removed $1/$old"
+  done
+}
+
+backup_once() {
+  local started name size tables
+  started=$(date -u +%FT%TZ)
+  echo start > "$WORK/step"
+  name=open-ams-$(date -u +%Y%m%dT%H%M%SZ).tar.age
+  log "backup $name started"
+  # Not "if (...)": errexit is off inside an if condition, so a failed step would not stop the subshell.
+  local rc
+  set +e
+  (
+    set -e
+    backup_steps "$name"
+  )
+  rc=$?
+  set -e
+  if [ "$rc" = 0 ]; then
+    size=$(rclone lsf --format s "$(remote)/daily/$name")
+    tables=$(cat "$WORK/last-tables" 2> /dev/null || echo "")
+    record backup succeeded "$started" "$name" "$size" "$tables" ""
+    log "backup $name finished: $size bytes"
+  else
+    record backup failed "$started" "$name" "" "" "failed at step: $(cat "$WORK/step" 2> /dev/null)"
+    rclone deletefile "$(remote)/daily/$name" > /dev/null 2>&1 || true
+    log "backup $name FAILED"
+    return 1
+  fi
+}
+
+run_forever() {
+  need OPEN_AMS_BACKUP_REMOTE
+  need OPEN_AMS_BACKUP_AGE_RECIPIENTS
+  [[ $AT =~ ^[0-2][0-9]:[0-5][0-9]$ ]] || die "OPEN_AMS_BACKUP_AT must be HH:MM, got $AT"
+  local -a recipients
+  mapfile -t recipients < <(recipient_args)
+  echo | age "${recipients[@]}" > /dev/null || die "OPEN_AMS_BACKUP_AGE_RECIPIENTS is not a valid age key"
+  trap 'log "stopping"; exit 0' TERM INT
+  local now next
+  while true; do
+    now=$(date +%s)
+    next=$(date -d "today $AT" +%s)
+    [ "$next" -gt "$now" ] || next=$(date -d "tomorrow $AT" +%s)
+    log "next backup at $(date -d "@$next" '+%F %H:%M %Z')"
+    sleep $((next - now)) &
+    wait $! || true
+    backup_once || true
+  done
+}
+
+list() {
+  local folder
+  for folder in daily monthly; do
+    echo "$folder/:"
+    rclone lsl --max-depth 1 "$(remote)/$folder/" 2> /dev/null | sort -k4 | awk '{ printf "  %-40s %12d bytes\n", $4, $1 }'
+  done
+}
+
+# ---- restore ----
+
+find_backup() { # NAME|latest -> folder/name
+  local want=$1 found
+  if [ "$want" = latest ]; then
+    found=$(rclone lsf --files-only "$(remote)/daily/" 2> /dev/null | grep -E '^open-ams-.*\.tar\.age$' | sort | tail -1)
+    [ -n "$found" ] || die "no backups in $(remote)/daily/"
+    echo "daily/$found"
+    return
+  fi
+  want=${want#*/}
+  for folder in daily monthly; do
+    if rclone lsf --files-only "$(remote)/$folder/" 2> /dev/null | grep -qxF "$want"; then
+      echo "$folder/$want"
+      return
+    fi
+  done
+  die "no backup named $want (open-ams-backup list shows them)"
+}
+
+identity_file() {
+  if [ -r "$IDENTITY" ]; then
+    echo "$IDENTITY"
+  elif [ ! -t 0 ]; then
+    local file
+    file=$(umask 077 && mktemp /tmp/age-identity.XXXXXX)
+    cat > "$file"
+    echo "$file"
+  else
+    die "no private key: mount it at $IDENTITY or pipe it in (docker compose run -T ... < key.txt)"
+  fi
+}
+
+compare_counts() { # expected.tsv actual.tsv -> prints the report, returns 1 on any difference
+  local expected=$1 actual=$2 bad=0 table want got
+  local -A have
+  while IFS=$'\t' read -r table got; do have[$table]=$got; done < "$actual"
+  while IFS=$'\t' read -r table want; do
+    got=${have[$table]:-missing}
+    if [ "$got" != "$want" ]; then
+      printf '  %-36s %12s   FAIL: restored %s\n' "$table" "$want" "$got"
+      bad=1
+    elif [[ " ${KEY_TABLES//$'\n'/ } " == *" $table "* ]]; then
+      printf '  %-36s %12s   ok\n' "$table" "$want"
+    fi
+  done < "$expected"
+  return "$bad"
+}
+
+restore() {
+  local mode="" name="" label="" yes=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --test) mode="test" ;;
+      --live) mode="live" ;;
+      --yes) yes=1 ;;
+      -*) die "unknown option $1" ;;
+      *) name=$1 ;;
+    esac
+    shift
+  done
+  [ -n "$mode" ] && [ -n "$name" ] || die "usage: open-ams-backup restore --test|--live NAME|latest [--yes]"
+  local started path key dir="$WORK/restore" target others
+  started=$(date -u +%FT%TZ)
+  path=$(find_backup "$name")
+  key=$(identity_file)
+  grep -q '^AGE-SECRET-KEY-' "$key" || die "the private key is not an age identity"
+
+  if [ "$mode" = live ]; then
+    others=$(q -c "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()")
+    [ "$others" = 0 ] || die "$others other connections to the database: stop the app first (docker compose stop web worker)"
+    [ "$yes" = 1 ] || die "a live restore replaces the database and media files: add --yes to go ahead"
+  fi
+
+  log "fetching $path"
+  rm -rf "$dir" && mkdir -p "$dir"
+  rclone cat "$(remote)/$path" | age -d -i "$key" | tar -xf - -C "$dir"
+  [ "$key" = "$IDENTITY" ] || rm -f "$key"
+  [ -f "$dir/db.dump" ] && [ -f "$dir/counts.tsv" ] || die "the backup has no database dump"
+
+  if [ "$mode" = test ]; then
+    q -c "DROP DATABASE IF EXISTS $TEST_DB" -c "CREATE DATABASE $TEST_DB"
+    target=$(url_for "$TEST_DB")
+  else
+    target=$DATABASE_URL
+    # The app's objects all live in the public schema; extensions in it (pg_trgm, btree_gist) are trusted, so the
+    # database owner can create them again.
+    q -c "DROP SCHEMA public CASCADE" -c "CREATE SCHEMA public"
+  fi
+  log "restoring the database"
+  pg_restore --no-owner --no-privileges --exit-on-error -d "$target" "$dir/db.dump"
+  DB_URL=$target q -c "$COUNT_SQL" > "$dir/restored.tsv"
+
+  local media_dir="$dir/media"
+  if [ "$mode" = live ]; then
+    log "restoring media files"
+    find "$MEDIA" -mindepth 1 -delete
+    [ -d "$dir/media" ] && cp -a "$dir/media/." "$MEDIA/"
+    media_dir=$MEDIA
+  fi
+
+  local ok=1 want_files want_bytes got_files got_bytes tables
+  want_files=$(sed -n 's/^media_files=//p' "$dir/manifest.txt")
+  want_bytes=$(sed -n 's/^media_bytes=//p' "$dir/manifest.txt")
+  read -r got_files got_bytes < <(media_stats "$media_dir")
+  tables=$(wc -l < "$dir/counts.tsv")
+  echo "backup   $path ($(sed -n 's/^created=//p' "$dir/manifest.txt"))"
+  echo "restored into $([ "$mode" = test ] && echo "the scratch database $TEST_DB" || echo "the live database")"
+  echo "tables   $tables; row counts (key tables, and any that differ):"
+  compare_counts "$dir/counts.tsv" "$dir/restored.tsv" || ok=0
+  if [ "$got_files $got_bytes" = "$want_files $want_bytes" ]; then
+    echo "media    $got_files files, $got_bytes bytes   ok"
+  else
+    echo "media    FAIL: backup has $want_files files ($want_bytes bytes), restored $got_files ($got_bytes bytes)"
+    ok=0
+  fi
+
+  [ "$mode" = test ] && q -c "DROP DATABASE $TEST_DB"
+  rm -rf "$dir"
+  local kind=restore_test
+  if [ "$mode" = live ]; then kind=restore; else label="TEST "; fi
+  if [ "$ok" = 1 ]; then
+    record "$kind" succeeded "$started" "${path#*/}" "" "$tables" ""
+    echo "RESTORE ${label}PASSED"
+  else
+    record "$kind" failed "$started" "${path#*/}" "" "$tables" "row or file counts differ"
+    echo "RESTORE ${label}FAILED: counts differ (above)"
+    return 1
+  fi
+  [ "$mode" = live ] && echo "Now start the app again: docker compose up -d --wait"
+  return 0
+}
+
+case ${1:-run} in
+  run) run_forever ;;
+  now) backup_once ;;
+  list) list ;;
+  restore)
+    shift
+    restore "$@"
+    ;;
+  -h | --help | help) sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command $1 (run, now, list, restore; --help)" ;;
+esac

@@ -48,6 +48,8 @@ empty directory shared by the web processes when there are several (gunicorn wor
 OPEN_AMS_SENTRY_DSN: report errors to a Sentry-compatible service (Sentry, GlitchTip), scrubbed of personal data
 (unset: off); OPEN_AMS_SENTRY_ENVIRONMENT: the environment name on those reports, such as ``production``.
 ``/healthz`` and ``/readyz`` are always on.
+Backups (D-0097, D-0146): OPEN_AMS_BACKUP_CHECK (default off): log an error each morning when no backup succeeded
+for a day, and report it in ``/metrics``; turn it on where the backup service runs (deploy/compose does).
 """
 
 import os
@@ -139,6 +141,7 @@ INSTALLED_APPS = [
     "open_ams.core",
     "open_ams.imports",
     "open_ams.demo",
+    "open_ams.backups",
     "open_ams.people",
     "open_ams.notifications",
     "open_ams.groups",
@@ -409,6 +412,7 @@ LOGGING = {
     },
 }
 METRICS_TOKEN = os.environ.get("OPEN_AMS_METRICS_TOKEN") or ""
+BACKUP_CHECK = env_bool("OPEN_AMS_BACKUP_CHECK")
 if os.environ.get("OPEN_AMS_SENTRY_DSN"):
     from open_ams.observability import errors as _errors
 
