@@ -12,8 +12,8 @@ package, an email marketing tool or an LMS: it connects to those.
 **Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
-sensitive-field switches) and the domain modules `open_ams.people` (with federation, duplicates and merge) and
-`open_ams.groups`. The plan is in `docs/plan/`; the build order, milestones and definition of done are in
+sensitive-field switches), the import framework `open_ams.imports` and the domain modules `open_ams.people` (with
+federation, duplicates, merge and the people importer) and `open_ams.groups`. The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
 
 ## Finding things
@@ -78,6 +78,11 @@ them to the starter roles (`open_ams.permissions.grant`) and registers field rul
 record scopes (`Scope`); `manage.py check` (`permissions.E001`) catches unknown names. A list staff may change is
 a model on `open_ams.core.models.CodeList` with starter entries from a data migration; a record staff may extend
 inherits `HasCustomFields`, and a sensitive field stays hidden until a `SensitiveField` row turns it on (D-0133).
+What it can import goes in its `imports.py` (`open_ams.imports.register_importer`, `register_mapping`; D-0136).
+
+```sh
+uv run python manage.py import_file people members.csv --user NAME --suggest   # test run of a file; --run imports
+```
 
 ## Rules that must hold
 
@@ -132,8 +137,9 @@ src/open_ams/history/    change history (pghistory), Wagtail audit log helper, l
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches
+src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
-                         duplicate rules and the merge service
+                         duplicate rules and the merge service; the people importer
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/

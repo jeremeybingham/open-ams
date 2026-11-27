@@ -710,9 +710,11 @@ name = "open-ams"
 version = "0.1.0.dev0"
 source = { editable = "." }
 dependencies = [
+    { name = "defusedxml" },
     { name = "dj-database-url" },
     { name = "django" },
     { name = "django-pghistory" },
+    { name = "openpyxl" },
     { name = "procrastinate", extra = ["django"] },
     { name = "psycopg", extra = ["binary"] },
     { name = "wagtail" },
@@ -731,9 +733,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "defusedxml", specifier = ">=0.7" },
     { name = "dj-database-url", specifier = ">=3.0" },
     { name = "django", specifier = ">=6.0,<6.2" },
     { name = "django-pghistory", specifier = ">=3.5" },
+    { name = "openpyxl", specifier = ">=3.1" },
     { name = "procrastinate", extras = ["django"], specifier = ">=3.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "wagtail", specifier = ">=7.4,<7.5" },

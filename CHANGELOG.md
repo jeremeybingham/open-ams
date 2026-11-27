@@ -64,3 +64,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   `former_pks`. New settings: `OPEN_AMS_DUPLICATE_RULES`, `OPEN_AMS_DUPLICATE_NAME_SIMILARITY`. Migration:
   `people.0003_duplicates_and_merges` (creates the `pg_trgm` extension, two new tables and a trigram index on the
   names of people; the index is built in one step, which is fast at v0.1 sizes).
+- Import framework (#20, D-0032, D-0136): `open_ams.imports` reads CSV (UTF-8) and Excel (`.xlsx`) files, maps their
+  columns to fields (suggested from the column names, saved by name, or ready-made from a module or layer), runs a
+  test run that rolls everything back, then the import as a background job (chunked, resumable, one bad row does not
+  stop the rest), and writes a CSV report of every row. The people importer matches on UUID (merged UUIDs too),
+  member number, email or a text custom field, never clears a value, adds email addresses, phones and addresses, and
+  flags possible duplicates. `manage.py import_file` runs it from the command line. Catalogue source `import_runs`;
+  grants to the starter roles; import rows pruned nightly. New setting: `OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS`. New
+  dependencies: openpyxl, defusedxml. Migration: `imports.0001_initial` (three new tables and history triggers on
+  saved mappings; fast).

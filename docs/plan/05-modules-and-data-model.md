@@ -150,6 +150,7 @@ memberships). Household and family memberships are not planned now; added if a u
   history (D-0021).
 - Built early, because every new user starts with an import. Whether it is built on django-import-export is decided
   when it is built.
+  *(Built in #20 without it, as the platform app `open_ams.imports`; details in D-0136.)*
 
 ## Code lists (3.12)
 
@@ -189,5 +190,5 @@ None left open by the owner in this session. Carried to later sessions:
 | Exact order of events, billing and accounting in the module stack | 5, 6 | downward-only rule fixed now |
 | Primary and secondary membership details | 4 | a field on the membership *(session 4: left to layers, D-0035)* |
 | Dues collected for other bodies | 5 | part of billing |
-| django-import-export as the import base | build | decided when the importer is built |
+| django-import-export as the import base | build | decided when the importer is built *(#20: not used, our own on `csv` and openpyxl, D-0136)* |
 | Household and family memberships | later | only when a user needs them |
