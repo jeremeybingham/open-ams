@@ -41,6 +41,7 @@ admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.
 | NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, `open-ams/`; research summary in `docs/plan/01-research-summary.md` |
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
+| How to report a vulnerability; supported versions | `SECURITY.md` |
 | Current state and next step (local, git-ignored) | `SESSION.md` |
 
 ## Build and test
@@ -102,8 +103,9 @@ uv run python manage.py demo_data --members 1000 --files /tmp/demo           # i
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 ```
 
-Browser tests (marker `browser`, `tests/portal/test_accessibility.py`) run axe on the portal and login pages in
-Playwright's Chromium (D-0077, D-0142). Locally they skip when no Chromium is found; set `OPEN_AMS_CHROMIUM` to a
+Browser tests (marker `browser`; the `browser` fixture is in `tests/conftest.py`) run axe on the portal and login pages
+(`tests/portal/test_accessibility.py`, D-0077, D-0142) and fail on any Content Security Policy violation on portal,
+login and staff pages (`tests/core/test_csp_browser.py`, D-0143) in Playwright's Chromium. Locally they skip when no Chromium is found; set `OPEN_AMS_CHROMIUM` to a
 Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a missing browser fails the test.
 `uv run pytest -m "not browser"` leaves them out.
 
@@ -147,6 +149,8 @@ Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a 
 - An upgrade never needs a manual SQL step, and a release never renames or drops a column it stopped using in the
   same release (D-0098).
 - No personal data in log lines, metrics or error reports (D-0099).
+- No inline scripts or styles outside the Wagtail admin: the Content Security Policy blocks them (D-0143). Put code in
+  static files; a page that needs a different policy sets it with `csp_override`. Pages call no other site.
 - Every source file starts with `SPDX-License-Identifier: AGPL-3.0-or-later` (D-0116); after a shebang line if it has one.
   The copyright line comes from `REUSE.toml`.
 - A feature is finished only when it meets the definition of done in `docs/plan/12-roadmap.md` (D-0113).
@@ -161,7 +165,8 @@ src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth ada
                          session and MFA middleware; D-0031, D-0140, D-0141)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
-src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches
+src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches,
+                         the Content Security Policy middleware (D-0143)
 src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
@@ -187,4 +192,5 @@ tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
 .github/                 CI workflow, Dependabot config, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
+SECURITY.md              vulnerability reporting and supported versions
 ```

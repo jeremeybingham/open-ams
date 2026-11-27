@@ -97,7 +97,9 @@ the pilot can run its renewal cycle on v1.0.
 ## Going public (10.6)
 
 The repository goes public at the v0.1 release (D-0013), once the owner's trademark search for the name and NAR
-legal's answer about the marks are in. If either is still out, it stays private until they are.
+legal's answer about the marks are in. If either is still out, it stays private until they are. When it goes public,
+the owner turns on private vulnerability reporting in the repository settings, which `SECURITY.md` points reporters
+to (D-0143).
 
 ## License headers (10.7)
 

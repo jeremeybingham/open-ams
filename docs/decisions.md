@@ -148,6 +148,7 @@ documents in `plan/`, not here.
 | D-0140 | 2026-11-27 | The custom user model of D-0031 built now: `accounts.User` in a new app `open_ams.accounts`, email as the login name (unique, case-insensitive), no username; accounts and their role links tracked there; history migrations regenerated (nothing released) | Claude (#24) | accepted (owner) |
 | D-0141 | 2026-11-27 | Login details: django-allauth with password, emailed code and passkeys; no emailed link (allauth has none); signup closed; addresses confirmed by code; staff must add TOTP or a passkey; lockout of 5 failures per 15 min per account through allauth rate limits on a database cache; breach check against Have I Been Pwned (k-anonymity) falling back to the common-password list; staff sessions 8 h with 30 min idle, member sessions 14 days; Wagtail login sends to allauth | Claude (#24) | accepted (owner) |
 | D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | proposed |
+| D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1396,4 +1397,42 @@ documents in `plan/`, not here.
 - **Reason:** #25, 2026-11-27. A registry keeps the portal open to modules and layers without editing it; reusing
   allauth's pages keeps one login flow; the field policy is the one place that says who sees and edits what. Open for
   the owner to overrule.
+- **Status:** proposed.
+
+## D-0143: Security headers
+
+- **Decision:** #26 carries out the header part of D-0100 and the site-wide CSP of D-0102:
+  - **Content Security Policy** through Django 6's built-in support (`SECURE_CSP`), sent on every page: scripts,
+    styles, fonts, connections and frames from our own site only, images from our site and `data:` (the favicon
+    placeholder and allauth's TOTP QR code), no plugins (`object-src 'none'`), forms post only to our site,
+    `base-uri 'self'`, framed only by our own pages. No inline scripts or styles, except one style attribute allowed
+    by its hash: allauth's hidden "pending change" form (`display: none`) on the email and phone pages.
+  - **Staff shell:** the Wagtail admin still writes inline scripts (date widgets, inline panels, workflow actions),
+    so pages under `/admin/` get the same policy with `'unsafe-inline'` for scripts and styles. Everything else
+    (other sites, plugins, framing) stays closed there too. `open_ams.core.middleware.ContentSecurityPolicy` picks
+    the policy by path.
+  - **A view's own policy wins:** a view that sets one with Django's `csp_override` keeps it, even under `/admin/`.
+    The payment pages (v0.3) will use this for their strict policy with subresource integrity (D-0102).
+  - **No calls from staff browsers to other sites:** Gravatar pictures are off (they would send a hash of each
+    login's email address) and so is Wagtail's upgrade check (releases.wagtail.org); the CSP would block both.
+  - **HSTS:** one year by default outside `DEBUG` (`OPEN_AMS_HSTS_SECONDS`); `includeSubDomains` and `preload` are off
+    unless the association turns them on (`OPEN_AMS_HSTS_INCLUDE_SUBDOMAINS`, `OPEN_AMS_HSTS_PRELOAD`), because they
+    bind every subdomain of its address and preloading is hard to undo.
+  - **Behind a proxy:** `OPEN_AMS_TRUST_FORWARDED_PROTO` makes the app trust `X-Forwarded-Proto` (needed for HSTS,
+    secure cookies and links when a proxy ends TLS); off by default, since trusting it without such a proxy lets a
+    client claim HTTPS. `OPEN_AMS_SSL_REDIRECT` turns on the app's own redirect to HTTPS; off by default because the
+    proxy usually does it and plain-HTTP health checks would be redirected.
+  - **Other headers:** `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'` (Wagtail's preview frames our own
+    pages); `Referrer-Policy: same-origin` (portal addresses hold record identifiers); `nosniff`;
+    `Cross-Origin-Opener-Policy: same-origin`. Cookies were already secure, HttpOnly (session) and SameSite Lax (#24).
+  - **Checks:** `check --deploy` passes except for warnings left on purpose (W005 and W021, subdomains and preload;
+    W019, same-origin framing) or set by the environment (W008, W009, W020); a test holds that list. Browser tests
+    load the portal, login and staff pages in Chromium and fail on any CSP violation.
+  - **`SECURITY.md`:** private reports through GitHub's private vulnerability reporting; acknowledgement within 7
+    days, an assessment within 30, disclosure after 90 days or the fix; until 1.0 only the latest release (before
+    v0.1, `main`) gets fixes. GitHub offers private vulnerability reporting on public repositories, so the owner
+    turns it on when the repository goes public.
+- **Reason:** #26, 2026-11-27. Django's own CSP needs no new package; a strict policy everywhere members go, and the
+  loosest the Wagtail admin needs where only staff with MFA go, measured in a browser rather than guessed. The HSTS
+  options that are hard to undo stay the association's choice. Open for the owner to overrule.
 - **Status:** proposed.

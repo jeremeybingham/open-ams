@@ -109,6 +109,7 @@ From the first release:
 - **Sessions:** staff sessions end after 8 hours or 30 minutes idle; member sessions last 2 weeks. All settings.
   Secure, HttpOnly, SameSite cookies; sessions ended on password change.
 - **Headers:** HSTS, a Content Security Policy (Django 6.0's built-in CSP support), frame and referrer policies.
+  Built in #26; the details are in D-0143.
 - **Scanning in CI:** dependency audit (pip-audit), container image scan, secret scan; Dependabot or Renovate for
   updates.
 - **`SECURITY.md`** with private reporting through GitHub security advisories, a response target and supported
