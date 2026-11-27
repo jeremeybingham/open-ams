@@ -145,6 +145,7 @@ documents in `plan/`, not here.
 | D-0137 | 2026-11-27 | Demo data generator: platform app `open_ams.demo`, `manage.py demo_data` into an empty database only; a `demo.py` step per module or layer; invented values from built-in lists (no Faker), RFC 2606 email domains, fictional 555-01xx phones; same seed, same data; `demo-staff` user; example people import file; a test that every model has demo rows | Claude (#21) | accepted (owner) |
 | D-0138 | 2026-11-27 | Staff shell: Wagtail admin carries the staff back office (prototype measured on 10,000 demo members); our screens are Django views inside it; member page panels registered by modules; htmx beside Wagtail's Stimulus | Claude (#22) | accepted (owner) |
 | D-0139 | 2026-11-27 | Minimal notifications: `open_ams.notifications` sits just above people; message kinds registered per module with merge fields and a topic key; render on send, claim-then-send for once-only delivery, failures recorded by error kind and not retried by themselves; secret kinds keep no merge data or body; email settings fill Django 6.1 `MAILERS` (Django 6.1 minimum), anymail for providers | Claude (#23) | proposed |
+| D-0140 | 2026-11-27 | The custom user model of D-0031 built now: `accounts.User` in a new app `open_ams.accounts`, email as the login name (unique, case-insensitive), no username; accounts and their role links tracked there; history migrations regenerated (nothing released) | Claude (#24) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1300,4 +1301,25 @@ documents in `plan/`, not here.
   - **Left for later:** a staff screen for messages and resending (the communications tab), the "stuck in sending"
     and failed messages in the work queue (D-0069), per-backend throttling, batches split into chunks.
 - **Reason:** #23, 2026-11-27. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0140: The user model
+
+- **Decision:** D-0031 asked for a custom user model from the first migration; the code so far used Django's
+  `auth.User` (logins by username), and D-0130 tracked it through proxy models in `open_ams.history`. #24 builds the
+  custom model now, before anything is released:
+  - **`open_ams.accounts`**, a new app beside groups in the module stack (it sends login codes through
+    notifications), holds `User` (`AUTH_USER_MODEL = "accounts.User"`): Django's `AbstractUser` without `username`,
+    `email` as the login name, unique and also unique ignoring case. A user created without a password gets an
+    unusable one; they log in by emailed code or set a password through a reset (D-0078).
+  - **History:** `User` is tracked by `@track` in its own app (password hash and `last_login` left out, as in D-0130),
+    and its role and permission links through proxies there. The roles (`auth.Group`) stay tracked in
+    `open_ams.history`. This supersedes the part of D-0130 that put the account proxies in `open_ams.history`.
+  - **Migrations:** `accounts.0001_initial` is new, and `history.0001_initial` is regenerated (the old `0001` and
+    `0002` are gone). Nothing has been released and no install exists, so no data moves (D-0098 applies from the
+    first release); a development database must be recreated.
+  - Other code follows: `import_file --user` takes an email address; the demo's staff user is
+    `demo-staff@example.org` (D-0137).
+- **Reason:** #24, 2026-11-27. Swapping the user model later needs hand-made data migrations; before v0.1 it costs
+  only regenerated migrations. Open for the owner to overrule.
 - **Status:** proposed.

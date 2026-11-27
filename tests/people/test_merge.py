@@ -6,12 +6,12 @@ import datetime
 
 import pytest
 from django.contrib.auth.models import Group as Role
-from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.test import override_settings
 
 from open_ams import reporting
+from open_ams.accounts.models import User
 from open_ams.groups.models import Group, GroupMembership, GroupType, Position
 from open_ams.people import duplicates, tasks
 from open_ams.people.merge import history_of, merge_people, person_merged, resolve_person
@@ -34,7 +34,7 @@ D = datetime.date
 
 
 def make_user(name: str, *roles: str) -> User:
-    user = User.objects.create_user(name, password="a long passphrase here")
+    user = User.objects.create_user(f"{name}@example.org", password="a long passphrase here")
     for role in roles:
         user.groups.add(Role.objects.get(role__starter=role))
     return User.objects.get(pk=user.pk)
@@ -198,7 +198,7 @@ def test_a_login_moves_to_a_survivor_without_one_and_two_logins_refuse(ada, ada_
     ada_again.save()
     merge = merge_people(ada, ada_again, by=clerk)
     ada.refresh_from_db()
-    assert ada.account.username == "adda" and "account" in merge.taken
+    assert ada.account.email == "adda@example.org" and "account" in merge.taken
 
     third = Person.objects.create(given_name="Ada", family_name="Quill", account=make_user("ada2"))
     with pytest.raises(ValidationError, match="login"):

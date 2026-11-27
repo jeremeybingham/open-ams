@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""History of staff accounts, and the login and access records (D-0100)."""
+"""History of roles, and the login and access records (D-0100)."""
 
 import pgtrigger
 from django.conf import settings
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -11,27 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from open_ams.history.core import track
 
 
-# Accounts and what they may do, tracked through proxy models so the triggers' migrations are ours, not Django's.
-# The password hash and last_login stay out of the history: one is a secret, the other changes at every login
-# (LoginRecord covers that).
-@track(exclude=["password", "last_login"])
-class TrackedUser(User):
-    class Meta:
-        proxy = True
-
-
-@track()
-class TrackedUserGroup(User.groups.through):
-    class Meta:
-        proxy = True
-
-
-@track()
-class TrackedUserPermission(User.user_permissions.through):
-    class Meta:
-        proxy = True
-
-
+# Accounts are tracked in open_ams.accounts (the user model).
 # Roles are groups (D-0106): their names and permissions are tracked too.
 @track()
 class TrackedGroup(Group):

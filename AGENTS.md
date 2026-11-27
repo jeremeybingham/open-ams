@@ -92,7 +92,7 @@ service. A panel or tab on the member page is registered from its `AppConfig.rea
 `open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
 
 ```sh
-uv run python manage.py import_file people members.csv --user NAME --suggest   # test run of a file; --run imports
+uv run python manage.py import_file people members.csv --user EMAIL --suggest   # test run of a file; --run imports
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 ```
@@ -147,6 +147,7 @@ uv run python manage.py send_test_message you@example.org --now              # c
 src/open_ams/            the core package: settings, urls, wsgi/asgi; one Django app per module
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
+src/open_ams/accounts/   the user model (`accounts.User`, login by email address; D-0031, D-0140)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches

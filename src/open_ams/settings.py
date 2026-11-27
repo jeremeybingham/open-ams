@@ -105,6 +105,7 @@ INSTALLED_APPS = [
     "wagtail.admin",
     "wagtail",
     "open_ams.jobs",
+    "open_ams.accounts",
     "open_ams.history",
     "open_ams.reporting",
     "open_ams.permissions",
@@ -150,6 +151,9 @@ TEMPLATES = [
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# One login per person, by email address (D-0031).
+AUTH_USER_MODEL = "accounts.User"
 
 # Language and time (D-0014, D-0021): every string marked for translation; times stored in UTC.
 LANGUAGE_CODE = os.environ.get("LANGUAGE_CODE", "en-us")

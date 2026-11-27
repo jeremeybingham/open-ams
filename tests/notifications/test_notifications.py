@@ -11,7 +11,6 @@ import sys
 
 import pytest
 from django.contrib.auth.models import Group as Role
-from django.contrib.auth.models import User
 from django.core import mail
 from django.core.mail.backends.base import BaseEmailBackend
 from django.core.management import CommandError, call_command
@@ -20,6 +19,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from open_ams import notifications
+from open_ams.accounts.models import User
 from open_ams.notifications import MessageKind, NoAddress, kinds, send
 from open_ams.notifications.checks import check_templates
 from open_ams.notifications.models import Message
@@ -174,14 +174,14 @@ def test_merging_people_moves_their_messages(ada):
     other = Person.objects.create(given_name="Ada", family_name="Quill")
     message = send(TEST, to="ada.quill@example.net", data=DATA)
     Message.objects.filter(pk=message.pk).update(person=other)
-    admin = User.objects.create_superuser("admin", password="a long passphrase here")
+    admin = User.objects.create_superuser("admin@example.org", password="a long passphrase here")
     merge_people(ada, other, by=staff(admin))
     assert Message.objects.get(pk=message.pk).person == ada
 
 
 def test_message_bodies_need_the_communications_permission():
     def holder(role: str) -> User:
-        user = User.objects.create_user(role, password="a long passphrase here")
+        user = User.objects.create_user(f"{role}@example.org", password="a long passphrase here")
         user.groups.add(Role.objects.get(role__starter=role))
         return User.objects.get(pk=user.pk)
 

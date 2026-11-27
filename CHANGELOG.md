@@ -99,3 +99,8 @@ Each release lists its changes, every migration (and any that are slow on large 
   `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_TIMEOUT`, `ANYMAIL_*`, `OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS`; they fill
   Django 6.1's `MAILERS` setting, so Django 6.1 is now the minimum. New dependency: django-anymail. Migration:
   `notifications.0001_initial` (two new tables; fast).
+- User model (#24, D-0031, D-0140): `open_ams.accounts` with `accounts.User`, logging in by email address (no
+  username), tracked in the change history with its role and permission links. `import_file --user` takes an email
+  address; the demo staff user is `demo-staff@example.org`. Migrations: `accounts.0001_initial` (new); the history
+  migrations are regenerated as `history.0001_initial` (development databases must be recreated; nothing was
+  released).
