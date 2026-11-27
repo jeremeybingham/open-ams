@@ -30,5 +30,6 @@
 | Build commands, layout, CI | `AGENTS.md`; `CLAUDE.md`; this index |
 | A setting or environment variable | the docstring in `src/open_ams/settings.py`; `AGENTS.md` "Build and test"; `../CHANGELOG.md` |
 | Any feature, migration or setting that ships | a line in `../CHANGELOG.md` (D-0098, D-0113) |
+| A catalogue field or relation key | never rename or remove it silently: keep the old key in `former_keys` (D-0070, D-0131); `../CHANGELOG.md` |
 | A file that cannot carry an SPDX header | `../REUSE.toml` (D-0116, D-0124) |
 | A page added, renamed or removed | this index; `AGENTS.md` "Finding things" |

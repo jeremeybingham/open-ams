@@ -10,8 +10,8 @@ It runs on one server for a small association, or on Kubernetes when it needs to
 package, an email marketing tool or an LMS: it connects to those.
 
 **Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
-wrapper `open_ams.jobs` and the change history `open_ams.history`; no domain modules yet. The plan is in `docs/plan/`;
-the build order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
+wrapper `open_ams.jobs`, the change history `open_ams.history` and the reporting catalogue base `open_ams.reporting`; no
+domain modules yet. The plan is in `docs/plan/`; the build order, milestones and definition of done are in `docs/plan/12-roadmap.md`.
 
 ## Finding things
 
@@ -67,6 +67,9 @@ Adding a module: a Django app under `src/open_ams/<module>/`, listed in `INSTALL
 ordered core modules its place in the import-linter layers contract already exists (D-0024). Its background jobs go in
 its `tasks.py` using `open_ams.jobs` (`@task`, `@schedule`); data it must prune registers with `register_pruner`.
 Its models get change history with `@open_ams.history.track()` (then `makemigrations` adds the event model and triggers).
+What it offers for reporting goes in its `catalogue.py` (`open_ams.reporting.register`, or `extend` from a layer); field
+keys are public, so a rename keeps the old key in `former_keys`; mark non-personal fields `personal=False` and
+D-0101's fields `sensitive=True`.
 
 ## Rules that must hold
 
@@ -118,6 +121,7 @@ Its models get change history with `@open_ams.history.track()` (then `makemigrat
 src/open_ams/            the core package: settings, urls, wsgi/asgi; one Django app per module
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
+src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)

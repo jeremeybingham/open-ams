@@ -22,3 +22,7 @@ Each release lists its changes, every migration (and any that are slow on large 
   New setting: `OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS`. Migrations: `history.0001_initial` (new tables and
   triggers on `auth_user` and its link tables), plus Wagtail's, taggit's and pghistory's own; all on new or small
   tables, so fast.
+- Reporting catalogue base (#15, D-0070, D-0101, D-0131): `open_ams.reporting` with sources, fields (stable keys,
+  former keys, types, computed fields, permission, sensitive and personal flags) and relations, declared in each app's
+  `catalogue.py`; `resolve()` for field paths across relations; a system check (`reporting.E001`) and a generated
+  test per field. No sources yet (they come with the modules). Migrations: none.
