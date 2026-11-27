@@ -12,6 +12,7 @@ class NotificationsConfig(AppConfig):
     def ready(self) -> None:
         from open_ams.notifications import (
             checks,  # noqa: F401 (registers the system checks)
+            metrics,  # noqa: F401 (registers its gauges)
             retention,  # noqa: F401 (registers the pruner)
         )
 

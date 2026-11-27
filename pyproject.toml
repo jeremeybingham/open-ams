@@ -17,6 +17,8 @@ dependencies = [
     "defusedxml>=0.7",
     "django-anymail>=13",
     "django-allauth[mfa]>=65.23",
+    "prometheus-client>=0.21",
+    "sentry-sdk>=2.20",
 ]
 
 [dependency-groups]
@@ -80,6 +82,7 @@ layers = [
     "(core) | (imports) | (demo)",
     "(permissions)",
     "(reporting)",
+    "(observability)",
 ]
 
 [[tool.importlinter.contracts]]

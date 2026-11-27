@@ -39,6 +39,13 @@ address, and preloading is hard to undo); OPEN_AMS_TRUST_FORWARDED_PROTO (defaul
 TLS sits in front and sets ``X-Forwarded-Proto``, never otherwise, or HSTS, secure cookies and links will not know the
 request came over HTTPS; OPEN_AMS_SSL_REDIRECT (default off): send plain HTTP requests to HTTPS from the app, when the
 proxy does not already do it. The Content Security Policy, frame and referrer policies are fixed (below).
+Monitoring (D-0099, D-0144): OPEN_AMS_LOG_FORMAT, ``json`` (the default: one JSON object per line on standard error)
+or ``text`` (the default when DEBUG is on); OPEN_AMS_LOG_LEVEL (default INFO); OPEN_AMS_METRICS_TOKEN: the bearer
+token a Prometheus scraper sends to read ``/metrics`` (unset: ``/metrics`` answers 404); PROMETHEUS_MULTIPROC_DIR: an
+empty directory shared by the web processes when there are several (gunicorn workers), so request counts add up;
+OPEN_AMS_SENTRY_DSN: report errors to a Sentry-compatible service (Sentry, GlitchTip), scrubbed of personal data
+(unset: off); OPEN_AMS_SENTRY_ENVIRONMENT: the environment name on those reports, such as ``production``.
+``/healthz`` and ``/readyz`` are always on.
 """
 
 import os
@@ -138,6 +145,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "open_ams.observability.middleware.Probes",  # /healthz, /readyz, /metrics: before the host check and redirect
+    "open_ams.observability.middleware.RequestContext",  # request ID, access line, request metrics
     "django.middleware.security.SecurityMiddleware",
     "open_ams.core.middleware.ContentSecurityPolicy",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -360,6 +369,47 @@ MAILERS = {
 }
 ANYMAIL = {name.removeprefix("ANYMAIL_"): value for name, value in os.environ.items() if name.startswith("ANYMAIL_")}
 RETENTION_MESSAGE_BODIES_DAYS = env_int("OPEN_AMS_RETENTION_MESSAGE_BODIES_DAYS", 730)
+
+# Monitoring (D-0099, D-0144): JSON logs on standard error with the request ID, user ID and route; no personal data.
+LOG_FORMAT = os.environ.get("OPEN_AMS_LOG_FORMAT") or ("text" if DEBUG else "json")
+if LOG_FORMAT not in {"json", "text"}:
+    raise ImproperlyConfigured("OPEN_AMS_LOG_FORMAT must be json or text")
+LOG_LEVEL = (os.environ.get("OPEN_AMS_LOG_LEVEL") or "INFO").upper()
+if LOG_LEVEL not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
+    raise ImproperlyConfigured("OPEN_AMS_LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR or CRITICAL")
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"request": {"()": "open_ams.observability.logs.RequestContext"}},
+    "formatters": {
+        "json": {"()": "open_ams.observability.logs.JsonFormatter"},
+        "text": {"()": "open_ams.observability.logs.TextFormatter"},
+    },
+    "handlers": {
+        "stdout": {
+            "class": "logging.StreamHandler",
+            "stream": "ext://sys.stderr",  # standard error: command output on stdout stays clean
+            "filters": ["request"],
+            "formatter": LOG_FORMAT,
+        },
+    },
+    "root": {"handlers": ["stdout"], "level": LOG_LEVEL},
+    "loggers": {
+        # Django's own handlers (console in DEBUG, mail to admins) are replaced by the one above.
+        "django": {"handlers": [], "level": "INFO", "propagate": True},
+        "django.server": {"handlers": [], "level": "INFO", "propagate": True},
+        # SQL lines carry their parameters: never logged, even at DEBUG.
+        "django.db.backends": {"handlers": [], "level": "INFO", "propagate": True},
+        # Procrastinate lists its tasks at every start; the worker's job lines (procrastinate.worker) stay.
+        "procrastinate.periodic": {"level": "WARNING"},
+        "procrastinate.blueprints": {"level": "WARNING"},
+    },
+}
+METRICS_TOKEN = os.environ.get("OPEN_AMS_METRICS_TOKEN") or ""
+if os.environ.get("OPEN_AMS_SENTRY_DSN"):
+    from open_ams.observability import errors as _errors
+
+    _errors.init(os.environ["OPEN_AMS_SENTRY_DSN"], os.environ.get("OPEN_AMS_SENTRY_ENVIRONMENT") or None)
 
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None
