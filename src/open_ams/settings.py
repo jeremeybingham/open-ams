@@ -33,6 +33,12 @@ without outside access); OPEN_AMS_STAFF_SESSION_HOURS (default 8) and OPEN_AMS_S
 long a staff session lasts and how long it may sit idle; OPEN_AMS_MEMBER_SESSION_DAYS (default 14): how long other
 sessions last; OPEN_AMS_SITE_NAME: the name the portal and the login pages show, and authenticator apps
 show (default ``open-ams``).
+HTTPS and headers (D-0100, D-0143): OPEN_AMS_HSTS_SECONDS (default one year, 31536000, outside DEBUG; 0 turns HSTS
+off), OPEN_AMS_HSTS_INCLUDE_SUBDOMAINS and OPEN_AMS_HSTS_PRELOAD (default off: they bind every subdomain of the
+address, and preloading is hard to undo); OPEN_AMS_TRUST_FORWARDED_PROTO (default off): set it when a proxy that ends
+TLS sits in front and sets ``X-Forwarded-Proto``, never otherwise, or HSTS, secure cookies and links will not know the
+request came over HTTPS; OPEN_AMS_SSL_REDIRECT (default off): send plain HTTP requests to HTTPS from the app, when the
+proxy does not already do it. The Content Security Policy, frame and referrer policies are fixed (below).
 """
 
 import os
@@ -43,6 +49,7 @@ from pathlib import Path
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -132,6 +139,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "open_ams.core.middleware.ContentSecurityPolicy",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -223,6 +231,48 @@ SESSION_COOKIE_AGE = env_int("OPEN_AMS_MEMBER_SESSION_DAYS", 14) * 86400
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
+
+# HTTPS and headers (D-0100, D-0102, D-0143). HSTS is only sent on HTTPS requests: behind a proxy that ends TLS, set
+# OPEN_AMS_TRUST_FORWARDED_PROTO so the app knows which requests those are.
+SECURE_HSTS_SECONDS = env_int("OPEN_AMS_HSTS_SECONDS", 0 if DEBUG else 365 * 86400, minimum=0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("OPEN_AMS_HSTS_INCLUDE_SUBDOMAINS")
+SECURE_HSTS_PRELOAD = env_bool("OPEN_AMS_HSTS_PRELOAD")
+if env_bool("OPEN_AMS_TRUST_FORWARDED_PROTO"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env_bool("OPEN_AMS_SSL_REDIRECT")
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"  # links to other sites carry no address from here (portal URLs hold UUIDs)
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+# Framing: only by our own pages (Wagtail's preview frames pages of the same site); other sites may not frame us.
+X_FRAME_OPTIONS = "SAMEORIGIN"
+# Content Security Policy (open_ams.core.middleware): our own files only, no inline code, on every page. The Wagtail
+# admin (STAFF_CSP_PATH) still writes inline scripts, so it gets the same policy with inline scripts and styles allowed.
+# Payment pages will set a stricter one of their own with csp_override (D-0102).
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF],
+    # One inline style is allowed, by its hash: allauth's hidden "pending change" form on the email and phone pages.
+    "style-src-attr": [CSP.UNSAFE_HASHES, "'sha256-ZdHxw9eWtnxUb3mk6tBS+gIiVUPE3pGM470keHPDFlE='"],  # display: none
+    "img-src": [CSP.SELF, "data:"],  # data: for the favicon placeholder and allauth's TOTP QR code
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.SELF],
+}
+STAFF_CSP_PATH = "/admin/"
+STAFF_CSP = {
+    **SECURE_CSP,
+    "script-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+    "style-src-attr": None,  # inline style attributes fall back to style-src
+}
+# No Gravatar pictures in the staff shell: they would send a hash of each login's email address to another site.
+WAGTAIL_GRAVATAR_PROVIDER_URL = None
+# No upgrade check from staff browsers to releases.wagtail.org: the CSP would block it, and upgrades are the operator's.
+WAGTAIL_ENABLE_UPDATE_CHECK = False
 
 # The cache holds the login rate limits and lockouts, so every process must share it: a table in PostgreSQL (D-0020),
 # created by a migration (accounts.0002).
