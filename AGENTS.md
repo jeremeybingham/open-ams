@@ -23,6 +23,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | Architecture and stack: versions, layout, staff shell, jobs | `docs/plan/04-architecture.md` |
 | Modules, layers and the people/groups data model | `docs/plan/05-modules-and-data-model.md` |
 | Memberships, lifecycle and the requirement engine | `docs/plan/06-memberships-and-requirements.md` |
+| Money: ledger, billing, payments, accounting hand-off (provisional) | `docs/plan/07-money.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -58,6 +59,8 @@ No build or run commands yet; they arrive with the first code.
 - The core sets no ranking among memberships (no primary/secondary); such rules live in layers (D-0035).
 - Every membership status change goes through the one lifecycle service; no suspension or termination happens
   without staff confirming the batch (D-0036, D-0041).
+- Every money change goes through the one ledger service; an issued invoice or payment is never edited, only
+  voided, credited, refunded or written off; card data never touches our servers (D-0044, D-0052, provisional).
 
 ## Where things are
 
