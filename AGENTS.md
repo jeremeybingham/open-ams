@@ -19,6 +19,7 @@ package, an email marketing tool or an LMS: it connects to those.
 | What the project is | `README.md` |
 | All documentation by topic | `docs/README.md` |
 | The planning process and the session list | `docs/plan/00-plan-for-the-plan.md` |
+| Product definition: users, size, scope, license, tenancy | `docs/plan/03-product.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference (source material) | `M1_Schema_Complete.md`, `m1_schema.json` |
 | Market research (source material, scanned PDF) | `crm_research.pdf`; summary in `docs/plan/01-research-summary.md` |
@@ -41,6 +42,10 @@ No build or run commands yet; they arrive with the first code.
 - No real member data in the repo, issues or PRs; examples are invented.
 - Every bug fixed gets a regression test (once there is code).
 - Docs change in the same commit as the behavior they describe (`docs/README.md` lists what to check).
+- The code is AGPL-3.0 (`LICENSE`). Every commit is signed off under the Developer Certificate of Origin
+  (`git commit -s`); there is no contributor agreement (D-0011).
+- One install serves one association: no tenant column or schema switching in the code (D-0012).
+- Every user-facing string is marked for translation; nothing hard-codes the US where a setting would do (D-0014).
 
 ## Where things are
 
@@ -48,5 +53,6 @@ No build or run commands yet; they arrive with the first code.
 docs/               plans, decisions, analysis (index: docs/README.md)
 docs/plan/          one document per planning session, numbered
 tools/check.sh      local gate
+LICENSE             AGPL-3.0
 M1_Schema_Complete.md, m1_schema.json, crm_research.pdf   source material
 ```
