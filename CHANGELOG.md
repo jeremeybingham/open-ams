@@ -26,3 +26,11 @@ Each release lists its changes, every migration (and any that are slow on large 
   former keys, types, computed fields, permission, sensitive and personal flags) and relations, declared in each app's
   `catalogue.py`; `resolve()` for field paths across relations; a system check (`reporting.E001`) and a generated
   test per field. No sources yet (they come with the modules). Migrations: none.
+- Permission service (#16, D-0025, D-0101, D-0106, D-0132): `open_ams.permissions` with action permissions on
+  Django groups as roles, five starter roles (executive, membership, accounting, education, read-only) installed by
+  `migrate`, the field policy on catalogue fields (see, edit, sync-only per actor; sensitive fields off until switched
+  on, then behind `permissions.view_sensitive`) and record scopes as query filters, declared in each app's
+  `access.py`; a system check (`permissions.E001`). Groups and their permissions now appear in the change history.
+  `django.contrib.postgres` is installed. Migrations: `permissions.0001_initial` (new tables, triggers on the new
+  role table) and `history.0002_tracked_groups` (triggers on `auth_group` and its permission links); small tables,
+  so fast.

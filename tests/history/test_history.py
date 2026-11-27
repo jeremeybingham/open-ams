@@ -49,7 +49,7 @@ def test_password_hashes_and_logins_stay_out_of_the_history():
 
 def test_group_membership_changes_are_recorded():
     user = User.objects.create_user("staff3")
-    group = Group.objects.create(name="Membership")
+    group = Group.objects.create(name="Front office")
     user.groups.add(group)
     user.groups.remove(group)
     with connection.cursor() as cursor:
