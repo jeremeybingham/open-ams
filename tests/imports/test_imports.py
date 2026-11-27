@@ -27,6 +27,7 @@ from open_ams.imports.retention import prune_import_rows
 from open_ams.people.merge import merge_people
 from open_ams.people.models import ContactType, DuplicatePair, EmailAddress, Person
 from open_ams.permissions import staff
+from tests.helpers import starter_code_lists
 
 pytestmark = pytest.mark.django_db
 
@@ -383,6 +384,7 @@ def test_the_command_tests_imports_and_writes_the_report(clerk, tmp_path):
 
 @pytest.mark.django_db(transaction=True)
 def test_the_worker_runs_the_test_run_and_the_import_jobs():
+    starter_code_lists()  # an earlier transaction test's flush may have removed the contact types
     clerk = staff(make_user("clerk", "membership"))
     run = service.start_test(uploaded(clerk), by=clerk)
     call_command("worker", "--one-shot")
