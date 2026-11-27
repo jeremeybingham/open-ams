@@ -7,7 +7,8 @@ for example ``open_ams_realtor``), LANGUAGE_CODE, STATIC_ROOT,
 OPEN_AMS_TIME_ZONE (the association's time zone, an IANA name such as ``America/Chicago``; default UTC; used for
 schedules now and for display and deadlines later, D-0021),
 OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS (default 30) and OPEN_AMS_RETENTION_FAILED_JOBS_DAYS (default 365): how long
-job records are kept before the nightly pruning job deletes them (D-0108).
+job records are kept before the nightly pruning job deletes them (D-0108),
+OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (default 365): how long login and access records are kept (D-0108).
 """
 
 import os
@@ -73,7 +74,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "procrastinate.contrib.django",
+    "pgtrigger",
+    "pghistory",
+    "taggit",
+    "modelcluster",
+    "wagtail",
     "open_ams.jobs",
+    "open_ams.history",
     *LAYERS,
 ]
 
@@ -84,6 +91,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "pghistory.middleware.HistoryMiddleware",  # the user and path on every change recorded during a request
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -125,6 +133,9 @@ except zoneinfo.ZoneInfoNotFoundError, ValueError:
 # Retention of job records (D-0108).
 RETENTION_FINISHED_JOBS_DAYS = env_int("OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS", 30)
 RETENTION_FAILED_JOBS_DAYS = env_int("OPEN_AMS_RETENTION_FAILED_JOBS_DAYS", 365)
+
+# Change history (D-0021): kept forever. Login and access records: OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (D-0108).
+RETENTION_ACCESS_RECORDS_DAYS = env_int("OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS", 365)
 
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None

@@ -135,6 +135,7 @@ documents in `plan/`, not here.
 | D-0127 | 2026-11-27 | Source material (M1 schema files, research PDF) moved out of the repo to the private docs repo; git history cleaned at the going-public check | owner | accepted |
 | D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | accepted (owner) |
 | D-0129 | 2026-11-27 | The four CI checks are required to merge into `main` (branch protection); no required reviews; admins can bypass | owner | accepted |
+| D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -924,3 +925,24 @@ documents in `plan/`, not here.
   with `main` before merging; no review is required (one maintainer); admins can bypass in an emergency. Dependabot
   PRs pass the DCO check because the job is skipped for them, and a skipped job counts as passed.
 - **Reason:** Owner's choice, 2026-11-27, the open question left by D-0126. Set through the GitHub API.
+
+## D-0130: Change history details
+
+- **Decision:** `open_ams.history` is the only module that imports django-pghistory (import-linter checks it, migrations
+  excepted). `@track()` records inserts, updates and deletes with the request's user id and path
+  (pghistory's middleware); `context()` adds labels such as `source="import"`; `events_for(obj)` lists a record's
+  changes. Django's accounts (`auth.User`, its group and permission links) are tracked through proxy models in
+  `open_ams.history`, so the trigger migrations are ours and not Django's; the password hash and `last_login` are left
+  out. The history tables are not made append-only, because anonymising a person (D-0101) must be able to scrub old
+  values from their history; that scrubbing is built with the people module. Wagtail 7.4 LTS is installed now (core
+  apps only: `wagtail`, `taggit`, `modelcluster`; no admin URLs until #22) so admin actions go to its audit log
+  through `log_action()`; its entries are kept forever, like the change history. Logins, logouts and failed logins are
+  recorded in `LoginRecord` from Django's login signals: the user (on a failed login only when the name given matches an
+  account; the name typed is never stored), the IP address (`REMOTE_ADDR`, until the deployment work trusts a proxy
+  header) and the browser string. `record_access()` writes `AccessRecord` (who, action, record or named target) for
+  views and exports that need an audit trail. Both kinds of record refuse updates (a trigger) and are pruned nightly
+  after `OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS` (default 365, D-0108).
+- **Reason:** Details #14 left open, settled while building it, 2026-11-27; open for the owner to overrule. Proxy models
+  are pghistory's documented way to track another package's models. One setting covers login and access logs because
+  D-0108 gives them one period.
+- **Status:** proposed.
