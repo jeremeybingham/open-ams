@@ -7,3 +7,6 @@ class JobsConfig(AppConfig):
     name = "open_ams.jobs"
     label = "jobs"
     verbose_name = _("Background jobs")
+
+    def ready(self) -> None:
+        from open_ams.jobs import metrics  # noqa: F401 (registers its gauges)

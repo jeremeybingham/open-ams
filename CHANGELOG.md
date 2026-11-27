@@ -127,3 +127,10 @@ Each release lists its changes, every migration (and any that are slow on large 
   reporting. New settings: `OPEN_AMS_HSTS_SECONDS`, `OPEN_AMS_HSTS_INCLUDE_SUBDOMAINS`, `OPEN_AMS_HSTS_PRELOAD`,
   `OPEN_AMS_TRUST_FORWARDED_PROTO`, `OPEN_AMS_SSL_REDIRECT`. Browser tests fail on any CSP violation. Migrations:
   none.
+- Monitoring (#27, D-0099, D-0144): `open_ams.observability` with JSON log lines on standard error (request ID, user
+  ID and route; exceptions by type only, no paths, no job arguments), an `X-Request-ID` on every response, one access
+  line per request; `/healthz` and `/readyz` for container checks; Prometheus `/metrics` behind a bearer token
+  (request counts and latency by route, job queue depth, stuck jobs, waiting and failed messages); optional
+  Sentry-compatible error reports with an allow-list scrubber. New dependencies `prometheus-client`, `sentry-sdk`.
+  New settings: `OPEN_AMS_LOG_FORMAT`, `OPEN_AMS_LOG_LEVEL`, `OPEN_AMS_METRICS_TOKEN`, `PROMETHEUS_MULTIPROC_DIR`,
+  `OPEN_AMS_SENTRY_DSN`, `OPEN_AMS_SENTRY_ENVIRONMENT`. Migrations: none.
