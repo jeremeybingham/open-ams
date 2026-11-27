@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The people module's part of the permission service (D-0106): field rules, the member's own-record scopes and the
+starter-role grants.
+
+Fields with no rule here are seen and edited by staff and the sync only. Brokers get no rules or scopes from the
+core: which roles make someone a broker is a layer's business (the REALTOR® layer, D-0075).
+"""
+
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+
+from open_ams.permissions import Actor, FieldRule, Scope, Subject, grant, register_rule, register_scope
+
+STAFF, MEMBER, SYNC = Actor.STAFF, Actor.MEMBER, Actor.SYNC
+_SEEN_BY_MEMBER = frozenset({STAFF, MEMBER, SYNC})
+
+
+def _member_sees(source: str, *fields: str) -> list[FieldRule]:
+    return [FieldRule(source, f, see=_SEEN_BY_MEMBER, edit=frozenset({STAFF, SYNC})) for f in fields]
+
+
+def _member_edits(source: str, *fields: str) -> list[FieldRule]:
+    return [FieldRule(source, f, see=_SEEN_BY_MEMBER, edit=_SEEN_BY_MEMBER) for f in fields]
+
+
+_CONTACT = ("type", "type_code", "is_preferred")
+
+register_rule(
+    # The member sees their own record; they keep their preferred name, birth date and contact points up to date.
+    # Legal names and the member number are changed by staff (or the sync), who can check them.
+    *_member_sees(
+        "people", "uuid", "member_number", "name", "prefix", "given_name", "middle_name", "family_name", "suffix"
+    ),
+    *_member_edits("people", "preferred_name", "birth_date"),
+    *_member_sees("relationships", "role", "role_code", "start_date", "end_date", "is_primary"),
+    *_member_sees("organizations", "uuid", "name", "kind"),
+    *_member_edits("email_addresses", "email", *_CONTACT),
+    *_member_edits("phones", "number", "extension", "no_calls", "no_texts", *_CONTACT),
+    *_member_edits(
+        "addresses",
+        "line1",
+        "line2",
+        "line3",
+        "locality",
+        "region",
+        "postal_code",
+        "country",
+        "no_mail",
+        *_CONTACT,
+    ),
+)
+
+
+def _signed_in(subject: Subject) -> bool:
+    # Without this guard ``Q(account=None)`` would match every person who has no login.
+    user = subject.user
+    return user is not None and user.is_authenticated and user.pk is not None
+
+
+def _own(lookup: str):
+    def condition(subject: Subject) -> Q:
+        return Q(**{lookup: subject.user}) if _signed_in(subject) else Q(pk__in=[])
+
+    return condition
+
+
+def _own_organizations(subject: Subject) -> Q:
+    from open_ams.people.models import Relationship
+
+    if not _signed_in(subject):
+        return Q(pk__in=[])
+    return Q(pk__in=Relationship.objects.filter(person__account=subject.user).values("organization"))
+
+
+_MEMBER = frozenset({MEMBER})
+register_scope(
+    Scope("own_person", "people", _("My own record"), _own("account"), actors=_MEMBER),
+    Scope("own_relationships", "relationships", _("My relationships"), _own("person__account"), actors=_MEMBER),
+    Scope("own_organizations", "organizations", _("Organizations I belong to"), _own_organizations, actors=_MEMBER),
+    Scope(
+        "own_email_addresses",
+        "email_addresses",
+        _("My email addresses"),
+        _own("person__account"),
+        actors=_MEMBER,
+    ),
+    Scope("own_phones", "phones", _("My phones"), _own("person__account"), actors=_MEMBER),
+    Scope("own_addresses", "addresses", _("My addresses"), _own("person__account"), actors=_MEMBER),
+)
+
+_RECORDS = ("person", "organization", "relationship", "emailaddress", "phone", "address")
+_CODE_LISTS = ("relationshiprole", "contacttype")
+
+
+def _perms(actions: tuple[str, ...], models: tuple[str, ...]) -> list[str]:
+    return [f"people.{action}_{model}" for action in actions for model in models]
+
+
+_ALL = ("view", "add", "change", "delete")
+grant("executive", *_perms(_ALL, _RECORDS + _CODE_LISTS))
+grant("membership", *_perms(_ALL, _RECORDS), *_perms(("view", "change"), _CODE_LISTS))
+for role in ("accounting", "education", "read_only"):
+    grant(role, *_perms(("view",), _RECORDS + _CODE_LISTS))

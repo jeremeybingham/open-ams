@@ -1009,3 +1009,43 @@ documents in `plan/`, not here.
   them under review like catalogue keys; every default errs on hiding data (no rule: staff only; sensitive: off;
   unknown scope: nothing).
 - **Status:** proposed.
+
+## D-0133: People module details
+
+- **Decision:** How #17 carries out D-0026, D-0027 and D-0033.
+  - **Platform app:** code lists, custom fields and the sensitive-field switch live in a new platform app
+    `open_ams.core` (the "core" of `05` section 3.1), below people and above permissions in the import-linter layers.
+  - **Code lists:** an abstract `CodeList` (code, label, order, active; the code is unique and fixed, entries are
+    retired, not deleted). Contact types are one list with a `kind` (email, phone, address), code unique per kind.
+    Starter entries (roles: employee, owner, principal, office manager, contact; contact types: home, business,
+    mobile, mailing, fax, other) are added by a data migration, labelled in `LANGUAGE_CODE`. Organization kind is a
+    Python enum, because federation logic uses it.
+  - **Person:** text fields have no length limit (PostgreSQL `varchar` without a limit). A name needs a given or a
+    family name. The member number is optional and unique when set; how numbers are assigned is left to memberships
+    (v0.2) and import (#20). The login link is `Person.account`, a nullable one-to-one to Django's user, set null if the
+    account is deleted. Birth date is the only sensitive field for now.
+  - **Contact points:** "one preferred per owner and type group" (`05` section 3.4) is read as one preferred row per
+    owner and contact type (so a person may have a preferred home and a preferred business email); which address a
+    message goes to is for `open_ams.notifications` (#23). Opt-outs: `no_mail` on addresses, `no_calls` and `no_texts`
+    on phones; email opt-outs are subscription topics (D-0066). Addresses are free lines plus locality, region, postal
+    code and an ISO country code. Deleting a person or organization deletes its contact points and relationships
+    (persons are normally anonymised, D-0101, not deleted); a relationship role or contact type in use cannot be
+    deleted; an organization with branches cannot be deleted.
+  - **Relationships:** one current (no end date) primary relationship per person, by a partial unique index.
+  - **Custom fields:** definitions name the record kind by content type; values are validated in `full_clean()`
+    (forms, import and API call it); unknown keys are refused, inactive definitions keep their values unchecked;
+    numbers are stored as JSON numbers (never money). Who sees and edits a custom field is stored on the definition
+    as actor lists and checked through the permission service (`rule_access`). Custom fields are not catalogue fields
+    yet: reporting on them comes with the report builder (v0.2). Expression indexes for searchable fields are not
+    built yet.
+  - **Sensitive switch:** a `SensitiveField` row (source, field) turns one sensitive catalogue field on; staff with
+    `core.add_sensitivefield` (the executive role) manage them. Checked with one small query per field check.
+  - **Access:** members see their own record, relationships, related organizations and contact points (the
+    `own_*` scopes, which match nothing without a signed-in user); they edit their preferred name, birth date and
+    contact points; legal names and the member number are changed by staff or the sync. The core registers nothing
+    for brokers: which roles make a broker is the REALTOR® layer's business. Grants: executive and membership manage
+    the records (executive also the code lists, custom field definitions and sensitive switches; membership may
+    rename code-list entries); accounting, education and read-only view them.
+- **Reason:** Details #17 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
+  default keeps to the plan's text where it is clear and hides data where it is not.
+- **Status:** proposed.

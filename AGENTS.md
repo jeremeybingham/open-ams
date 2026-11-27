@@ -10,8 +10,9 @@ It runs on one server for a small association, or on Kubernetes when it needs to
 package, an email marketing tool or an LMS: it connects to those.
 
 **Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
-wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting` and
-the permission service `open_ams.permissions`; no domain modules yet. The plan is in `docs/plan/`; the build order,
+wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
+the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
+sensitive-field switches) and the first domain module, `open_ams.people`. The plan is in `docs/plan/`; the build order,
 milestones and definition of done are in `docs/plan/12-roadmap.md`.
 
 ## Finding things
@@ -72,7 +73,9 @@ What it offers for reporting goes in its `catalogue.py` (`open_ams.reporting.reg
 keys are public, so a rename keeps the old key in `former_keys`; mark non-personal fields `personal=False` and
 D-0101's fields `sensitive=True`. Its permissions go in its models' `Meta.permissions`; in its `access.py` it grants
 them to the starter roles (`open_ams.permissions.grant`) and registers field rules (`FieldRule`, `sync_only`) and
-record scopes (`Scope`); `manage.py check` (`permissions.E001`) catches unknown names.
+record scopes (`Scope`); `manage.py check` (`permissions.E001`) catches unknown names. A list staff may change is
+a model on `open_ams.core.models.CodeList` with starter entries from a data migration; a record staff may extend
+inherits `HasCustomFields`, and a sensitive field stays hidden until a `SensitiveField` row turns it on (D-0133).
 
 ## Rules that must hold
 
@@ -126,6 +129,8 @@ src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker comma
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
+src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches
+src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)

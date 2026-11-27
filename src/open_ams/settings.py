@@ -84,6 +84,8 @@ INSTALLED_APPS = [
     "open_ams.history",
     "open_ams.reporting",
     "open_ams.permissions",
+    "open_ams.core",
+    "open_ams.people",
     *LAYERS,
 ]
 

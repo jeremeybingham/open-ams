@@ -34,3 +34,15 @@ Each release lists its changes, every migration (and any that are slow on large 
   `django.contrib.postgres` is installed. Migrations: `permissions.0001_initial` (new tables, triggers on the new
   role table) and `history.0002_tracked_groups` (triggers on `auth_group` and its permission links); small tables,
   so fast.
+- People (#17, D-0021, D-0026, D-0027, D-0033, D-0133): `open_ams.people` with persons (full names without length
+  limits, optional unique member number, UUID, an optional login account, birth date as a sensitive field),
+  organizations (kind, parent), relationships (role, dates, one current primary) and email addresses, phones and
+  addresses owned by a person or an organization (exactly one, one preferred per owner and type, opt-out flags).
+  Code lists for relationship roles and contact types, with starter entries in the association's language. The
+  platform app `open_ams.core`: the code-list base, custom fields (a `custom` JSON field with a GIN index, field
+  definitions, validation in `full_clean()`, access through the permission service) and the stored switch that turns
+  a sensitive field on (`SensitiveField`). Catalogue sources `people`, `organizations`, `relationships`,
+  `email_addresses`, `phones`, `addresses`; field rules for the member; the member's own-record scopes; grants to the
+  starter roles. `PermissionService.rule_access` applies a field rule outside the catalogue. Migrations:
+  `core.0001_initial`, `people.0001_initial` (new tables, indexes and history triggers) and
+  `people.0002_starter_code_lists` (a few rows); all new tables, so fast.
