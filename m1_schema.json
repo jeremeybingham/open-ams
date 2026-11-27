@@ -1,0 +1,5528 @@
+{
+  "MEMBER": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "ACCESS",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "ARBITRATION_ETHICS_PENDING",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "BIRTH_DATE",
+        "TYPE": "DATE",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "DESIGNATED_REALTOR_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "*",
+        "ACCESS": "4",
+        "VALIDATION": "Y/N Auto filled by system if Member is Office Contact DR or Office Contact Manager Y-Yes  N-No"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "DIRECT_MARKETING_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "*",
+        "ACCESS": "2*",
+        "VALIDATION": "Y/N  Default is Y. Only member can update this field."
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "DUES_WAIVED_LOCAL_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 1,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "DUES_WAIVED_NATIONAL_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 1,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "DUES_WAIVED_STATE_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 1,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "FIRST_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 500,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "12 character limit*"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "GENDER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": "F/M"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "GENERATION",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "JOINED_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "LAST_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 500,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "30 character limit*"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "LOCAL_JOIN_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY "
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "LOCAL_SUSPENSION",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 9,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "Must be unique, numeric only"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MEMBER_PRIMARY_IND",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "P,   S"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MEMBER_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "valid Member Status Code"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MEMBER_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MEMBER_SUBCLASS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MEMBER_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "valid Member Type"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MIDDLE_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "MLS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 9,
+        "REQUIRED": "N",
+        "ACCESS": "7",
+        "VALIDATION": "Used by Regional MLS POEs to indicate an MLS ID number"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "NICKNAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "OCCUPATION_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "OFFICE_VOICEMAIL_EXTENSION_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "ORIENTATION_DATE",
+        "TYPE": "DATE",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PREFERRED_FAX_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": "O  Office Fax Number, PF  Personal Fax Number"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PREFERRED_MAIL_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "ACCESS": "2",
+        "VALIDATION": "O Office Street Address, F Office Mailing Address, H Home Address, M Member Mailing Address"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PREFERRED_PHONE_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y  Type R and RA only",
+        "ACCESS": "2",
+        "VALIDATION": "O Office Phone, H Home Phone, C Cell Phone, DD Direct Dial"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PREFERRED_PRONOUN",
+        "TYPE": "VARCHAR",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": "H he/him  S  she/her   T  they/them"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PREFERRED_PUBLICATION_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "ACCESS": "2",
+        "VALIDATION": "O Office Street Address, F Office Mailing Address, H Home Address, M Member Mailing Address"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PREVIOUS_NON_MEMBER_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PRIMARY_LOCAL_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "Validates for active 4 digit Association ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PRIMARY_OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "Validates for active Office ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PRIMARY_RE_LICENSE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 40,
+        "REQUIRED": "Y  Type R and RA only",
+        "ACCESS": "5",
+        "VALIDATION": "Validates that it matches the format of license number of the state that issues the license, Will check for duplicates"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PRIMARY_RE_LICENSE_STATE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "Y  Type R and RA only",
+        "ACCESS": "5",
+        "VALIDATION": "State that issued license - ie CA, AZ, IL, MA, etc"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "PRIMARY_STATE_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "Validates for active 4 digit Association ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "REINSTATEMENT_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "REINSTATEMENT_DATE",
+        "TYPE": "DATE",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "SINGLE_OWNED_MLS_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "8",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "SINGLE_OWNED_MLS_STATUS_DATE",
+        "TYPE": "DATE",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "8",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "SPECIAL_DISCOUNT_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 1,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "STOP_EMAIL_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "STOP_FAX_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "STOP_MAIL_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": "Y/N"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "STOP_PUBLICATION_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y/N    Y will stop mailing of NAR Realtor Magazine"
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "TITLE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER",
+        "FIELD (TAG)": "WEBPAGE_ADDRESS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "2",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "STATUS CODE",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "A",
+        "FIELD (TAG)": "Active",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "P",
+        "FIELD (TAG)": "Provisional (active) for use only by Associations with Provisional Member Bylaws",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "I",
+        "FIELD (TAG)": "Inactive",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "T",
+        "FIELD (TAG)": "Terminated",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "S",
+        "FIELD (TAG)": "Suspended - only available after end of a COE cycle from Jan 1 to Mar 1",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER TYPE",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "R",
+        "FIELD (TAG)": "Realtor",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "RA",
+        "FIELD (TAG)": "Realtor Associate",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "I",
+        "FIELD (TAG)": "Institute Affiliate - only NAR commercial ISCs are POEs for this type",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "S",
+        "FIELD (TAG)": "Association Employee",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "AFF",
+        "FIELD (TAG)": "Local Individual affiliate",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "N",
+        "FIELD (TAG)": "Non member licensee included in broker's non member assessment",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "L",
+        "FIELD (TAG)": "LFRO non member",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "CCO",
+        "FIELD (TAG)": "Local Corporate Affiliate Contact",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MLO",
+        "FIELD (TAG)": "Mortgage Loan Originator Non Member - California only",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "2",
+        "FIELD (TAG)": "Member, Primary Local/State and Regional MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "3",
+        "FIELD (TAG)": "POE for Primary association can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "4",
+        "FIELD (TAG)": "Only NAR can change or system autofills",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "5",
+        "FIELD (TAG)": "Primary Local or Primary State POE can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "6",
+        "FIELD (TAG)": "Only ISC POE can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "7",
+        "FIELD (TAG)": "Primary POE or Regional MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "8",
+        "FIELD (TAG)": "Primary POE or Single Owned MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 72
+  },
+  "MEMBER ADDRESS": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "ACCESS",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "ADDRESS_CITY",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "See Address Type Code",
+        "ACCESS": "See Access Legend",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "ADDRESS_LINE_1",
+        "TYPE": "VARCHAR",
+        "LENGTH": 200,
+        "REQUIRED": "See Address Type Code",
+        "ACCESS": "See Access Legend",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "ADDRESS_LINE_2",
+        "TYPE": "VARCHAR",
+        "LENGTH": 200,
+        "REQUIRED": "N",
+        "ACCESS": "See Access Legend",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "ADDRESS_STATE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "See Address Type Code",
+        "ACCESS": "See Access Legend",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "ADDRESS_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y*",
+        "ACCESS": "See Access Legend",
+        "VALIDATION": "valid Address Type code"
+      },
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "ADDRESS_ZIP",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "See Address Type Code",
+        "ACCESS": "See Access Legend",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "ADDRESS_ZIP6",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_ADDRESS",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": "Stored in Member Person record"
+      },
+      {
+        "RECORD TYPE": "ADDRESS TYPE CODE",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "O",
+        "FIELD (TAG)": "Office Street Address",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "F",
+        "FIELD (TAG)": "Office Mailing Address",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "H",
+        "FIELD (TAG)": "Member Home Address",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "M",
+        "FIELD (TAG)": "Member Mailing Address",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "*Home Address required",
+        "FIELD (TAG)": "for Member Types R and RA",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Office Street Address",
+        "FIELD (TAG)": "required in Office record so all member types will have this",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Office Street Address",
+        "FIELD (TAG)": "3",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Office Mail Address",
+        "FIELD (TAG)": "3",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Member Home Address",
+        "FIELD (TAG)": "2",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Member Mail Address",
+        "FIELD (TAG)": "2",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "2",
+        "FIELD (TAG)": "Member, Primary Local/State and Regional MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "3",
+        "FIELD (TAG)": "POE for Primary association can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 22
+  },
+  "MEMBER CERTIFICATION": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "ACCESS",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_CERTIFICATION",
+        "FIELD (TAG)": "CERTIFICATION_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "ACCESS": "6",
+        "VALIDATION": "Certifications can only be entered and edited by the ISC POEs who own the certification"
+      },
+      {
+        "RECORD TYPE": "MEMBER_CERTIFICATION",
+        "FIELD (TAG)": "COURSE_COMPLETE_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "ACCESS": "6",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_CERTIFICATION",
+        "FIELD (TAG)": "COURSE_DESCRIPTION",
+        "TYPE": "VARCHAR",
+        "LENGTH": 300,
+        "REQUIRED": "N",
+        "ACCESS": "6",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_CERTIFICATION",
+        "FIELD (TAG)": "COURSE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "Y",
+        "ACCESS": "6",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_CERTIFICATION",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": "Active Member"
+      },
+      {
+        "RECORD TYPE": "MEMBER_CERTIFICATION",
+        "FIELD (TAG)": "SPONSORING_ENTITY_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "6",
+        "VALIDATION": "validates for active Association ID"
+      },
+      {
+        "RECORD TYPE": "CERTIFICATION CODES",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "See current list in M1 Tech Center",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "6",
+        "FIELD (TAG)": "Only ISC POE can change for their own certifications",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 10
+  },
+  "MEMBER COE": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "COURSE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": "COEC or COEN"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "COURSE_COMPLETION_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "COURSE_DESCRIPTION",
+        "TYPE": "VARCHAR",
+        "LENGTH": 300,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "COURSE_START_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "CYCLE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": "The number of the cycle*"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "ENTERING_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "Validates for active Association ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "IS_NEW_MEMBER_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": null,
+        "VALIDATION": "Y if COEN"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "Active Member"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "SPONSORING_ENTITY_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "VALIDATION": "Validates for active Association ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "STATE_CE_HOURS",
+        "TYPE": "FLOAT",
+        "LENGTH": 53,
+        "REQUIRED": "N",
+        "VALIDATION": "Numeric allows for decimal places"
+      },
+      {
+        "RECORD TYPE": "MEMBER_COE",
+        "FIELD (TAG)": "YEAR_TAKEN",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "YYYY"
+      },
+      {
+        "RECORD TYPE": "CYCLE NUMBER*",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "6",
+        "FIELD (TAG)": "runs 2019-2021",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "7",
+        "FIELD (TAG)": "runs 2022 - 2024",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "8",
+        "FIELD (TAG)": "runs 2025-2027",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "NEW",
+        "FIELD (TAG)": "for new member course",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": "Any Local or State POE can add/change for any member",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 17
+  },
+  "MEMBER FAIR HOUSING": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION",
+      null
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "COURSE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 7,
+        "REQUIRED": "Y",
+        "VALIDATION": "see choices below"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "COURSE_COMPLETION_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "COURSE_DESCRIPTION",
+        "TYPE": "VARCHAR",
+        "LENGTH": 300,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "COURSE_START_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "CYCLE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": "The number of the cycle*"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "ENTERING_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "Validates for active Association ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "Active Member"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FAIR_HOUSING",
+        "FIELD (TAG)": "YEAR_TAKEN",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "YYYY"
+      },
+      {
+        "RECORD TYPE": "CYCLE NUMBER*",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "6",
+        "FIELD (TAG)": "runs 2019-2021",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "7",
+        "FIELD (TAG)": "runs 2022 - 2024",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "8",
+        "FIELD (TAG)": "runs 2025-2027",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "COURSE CODES",
+        "FIELD (TAG)": "FHVN",
+        "TYPE": "Fair Haven",
+        "LENGTH": "Can only be added and maintained by NAR",
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": "Any Local or State POE can add/change the FAIRH course for any member",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 14
+  },
+  "MEMBER DEMOGRAPHIC": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "AMOUNT",
+        "TYPE": "FLOAT",
+        "LENGTH": 53,
+        "REQUIRED": "N",
+        "VALIDATION": "with 2 decimal places"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "CATEGORY",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "COMMENT",
+        "TYPE": "VARCHAR",
+        "LENGTH": 150,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "ENTERED_BY_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "GROUP_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "NOTE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_DEMOGRAPHIC",
+        "FIELD (TAG)": "RECORDING_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Primary or Secondary POE can add Demographic records and can change/delete those they added",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 10
+  },
+  "MEMBER DESIGNATION": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_DESIGNATION",
+        "FIELD (TAG)": "DESIGNATION_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 32,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Designation code"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DESIGNATION",
+        "FIELD (TAG)": "DESIGNATION_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DESIGNATION",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID status and type*"
+      },
+      {
+        "RECORD TYPE": "DESIGNATION CODES",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Current list at M1 Tech Center",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": "Designations can be added and"
+      },
+      {
+        "RECORD TYPE": "ACCESSS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Designations can be added and",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "edited only by the NAR ISC that owns",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "the designation",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 9
+  },
+  "MEMBER DUES PAYMENT": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "BILLING_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "BILLING_YEAR",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "YYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "CONTRIBUTION_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "N",
+        "VALIDATION": "Used for PAC  P Personal, C Corporate"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "DUES_PAID_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "EC_CONTROL_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "INCURRING_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "VALIDATION": "auto pulled from Member record"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "PAYMENT_AMOUNT",
+        "TYPE": "FLOAT",
+        "LENGTH": 53,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "PAYMENT_SOURCE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "EC or XT *"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "PAYMENT_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": "Valid Payment Type*"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "PRIMARY_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "VALIDATION": "auto pulled from Member record"
+      },
+      {
+        "RECORD TYPE": "MEMBER_DUES_PAYMENT",
+        "FIELD (TAG)": "PRIMARY_STATE_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "VALIDATION": "auto pulled from Member record"
+      },
+      {
+        "RECORD TYPE": "PAYMENT SOURCE",
+        "FIELD (TAG)": "EC auto filled if payment was via",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "PAYMENT TYPE CODE",
+        "FIELD (TAG)": "Validates against Payment Types on",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Primary or Secondary Local or Primary State POE can add these records",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "note: there is no Change for Dues Payment records",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 18
+  },
+  "MEMBER EDUCATION": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "CERTIFICATE_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 50,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "COMMENTS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 150,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "COURSE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "COURSE_COMPLETE_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "COURSE_DESCRIPTION",
+        "TYPE": "VARCHAR",
+        "LENGTH": 300,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "COURSE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "COURSE_START_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "DELIVERY_METHOD",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "DESIGNATION_CREDIT_HOURS",
+        "TYPE": "FLOAT",
+        "LENGTH": 53,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "ENTERED_BY_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "GROUP_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "HOSTING_ENTITY_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "INSTRUCTOR_1_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 50,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "INSTRUCTOR_1_STATE_LICENSE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "INSTRUCTOR_2_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 50,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "INSTRUCTOR_2_STATE_LICENSE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "LOCAL_ASSOCIATION_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "Y",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "PAYMENT_AMOUNT",
+        "TYPE": "FLOAT",
+        "LENGTH": 53,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "SPONSORING_ENTITY_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "STATE_AGENCY_COURSE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "STATE_AGENCY_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "STATE_ASSOCIATION_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "STATE_CE_HOURS",
+        "TYPE": "FLOAT",
+        "LENGTH": 53,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "TEST_MAILING_ADDRESS_TYPE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "VALIDATION": "O Office Street Address, F Office Mailing Address, H Home Address, M Member Mailing Address."
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "TEST_SCORE",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "TEST_SCORE_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "TEST_SCORE_OPERATOR",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "TEST_STATUS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "VALIDATION": "P or F"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION",
+        "FIELD (TAG)": "TOTAL_HOURS_EARNED",
+        "TYPE": "FLOAT",
+        "LENGTH": 53,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": "Any Local or State POE can add/change for any member",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 31
+  },
+  "MEMBER EDUCATION LEVEL": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION_LEVEL",
+        "FIELD (TAG)": "EDUCATION_LEVEL_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Education Level code"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION_LEVEL",
+        "FIELD (TAG)": "ENTERED_BY_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EDUCATION_LEVEL",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "EDUCATION LEVEL CODES",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASC",
+        "FIELD (TAG)": "Associates Degree",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "BA",
+        "FIELD (TAG)": "Bachelors Degree",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "GRADD",
+        "FIELD (TAG)": "Graduate Degree",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "HIGHD",
+        "FIELD (TAG)": "High School Diploma",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "PHD",
+        "FIELD (TAG)": "Doctoral Degree",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SCOLL",
+        "FIELD (TAG)": "Some College",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SGRAD",
+        "FIELD (TAG)": "Some graduate work",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SHIGHS",
+        "FIELD (TAG)": "Some High School",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "3",
+        "FIELD (TAG)": "POE for Primary association can add or change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 14
+  },
+  "MEMBER EMAIL": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_EMAIL",
+        "FIELD (TAG)": "EMAIL_ADDRESS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "*",
+        "VALIDATION": "must be in valid format for email address"
+      },
+      {
+        "RECORD TYPE": "MEMBER_EMAIL",
+        "FIELD (TAG)": "EMAIL_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_EMAIL",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "Valid Member ID"
+      },
+      {
+        "RECORD TYPE": "*Business Email is Required",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "for Member Types R, RA and I",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "EMAIL TYPE CODES",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "B",
+        "FIELD (TAG)": "Business",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "P",
+        "FIELD (TAG)": "Personal",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "S",
+        "FIELD (TAG)": "Shared",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "T",
+        "FIELD (TAG)": "Team",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "2",
+        "FIELD (TAG)": "Member, Primary Local/State and Regional MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 12
+  },
+  "MEMBER FIELD OF BUSINESS": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_FIELD_OF_BUSINESS",
+        "FIELD (TAG)": "FIELD_OF_BUSINESS_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y*",
+        "VALIDATION": "must be valid FOB code"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FIELD_OF_BUSINESS",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "VALIDATION": "Valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_FIELD_OF_BUSINESS",
+        "FIELD (TAG)": "RELATIONSHIP_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "P or S *"
+      },
+      {
+        "RECORD TYPE": "RELATIONSHIP TYPE CODE",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "P or S",
+        "FIELD (TAG)": "P - Primary Field of Business",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "2",
+        "FIELD (TAG)": "Member, Primary Local/State and Regional MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "FIELD OF BUSINESS ID*",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Primary Field of Business is required",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "for Member Types R and RA",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ID",
+        "FIELD (TAG)": "Description",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 100,
+        "FIELD (TAG)": "General Residential Sales",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 101,
+        "FIELD (TAG)": "Existing Homes (Resales)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 102,
+        "FIELD (TAG)": "New Homes",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 103,
+        "FIELD (TAG)": "Buyer Brokerage",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 104,
+        "FIELD (TAG)": "Manufactured Homes (including Mobile Homes)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 105,
+        "FIELD (TAG)": "Residential Lots",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 106,
+        "FIELD (TAG)": "Resort Specialist",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 107,
+        "FIELD (TAG)": "Condominiums",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 108,
+        "FIELD (TAG)": "International",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 109,
+        "FIELD (TAG)": "Appraisal",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 110,
+        "FIELD (TAG)": "Second Homes",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 111,
+        "FIELD (TAG)": "Vacation Rentals",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 112,
+        "FIELD (TAG)": "Timeshare Sales",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 113,
+        "FIELD (TAG)": "Farm And Ranch",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 120,
+        "FIELD (TAG)": "Brokerage Management",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 121,
+        "FIELD (TAG)": "Corporate Management",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 122,
+        "FIELD (TAG)": "Sales Management",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 123,
+        "FIELD (TAG)": "Trainer/Instructor/Educator",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 124,
+        "FIELD (TAG)": "Marketing/Research",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 125,
+        "FIELD (TAG)": "Office Administrative Support Staff (licensed)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 126,
+        "FIELD (TAG)": "Office Administrative Support Staff (unlicensed)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 130,
+        "FIELD (TAG)": "Single Family",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 131,
+        "FIELD (TAG)": "Multi-Family",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 132,
+        "FIELD (TAG)": "Condos; Resorts; Time Shares",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 200,
+        "FIELD (TAG)": "General Commercial Sales/Leasing",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 201,
+        "FIELD (TAG)": "Industrial Sales/Leasing",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 202,
+        "FIELD (TAG)": "Office Sales/Leasing",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 203,
+        "FIELD (TAG)": "Retail Sales/Leasing",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 204,
+        "FIELD (TAG)": "Land Sales/Leasing",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 205,
+        "FIELD (TAG)": "Multi-Family Sales/Leasing",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 206,
+        "FIELD (TAG)": "Property Management",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 207,
+        "FIELD (TAG)": "Appraiser",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 208,
+        "FIELD (TAG)": "International",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 209,
+        "FIELD (TAG)": "Exchanges",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 210,
+        "FIELD (TAG)": "Tenant Representative",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 211,
+        "FIELD (TAG)": "Investment Sales",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 212,
+        "FIELD (TAG)": "Hotel/Leisure",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 213,
+        "FIELD (TAG)": "Residential Investment (non-owner occupied)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 220,
+        "FIELD (TAG)": "Brokerage Management",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 221,
+        "FIELD (TAG)": "Corporate Management",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 222,
+        "FIELD (TAG)": "Trainer/Instructor/Educator",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 223,
+        "FIELD (TAG)": "Marketing/Research",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 224,
+        "FIELD (TAG)": "Office Support Staff (licensed)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 225,
+        "FIELD (TAG)": "Office Support Staff (unlicensed)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 226,
+        "FIELD (TAG)": "Asset/Portfolio Management",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 227,
+        "FIELD (TAG)": "Government Property Mngt",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 230,
+        "FIELD (TAG)": "Counselor",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 231,
+        "FIELD (TAG)": "Business Broker",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 232,
+        "FIELD (TAG)": "Development",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 233,
+        "FIELD (TAG)": "Investment Properties and REITS",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 234,
+        "FIELD (TAG)": "Acquisition",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 235,
+        "FIELD (TAG)": "Build To Suit",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 236,
+        "FIELD (TAG)": "Commercial Sale/Leaseback",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 237,
+        "FIELD (TAG)": "Site Selection",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 300,
+        "FIELD (TAG)": "Auctioneer",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 301,
+        "FIELD (TAG)": "General Appraisal",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 302,
+        "FIELD (TAG)": "General Real Estate",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 303,
+        "FIELD (TAG)": "Young Professionals Network",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 310,
+        "FIELD (TAG)": "Personal Assistant (licensed)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 311,
+        "FIELD (TAG)": "Personal Assistant (unlicensed)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 312,
+        "FIELD (TAG)": "Economic Development",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 313,
+        "FIELD (TAG)": "Financial Services",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 314,
+        "FIELD (TAG)": "Real Estate Law",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 315,
+        "FIELD (TAG)": "Redevlopment/Rehabilitation",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 316,
+        "FIELD (TAG)": "Relocation",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 317,
+        "FIELD (TAG)": "Securitization",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 318,
+        "FIELD (TAG)": "Syndication",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 319,
+        "FIELD (TAG)": "Real Estate Taxation",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 400,
+        "FIELD (TAG)": "Accountant/CPA",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 401,
+        "FIELD (TAG)": "Association General Counsel (or \"Board Attorney\")",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 402,
+        "FIELD (TAG)": "Attorney",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 410,
+        "FIELD (TAG)": "Builder/Developer - Commercial",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 411,
+        "FIELD (TAG)": "Builder/Developer - Residential",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 415,
+        "FIELD (TAG)": "Computers - Hardware Sales/Service/Repair",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 416,
+        "FIELD (TAG)": "Computers - Real Estate-related Software",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 420,
+        "FIELD (TAG)": "Escrow or Settlement Agent",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 424,
+        "FIELD (TAG)": "Elected Official - Local",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 425,
+        "FIELD (TAG)": "Elected Official - State",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 426,
+        "FIELD (TAG)": "Government Executive - Local",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 427,
+        "FIELD (TAG)": "Government Executive - State",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 428,
+        "FIELD (TAG)": "Government Employee - Local",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 429,
+        "FIELD (TAG)": "Government Employee - State",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 430,
+        "FIELD (TAG)": "Government Executive (Generic)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 431,
+        "FIELD (TAG)": "Government Employee (Generic)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 432,
+        "FIELD (TAG)": "Home Inspector",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 433,
+        "FIELD (TAG)": "Home Repair Contractor or Supplier (building materials; roofers; carpenters; plumbers; etc.)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 434,
+        "FIELD (TAG)": "Homeowner Insurance",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 435,
+        "FIELD (TAG)": "Homeowner Warranty Sales",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 440,
+        "FIELD (TAG)": "Internet Service Provider (ISP)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 441,
+        "FIELD (TAG)": "Internet Marketing",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 450,
+        "FIELD (TAG)": "MLS and MLS Products Vendor",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 460,
+        "FIELD (TAG)": "Mortgage Banker or Broker",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 461,
+        "FIELD (TAG)": "Mortgage Loan Originator/Processor",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 470,
+        "FIELD (TAG)": "Real Estate Products Supplier (signs; maps; etc.)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 475,
+        "FIELD (TAG)": "Surveyor",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 480,
+        "FIELD (TAG)": "Termite Inspector",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 485,
+        "FIELD (TAG)": "Title Insurance Agent or Representative",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 490,
+        "FIELD (TAG)": "Account or Sales Representative",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 491,
+        "FIELD (TAG)": "Business Owner/Operator or other executive level employee",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 492,
+        "FIELD (TAG)": "Member Benefits/Services Vendor",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 493,
+        "FIELD (TAG)": "Vendor",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 494,
+        "FIELD (TAG)": "Technical Specialist",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 500,
+        "FIELD (TAG)": "Executive Officer (CEO/EVP)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 501,
+        "FIELD (TAG)": "Executive Officer (Acting)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 502,
+        "FIELD (TAG)": "Executive Secretary (Elected Volunteer)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 503,
+        "FIELD (TAG)": "Assistant EO",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 504,
+        "FIELD (TAG)": "Controller/Finance VP/Chief Financial Officer",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 505,
+        "FIELD (TAG)": "Assistant Controller/Finance VP/CFO",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 506,
+        "FIELD (TAG)": "Communications Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 507,
+        "FIELD (TAG)": "Assistant Communications Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 508,
+        "FIELD (TAG)": "Computer Services Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 509,
+        "FIELD (TAG)": "Assistant Computer Services Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 510,
+        "FIELD (TAG)": "Education Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 511,
+        "FIELD (TAG)": "Assistant Education Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 512,
+        "FIELD (TAG)": "Governmental Affairs Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 513,
+        "FIELD (TAG)": "Assistant Governmental Affairs Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 514,
+        "FIELD (TAG)": "General Counsel (In-House)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 515,
+        "FIELD (TAG)": "Assistant General Counsel",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 516,
+        "FIELD (TAG)": "Legal Affairs Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 517,
+        "FIELD (TAG)": "Legal Affairs Assistant Director/VP/",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 518,
+        "FIELD (TAG)": "Member Services Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 519,
+        "FIELD (TAG)": "Assistant Member Services Director",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 520,
+        "FIELD (TAG)": "Membership Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 521,
+        "FIELD (TAG)": "Assistant Membership Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 522,
+        "FIELD (TAG)": "MLS Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 523,
+        "FIELD (TAG)": "Assistant MLS Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 524,
+        "FIELD (TAG)": "Political Affairs Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 525,
+        "FIELD (TAG)": "Assistant Political Affairs Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 526,
+        "FIELD (TAG)": "Professional Standards Coordinator",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 527,
+        "FIELD (TAG)": "Public/Community Affairs Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 528,
+        "FIELD (TAG)": "Assistant Public/Community Affairs Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 529,
+        "FIELD (TAG)": "Public Relations Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 530,
+        "FIELD (TAG)": "Assistant Public Relations Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 531,
+        "FIELD (TAG)": "Contract Lobbyist",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 532,
+        "FIELD (TAG)": "Commercial Director/VP",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 540,
+        "FIELD (TAG)": "Staff Executive",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 550,
+        "FIELD (TAG)": "Accounts Receivable/Payable Clerk",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 551,
+        "FIELD (TAG)": "Bookkeeper",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 552,
+        "FIELD (TAG)": "Business/Accounting Office Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 553,
+        "FIELD (TAG)": "Communications Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 554,
+        "FIELD (TAG)": "Computer Support/Technical Specialist",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 555,
+        "FIELD (TAG)": "Education Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 556,
+        "FIELD (TAG)": "Governmental Affairs Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 557,
+        "FIELD (TAG)": "Legal Affairs Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 558,
+        "FIELD (TAG)": "Lockbox System Coordinator/Assistant",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 559,
+        "FIELD (TAG)": "Member Services Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 560,
+        "FIELD (TAG)": "Membership Coordinator/Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 561,
+        "FIELD (TAG)": "MLS Coordinator/Specialist/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 562,
+        "FIELD (TAG)": "MLS Software Support/Training",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 563,
+        "FIELD (TAG)": "Political Affairs Assistant",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 564,
+        "FIELD (TAG)": "Public/Community Affairs Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 565,
+        "FIELD (TAG)": "Public Relations Assistant/Staff",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 566,
+        "FIELD (TAG)": "Receptionist/Information Specialist",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 567,
+        "FIELD (TAG)": "Store Manager",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 568,
+        "FIELD (TAG)": "Store Assistant/Clerk",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 569,
+        "FIELD (TAG)": "Web Master",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 580,
+        "FIELD (TAG)": "General Office Manager",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": 581,
+        "FIELD (TAG)": "General Office Assistant (Administrative Support Staff/Clerical)",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 169
+  },
+  "MEMBER ISC AFFILIATION": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_ISC_AFFILIATION",
+        "FIELD (TAG)": "ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid ISC Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_ISC_AFFILIATION",
+        "FIELD (TAG)": "LOCAL_JOIN_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_ISC_AFFILIATION",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "Valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_ISC_AFFILIATION",
+        "FIELD (TAG)": "MEMBER_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member Status code"
+      },
+      {
+        "RECORD TYPE": "MEMBER_ISC_AFFILIATION",
+        "FIELD (TAG)": "MEMBER_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "can only be added and edited by NAR's",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ISC associations.",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Only ISC can add and change records for their own ISC",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 9
+  },
+  "MEMBER LANGUAGE": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_LANGUAGE",
+        "FIELD (TAG)": "ENTERED_BY_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_LANGUAGE",
+        "FIELD (TAG)": "LANGUAGE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Language Code*"
+      },
+      {
+        "RECORD TYPE": "MEMBER_LANGUAGE",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "3",
+        "FIELD (TAG)": "POE for Primary association can add or change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "LANGUAGE CODE",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "AFRIKA",
+        "FIELD (TAG)": "Afrikaans",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ALBAN",
+        "FIELD (TAG)": "Albanian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "AMHRC",
+        "FIELD (TAG)": "Amharic",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ARABIC",
+        "FIELD (TAG)": "Arabic",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ARMEN",
+        "FIELD (TAG)": "Armenian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASL",
+        "FIELD (TAG)": "American Sign Language",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "BENG",
+        "FIELD (TAG)": "Bengali",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "BOS",
+        "FIELD (TAG)": "Bosnian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "BULGAR",
+        "FIELD (TAG)": "Bulgarian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "CHINES",
+        "FIELD (TAG)": "Chinese",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "CROAT",
+        "FIELD (TAG)": "Croatian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "CZSLOV",
+        "FIELD (TAG)": "Czech",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "DANISH",
+        "FIELD (TAG)": "Danish",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "DUTCH",
+        "FIELD (TAG)": "Dutch",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ENGLIS",
+        "FIELD (TAG)": "English",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ESTON",
+        "FIELD (TAG)": "Estonian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "FARSI",
+        "FIELD (TAG)": "Farsi",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "FILIP",
+        "FIELD (TAG)": "Filipino",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "FINNIS",
+        "FIELD (TAG)": "Finnish",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "FRENCH",
+        "FIELD (TAG)": "French",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "GAELIC",
+        "FIELD (TAG)": "Gaelic",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "GEOR",
+        "FIELD (TAG)": "Georgian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "GERMAN",
+        "FIELD (TAG)": "German",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "GREEK",
+        "FIELD (TAG)": "Greek",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "GUJARA",
+        "FIELD (TAG)": "Gujarati",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "HAW",
+        "FIELD (TAG)": "Hawaiian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "HEBREW",
+        "FIELD (TAG)": "Hebrew",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "HINDI",
+        "FIELD (TAG)": "Hindi",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "HMONG",
+        "FIELD (TAG)": "Hmong",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "HUNGAR",
+        "FIELD (TAG)": "Hungarian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "INDON",
+        "FIELD (TAG)": "Indonesian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ITALIA",
+        "FIELD (TAG)": "Italian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "JAPAN",
+        "FIELD (TAG)": "Japanese",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "KHMER",
+        "FIELD (TAG)": "Khmer",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "KOREAN",
+        "FIELD (TAG)": "Korean",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "LAO",
+        "FIELD (TAG)": "Lao",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "LATVIA",
+        "FIELD (TAG)": "Latvian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "LITHU",
+        "FIELD (TAG)": "Lithuanian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MALAY",
+        "FIELD (TAG)": "Malay",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MANDR",
+        "FIELD (TAG)": "Mandarin",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "NEPAL",
+        "FIELD (TAG)": "Nepali",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "NORWEG",
+        "FIELD (TAG)": "Norwegian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "POLISH",
+        "FIELD (TAG)": "Polish",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "PORTU",
+        "FIELD (TAG)": "Portuguese",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "PUNJA",
+        "FIELD (TAG)": "Punjabi",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ROMAN",
+        "FIELD (TAG)": "Romanian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "RUSSIA",
+        "FIELD (TAG)": "Russian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SERB",
+        "FIELD (TAG)": "Serbian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SINDHI",
+        "FIELD (TAG)": "Sindhi",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SINGH",
+        "FIELD (TAG)": "Singhalese",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SLOVEN",
+        "FIELD (TAG)": "Slovenian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SLVK",
+        "FIELD (TAG)": "Slovak",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SPANIS",
+        "FIELD (TAG)": "Spanish",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SWAHIL",
+        "FIELD (TAG)": "Swahili",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "SWED",
+        "FIELD (TAG)": "Swedish",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "TAGALG",
+        "FIELD (TAG)": "Tagalog",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "TAIWAN",
+        "FIELD (TAG)": "Taiwanese",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "TAMIL",
+        "FIELD (TAG)": "Tamil",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "THAI",
+        "FIELD (TAG)": "Thai",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "TURKIS",
+        "FIELD (TAG)": "Turkish",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "UKRAIN",
+        "FIELD (TAG)": "Ukrainian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "URDU",
+        "FIELD (TAG)": "Urdu",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "VIETNA",
+        "FIELD (TAG)": "Vietnamese",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "YDH",
+        "FIELD (TAG)": "Yiddish",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "YUGO",
+        "FIELD (TAG)": "Yugoslavian",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 71
+  },
+  "MEMBER MILITARY SERVICE": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_MILITARY_SERVICE",
+        "FIELD (TAG)": "ENTERED_BY_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_MILITARY_SERVICE",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_MILITARY_SERVICE",
+        "FIELD (TAG)": "MILITARY_SERVICE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Military Service Code"
+      },
+      {
+        "RECORD TYPE": "MILITARY SERVICE CODE",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACTDTY",
+        "FIELD (TAG)": "Active Duty",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "RESRV",
+        "FIELD (TAG)": "Reserves",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "RESVSP",
+        "FIELD (TAG)": "Spouse in Reserves",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "VET",
+        "FIELD (TAG)": "Veteran",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "3",
+        "FIELD (TAG)": "POE for Primary association can add or change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 10
+  },
+  "MEMBER MLS": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_MLS",
+        "FIELD (TAG)": "ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Regional MLS Assoc ID*"
+      },
+      {
+        "RECORD TYPE": "MEMBER_MLS",
+        "FIELD (TAG)": "LOCAL_JOIN_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_MLS",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_MLS",
+        "FIELD (TAG)": "MEMBER_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member Status Code"
+      },
+      {
+        "RECORD TYPE": "MEMBER_MLS",
+        "FIELD (TAG)": "MEMBER_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "*",
+        "FIELD (TAG)": "Regional MLS can only add their own MLS",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "7",
+        "FIELD (TAG)": "Primary POE or Regional MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 8
+  },
+  "MEMBER PHONE": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_PHONE",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_PHONE",
+        "FIELD (TAG)": "PHONE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "Y*",
+        "VALIDATION": "must include area code"
+      },
+      {
+        "RECORD TYPE": "MEMBER_PHONE",
+        "FIELD (TAG)": "PHONE_TYPE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Phone Type code"
+      },
+      {
+        "RECORD TYPE": "PHONE TYPE",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "C",
+        "FIELD (TAG)": "Cell",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "DD",
+        "FIELD (TAG)": "Direct Dial",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "H",
+        "FIELD (TAG)": "Home",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "O",
+        "FIELD (TAG)": "Office",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "PF",
+        "FIELD (TAG)": "Personal Fax",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Office Phone",
+        "FIELD (TAG)": "3",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Member Cell",
+        "FIELD (TAG)": "2",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Member Home",
+        "FIELD (TAG)": "2",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Member Direct Dial",
+        "FIELD (TAG)": "2",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Member Personal Fax",
+        "FIELD (TAG)": "2",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "2",
+        "FIELD (TAG)": "Member, Primary Local/State and Regional MLS can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "3",
+        "FIELD (TAG)": "POE for Primary association can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 17
+  },
+  "MEMBER SECONDARY": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "ARBITRATION_ETHICS_PENDING",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "VALIDATION": "Y or N"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "DUES_WAIVED_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "VALIDATION": "Y or N"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "LICENSE_STATE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "VALIDATION": "valid State abbreviation"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "LOCAL_JOIN_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "MEMBER_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member Status"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "MEMBER_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "MEMBER_SUBCLASS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "MEMBER_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Member Type"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Office ID"
+      },
+      {
+        "RECORD TYPE": "MEMBER_SECONDARY",
+        "FIELD (TAG)": "RE_LICENSE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 40,
+        "REQUIRED": "N",
+        "VALIDATION": "format validated per state that issued license "
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Any State or Local POE can add a Secondary record for any member.",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "The POE for that secondary association can change the Secondary record.",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "note: changing the Office ID within a Secondary record can only be done online",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 16
+  },
+  "OFFICE": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "ACCESS",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "ADDITIONAL_PHONE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": "must include area code"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "BILLING_OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "valid Office ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "BRANCH_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "CORPORATE_LICENSE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "DIRECT_MARKETING_MAIL_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y or N"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "FRANCHISE_OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "valid Office ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "JOINED_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MAILING_ADDRESS_LINE_1",
+        "TYPE": "VARCHAR",
+        "LENGTH": 200,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MAILING_ADDRESS_LINE_2",
+        "TYPE": "VARCHAR",
+        "LENGTH": 200,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MAILING_CITY",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MAILING_STATE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MAILING_ZIP",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MAILING_ZIP6",
+        "TYPE": "VARCHAR",
+        "LENGTH": 6,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MAIN_OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": "valid Office ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MLS_ONLINE_STATUS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y or N"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "MLS_ONLINE_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "NM_SALESPERSON_COUNT",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "numeric only, enter 0 if none"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_BUSINESS_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 50,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "30 character limit*"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_CONTACT_DR_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_CONTACT_MANAGER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_CONTACT_UNLICENSED",
+        "TYPE": "VARCHAR",
+        "LENGTH": 30,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_CORPORATE_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 30,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_EMAIL_ADDRESS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_FAX_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": "must inlcude area code"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_FORMAL_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "Numeric for length of 9. Must be unique"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_PHONE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "Y",
+        "ACCESS": "5",
+        "VALIDATION": "must include area code"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_PRIMARY_INDICATOR",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "A Active  I  Inactive  T Terminate"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_STOP_FAX_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y or N"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_STOP_MAIL_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "Y or N"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "OFFICE_TYPE_DESCRIPTION",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "PARENT_COMPANY_OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "must be valid Office ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "PRIMARY_LOCAL_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "must be valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "PRIMARY_STATE_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "ACCESS": "3",
+        "VALIDATION": "must be valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "REGIONAL_MLS_ID",
+        "TYPE": "VARCHAR",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "must be valid Regional MLS Assoc ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "STREET_ADDRESS_LINE_1",
+        "TYPE": "VARCHAR",
+        "LENGTH": 200,
+        "REQUIRED": "Y",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "STREET_ADDRESS_LINE_2",
+        "TYPE": "VARCHAR",
+        "LENGTH": 200,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "STREET_CITY",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "Y",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "STREET_STATE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "Y",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "STREET_ZIP",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "STREET_ZIP6",
+        "TYPE": "VARCHAR",
+        "LENGTH": 6,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "TAX_ID_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "TRANSFER_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "ACCESS": "3",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "OFFICE",
+        "FIELD (TAG)": "WEB_PAGE_ADDRESS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "5",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "3",
+        "FIELD (TAG)": "POE for Primary association can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "5",
+        "FIELD (TAG)": "Primary Local or Primary State POE can change",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 49
+  },
+  "OFFICE SECONDARY": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "VALIDATION"
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "OFFICE_SECONDARY",
+        "FIELD (TAG)": "ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Assoc ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE_SECONDARY",
+        "FIELD (TAG)": "NM_SALESPERSON_COUNT",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "OFFICE_SECONDARY",
+        "FIELD (TAG)": "OFFICE_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Office ID"
+      },
+      {
+        "RECORD TYPE": "OFFICE_SECONDARY",
+        "FIELD (TAG)": "OFFICE_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": "Y",
+        "VALIDATION": "valid Office Status Code"
+      },
+      {
+        "RECORD TYPE": "OFFICE_SECONDARY",
+        "FIELD (TAG)": "OFFICE_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": "N",
+        "VALIDATION": "MMDDYYYY"
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "Any State or Local POE can add a Secondary record for any office.",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "The POE for that secondary association can change the Secondary record.",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 8
+  },
+  "ASSOCIATION": {
+    "headers": [
+      "RECORD TYPE",
+      "FIELD (TAG)",
+      "TYPE",
+      "LENGTH",
+      "REQUIRED",
+      "ACCESS",
+      "VALIDATION",
+      null
+    ],
+    "fields": [
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ADDITIONAL_JURISDICTIONAL_STATE_ASSOCIATION_ID_1",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ADDITIONAL_JURISDICTIONAL_STATE_ASSOCIATION_ID_2",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ADDITIONAL_JURISDICTIONAL_STATE_ASSOCIATION_ID_3",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "AE_ID",
+        "TYPE": "BIGINT",
+        "LENGTH": 19,
+        "REQUIRED": "Y",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_EMAIL_ADDRESS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "Y",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_EXECUTIVE_FAX_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "must include area code"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_FAX_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "must include area code"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_NAME",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_PHONE_NUMBER",
+        "TYPE": "VARCHAR",
+        "LENGTH": 16,
+        "REQUIRED": "Y",
+        "ACCESS": "9",
+        "VALIDATION": "must include area code"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_STATUS_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_STATUS_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ASSOCIATION_TYPE_CODE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 4,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "COMMERCIAL_AFFILIATE_FLAG",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "CURRENT_PRESIDENT_ELECT_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "CURRENT_PRESIDENT_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "CURRENT_SECRETARY_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "CURRENT_TREASURER_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "ELECTION_MONTH",
+        "TYPE": "VARCHAR",
+        "LENGTH": 2,
+        "REQUIRED": "N",
+        "ACCESS": "4",
+        "VALIDATION": "numeric 1 through 12"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "FUTURE_PRESIDENT_ELECT_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "FUTURE_PRESIDENT_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "FUTURE_SECRETARY_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "FUTURE_TREASURER_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "LAST_CERTIFICATION_DATE",
+        "TYPE": "DATETIME2",
+        "LENGTH": "NULL",
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "MAILING_ADDRESS_LINE_1",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "MAILING_ADDRESS_LINE_2",
+        "TYPE": "VARCHAR",
+        "LENGTH": 50,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "MAILING_CITY",
+        "TYPE": "VARCHAR",
+        "LENGTH": 30,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "MAILING_STATE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "MAILING_ZIP",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "MAILING_ZIP6",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "PRIMARY_STATE_ASSOCIATION_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": null,
+        "ACCESS": "4",
+        "VALIDATION": "add/edit only by NAR"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "PRIOR_PRESIDENT_ELECT_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "PRIOR_PRESIDENT_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "PRIOR_SECRETARY_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "PRIOR_TREASURER_MEMBER_ID",
+        "TYPE": "INT",
+        "LENGTH": 10,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": "valid Member ID"
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "STREET_ADDRESS_LINE_1",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "Y",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "STREET_ADDRESS_LINE_2",
+        "TYPE": "VARCHAR",
+        "LENGTH": 50,
+        "REQUIRED": null,
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "STREET_CITY",
+        "TYPE": "VARCHAR",
+        "LENGTH": 30,
+        "REQUIRED": "Y",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "STREET_STATE",
+        "TYPE": "VARCHAR",
+        "LENGTH": 20,
+        "REQUIRED": "Y",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "STREET_ZIP",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": "Y",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "STREET_ZIP6",
+        "TYPE": "VARCHAR",
+        "LENGTH": 8,
+        "REQUIRED": null,
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ASSOCIATION",
+        "FIELD (TAG)": "WEB_PAGE_ADDRESS",
+        "TYPE": "VARCHAR",
+        "LENGTH": 100,
+        "REQUIRED": "N",
+        "ACCESS": "9",
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "ACCESS",
+        "FIELD (TAG)": null,
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "4",
+        "FIELD (TAG)": "Only NAR can change or system autofills",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      },
+      {
+        "RECORD TYPE": "9",
+        "FIELD (TAG)": "Primary POE of a Local, State, ISC and Regional MLS can update for their own Association record",
+        "TYPE": null,
+        "LENGTH": null,
+        "REQUIRED": null,
+        "ACCESS": null,
+        "VALIDATION": null
+      }
+    ],
+    "count": 45
+  }
+}
