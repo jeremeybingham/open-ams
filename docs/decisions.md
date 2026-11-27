@@ -139,6 +139,7 @@ documents in `plan/`, not here.
 | D-0131 | 2026-11-27 | Catalogue base: a registry in code (no tables) filled from each app's `catalogue.py`; fields personal unless declared otherwise; renamed keys kept as former keys; computed fields take the relation prefix; registrations checked by a system check and a generated test per field | Claude (#15) | proposed |
 | D-0132 | 2026-11-27 | Permission service details: roles are Django groups with a `Role` row for scopes; starter roles installed by `migrate`, each grant added once; field rules and scopes in code from each app's `access.py`; unruled fields staff and sync only; sensitive fields off until a switch is registered; roles union their scopes, an unknown scope allows nothing | Claude (#16) | proposed |
 | D-0135 | 2026-11-27 | Duplicates and merge details: people only; name, email and phone rules; pairs staff merge or dismiss; survivor keeps its values unless staff take others, blanks filled; every pointing row moves; two logins or clashing terms refuse the merge; merged person deleted, its UUID redirects in one step, its history read with the survivor's | Claude (#19) | proposed |
+| D-0136 | 2026-11-27 | Import framework built on our own (stdlib `csv`, openpyxl), not django-import-export; platform app `open_ams.imports` with importers registered by modules and layers; file rows kept per run, mapping checked through the permission service, test run rolled back, import as a job in chunks with per-row savepoints and resumable; people importer matches on UUID, member number, email or a text custom field, never clears values, adds contact points, flags duplicates; rows pruned after 90 days | Claude (#20) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1115,4 +1116,49 @@ documents in `plan/`, not here.
     `person_merges`. The checks go through the permission service.
 - **Reason:** Details #19 left open, settled while building it, 2026-11-27; open for the owner to overrule. Each
   default keeps to the plan's text where it is clear and refuses rather than guesses where data could be lost.
+- **Status:** proposed.
+
+## D-0136: Import framework details
+
+- **Decision:** How #20 carries out D-0032.
+  - **Base:** our own code on Python's `csv` and openpyxl (with defusedxml, so a workbook cannot expand XML
+    entities), not django-import-export. Its resources are classes written per model, while our mappings are data
+    staff choose per file; one of our rows writes several tables (a person and their contact points); every field
+    must be checked through our permission service (D-0106); and its background runs assume Celery while ours go
+    through `open_ams.jobs` (D-0019). What it would have given us (reading files, a dry run) is a small part of the
+    work.
+  - **Where:** a platform app `open_ams.imports` (beside `core` in the module stack). A module or a layer registers an
+    `Importer` (its fields, the keys rows can be matched on, the permission check of a mapping, how one row is
+    written) and ready-made `Mapping`s in its `imports.py`. The people module registers the first importer.
+  - **Files:** CSV in UTF-8 (comma, semicolon or tab, found by sniffing) or `.xlsx` (first sheet); the first row
+    holds unique column names. Every cell is read as text; Excel dates become `YYYY-MM-DD`, whole numbers lose `.0`.
+    Other encodings are refused with a message to save as CSV UTF-8.
+  - **Steps:** upload keeps the rows in the database (`ImportRun`, `ImportRow`). The mapping is file column → field
+    key, plus the match key; it can be suggested from column names, saved by name (`ImportMapping`, in the change
+    history) or taken from a registered one. A changed mapping needs a new test run; the import needs a test run of
+    the current mapping. The test run applies every row inside one transaction and rolls it back, so later rows see
+    earlier ones (a file that lists someone twice tests as create then update). The import runs rows in chunks of
+    500, each row on its own savepoint: a bad row is an error in the report and the others go in; a failed import
+    starts again where it stopped. One import job runs at a time. Both jobs act as the staff member who queued them
+    and check their permissions again when they run.
+  - **Report:** CSV of the file's columns plus outcome (create, update, unchanged, error), messages, the record's
+    UUID and the duplicates flagged; cells that would start a spreadsheet formula get a leading `'`. Database errors
+    are reported by type only (their text can quote values, D-0099). Downloading it is an access record.
+  - **People importer:** matches on the UUID (a merged person's UUID finds the survivor; an unknown UUID is an error),
+    the member number, an email address or a text custom field; a blank match value creates a person; two people
+    matching is an error. A blank cell never clears a stored value. One email address, phone and address per row,
+    added when the person does not have it (email any case, phone by digits, address by first line and postal
+    code), typed by a `*_type` code or the first active type, preferred when the person has no preferred one of that
+    type. A created or changed person goes through the duplicate rules (D-0135) and new pairs are flagged, never
+    merged. Mapping a field needs the right to edit it (the birth date stays out until the association turns it on).
+  - **Access:** `imports.add_importrun` to upload and run, `imports.view_importrun` to read runs and download
+    reports, the mapping permissions to save mappings; executive and membership hold them all, accounting, education
+    and read-only view. The importer's own records' permissions apply as well. Catalogue source `import_runs` (counts
+    and dates, no rows).
+  - **Retention:** the rows copy the file's personal data, so they are deleted
+    `OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS` (default 90) after the import finishes, or after the upload if it never
+    ran; the run and its counts stay, and the changes stay in the change history (D-0108).
+  - **Until the staff screens exist:** `manage.py import_file` runs the steps from the command line as a named
+    staff user.
+- **Reason:** Details D-0032 left open, settled while building #20, 2026-11-27; open for the owner to overrule.
 - **Status:** proposed.

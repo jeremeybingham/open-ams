@@ -13,7 +13,9 @@ OPEN_AMS_ASSOCIATION: the UUID of the organization (kind "association") this ins
 exists (D-0029, D-0134),
 OPEN_AMS_DUPLICATE_RULES (comma-separated; default ``name,email,phone``) and OPEN_AMS_DUPLICATE_NAME_SIMILARITY
 (trigram similarity from 0 to 1 for the ``name`` rule; default 0.6): how likely duplicate people are found (D-0030,
-D-0135).
+D-0135),
+OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS (default 90): how long the rows of an import (a copy of the uploaded file) are
+kept after it finishes, or after the upload if it never ran; the import record and its counts stay (D-0136).
 """
 
 import os
@@ -91,6 +93,7 @@ INSTALLED_APPS = [
     "open_ams.reporting",
     "open_ams.permissions",
     "open_ams.core",
+    "open_ams.imports",
     "open_ams.people",
     "open_ams.groups",
     *LAYERS,
@@ -166,6 +169,9 @@ RETENTION_FAILED_JOBS_DAYS = env_int("OPEN_AMS_RETENTION_FAILED_JOBS_DAYS", 365)
 
 # Change history (D-0021): kept forever. Login and access records: OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (D-0108).
 RETENTION_ACCESS_RECORDS_DAYS = env_int("OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS", 365)
+
+# Imports (D-0136): the uploaded rows are personal data, pruned after this many days.
+RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
 
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None

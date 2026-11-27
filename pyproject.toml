@@ -13,6 +13,8 @@ dependencies = [
     "procrastinate[django]>=3.0",
     "django-pghistory>=3.5",
     "wagtail>=7.4,<7.5",
+    "openpyxl>=3.1",
+    "defusedxml>=0.7",
 ]
 
 [dependency-groups]
@@ -68,7 +70,7 @@ layers = [
     "(memberships)",
     "(groups)",
     "(people)",
-    "(core)",
+    "(core) | (imports)",
     "(permissions)",
     "(reporting)",
 ]
