@@ -4,18 +4,20 @@ points and relationships, a custom field, people entered twice (flagged by the m
 one dismissed) and an example import file.
 
 Leaves in ``demo.made``: ``association`` (this install's), ``members`` and ``contacts`` (lists of ``Person``),
-``staff_people`` (the association's own employees) and ``workplaces`` (firms and offices).
+``staff_people`` (the association's own employees), ``workplaces`` (firms and offices) and ``member_login`` (the
+portal login of one member, ``demo-member@example.org``).
 """
 
 import csv
 import datetime
-from typing import TextIO
+from typing import Any, TextIO
 
+from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.db import connection
 
 from open_ams.core.models import CustomFieldDefinition
-from open_ams.demo import Demo, register
+from open_ams.demo import MEMBER_EMAIL, Demo, register
 from open_ams.demo.words import FIRM_WORDS, PRACTICE_AREAS, SHORT_NAMES
 from open_ams.people.duplicates import dismiss_pair, flag_duplicates
 from open_ams.people.merge import merge_people
@@ -258,6 +260,14 @@ def _import_file(demo: Demo, members: list[Person]) -> None:
     demo.add_file("people.csv", write)
 
 
+def _member_login() -> Any:
+    """A portal login for the first member left after the merge: ``demo-member@example.org``, no usable password."""
+    person = Person.objects.filter(member_number__isnull=False).order_by("member_number").first()
+    person.account = get_user_model().objects.create_user(MEMBER_EMAIL)  # no usable password
+    person.save(update_fields=["account", "updated_at"])
+    return person.account
+
+
 @register(
     "people",
     fills=[
@@ -282,6 +292,9 @@ def build(demo: Demo) -> None:
         label="Practice area",
         type=CustomFieldDefinition.Type.CHOICE,
         choices=list(PRACTICE_AREAS),
+        # Members keep their own practice area up to date in the portal (D-0106).
+        see=["staff", "member", "sync"],
+        edit=["staff", "member", "sync"],
     )
     demo.count("custom fields", 1)
 
@@ -314,6 +327,12 @@ def build(demo: Demo) -> None:
         dismiss_pair(pair, by=demo.staff)
 
     _import_file(demo, members)
+    member_login = _member_login()
     demo.made.update(
-        association=association, members=members, contacts=others, staff_people=staff_people, workplaces=workplaces
+        member_login=member_login,
+        association=association,
+        members=members,
+        contacts=others,
+        staff_people=staff_people,
+        workplaces=workplaces,
     )
