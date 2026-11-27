@@ -85,6 +85,8 @@ documents in `plan/`, not here.
 | D-0077 | 2026-11-27 | Theming by settings and CSS custom properties, template overrides; WCAG 2.2 AA with axe checks | owner | accepted |
 | D-0078 | 2026-11-27 | django-allauth: password, emailed code or link, passkeys, optional Google/Microsoft; MFA required for staff | owner | accepted |
 | D-0079 | 2026-11-27 | SSO out: OIDC provider (django-oauth-toolkit) built when a layer needs it; SAML later as an adapter | owner | accepted |
+| D-0080 | 2026-11-27 | JSON (and NDJSON) output for every report in a documented, versioned layout; money as strings | owner | accepted |
+| D-0081 | 2026-11-27 | Published reports: stable URLs, stored runs, hybrid refresh (max age, POST run), scoped API tokens, publisher's permissions, webhook push | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -585,3 +587,13 @@ documents in `plan/`, not here.
 
 - **Decision:** The AMS can be an OIDC provider (django-oauth-toolkit), built when a layer needs it; SAML later as an adapter. The shared user ID is the Person UUID, and claims come from registered providers so layers can add theirs.
 - **Reason:** Owner accepted the proposed answer to 7.13, session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)).
+
+## D-0080: JSON report output
+
+- **Decision:** Every report and saved list can be output as JSON, beside CSV, Excel and PDF, in a documented, versioned layout: metadata (definition key and version, run ID and time, as-of date, parameters, row count), columns (field key, label, type), rows keyed by field key, summaries and totals. Money and decimals as strings, dates and times in ISO 8601 (UTC, time zone named). NDJSON for large results. Field keys follow the catalogue's deprecation rules (D-0070).
+- **Reason:** Owner's addition to session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)): reports must have a JSON output for other systems.
+
+## D-0081: Published reports
+
+- **Decision:** A report or saved list can be published: stable URLs per format under `/api/v1/reports/<key>/`, and stored, unchanging runs with IDs, pruned by count or age. Refresh is hybrid: `GET latest` answers at once, re-running first when the result is older than the report's maximum age and the run is small, otherwise returning the stale result and starting a background run; `POST run` starts a run and returns `202` with the run URL. ETags and Cache-Control; concurrent identical requests share a run; per-client rate limits. Access by API client tokens scoped read-only to named reports; a report runs with its publisher's permissions and stops (and is queued for staff) if they lose them; secret URLs only for reports with no personal-data fields; websites and dashboards fetch on the server side. Finished runs can be pushed to webhook targets as signed POSTs (metadata and links, or the body under a size limit), with retries and idempotency as in D-0062. Delta outputs and writing runs to storage later.
+- **Reason:** Owner's addition to session 7, 2026-11-27 ([`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md)): reports as optionally repeatable processes that emit JSON and other formats and update when a URL is called. The owner chose the callers (other systems, website and dashboards, staff; not anonymous public), the hybrid refresh, scoped API tokens and webhook push.

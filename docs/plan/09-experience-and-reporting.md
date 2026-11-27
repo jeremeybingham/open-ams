@@ -4,7 +4,8 @@ Session 7, 2026-11-27. What each user sees, and how staff get numbers and lists 
 from [`00-plan-for-the-plan.md`](00-plan-for-the-plan.md) section "Session 7". The owner accepted every proposed
 answer as refined during the session, with one change: **custom reports will be a widely used feature, so they get
 a well-designed builder of our own** (7.5); the proposal had left custom reports to saved lists, CSV and an outside
-tool. Decisions D-0068 to D-0079 in [`../decisions.md`](../decisions.md).
+tool. After the session the owner added **JSON output and published reports** (repeatable runs fetched or
+refreshed by URL, below). Decisions D-0068 to D-0081 in [`../decisions.md`](../decisions.md).
 
 Builds on D-0017 (Wagtail admin as staff shell, htmx), D-0020 (PostgreSQL search), D-0025 (extension points),
 D-0026 (custom fields), D-0027 (relationships), D-0031 (logins), D-0036 (staff-confirmed batches), D-0043
@@ -75,6 +76,8 @@ it is built first and built carefully.
 - **Custom fields** (D-0026) appear in the catalogue automatically, typed from their definitions.
 - **Permissions per field and per source:** a field can need a permission (money fields need the billing view
   permission, notes and birth dates their own). A user only sees, filters on and exports what they may see.
+- Each field is also marked **personal data or not**; this decides where it may appear without a login
+  (published reports by secret URL, D-0081) and helps the privacy work in session 9.
 - **Field keys are a public interface**, like the API and extension points: saved reports depend on them. Renaming
   or removing one follows a deprecation policy with an automatic rewrite of saved definitions in the migration.
 - Every registered field is covered by a generated test that filters, groups and exports it, so the catalogue cannot
@@ -152,6 +155,67 @@ in the field tree as "current value only", so nobody mistakes them for history.
   on a date) to staff users as a **link** through `open_ams.notifications`; the download checks the receiver's
   permissions at the time they open it, so no member data travels by email.
 - Every run is logged (who, what, when, row count) for the audit trail session 9 sets up.
+
+### JSON output and published reports (owner's addition)
+
+**Owner's addition:** reports have a JSON output, and a report can be **published** as a repeatable process that
+outside systems, websites, dashboards and staff fetch by URL, getting fresh content when they call it. The owner
+chose the callers (other systems, the website and dashboards, staff in a browser; not anonymous public access), the
+refresh behaviour, the access method and push by webhook.
+
+**JSON output** for every report, beside CSV, Excel and PDF:
+
+- A documented, **versioned layout**: report metadata (definition key and version, run ID, run time, as-of date,
+  parameters used, row count), columns (field key, label, type), rows keyed by field key, and summaries and totals
+  for summary reports.
+- Values keep their types: **money and decimals as strings** (D-0021: never float), dates and times in ISO 8601,
+  times in UTC with the association's time zone named in the metadata.
+- **NDJSON** (one row per line, metadata first) for large results, so callers can stream them.
+- The layout is versioned and documented like the API (D-0018) and the message JSON (D-0062); the field keys come
+  from the catalogue, so they keep the catalogue's deprecation rules.
+
+**Published reports.** Any report or saved list can be marked published. It then has:
+
+- a stable URL per format: `/api/v1/reports/<key>/latest.json` (also `.ndjson`, `.csv`, `.xlsx`, `.pdf`);
+- **runs**: each run is a stored, unchanging snapshot with an ID, time, parameters, row count and its outputs,
+  readable at `/api/v1/reports/<key>/runs/<run-id>.json`; older runs are pruned after a count or age set on the report
+  (session 9 sets the defaults);
+- parameters (the report's run-time questions) passed in the query string; each combination of parameters is its own
+  "latest".
+
+**Refresh behaviour (hybrid):**
+
+- `GET .../latest.<format>` returns the latest run **at once**. If it is older than the report's **maximum age**
+  (a setting per report), the report is re-run first when it is small enough to finish within a time limit;
+  otherwise the stale result is returned with its run time and a background run is started.
+- `POST .../run` starts a fresh run in the background and answers `202` with the run's URL; the caller collects the
+  result there when its status is "finished".
+- Responses carry the run time, an ETag and `Cache-Control`, so callers that poll pay little when nothing changed.
+- Runs can also be scheduled (above). Concurrent requests for the same report and parameters share one run; each
+  API client has a rate limit.
+
+**Access:**
+
+- Callers use an **API client token** (D-0018; session 9 settles API clients), **scoped read-only to named
+  published reports**, sent in a header. Tokens can be revoked; every fetch and run is logged.
+- A report runs with the **permissions of the staff user who published it** (their field and source permissions,
+  D-0070). If that user loses a permission or leaves, the feed stops and appears in the work queue (D-0069) until
+  someone else takes it over.
+- A **secret URL** (a long random token in the link, resettable, like the personal calendar feed, D-0067) is allowed
+  only for reports whose fields are all marked as containing no personal data; the catalogue marks each field.
+- Staff in a browser use their normal login and permissions.
+- **Website and dashboards** fetch feeds on the server side (the website module or the outside site's server), never
+  with a token in the visitor's browser.
+
+**Push by webhook:**
+
+- A published report can have one or more **webhook targets**. When a run finishes, the target gets a signed POST
+  with the run's metadata and a link to collect each output, or the JSON body itself when it is under a size limit.
+- Signatures, retries with backoff and idempotency by run ID follow the outgoing hand-off rules (D-0062); failed
+  deliveries go to the work queue.
+
+**Later:** "rows changed since the last run" (delta) outputs, and writing runs to storage (an S3 bucket or folder) for
+a data warehouse.
 
 ### Over time
 
@@ -284,6 +348,7 @@ The AMS as a login provider for other services (MLS, LMS, a forum).
 | COE, Fair Housing, unreported licensees, RPAC reports | report definitions shipped by the layer, on layer catalogue sources |
 | Broker portal for designated REALTORS® and office managers | portal role from a Relationship role |
 | Find a REALTOR® | directory search added by the layer |
+| Feeds for MLS, lockbox or other vendors that only need a member list | published reports with a scoped token, or the API |
 | SSO to MLS and lockbox vendors | OIDC provider (SAML adapter if a vendor needs it) |
 
 ## Open questions
@@ -294,4 +359,5 @@ None left open by the owner in this session. Carried to later sessions:
 |---|---|---|
 | Designated REALTOR® and office rules in the broker portal; REALTOR® reports and catalogue sources | 8 | in the layer |
 | Audit trail of report runs and exports, session lengths, lockout, API clients, who may see communication history | 9 | defaults set in session 9 |
+| Default retention of report runs; API client tokens, scopes and rate limits | 9 | defaults set in session 9 |
 | Which reports, which builder steps and which portal pages are in the first release | 10 | catalogue, saved lists and the builder with list and summary reports in the first release; cross-tabs, charts and scheduling soon after |

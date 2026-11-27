@@ -67,7 +67,8 @@ No build or run commands yet; they arrive with the first code.
 - Every message goes through `open_ams.notifications`: stored as a message record, sent by the configured delivery
   backend, and checked against the person's subscription topics; no module sends email directly (D-0062, D-0066).
 - Reports, saved lists, dashboards and queues read through the `open_ams.reporting` catalogue; report definitions are
-  versioned JSON compiled to the ORM, never SQL from users; catalogue field keys are a public interface (D-0070, D-0072).
+  versioned JSON compiled to the ORM, never SQL from users; catalogue field keys are a public interface; a published
+  report runs with its publisher's permissions (D-0070, D-0072, D-0081).
 
 ## Where things are
 
