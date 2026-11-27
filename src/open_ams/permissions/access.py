@@ -17,3 +17,7 @@ register_starter_role(
 
 grant("executive", "permissions.view_sensitive", "permissions.manage_roles", "permissions.view_role")
 grant("read_only", "permissions.view_role")
+
+# Every staff role opens the staff shell, the Wagtail admin (D-0017); what they see inside it is up to the rest.
+for _role in ("executive", "membership", "accounting", "education", "read_only"):
+    grant(_role, "wagtailadmin.access_admin")

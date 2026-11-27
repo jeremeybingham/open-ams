@@ -143,6 +143,7 @@ documents in `plan/`, not here.
 | D-0135 | 2026-11-27 | Duplicates and merge details: people only; name, email and phone rules; pairs staff merge or dismiss; survivor keeps its values unless staff take others, blanks filled; every pointing row moves; two logins or clashing terms refuse the merge; merged person deleted, its UUID redirects in one step, its history read with the survivor's | Claude (#19) | accepted (owner) |
 | D-0136 | 2026-11-27 | Import framework built on our own (stdlib `csv`, openpyxl), not django-import-export; platform app `open_ams.imports` with importers registered by modules and layers; file rows kept per run, mapping checked through the permission service, test run rolled back, import as a job in chunks with per-row savepoints and resumable; people importer matches on UUID, member number, email or a text custom field, never clears values, adds contact points, flags duplicates; rows pruned after 90 days | Claude (#20) | accepted (owner) |
 | D-0137 | 2026-11-27 | Demo data generator: platform app `open_ams.demo`, `manage.py demo_data` into an empty database only; a `demo.py` step per module or layer; invented values from built-in lists (no Faker), RFC 2606 email domains, fictional 555-01xx phones; same seed, same data; `demo-staff` user; example people import file; a test that every model has demo rows | Claude (#21) | accepted (owner) |
+| D-0138 | 2026-11-27 | Staff shell: Wagtail admin carries the staff back office (prototype measured on 10,000 demo members); our screens are Django views inside it; member page panels registered by modules; htmx beside Wagtail's Stimulus | Claude (#22) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1200,3 +1201,60 @@ documents in `plan/`, not here.
     models the demo leaves empty, with the reason (D-0113).
 - **Reason:** Details #21 left open, settled while building it, 2026-11-27; open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-27.
+
+## D-0138: Staff shell: Wagtail admin
+
+- **Decision:** The prototype for #22 answers D-0120 in favour of D-0017's plan: **the Wagtail admin is the staff
+  shell**. We do not build our own staff UI.
+  - **What was built:** inside the admin at `/admin/`:
+    - a member list using Wagtail's `BaseListingView`, with sortable columns, live search, a filter and paging;
+    - a dense member page with a summary, tabs, contacts, relationships, custom fields, panels from other modules
+      and history;
+    - a mocked bill run (`open_ams.billing`, superusers only) with a start form, a draft review of every invoice,
+      a confirm step and an htmx progress screen.
+
+    Every screen reads through the permission service:
+    - the list and the page apply record scopes;
+    - columns, search fields, page fields and history values show only what the field policy lets the user see;
+    - opening a member page writes an access record (D-0100).
+  - **Measured:** on the demo database built with `demo_data --members 10000` (11,100 people), median times with
+    Django's test client on the development machine:
+
+    | Screen | Time | Queries |
+    |---|---|---|
+    | List page 1 | 37 ms | 13 |
+    | List page 100 | 52 ms | 13 |
+    | Sorted by member number | 32 ms | 13 |
+    | Name search | 26 ms | 10 |
+    | Member number search | 12 ms | 10 |
+    | Member page | 37 ms | 33 |
+    | Bill-run draft (totals and the first 50 of 10,000 invoices) | 48 ms | 9 |
+    | Bill-run draft, page 150 | 73 ms | 9 |
+
+    The name search uses the trigram index. Nothing came near the limits of the admin: its table, filter, tab and
+    panel pieces covered every screen without forking a Wagtail template.
+  - **How our screens fit in:**
+    - each module adds its own Django views under the admin with the `register_admin_urls` hook and a menu item
+      that shows only when the user holds the view permission;
+    - the views use Wagtail's base views and template tags;
+    - our own CSS stays small and uses Wagtail's colour variables.
+  - **Member page extension point:** a module or layer adds a panel or a whole tab by calling
+    `open_ams.people.staff.register_member_panel` from its `AppConfig.ready` (D-0025). The panel's context function
+    returns `None` to leave the panel out. Groups adds its terms panel this way.
+  - **What the admin needs:**
+    - `wagtail.users`, `wagtail.documents`, `wagtail.images` and `wagtail.search` are installed: the admin's
+      templates refer to them;
+    - the starter roles hold `wagtailadmin.access_admin`;
+    - `OPEN_AMS_BASE_URL` sets `WAGTAILADMIN_BASE_URL`, the URL used in links in the admin's emails.
+  - **htmx beside Stimulus:** Wagtail drives its own widgets with Stimulus controllers. htmx 2 is vendored (0BSD),
+    loaded only on the screens that use it, and the two do not interfere. Alpine.js is not needed yet.
+  - **Lists annotate only the page shown:** the list's computed columns (preferred email, organization) run as a
+    second query for the 50 rows on the page. Annotating the whole queryset made deep pages slow (107 ms on page
+    100), because the database computed them for every row the offset skipped.
+  - **Left for later:**
+    - every `scoped()` call reads the user's roles again (about a third of the member page's 33 queries); the
+      permission service can cache them for the request;
+    - the bill-run draft pages with OFFSET.
+- **Reason:** #22, 2026-11-27. The prototype met D-0120's test, so D-0017 stands. The details above were settled
+  while building it and are open for the owner to overrule.
+- **Status:** proposed.

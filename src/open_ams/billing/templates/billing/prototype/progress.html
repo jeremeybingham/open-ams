@@ -1,0 +1,9 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static %}
+
+{% block main_content %}
+    {% include "billing/prototype/progress_fragment.html" %}
+{% endblock %}
+
+{% block extra_js %}{{ block.super }}<script src="{% static 'vendor/htmx-2.0.11.min.js' %}"></script>{% endblock %}

@@ -1,0 +1,12 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+<div id="bill-run-progress"{% if not progress.finished %} hx-get="{% url 'open_ams_billing:progress' %}" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
+    <progress max="100" value="{{ progress.percent }}" aria-label="{% trans 'Bill run progress' %}">{{ progress.percent }}%</progress>
+    <p role="status">
+        {% if progress.finished %}
+            {% blocktrans trimmed count counter=progress.total %}Finished: {{ counter }} invoice issued (mocked; nothing was stored).{% plural %}Finished: {{ counter }} invoices issued (mocked; nothing was stored).{% endblocktrans %}
+        {% else %}
+            {% blocktrans trimmed with done=progress.done total=progress.total %}{{ done }} of {{ total }} invoices issued…{% endblocktrans %}
+        {% endif %}
+    </p>
+</div>

@@ -79,3 +79,10 @@ Each release lists its changes, every migration (and any that are slow on large 
   dismissed), a board, committees, chapters, interest groups and a dissolved task force, and a `demo-staff` user in
   the executive role. `--files` writes an example `people.csv` for `import_file`. The platform app `open_ams.demo`
   runs one step per module from each app's `demo.py`. No new settings or dependencies. Migrations: none.
+- Staff-shell prototype (#22, D-0120, D-0138): the Wagtail admin at `/admin/` is the staff shell. It has a member
+  list (sortable columns, live search by name, member number or email, a member-number filter), a member page
+  (summary, contacts, relationships, custom fields, group terms, history; it writes an access record) and a mocked
+  bill run for superusers (new app `open_ams.billing`; nothing is billed). Modules add panels to the member page
+  with `open_ams.people.staff.register_member_panel`. The starter roles get `wagtailadmin.access_admin`. Installs
+  Wagtail's users, documents, images and search apps. htmx 2.0.11 is vendored. New setting: `OPEN_AMS_BASE_URL`.
+  Migrations: Wagtail's own for the added apps (new tables, fast).

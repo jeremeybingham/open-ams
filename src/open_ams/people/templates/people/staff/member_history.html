@@ -1,0 +1,23 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if history %}
+    <table class="oams-table">
+        <thead><tr><th scope="col">{% trans "When" %}</th><th scope="col">{% trans "What" %}</th><th scope="col">{% trans "Who" %}</th><th scope="col">{% trans "Changes" %}</th></tr></thead>
+        <tbody>
+            {% for event in history %}
+                <tr>
+                    <td>{{ event.at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                    <td>{{ event.label }}</td>
+                    <td>{{ event.user|default:"—" }}</td>
+                    <td>
+                        {% for change in event.changes %}
+                            <div>{{ change.field|capfirst }}{% if change.shown %}: {{ change.old|default_if_none:"" }} → {{ change.new|default_if_none:"" }}{% endif %}</div>
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="oams-muted">{% trans "No changes recorded." %}</p>
+{% endif %}

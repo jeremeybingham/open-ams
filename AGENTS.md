@@ -13,7 +13,8 @@ package, an email marketing tool or an LMS: it connects to those.
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, the platform app `open_ams.core` (code lists, custom fields,
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
-federation, duplicates, merge and the people importer) and `open_ams.groups`. The plan is in `docs/plan/`; the build order, milestones and definition of done are in
+federation, duplicates, merge and the people importer) and `open_ams.groups`, and the staff shell in the Wagtail
+admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
 
 ## Finding things
@@ -81,6 +82,10 @@ inherits `HasCustomFields`, and a sensitive field stays hidden until a `Sensitiv
 What it can import goes in its `imports.py` (`open_ams.imports.register_importer`, `register_mapping`; D-0136).
 Its demo records go in its `demo.py` (`@open_ams.demo.register(key, fills=[...])`, D-0137); `tests/demo` fails when
 one of its models gets no demo rows.
+Its staff screens are Django views inside the Wagtail admin (D-0138): URLs and a menu item in its `wagtail_hooks.py`
+(`register_admin_urls`, `register_admin_menu_item`), views on Wagtail's base views, every check through the permission
+service. A panel or tab on the member page is registered from its `AppConfig.ready` with
+`open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
 
 ```sh
 uv run python manage.py import_file people members.csv --user NAME --suggest   # test run of a file; --run imports
@@ -143,8 +148,11 @@ src/open_ams/core/       platform: code-list base, custom fields (definitions, v
 src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
-                         duplicate rules and the merge service; the people importer
-src/open_ams/groups/     groups (committees, boards, chapters), positions and terms
+                         duplicate rules and the merge service; the people importer; staff list and member page
+                         (views.py, staff.py panel registry, wagtail_hooks.py)
+src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
+src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
+src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)

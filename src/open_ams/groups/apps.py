@@ -9,4 +9,9 @@ class GroupsConfig(AppConfig):
     verbose_name = _("Groups")
 
     def ready(self) -> None:
-        from open_ams.groups import merge  # noqa: F401 (connects the merge check)
+        from open_ams.groups import (
+            merge,  # noqa: F401 (connects the merge check)
+            staff,
+        )
+
+        staff.register()  # the groups panel on the member page
