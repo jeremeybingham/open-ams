@@ -17,7 +17,8 @@ sensitive-field switches), the import framework `open_ams.imports`, the demo dat
 federation, duplicates, merge and the people importer), `open_ams.groups` and `open_ams.memberships` (types,
 memberships with any association, terms, eligibility checks; D-0153 to D-0156; the lifecycle service,
 scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162; online applications with checklist
-steps; D-0164), the message records and direct email
+steps; D-0164), credentials in `open_ams.requirements` (records, the "holds a credential type" check,
+adapters for outside checks; D-0165), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
@@ -120,7 +121,9 @@ A screen for a model is a Wagtail `ModelViewSet` with `permission_policy = Servi
 A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
 `open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
 `register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
-`migrate` creates its types once and never overwrites them (D-0153). It maps its status codes onto the core states with
+`migrate` creates its types once and never overwrites them (D-0153). A layer checks credentials with outside issuers (a licence
+board) by registering an adapter with `open_ams.requirements.credentials.register_adapter(CredentialAdapter(key,
+label, run, types))`; `run` returns a `CheckResult` and raises when the issuer cannot be reached (D-0165). A layer maps its status codes onto the core states with
 `register_status_codes` and reacts to moves through `open_ams.memberships.signals.status_changed` (D-0161). A catalogue field holding a row's in-force
 dates is marked `dated=True` (D-0152). A tracked model with a `ParentalKey` passes `event_fields` to
 `history.track` so its event model gets a plain foreign key instead.
@@ -222,6 +225,9 @@ src/open_ams/memberships/ membership types (registry of checks, benefits and lay
                          batches (batches.py), the daily moves job; applications (applications.py) with their
                          portal pages (portal.py, urls_portal.py at /portal/memberships/); member page panel,
                          type, status, batch and application screens (views.py, wagtail_hooks.py)
+src/open_ams/requirements/ credentials (D-0165): types, records, the "holds a credential type" eligibility check
+                         (checks.py), the outside-check adapter registry (credentials.py), importer, member page
+                         panel and add/edit screens (views.py, wagtail_hooks.py); requirement rules come later
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

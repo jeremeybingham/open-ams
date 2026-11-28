@@ -150,6 +150,7 @@ Each rule has a **schedule**:
 - Expiry alerts use the same reminder schedule as requirements; "a valid credential" is a rule type (4.5).
 - **Checks with outside issuers** (a state licence board, a designation body) are **adapters** that layers provide.
   Manual entry always works.
+- *(Built in #72, D-0165: `open_ams.requirements`; expiry reminders come with #75.)*
 
 ## Letters of good standing and certificates (4.9)
 
