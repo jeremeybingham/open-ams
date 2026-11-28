@@ -172,8 +172,9 @@ documents in `plan/`, not here.
 | D-0164 | 2026-11-27 | Applications: a type opts in (`applications_open`) with its questions and checklist steps; the application makes the membership in `applied`; checks (the type's eligibility checks and layer `register_application_check`) run on submission and before approval and never reject; approval sets the join date to that day, moves to provisional while steps are open (else active) and grants the first term; the last step done makes it active; persons only, and only members with a login (signup stays closed); answers are shown to staff who may view applications; new permission `memberships.decide_application` | Claude (#71) | accepted (owner) |
 | D-0165 | 2026-11-27 | Credentials live in a new core module `open_ams.requirements` (above memberships), which registers the "holds a credential type" eligibility check (by type code); "expired" is worked out from the expiry date, never stored; the issuer is an organization or a name, not both; outside checks are adapters a layer registers (`register_adapter`), run by staff from the credential screen, updating status and dates only when the issuer has the credential and always recording the check; credentials are not unique, so a merge moves them | Claude (#72) | accepted (owner) |
 | D-0166 | 2026-11-28 | Evidence lives in `open_ams.requirements`: one record with person, kind, hours, completion date, source, status (pending, approved, rejected), who entered it, an optional file and a generic link to what made it; staff, import and outside-sync entries are approved at once, a member's portal submission needs a file and counts only once staff approve it; PDF, JPEG and PNG up to `OPEN_AMS_EVIDENCE_MAX_MB` (10), checked by content, stored under a random name and served only by permission-checked views; new permission `decide_evidence`; the import run reaches the importer through `current_run()` | Claude (#73) | accepted (owner) |
-| D-0167 | 2026-11-28 | The requirement engine: four core rule types registered through `register_rule_type` (credit hours, a named course, a valid credential, a document on file); rules apply to holders of their membership types with this association in active, provisional or suspended memberships; a stored status per person, rule and cycle (met beats exempt, late evidence clears an overdue cycle); recalculated in the same transaction for a person's changes, by a job for a rule change and nightly at 00:30; due and overdue rows go when a rule stops applying, met and exempt rows stay; type exemptions on the rule, person exemptions with dates and who granted them; overdue requirements in "Needs attention" | Claude (#74) | proposed |
-| D-0168 | 2026-11-28 | Requirement consequences: reminder days per rule (default 90/60/30 before, 1 and 30 after) and per credential type (90/60/30 before, none after), sent nightly through notifications and recorded once each; suspend and terminate days after the deadline on the rule; on each day a job prepares a membership batch for staff to confirm; people who meet the requirement leave a waiting batch; reinstatement suggested in "Needs attention" once nothing is overdue | Claude (#75) | proposed |
+| D-0167 | 2026-11-28 | The requirement engine: four core rule types registered through `register_rule_type` (credit hours, a named course, a valid credential, a document on file); rules apply to holders of their membership types with this association in active, provisional or suspended memberships; a stored status per person, rule and cycle (met beats exempt, late evidence clears an overdue cycle); recalculated in the same transaction for a person's changes, by a job for a rule change and nightly at 00:30; due and overdue rows go when a rule stops applying, met and exempt rows stay; type exemptions on the rule, person exemptions with dates and who granted them; overdue requirements in "Needs attention" | Claude (#74) | accepted (owner) |
+| D-0168 | 2026-11-28 | Requirement consequences: reminder days per rule (default 90/60/30 before, 1 and 30 after) and per credential type (90/60/30 before, none after), sent nightly through notifications and recorded once each; suspend and terminate days after the deadline on the rule; on each day a job prepares a membership batch for staff to confirm; people who meet the requirement leave a waiting batch; reinstatement suggested in "Needs attention" once nothing is overdue | Claude (#75) | accepted (owner) |
+| D-0169 | 2026-11-28 | Letters and certificates: a core module `open_ams.documents` above requirements with registries of document kinds and good-standing checks (billing and layers add theirs); three core kinds; the PDF is stored as issued and the same document on the same day is given back; withdrawal instead of edits; 12-character check codes and a public check page at `/check/` with only name, kind, date and validity, not indexed; staff batches by membership type, run by a job within the requester's scope, with one combined PDF; `OPEN_AMS_PAPER_SIZE` (letter); no fetched resources in the templates | Claude (#76) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1960,7 +1961,7 @@ documents in `plan/`, not here.
   transaction keeps reports right straight after a change, and the nightly run catches what time alone changes
   (deadlines passing, credentials expiring). Keeping met and exempt rows keeps the record a later audit asks for.
   Open for the owner to overrule.
-- **Status:** proposed by Claude, 2026-11-28.
+- **Status:** accepted by the owner, 2026-11-28.
 
 ## D-0168: Reminders and sanction batches
 
@@ -1994,4 +1995,48 @@ documents in `plan/`, not here.
   fixed cycles alike; the rows that record each reminder and sanction make the nightly job safe to run again and
   keep staff decisions final. Taking people who comply out of a waiting batch avoids suspending someone who has
   already done what was asked. Open for the owner to overrule.
-- **Status:** proposed by Claude, 2026-11-28.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0169: Letters and certificates
+
+- **Decision:**
+  - **Module:** a core module `open_ams.documents`, above requirements and below billing and events in the layers
+    contract (it reads memberships and requirement statuses). It keeps two registries: **document kinds**
+    (`register_kind(DocumentKind(key, label, template, offers, ...))`; `offers(person, day)` lists what the person
+    may get, each with a key and the data the template prints) and **good-standing checks**
+    (`register_standing_check(StandingCheck(key, label, check))`; `check(person, day)` returns a reason or `None`).
+    Billing adds "no overdue balance" in v0.3 and layers add their own checks and kinds the same way.
+  - **Good standing (v0.2):** an active membership with this association and no overdue requirement status.
+  - **Core kinds:** letter of good standing (offered only in good standing; otherwise the portal shows the
+    reasons), membership certificate (one per active membership with this association), requirement completion
+    certificate (one per met cycle; the latest met cycle of each rule is the current one, and batches issue only
+    current ones).
+  - **Issuing:** `service.issue` renders the kind's HTML template with WeasyPrint and stores the PDF as issued
+    (`issued/<random>.pdf` under MEDIA_ROOT, served only by permission-checked views). The same kind, offer and person
+    on the same day gives back the copy already issued, so repeated clicks make no new codes. A document is never
+    edited: staff **withdraw** it with a reason (`documents.withdraw_document`) and issue a new one. The record keeps
+    the name and title as printed. No notification is sent when a document is issued.
+  - **Check codes:** 12 random characters from a 31-character alphabet without look-alikes (about 10^18 codes), printed
+    as `XXXX-XXXX-XXXX` with the check address in the page footer. The **public check page** (`/check/` and
+    `/check/<code>/`, no login) shows only the name on the document, its kind, the date it was issued and whether it
+    is valid or withdrawn (not the reason); it sends `noindex` and `no-store`. No rate limit: the codes are too many to
+    guess.
+  - **Batches:** staff choose a kind and membership types; a background job issues the current offers to every
+    person with an active membership of those types with this association, within what the requester may see
+    (D-0106), counts those skipped (for a letter: not in good standing) and combines all PDFs into one file (pypdf)
+    to print.
+  - **Templates:** HTML files in `documents/templates/documents/pdf/`; an install overrides them through its template
+    directories. Staff-editable templates are not built yet. Templates fetch nothing (images, fonts or styles from
+    other sites are refused). Paper size from `OPEN_AMS_PAPER_SIZE` (`letter`, the default; `a4`; `legal`).
+  - **Permissions:** the executive and membership roles view, issue and withdraw documents and request batches; the
+    education role views, issues and requests batches; accounting and read-only staff view them. A member sees their
+    own documents (scope `own_documents`) and gets them in the portal ("My documents").
+  - **Image:** the final stage installs Pango, HarfBuzz (subset) and the DejaVu fonts from Debian (D-0023, D-0145);
+    the Compose smoke test makes a PDF in the web container.
+  - `memberships.0001_initial` now names its dependency on `groups.0001_initial`, which creates the `btree_gist`
+    extension its exclusion constraint needs; a new app changed the migration order and exposed the missing link.
+- **Reason:** #76, 2026-11-28, following D-0023, D-0043 and D-0099. Storing the PDF as issued means what the check
+  page confirms is what the member received, and withdrawal keeps the record a later dispute asks for. Registries
+  keep billing and layers out of the documents module. Running batches as a job keeps large runs off the web
+  process. Open for the owner to overrule.
+- **Status:** proposed.

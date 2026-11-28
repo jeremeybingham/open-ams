@@ -1,0 +1,51 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "My documents" %}</h1>
+
+{% if available %}
+<section class="panel" aria-labelledby="get-heading">
+  <h2 id="get-heading">{% translate "Get a letter or certificate" %}</h2>
+  <p class="muted">{% translate "Each one is a PDF file with a check code, so whoever you give it to can confirm it is real." %}</p>
+  <ul class="rows">
+    {% for item in available %}
+      {% for offer in item.offers %}
+        <li>
+          <span class="row-text">{{ offer.title }}</span>
+          <form method="post" action="{% url 'documents_portal:get' %}" class="row-actions">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="{{ item.kind.key }}">
+            <input type="hidden" name="offer" value="{{ offer.key }}">
+            <button type="submit" class="link-button">{% translate "Get the PDF" %}<span class="visually-hidden"> {{ offer.title }}</span></button>
+          </form>
+        </li>
+      {% empty %}
+        <li>
+          <span class="row-text">{{ item.kind.label }}</span>
+          <span class="muted">{% if item.reasons %}{% translate "Not available:" %} {{ item.reasons|join:" " }}{% else %}{% translate "None available." %}{% endif %}</span>
+        </li>
+      {% endfor %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="have-heading">
+  <h2 id="have-heading">{% translate "Documents issued to you" %}</h2>
+  {% if rows %}
+    <ul class="rows">
+      {% for d in rows %}
+        <li>
+          <span class="row-text">{{ d.title }}</span>
+          {% if not d.valid %}<span class="tag">{% translate "Withdrawn" %}</span>{% endif %}
+          <span class="muted">{% blocktranslate with day=d.issued_on|date:"DATE_FORMAT" code=d.code_display %}Issued {{ day }}, check code {{ code }}{% endblocktranslate %}</span>
+          {% if d.valid %}<span class="row-actions"><a href="{% url 'documents_portal:file' d.uuid %}">{% translate "Download" %}<span class="visually-hidden"> {{ d.title }}</span></a></span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{% translate "None yet." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

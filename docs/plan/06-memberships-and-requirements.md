@@ -166,6 +166,7 @@ Each rule has a **schedule**:
   through the registry.
 - Each document has a **check code** and a **public check page** that confirms it is real: the name, the document
   type, the date and whether it was valid then. It shows nothing more.
+- *(Built in #76, D-0169: `open_ams.documents`; billing adds "no overdue balance" in v0.3.)*
 
 ## What this means for the REALTOR® layer
 

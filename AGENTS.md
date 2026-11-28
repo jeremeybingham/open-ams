@@ -19,7 +19,9 @@ memberships with any association, terms, eligibility checks; D-0153 to D-0156; t
 scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162; online applications with checklist
 steps; D-0164), credentials in `open_ams.requirements` (records, the "holds a credential type" check,
 adapters for outside checks; D-0165; evidence with member submissions and staff approval; D-0166; the requirement engine with rules, exemptions and
-stored statuses; D-0167), the message records and direct email
+stored statuses; D-0167; reminders and sanction batches; D-0168), letters and certificates in `open_ams.documents`
+(document kinds and good-standing checks, PDFs with check codes, portal, batches and the public check page at
+`/check/`; D-0169), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
@@ -126,7 +128,9 @@ A layer adds membership eligibility checks, benefit flags, types, validators and
 board) by registering an adapter with `open_ams.requirements.credentials.register_adapter(CredentialAdapter(key,
 label, run, types))`; `run` returns a `CheckResult` and raises when the issuer cannot be reached (D-0165). A layer adds a requirement rule
 type with `open_ams.requirements.rules.register_rule_type(RuleType(key, label, evaluate, needs))`; `evaluate(person,
-rule, window)` returns an `Outcome` (D-0167). A layer maps its status codes onto the core states with
+rule, window)` returns an `Outcome` (D-0167). A module or layer adds a good-standing check with `open_ams.documents.registry.register_standing_check(StandingCheck(key,
+label, check))` (returns a reason or `None`) and a letter or certificate with `register_kind(DocumentKind(...))` (D-0169).
+A layer maps its status codes onto the core states with
 `register_status_codes` and reacts to moves through `open_ams.memberships.signals.status_changed` (D-0161). A catalogue field holding a row's in-force
 dates is marked `dated=True` (D-0152). A tracked model with a `ParentalKey` passes `event_fields` to
 `history.track` so its event model gets a plain foreign key instead.
@@ -236,6 +240,9 @@ src/open_ams/requirements/ credentials (D-0165): types, records, the "holds a cr
                          statuses in engine.py, recalculation in signals.py and tasks.py, exemption screens,
                          portal "My requirements"); reminders, sanction batches and reinstatement suggestions
                          (D-0168: consequences.py)
+src/open_ams/documents/  letters and certificates (D-0169): kind and good-standing registries (registry.py), core
+                         kinds (kinds.py), issue/withdraw/batches (service.py, tasks.py), PDF templates, portal
+                         "My documents" (/portal/documents/), public check page (/check/), staff screens
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

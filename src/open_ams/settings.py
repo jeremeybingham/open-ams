@@ -21,6 +21,8 @@ OPEN_AMS_BASE_URL: the address the staff shell is reached at, such as ``https://
 Files (D-0023, D-0094): STATIC_ROOT, where ``collectstatic`` puts static files (set in the container image; when set,
 file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree);
 OPEN_AMS_EVIDENCE_MAX_MB, the largest evidence file accepted, in MB (default 10).
+Letters and certificates (D-0169): OPEN_AMS_PAPER_SIZE, ``letter`` (the default), ``a4`` or ``legal``; the check
+address printed on them comes from OPEN_AMS_BASE_URL when they are made by a job.
 Email (D-0062): OPEN_AMS_FROM_EMAIL, the address messages come from (a ``noreply@localhost`` placeholder until set;
 ``check --deploy`` warns); EMAIL_BACKEND, a Django email backend path, or a short name: ``smtp`` (the default),
 ``console`` (the default when DEBUG is on), or a django-anymail provider such as ``postmark``, ``amazon_ses``,
@@ -151,6 +153,7 @@ INSTALLED_APPS = [
     "open_ams.groups",
     "open_ams.memberships",
     "open_ams.requirements",
+    "open_ams.documents",
     "open_ams.billing",
     "open_ams.attention",  # after the modules: its demo step marks their items
     *LAYERS,
@@ -426,6 +429,9 @@ LOGGING = {
         # Procrastinate lists its tasks at every start; the worker's job lines (procrastinate.worker) stay.
         "procrastinate.periodic": {"level": "WARNING"},
         "procrastinate.blueprints": {"level": "WARNING"},
+        # WeasyPrint's progress steps and its font subsetting write several lines per PDF (D-0169).
+        "weasyprint.progress": {"level": "WARNING"},
+        "fontTools": {"level": "WARNING"},
     },
 }
 METRICS_TOKEN = os.environ.get("OPEN_AMS_METRICS_TOKEN") or ""
@@ -455,3 +461,7 @@ MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or str(BASE_DIR.parent.parent / "media
 WAGTAILDOCS_SERVE_METHOD = "serve_view"
 # Evidence files members and staff attach (D-0166): the largest accepted, in MB.
 EVIDENCE_MAX_UPLOAD_MB = int(os.environ.get("OPEN_AMS_EVIDENCE_MAX_MB") or 10)
+# Letters and certificates (D-0169): the paper size their PDFs are made on.
+PAPER_SIZE = (os.environ.get("OPEN_AMS_PAPER_SIZE") or "letter").lower()
+if PAPER_SIZE not in ("letter", "a4", "legal"):
+    raise ImproperlyConfigured("OPEN_AMS_PAPER_SIZE must be letter, a4 or legal")

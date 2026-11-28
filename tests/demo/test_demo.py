@@ -21,6 +21,13 @@ pytestmark = pytest.mark.django_db
 
 TODAY = datetime.date(2026, 6, 15)
 
+
+@pytest.fixture(autouse=True)
+def media(settings, tmp_path):
+    """The documents step writes real PDFs (D-0169): keep them out of the source tree."""
+    settings.MEDIA_ROOT = str(tmp_path)
+
+
 # Models of our apps the demo does not fill, and why. A new model goes into a demo step or onto this list.
 NOT_FILLED = {
     "backups.backuprun": "written by the backup service",

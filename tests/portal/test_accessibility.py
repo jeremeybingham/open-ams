@@ -8,6 +8,7 @@ import pytest
 from django.urls import reverse
 
 from open_ams.accounts.models import User
+from open_ams.documents.models import Document
 from open_ams.memberships.models import ApplicationQuestion, MembershipType
 from open_ams.people.models import Address, ContactType, EmailAddress, Person
 
@@ -50,8 +51,13 @@ def test_portal_and_login_pages_pass_axe(browser, live_server, client):
     found: dict[str, list[str]] = {}
 
     anonymous = browser.new_page()
-    for name in ("account_login", "account_request_login_code", "account_reset_password"):
+    for name in ("account_login", "account_request_login_code", "account_reset_password", "documents_check:form"):
         _check(anonymous, live_server.url + reverse(name), found)
+    letter = Document.objects.create(
+        kind="good_standing", person=person, name="Ada Quill", title="Letter of good standing", issued_on="2026-06-15"
+    )
+    for code in (letter.check_code, "ABCDEFGH2345"):  # a valid document, and no document
+        _check(anonymous, live_server.url + reverse("documents_check:code", args=[code]), found)
     anonymous.close()
 
     client.force_login(person.account)
@@ -72,6 +78,7 @@ def test_portal_and_login_pages_pass_axe(browser, live_server, client):
         reverse("requirements_portal:evidence_list"),
         reverse("requirements_portal:evidence_submit"),
         reverse("requirements_portal:requirement_list"),
+        reverse("documents_portal:list"),
         reverse("portal:add_contact", args=["email_addresses"]),
         reverse("portal:add_contact", args=["addresses"]),
         reverse("portal:edit_contact", args=["email_addresses", email.pk]),

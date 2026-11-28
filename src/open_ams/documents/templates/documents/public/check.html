@@ -1,0 +1,37 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<h1>{% translate "Check a letter or certificate" %}</h1>
+
+{% if searched %}
+<section class="panel" aria-labelledby="result-heading">
+  <h2 id="result-heading">{% translate "Result" %}</h2>
+  {% if document %}
+    {% if document.valid %}
+      <p><strong>{% translate "This document is valid." %}</strong></p>
+    {% else %}
+      <p><strong>{% translate "This document was withdrawn: it is not valid." %}</strong></p>
+    {% endif %}
+    <dl class="fields">
+      <dt>{% translate "Name" %}</dt><dd>{{ document.name }}</dd>
+      <dt>{% translate "Document" %}</dt><dd>{{ document.kind_label }}</dd>
+      <dt>{% translate "Issued" %}</dt><dd>{{ document.issued_on|date:"DATE_FORMAT" }}</dd>
+      <dt>{% translate "Check code" %}</dt><dd>{{ document.code_display }}</dd>
+    </dl>
+    {% if document.valid %}<p class="muted">{% translate "It was valid on the day it was issued. Compare the name and date with the paper you hold." %}</p>{% endif %}
+  {% else %}
+    <p><strong>{% translate "No document has this code." %}</strong> {% translate "Check the code and try again." %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="check-heading">
+  <h2 id="check-heading">{% translate "Enter a check code" %}</h2>
+  <form method="get" class="form" action="{% url 'documents_check:form' %}" novalidate>
+    {{ form }}
+    <button type="submit" class="button">{% translate "Check" %}</button>
+  </form>
+</section>
+{% endblock %}

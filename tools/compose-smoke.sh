@@ -49,6 +49,8 @@ check "hashed static file is served" "$(curl -sk -o /dev/null -w '%{http_code}' 
 check "/metrics with the token" "$(curl -sk -H 'Authorization: Bearer smoke' https://localhost/metrics |
   grep -q '^open_ams_http_requests_total' && echo yes)" yes
 check "original uploads are not served" "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/media/original_images/x.jpg)" 404
+check "a PDF is made (WeasyPrint's libraries, D-0169)" "$(docker compose -p "$project" exec -T web python -c \
+  'import weasyprint; print(weasyprint.HTML(string="<p>x</p>").write_pdf()[:5].decode())' 2> /dev/null)" "%PDF-"
 check "worker is running" "$(docker compose -p "$project" ps --status running --services | grep -c '^worker$')" 1
 
 # Backups (D-0097, D-0146): one backup, a test restore, then a live restore after the media files changed.

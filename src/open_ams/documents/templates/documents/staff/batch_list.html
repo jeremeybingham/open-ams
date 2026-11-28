@@ -1,0 +1,37 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "A batch makes one document for each active member of the chosen types, in the background, and one PDF of them all to print." %}{% endhelp_block %}
+    {% if can_add %}<p><a class="button" href="{% url 'open_ams_documents:batch_new' %}">{% trans "Request a batch" %}</a></p>{% endif %}
+    {% if page.object_list %}
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Batch" %}</th>
+                    <th scope="col">{% trans "State" %}</th>
+                    <th scope="col" class="oams-number">{% trans "Made" %}</th>
+                    <th scope="col" class="oams-number">{% trans "Skipped" %}</th>
+                    <th scope="col">{% trans "Requested" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in page.object_list %}
+                    <tr>
+                        <td><a href="{% url 'open_ams_documents:batch' batch.pk %}">{{ batch.title }}</a></td>
+                        <td>{{ batch.get_state_display }}</td>
+                        <td class="oams-number">{{ batch.issued }}</td>
+                        <td class="oams-number">{{ batch.skipped }}</td>
+                        <td>{{ batch.created_at|date:"SHORT_DATE_FORMAT" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+    {% else %}
+        <p class="oams-muted">{% trans "No batches yet." %}</p>
+    {% endif %}
+{% endblock %}

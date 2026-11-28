@@ -21,6 +21,8 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
+        # groups 0001 creates the btree_gist extension the no-overlapping-terms constraint below needs (D-0134).
+        ("groups", "0001_initial"),
         ("people", "0003_duplicates_and_merges"),
         ("pghistory", "0007_auto_20250421_0444"),
     ]

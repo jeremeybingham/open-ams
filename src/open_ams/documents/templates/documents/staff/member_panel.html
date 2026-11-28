@@ -1,0 +1,38 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if panel.rows %}
+    <table class="oams-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Issued" %}</th>
+                <th scope="col">{% trans "Document" %}</th>
+                <th scope="col">{% trans "Check code" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in panel.rows %}
+                <tr{% if not d.valid %} class="oams-muted"{% endif %}>
+                    <td>{{ d.issued_on }}</td>
+                    <td><a href="{% url 'open_ams_documents:document' d.pk %}">{{ d.title }}</a></td>
+                    <td>{{ d.code_display }}</td>
+                    <td>{% if d.valid %}{% trans "Valid" %}{% else %}{% trans "Withdrawn" %}{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="oams-muted">{% trans "None." %}</p>
+{% endif %}
+{% for item in panel.available %}
+    {% for offer in item.offers %}
+        <form method="post" action="{% url 'open_ams_documents:issue' person.pk %}" class="oams-inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="{{ item.kind.key }}">
+            <input type="hidden" name="offer" value="{{ offer.key }}">
+            <button type="submit" class="button button-small button-secondary">{% blocktrans with title=offer.title %}Issue: {{ title }}{% endblocktrans %}</button>
+        </form>
+    {% empty %}
+        {% if item.reasons %}<p class="oams-muted">{% blocktrans with kind=item.kind.label %}No {{ kind }}:{% endblocktrans %} {{ item.reasons|join:" " }}</p>{% endif %}
+    {% endfor %}
+{% endfor %}
