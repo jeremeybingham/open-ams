@@ -7,8 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 from django.contrib.auth.models import Permission
+from django.test import override_settings
 from django.urls import reverse
 
+from open_ams import years
 from open_ams.lists.models import Sharing
 from open_ams.memberships.models import MembershipTerm, MembershipType, Status, association_today
 from open_ams.people.models import Person
@@ -180,15 +182,38 @@ def test_the_home_page_shows_the_tiles_and_the_arrange_screen_changes_them(clien
     client.force_login(with_mfa(clerk))
     home = client.get(reverse(HOME))
     assert home.status_code == 200
-    assert b"Joins this year" in home.content and b"Members by status and type" in home.content
+    joins = f"Joins in {association_today().year}".encode()
+    assert joins in home.content and b"Members by status and type" in home.content
     assert b"reports/dashboard.css" in home.content
 
     arrange = client.get(reverse(ARRANGE))
-    assert arrange.status_code == 200 and b"Renewals this year" in arrange.content
+    assert arrange.status_code == 200 and f"Renewals in {association_today().year}".encode() in arrange.content
     client.post(reverse(ARRANGE), {"action": "hide", "item": "joins"})
-    assert b"Joins this year" not in client.get(reverse(HOME)).content
+    assert joins not in client.get(reverse(HOME)).content
 
     roster = Report.objects.get(standard_key="active-roster")
     response = client.post(reverse(ARRANGE), {"action": "add", "item": str(roster.pk), "next": "report"})
     assert response.url == reverse("open_ams_reports:report", args=[roster.pk])
     assert b"Active roster" in client.get(reverse(HOME)).content
+
+
+def test_year_tiles_follow_the_operating_year(here, clerk, regular, monkeypatch):  # noqa: F811
+    """#99, D-0177: with a year starting on 1 July, the joins tile counts from 1 July and compares with the same part
+    of the year before; its label names the year and the tile shows its dates."""
+    today = D(2026, 11, 28)
+    monkeypatch.setattr(dashboard, "association_today", lambda: today)
+    monkeypatch.setattr(years, "today", lambda: today)
+    join(regular, person("Ada", "Quill"), D(2026, 7, 1))
+    join(regular, person("Ben", "Rook"), D(2026, 6, 30))  # the year before
+    join(regular, person("Cy", "Moss"), D(2025, 7, 1))
+    join(regular, person("Di", "Lark"), D(2025, 6, 30))  # two years before
+    join(regular, person("Ed", "Fern"), D(2025, 11, 29))  # after the same day last year
+    with override_settings(OPERATING_YEAR_START=(7, 1)):
+        context = tile_context(clerk, "joins")
+        labels = {e.id: e.label for e in dashboard.entries(clerk)}
+    assert (context["count"], context["last_year"]) == (1, 1)
+    assert context["year"] == "2026\u201327 (July 1, 2026 to June 30, 2027)"
+    assert labels["joins"] == "Joins in 2026\u201327"
+    context = tile_context(clerk, "joins")  # the calendar year again
+    assert (context["count"], context["last_year"]) == (2, 2)
+    assert {e.id: e.label for e in dashboard.entries(clerk)}["renewals"] == "Renewals in 2026"

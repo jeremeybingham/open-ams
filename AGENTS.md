@@ -79,7 +79,8 @@ tools/load-test.sh open-ams:dev                 # load test and footprint on a 2
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
 `OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_ASSOCIATION` names this install's association
-record by UUID (D-0029); the rest are listed in the settings docstring.
+record by UUID (D-0029); `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
+through `open_ams.years` (D-0177); the rest are listed in the settings docstring.
 `tools/check.sh` sets defaults matching `compose.dev.yaml` and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
 (contracts in `pyproject.toml`), a database connection, `makemigrations --check`, `pytest`.
 
@@ -224,6 +225,7 @@ Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a 
 
 ```
 src/open_ams/            the core package: settings, urls, wsgi/asgi, gunicorn_conf; one Django app per module
+src/open_ams/years.py    the operating (fiscal) year: the year holding a day, its name and span (D-0177)
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
 src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth adapter, password breach check, staff

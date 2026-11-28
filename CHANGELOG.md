@@ -310,3 +310,7 @@ Each release lists its changes, every migration (and any that are slow on large 
   `_id` and `_<relation>_id` keys, `_about` and `_columns`) holding what that staff role may see, granted to a
   no-login database role; rebuilt after every `migrate`, nightly and when the role changes; `refresh`, `list`,
   `columns`, `disable`. Off unless turned on. Migration: `reports.0005_reporting_schema` (a new table; fast).
+- Operating (fiscal) year (#99, D-0177): new setting `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`, default `01-01`, the
+  calendar year); relative dates `this_operating_year` and `last_operating_year` next to the calendar ones (whose
+  labels now show the dates they cover); the joins, drops, renewals and certificates-issued standard reports default to
+  the operating year, and the dashboard tiles read "Joins in 2026–27" with the year's dates. Migrations: none.

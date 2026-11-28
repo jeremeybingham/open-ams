@@ -311,6 +311,11 @@ drops and renewals this year against the same day last year (a new standard repo
 requirements at risk and the user's favourite reports. Each user hides, reorders and adds tiles on "Arrange your
 tiles" or with "Add to dashboard" on a report. Not yet: money, events and own tasks (v0.3, v0.4).
 
+The operating year (#99, D-0177): `OPEN_AMS_OPERATING_YEAR_START` sets the day the association's year starts (the
+calendar year by default). Filters offer "this/last operating year" next to "this/last calendar year", each labelled
+with the dates it covers; the standard reports that count from the start of the year, and the joins, drops and
+renewals tiles, use the operating year ("Joins in 2026–27").
+
 ## Member portal (7.7)
 
 Mobile first (D-0010): every screen is designed for a phone, then widened.

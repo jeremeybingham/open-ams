@@ -6,6 +6,10 @@ Optional: DEBUG, ALLOWED_HOSTS (comma-separated), OPEN_AMS_LAYERS (comma-separat
 for example ``open_ams_realtor``), LANGUAGE_CODE,
 OPEN_AMS_TIME_ZONE (the association's time zone, an IANA name such as ``America/Chicago``; default UTC; used for
 schedules now and for display and deadlines later, D-0021),
+OPEN_AMS_OPERATING_YEAR_START (the day the association's operating or fiscal year starts, as MM-DD such as ``07-01``;
+default ``01-01``, the calendar year; 02-29 falls on 28 February in other years): the "operating year" relative dates
+in report filters, the standard reports' and dashboard tiles' "this year" and, from v0.3, billing and accounting
+periods use it (D-0177); changing it moves every report that uses it, past years included,
 OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS (default 30) and OPEN_AMS_RETENTION_FAILED_JOBS_DAYS (default 365): how long
 job records are kept before the nightly pruning job deletes them (D-0108),
 OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (default 365): how long login and access records are kept (D-0108),
@@ -68,6 +72,7 @@ Backups (D-0097, D-0146): OPEN_AMS_BACKUP_CHECK (default off): log an error each
 for a day, and report it in ``/metrics``; turn it on where the backup service runs (deploy/compose does).
 """
 
+import datetime
 import os
 import re
 import uuid
@@ -338,6 +343,17 @@ try:
     zoneinfo.ZoneInfo(ASSOCIATION_TIME_ZONE)
 except zoneinfo.ZoneInfoNotFoundError, ValueError:
     raise ImproperlyConfigured("OPEN_AMS_TIME_ZONE must be an IANA time zone name, for example Europe/Dublin") from None
+
+# The operating (fiscal) year (D-0177): the day it starts, as (month, day); open_ams.years reads it.
+_year_start = (os.environ.get("OPEN_AMS_OPERATING_YEAR_START") or "01-01").strip()
+try:
+    _month, _day = (int(part) for part in _year_start.split("-"))
+    datetime.date(2028, _month, _day)  # a leap year, so 02-29 is allowed
+except ValueError:
+    raise ImproperlyConfigured(
+        "OPEN_AMS_OPERATING_YEAR_START must be a month and day as MM-DD, for example 07-01"
+    ) from None
+OPERATING_YEAR_START = (_month, _day)
 
 # Federation (D-0029): which association record is this install. open_ams.people.federation.this_association() reads it.
 try:

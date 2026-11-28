@@ -152,7 +152,8 @@ sets how long it is kept. Wagtail's own audit log stays on for admin actions.
   One currency per install, set in settings (USD by default, D-0014).
 - Times are stored in UTC (`USE_TZ = True`). The association's time zone (a setting) is used for display, deadlines,
   "due by" dates and schedules. Dates without a time (dues periods, expiry dates) are plain `DateField`s.
-- The fiscal year start is a setting; billing and reporting periods use it (session 5 details).
+- The fiscal year start is a setting; billing and reporting periods use it (session 5 details). Built in #99
+  (D-0177): `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`, default `01-01`), read through `open_ams.years`.
 
 ## Keys and identifiers (2.13)
 

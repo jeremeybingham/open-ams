@@ -3,7 +3,8 @@
 
 A tile is registered with ``register_tile(Tile(...))``. Most tiles show a standard report (D-0174) by its key:
 ``show="count"`` gives the number of rows it finds today (with ``compare=True``, also the number it found on the same
-day last year: every relative date in the report moves back a year), ``show="table"`` gives a summary report's first
+day last year: every relative date in the report moves back a year, so an operating year compares with the same part
+of the one before, D-0177), ``show="table"`` gives a summary report's first
 rows, each number linked to the rows behind it. A tile of its own gives a ``template`` and a ``context(request)``
 function and says who sees it with ``shown(user)``. The core's tiles are below; a layer registers its own from its
 ``AppConfig.ready``.
@@ -21,10 +22,11 @@ from typing import Any
 
 from django.db import transaction
 from django.urls import reverse
-from django.utils.functional import Promise
+from django.utils.functional import Promise, lazy
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from open_ams import years
 from open_ams.memberships.models import association_today
 from open_ams.permissions import can, staff
 from open_ams.reporting import CatalogueError, catalogue
@@ -208,6 +210,7 @@ def _report_context(request: Any, report: Report, show: str, compare: bool) -> d
             }  # fmt: skip
         context["count"] = engine.count(engine.prepare(subject, definition, today=today), timeout=TILE_TIMEOUT)
         if compare:
+            context["year"] = years.span(*years.operating_year(today))
             before = engine.prepare(subject, definition, today=same_day_last_year(today))
             context["last_year"] = engine.count(before, timeout=TILE_TIMEOUT)
             context["change"] = context["count"] - context["last_year"]
@@ -270,14 +273,19 @@ def _favourites_context(request: Any) -> dict[str, Any]:
     }
 
 
+def _in_this_year(label: Promise) -> Promise:
+    """``label`` naming the operating year today falls in (``2026`` or ``2026-27``, D-0177), worked out when shown."""
+    return lazy(lambda: str(label) % {"year": years.name(years.operating_year(years.today())[0])}, str)()
+
+
 register_tile(
     Tile("needs-attention", gettext_lazy("Needs attention"), template="reports/dashboard/queue_tile.html",
          context=_queue_context, shown=_queue_shown, order=10),
     Tile("members-by-status-and-type", gettext_lazy("Members by status and type"),
          report="members-by-status-and-type", show="table", order=20),
-    Tile("joins", gettext_lazy("Joins this year"), report="joins", compare=True, order=30),
-    Tile("drops", gettext_lazy("Drops this year"), report="drops", compare=True, order=40),
-    Tile("renewals", gettext_lazy("Renewals this year"), report="renewals", compare=True, order=50),
+    Tile("joins", _in_this_year(gettext_lazy("Joins in %(year)s")), report="joins", compare=True, order=30),
+    Tile("drops", _in_this_year(gettext_lazy("Drops in %(year)s")), report="drops", compare=True, order=40),
+    Tile("renewals", _in_this_year(gettext_lazy("Renewals in %(year)s")), report="renewals", compare=True, order=50),
     Tile("requirements-at-risk", gettext_lazy("Requirements at risk"), report="requirements-not-met", order=60),
     Tile("favourite-reports", gettext_lazy("Your favourite reports"), template="reports/dashboard/favourites_tile.html",
          context=_favourites_context, shown=_favourites_shown, order=90),
