@@ -7,8 +7,9 @@ layers; the first is for REALTOR® associations (NAR M1/NRDS).
 
 It is meant to run on a single server for a small association and on Kubernetes for larger or hosted installs.
 
-**Status: building v0.2.** The v0.1 skeleton is done (people, groups, logins, portal, staff shell,
-the one-server install); no release yet. The plan starts at
+**Status: v0.2 done.** The v0.1 skeleton (people, groups, logins, portal, staff shell, the one-server
+install) and v0.2 (memberships, applications, requirements, letters, saved lists, the report builder, published
+reports, the dashboard, the first API) are done; no release yet. v0.3 (money) waits for the accountant's review. The plan starts at
 [`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md), the build order is in
 [`docs/plan/12-roadmap.md`](docs/plan/12-roadmap.md) and decisions are in [`docs/decisions.md`](docs/decisions.md).
 To work on it, see "Build and test" in [`AGENTS.md`](AGENTS.md). To try it on a server with Docker Compose, see
