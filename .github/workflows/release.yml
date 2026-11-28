@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Release images (D-0103, D-0147): the app image and the backup image are built, scanned (Trivy), published to GHCR
+# with an SBOM, and signed with cosign.
+#
+#   tag vX.Y.Z           images X.Y.Z, X.Y and latest (a pre-release tag such as v0.1.0-rc.1 gets only its own tag)
+#   run by hand          images test-<commit>: a trial of this workflow, never latest
+#
+# While the repository is private (D-0115) a release tag fails here: history is rewritten when it goes public
+# (D-0127), so a tag made now would point at commits that no longer exist. Trials then sign with a key made for that
+# run and upload nothing to Sigstore's public transparency log, which would name the repository. Once public, the
+# same steps sign keyless (GitHub's OIDC identity, recorded in the public log), so anyone can check an image with
+# `cosign verify` (deploy/compose/README.md, "Checking an image").
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.76.2
+  COSIGN_VERSION: v3.1.6
+
+jobs:
+  image:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write   # push to GHCR
+      id-token: write   # keyless signing (public repository only)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: open-ams
+            context: .
+          - name: open-ams-backup
+            context: deploy/compose/backup
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
+      PRIVATE: ${{ github.event.repository.private }}
+    steps:
+      - name: Release tags wait for going public
+        if: github.ref_type == 'tag' && github.event.repository.private
+        run: |
+          echo "::error::Release tags are refused while the repository is private (D-0127, D-0147); run this workflow by hand for a trial."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      - name: Tags
+        id: tags
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version=${GITHUB_REF_NAME#v}
+            tags="$version"
+            case "$version" in
+              *-*) ;;                                     # pre-release: its own tag only
+              *) tags="$tags ${version%.*} latest" ;;
+            esac
+          else
+            version="test-${GITHUB_SHA::12}"
+            tags="$version"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          echo "Image tags: $tags"
+
+      - name: Build
+        run: |
+          docker build --pull \
+            --label "org.opencontainers.image.version=${{ steps.tags.outputs.version }}" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t release:local "${{ matrix.context }}"
+
+      # Fails on a HIGH or CRITICAL vulnerability that has a fix (D-0147); the full table is in the log either way.
+      - name: Scan
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" \
+            "$TRIVY_IMAGE" image --quiet --scanners vuln --ignore-unfixed --severity CRITICAL,HIGH --exit-code 1 \
+            release:local
+
+      - name: SBOM
+        run: |
+          mkdir -p out
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" \
+            -v "$PWD/out:/out" "$TRIVY_IMAGE" image --quiet --format spdx-json -o "/out/${{ matrix.name }}.spdx.json" \
+            release:local
+
+      - name: Push
+        id: push
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for tag in ${{ steps.tags.outputs.tags }}; do
+            docker tag release:local "$IMAGE:$tag"
+            docker push --quiet "$IMAGE:$tag"
+          done
+          ref=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' release:local | grep "^$IMAGE@" | head -1)
+          [ -n "$ref" ] || { echo "::error::no digest for $IMAGE"; exit 1; }
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Published $ref" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: sigstore/cosign-installer@v4.1.4  # no major tag; Dependabot bumps this
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+
+      # Public repository: keyless, recorded in Sigstore's public log; the SBOM is attached as a signed attestation.
+      - name: Sign (keyless)
+        if: env.PRIVATE != 'true'
+        env:
+          REF: ${{ steps.push.outputs.ref }}
+        run: |
+          cosign sign --yes "$REF"
+          cosign attest --yes --type spdxjson --predicate "out/${{ matrix.name }}.spdx.json" "$REF"
+          identity="https://github.com/${{ github.workflow_ref }}"
+          cosign verify --certificate-identity "$identity" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$REF" > /dev/null
+          cosign verify-attestation --type spdxjson --certificate-identity "$identity" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$REF" > /dev/null
+
+      # Private repository: the same steps with a key made for this run and nothing sent to the public log. The
+      # signature proves only that the steps work; the public key is kept with the run's files.
+      - name: Sign (trial key, no public log)
+        if: env.PRIVATE == 'true'
+        env:
+          REF: ${{ steps.push.outputs.ref }}
+          COSIGN_PASSWORD: ""
+        run: |
+          cd "$RUNNER_TEMP" && cosign generate-key-pair > /dev/null && cp cosign.pub "$GITHUB_WORKSPACE/out/"
+          offline=(--use-signing-config=false --tlog-upload=false)
+          cosign sign --yes --key cosign.key "${offline[@]}" "$REF"
+          cosign attest --yes --key cosign.key "${offline[@]}" --type spdxjson \
+            --predicate "$GITHUB_WORKSPACE/out/${{ matrix.name }}.spdx.json" "$REF"
+          cosign verify --key cosign.pub --insecure-ignore-tlog=true "$REF" > /dev/null
+          cosign verify-attestation --key cosign.pub --insecure-ignore-tlog=true --type spdxjson "$REF" > /dev/null
+          rm -f cosign.key
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}-${{ steps.tags.outputs.version }}
+          path: out/

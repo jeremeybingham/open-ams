@@ -101,6 +101,10 @@ legal's answer about the marks are in. If either is still out, it stays private 
 the owner turns on private vulnerability reporting in the repository settings, which `SECURITY.md` points reporters
 to (D-0143).
 
+Release images at going public (D-0147): after the history rewrite (D-0127), make the two GHCR packages
+(`open-ams`, `open-ams-backup`) public in their package settings and delete the `test-*` trial tags; the first `v*`
+tag then publishes, signs keyless and verifies on its own (the workflow reads the repository's visibility).
+
 ## License headers (10.7)
 
 Every source file carries an SPDX header `SPDX-License-Identifier: AGPL-3.0-or-later`; `reuse lint` in `check.sh`

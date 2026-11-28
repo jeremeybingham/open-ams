@@ -14,7 +14,8 @@ reference install for a small association. Six services, and one run by hand:
 | `restore` | Run by hand only: restores a backup, as a test or for real (below). |
 
 Files in this folder: `compose.yaml` (the services), `Caddyfile` (the proxy), `env.example` (the settings to copy),
-`backup.env.example` (the backup settings to copy) and `backup/` (the backup service's image, built on the server).
+`backup.env.example` (the backup settings to copy) and `backup/` (the source of the backup service's image, which is
+published with each release; the server does not need it).
 
 ## What you need
 
@@ -36,8 +37,6 @@ Files in this folder: `compose.yaml` (the services), `Caddyfile` (the proxy), `e
    ```sh
    sudo mkdir -p /opt/open-ams && sudo chown "$USER" /opt/open-ams && cd /opt/open-ams
    curl -fsSLO https://raw.githubusercontent.com/jeremeybingham/open-ams/main/deploy/compose/{compose.yaml,Caddyfile,env.example,backup.env.example}
-   mkdir -p backup && curl -fsSL -o backup/Dockerfile https://raw.githubusercontent.com/jeremeybingham/open-ams/main/deploy/compose/backup/Dockerfile
-   curl -fsSL -o backup/open-ams-backup https://raw.githubusercontent.com/jeremeybingham/open-ams/main/deploy/compose/backup/open-ams-backup
    ```
 
    (Or copy the whole folder from a checkout of the release you are installing.)
@@ -56,7 +55,8 @@ Files in this folder: `compose.yaml` (the services), `Caddyfile` (the proxy), `e
 
    `OPEN_AMS_DOMAIN`, `ALLOWED_HOSTS` and `OPEN_AMS_BASE_URL` name the same address. Set `OPEN_AMS_IMAGE` to a
    release tag (`ghcr.io/jeremeybingham/open-ams:0.1.0`) rather than `latest`, so an upgrade happens only when you
-   change it. Every other setting the app reads is listed at the top of `src/open_ams/settings.py`.
+   change it, and `OPEN_AMS_BACKUP_IMAGE` to the same tag (`ghcr.io/jeremeybingham/open-ams-backup:0.1.0`). To check
+   the images were built by this project, see [Checking an image](#checking-an-image). Every other setting the app reads is listed at the top of `src/open_ams/settings.py`.
 
 3. Start it:
 
@@ -100,11 +100,11 @@ Run these in the install folder.
 
 1. Read the release notes (`CHANGELOG.md`) for the new version: they list every migration, slow ones and changed
    settings (D-0098). Take a backup first: `docker compose exec backup open-ams-backup now`.
-2. Set `OPEN_AMS_IMAGE` in `.env` to the new tag, then:
+2. Set `OPEN_AMS_IMAGE` and `OPEN_AMS_BACKUP_IMAGE` in `.env` to the new tag, then:
 
    ```sh
-   docker compose pull --ignore-buildable
-   docker compose up -d --wait --build
+   docker compose pull
+   docker compose up -d --wait
    ```
 
    The `migrate` service runs the new migrations before the new `web` and `worker` start; no upgrade needs a manual
@@ -222,5 +222,21 @@ Trying it on your own machine, from a checkout: build the image with `docker bui
 `tools/compose-smoke.sh` starts this Compose setup on `https://localhost` (with a certificate Caddy makes for itself),
 checks it answers, makes a backup, test-restores and live-restores it, and removes it and its volumes again. CI runs the same script on every pull request.
 
-There is no published image yet: release images on GHCR come with #30. Until then build it yourself and set
-`OPEN_AMS_IMAGE` to the tag you built.
+There is no published release yet: the first comes with v0.1, when the repository goes public. Until then build the
+images yourself (`docker build -t open-ams:dev .` and `docker build -t open-ams-backup:local backup` in this folder of a
+checkout) and set `OPEN_AMS_IMAGE` and `OPEN_AMS_BACKUP_IMAGE` to the tags you built.
+
+## Checking an image
+
+Each release image is scanned for known vulnerabilities, signed with [cosign](https://docs.sigstore.dev) by this
+repository's release workflow, and carries its software bill of materials (SBOM, SPDX JSON) as a signed attestation
+(D-0147). To check an image before you run it, with cosign installed:
+
+```sh
+cosign verify ghcr.io/jeremeybingham/open-ams:0.1.0 \
+  --certificate-identity-regexp '^https://github\.com/jeremeybingham/open-ams/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The same with `open-ams-backup`. The SBOM: `cosign verify-attestation --type spdxjson` with the same options, or
+download it from the release run's files.

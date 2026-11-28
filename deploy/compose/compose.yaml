@@ -82,9 +82,7 @@ services:
   # Nightly encrypted backups off the server (D-0097, D-0146). Its settings (storage keys, the public key) are in
   # backup.env, which only this service and restore read.
   backup: &backup
-    build: ./backup
-    image: ${OPEN_AMS_BACKUP_IMAGE:-open-ams-backup:local}
-    pull_policy: missing
+    image: ${OPEN_AMS_BACKUP_IMAGE:-ghcr.io/jeremeybingham/open-ams-backup:latest}
     env_file: backup.env
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgres://open_ams:${POSTGRES_PASSWORD:-}@db:5432/open_ams}

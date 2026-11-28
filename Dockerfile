@@ -33,7 +33,14 @@ LABEL org.opencontainers.image.title="open-ams" \
       org.opencontainers.image.description="Open-source association management system" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
       org.opencontainers.image.source="https://github.com/jeremeybingham/open-ams"
-RUN groupadd --system --gid 10001 open-ams \
+# Debian security updates newer than the base image (no packages are added). The base image's own pip (with its
+# vendored packages) is not used at run time: the app has /app/venv. Removed so the image scan (D-0147) does not flag
+# packages that never run.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/python3.14/site-packages/pip* /usr/local/lib/python3.14/ensurepip /usr/local/bin/pip* \
+ && groupadd --system --gid 10001 open-ams \
  && useradd --system --uid 10001 --gid open-ams --home-dir /app --no-create-home --shell /usr/sbin/nologin open-ams \
  && install -d -o open-ams -g open-ams /data/media
 COPY --from=build /app /app

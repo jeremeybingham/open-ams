@@ -152,6 +152,7 @@ documents in `plan/`, not here.
 | D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | proposed |
 | D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | proposed |
 | D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | proposed |
+| D-0147 | 2026-11-27 | Release build details: `release.yml` on `v*` tags and by hand; app and backup images on GHCR (X.Y.Z, X.Y, latest; trials `test-<commit>`); Trivy scan fails on fixable HIGH/CRITICAL and makes the SPDX SBOM; cosign keyless with the SBOM as a signed attestation once public, a per-run key and no public log while private; tags refused while private; base image's pip and gosu removed, Debian security updates applied at build; Compose pulls the backup image | Claude (#30) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1551,4 +1552,34 @@ documents in `plan/`, not here.
 - **Reason:** #29, 2026-11-27. The lightest set-up that keeps backups encrypted before they leave the server, needs
   no host cron or tools beyond Docker, and makes the quarterly test restore one command with a pass/fail answer.
   Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0147: Release build details
+
+- **Decision:** #30 carries out D-0103's release build:
+  - **Workflow:** `.github/workflows/release.yml` runs on a `v*` tag and by hand. It builds two images, the app
+    (`ghcr.io/jeremeybingham/open-ams`) and the backup service (`ghcr.io/jeremeybingham/open-ams-backup`), with a
+    fresh base image each time. A tag `vX.Y.Z` publishes `X.Y.Z`, `X.Y` and `latest`; a pre-release tag
+    (`v0.1.0-rc.1`) only its own; a run by hand publishes `test-<commit>` and never moves `latest`. amd64 only for now.
+  - **Scan and SBOM:** Trivy (its pinned container image, no third-party action) scans before anything is pushed and
+    fails the run on a HIGH or CRITICAL vulnerability that has a fix; it also writes the SBOM (SPDX JSON). One tool for
+    both. Code-scanning upload (SARIF) is left out: it needs GitHub Advanced Security on a private repository.
+  - **Signing:** once the repository is public, cosign signs keyless (the workflow's GitHub OIDC identity, recorded in
+    Sigstore's public log) and attaches the SBOM as a signed attestation; the run verifies both. While it is private,
+    the same steps use a key made for that run and send nothing to the public log, which would name the repository
+    before the going-public check (D-0115); the switch is the repository's visibility, read by the workflow. GitHub's
+    own build attestations are not used: they need a public repository or Enterprise Cloud.
+  - **Tags while private:** a release tag fails the run while the repository is private, because the history rewrite
+    at going public (D-0127) would leave the tag and its image pointing at commits that no longer exist. Trials run by
+    hand.
+  - **Image contents:** the scan found packages that never run: the base image's pip (with vendored msgpack,
+    urllib3 and setuptools) in the app image and `gosu` (an old Go runtime) in the backup image. Both are removed.
+    Both images install Debian's security updates at build (`apt-get upgrade`), so a fix is not held back until the
+    base image is rebuilt; no packages are added to the app image (D-0145 still holds).
+  - **Compose:** the backup service pulls `OPEN_AMS_BACKUP_IMAGE` (default the published `latest`, set to the same
+    release tag as `OPEN_AMS_IMAGE`) instead of building on the server, so the install needs no `backup/` folder.
+    `tools/compose-smoke.sh` takes the backup image as a second argument.
+- **Reason:** #30, 2026-11-27. The owner chose to build the full release path while private and switch to keyless
+  signing and real tags at going public. The lightest set: Docker, Trivy and cosign, one third-party action
+  (`sigstore/cosign-installer`). Open for the owner to overrule.
 - **Status:** proposed.
