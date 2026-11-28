@@ -15,6 +15,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    branches: [30-release-build]  # TEMPORARY: trial run before merge; removed before the PR is ready
   workflow_dispatch:
 
 permissions:
