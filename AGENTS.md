@@ -57,8 +57,9 @@ docker compose -f compose.dev.yaml up -d --wait # local PostgreSQL 18 on port 54
 tools/check.sh                                  # the whole local gate; run before finishing any change
 uv run pytest tests/test_scaffold.py -q         # one test file (needs the variables below)
 docker build -t open-ams:dev .                  # the container image (D-0023, D-0145)
-tools/compose-smoke.sh open-ams:dev             # deploy/compose on https://localhost, checked (backup and
-                                                # restore too), then removed
+docker build -t open-ams-backup:local deploy/compose/backup   # the backup service's image (D-0146)
+tools/compose-smoke.sh open-ams:dev open-ams-backup:local     # deploy/compose on https://localhost, checked
+                                                # (backup and restore too), then removed
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
@@ -71,7 +72,11 @@ CI (`.github/workflows/ci.yml`, D-0103, D-0126) runs on every pull request and o
 PostgreSQL 18 service, the DCO check (`tools/dco-check.sh BASE`, every non-merge commit needs `Signed-off-by`;
 Dependabot's PRs are exempt), `pip-audit` on the packages in `uv.lock`, and a gitleaks secret scan of the whole
 history (reviewed false positives go in `.gitleaksignore` by fingerprint). Those four checks are required to merge
-into `main` (D-0129). A fifth job builds the image and runs `tools/compose-smoke.sh` (D-0145; not required yet). Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
+into `main` (D-0129). A fifth job builds both images and runs `tools/compose-smoke.sh` (D-0145; not required yet).
+Release images (`.github/workflows/release.yml`, D-0147): a `v*` tag, or a run by hand (`test-<commit>` images), builds the app
+and backup images, scans them with Trivy (fixable HIGH/CRITICAL fails), publishes them to GHCR with an SPDX SBOM and
+signs them with cosign; keyless once the repository is public, a per-run key and no public log while private, and
+release tags are refused while private (D-0127). A finding in the base image is fixed in the Dockerfile, not ignored. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
 
 ```sh
 tools/dco-check.sh origin/main                  # the DCO check on your branch before pushing
@@ -209,7 +214,7 @@ tools/check.sh           local gate
 tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
 tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it (backup and restore
                          too), removes it
-.github/                 CI workflow, Dependabot config, PR template
+.github/                 CI and release workflows, Dependabot config, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
 SECURITY.md              vulnerability reporting and supported versions

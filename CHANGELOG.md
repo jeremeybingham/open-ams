@@ -150,3 +150,9 @@ Each release lists its changes, every migration (and any that are slow on large 
   settings: `OPEN_AMS_BACKUP_CHECK` (app); `OPEN_AMS_BACKUP_*` and `RCLONE_CONFIG_*` in the new `backup.env`
   (Compose). `COMPOSE_PROFILES` in `env.example` gains `backup`. Migrations: `backups.0001_initial` (a new table,
   fast).
+- Release images (#30, D-0103, D-0147): `.github/workflows/release.yml` builds the app image and the backup image,
+  scans them with Trivy (fails on a fixable HIGH or CRITICAL vulnerability), publishes them to GHCR
+  (`ghcr.io/jeremeybingham/open-ams` and `open-ams-backup`) with an SPDX SBOM, and signs them with cosign (keyless,
+  with the SBOM as a signed attestation, once the repository is public). The images drop the base image's unused pip
+  and gosu and take Debian's security updates at build. Compose pulls the backup image instead of building it: new
+  setting `OPEN_AMS_BACKUP_IMAGE` in `env.example` (the same release tag as `OPEN_AMS_IMAGE`). Migrations: none.

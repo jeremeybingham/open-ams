@@ -103,3 +103,37 @@ def test_the_example_settings_name_every_required_value():
     lines = [line.split("#")[0].strip() for line in (COMPOSE / "env.example").read_text().splitlines()]
     names = {line.split("=")[0] for line in lines if "=" in line}
     assert {"POSTGRES_PASSWORD", "SECRET_KEY", "ALLOWED_HOSTS", "OPEN_AMS_DOMAIN", "OPEN_AMS_BASE_URL"} <= names
+
+
+def test_compose_pulls_published_images_and_builds_nothing():
+    """D-0147: the server needs no source folder; both images are release images chosen in .env."""
+    services = yaml.safe_load((COMPOSE / "compose.yaml").read_text())["services"]
+    assert not [name for name, service in services.items() if "build" in service]
+    assert services["web"]["image"].startswith("${OPEN_AMS_IMAGE:-ghcr.io/jeremeybingham/open-ams:")
+    assert services["backup"]["image"].startswith("${OPEN_AMS_BACKUP_IMAGE:-ghcr.io/jeremeybingham/open-ams-backup:")
+    lines = [line.split("#")[0].strip() for line in (COMPOSE / "env.example").read_text().splitlines()]
+    assert {"OPEN_AMS_IMAGE", "OPEN_AMS_BACKUP_IMAGE"} <= {line.split("=")[0] for line in lines if "=" in line}
+
+
+def release_steps():
+    workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "release.yml").read_text())
+    return workflow["jobs"]["image"]["steps"]
+
+
+def test_release_tags_are_refused_while_the_repository_is_private():
+    """D-0127, D-0147: history is rewritten at going public, so no release tag before then."""
+    guard = release_steps()[0]
+    assert guard["if"] == "github.ref_type == 'tag' && github.event.repository.private"
+    assert "exit 1" in guard["run"]
+
+
+def test_a_private_repository_never_signs_to_the_public_log():
+    """D-0147: Sigstore's public log would name the repository before the going-public check (D-0115)."""
+    steps = {step.get("name"): step for step in release_steps()}
+    keyless, private = steps["Sign (keyless)"], steps["Sign (trial key, no public log)"]
+    assert keyless["if"] == "env.PRIVATE != 'true'" and private["if"] == "env.PRIVATE == 'true'"
+    commands = [line.strip() for line in private["run"].splitlines() if line.strip().startswith("cosign ")]
+    for command in commands:
+        if command.startswith(("cosign sign", "cosign attest")):
+            assert '"${offline[@]}"' in command and "--key cosign.key" in command
+    assert "--use-signing-config=false --tlog-upload=false" in private["run"]

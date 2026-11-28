@@ -48,7 +48,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t open-ams:dev .
-      - run: tools/compose-smoke.sh open-ams:dev  # deploy/compose on https://localhost (D-0094)
+      - run: docker build -t open-ams-backup:local deploy/compose/backup
+      - run: tools/compose-smoke.sh open-ams:dev open-ams-backup:local  # deploy/compose on https://localhost (D-0094)
       - if: failure()
         run: cat /tmp/open-ams-smoke.log  # every service's log, written by the script
 

@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Runs deploy/compose with an image on https://localhost, checks it answers, makes a backup and restores it (a test
 # restore, then a live one), then removes it and its volumes. Backups go to a folder in the backup service's volume.
-# Usage: tools/compose-smoke.sh [IMAGE]   (default open-ams:dev; build it with: docker build -t open-ams:dev .)
+# Usage: tools/compose-smoke.sh [IMAGE [BACKUP_IMAGE]]   (defaults open-ams:dev and open-ams-backup:local; build them
+# with: docker build -t open-ams:dev .   and   docker build -t open-ams-backup:local deploy/compose/backup)
 # Needs ports 80 and 443 free. Uses its own project name, so it never touches another open-ams install.
 set -euo pipefail
 cd "$(dirname "$0")/../deploy/compose"
 image=${1:-open-ams:dev}
+backup_image=${2:-open-ams-backup:local}
 project=open-ams-smoke
 for f in .env backup.env; do
   [ -e "$f" ] && { echo "deploy/compose/$f exists; move it away first (this script writes its own)"; exit 1; }
@@ -21,14 +23,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-sed -e "s|^OPEN_AMS_IMAGE=.*|OPEN_AMS_IMAGE=$image|" -e 's/ams\.example\.org/localhost/g' \
+sed -e "s|^OPEN_AMS_IMAGE=.*|OPEN_AMS_IMAGE=$image|" -e "s|^OPEN_AMS_BACKUP_IMAGE=.*|OPEN_AMS_BACKUP_IMAGE=$backup_image|" \
+    -e 's/ams\.example\.org/localhost/g' \
     -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" \
     -e "s/^SECRET_KEY=.*/SECRET_KEY=$(openssl rand -hex 32)/" -e 's/^EMAIL_BACKEND=.*/EMAIL_BACKEND=console/' \
     env.example > .env
 echo "OPEN_AMS_METRICS_TOKEN=smoke" >> .env
 touch backup.env
-docker compose -p "$project" build --quiet backup
-docker run --rm --entrypoint age-keygen "${OPEN_AMS_BACKUP_IMAGE:-open-ams-backup:local}" > "$key" 2> /dev/null
+docker run --rm --entrypoint age-keygen "$backup_image" > "$key" 2> /dev/null
 sed -e 's|^OPEN_AMS_BACKUP_REMOTE=.*|OPEN_AMS_BACKUP_REMOTE=/work/offsite|' -e '/^RCLONE_CONFIG_OFFSITE_/d' \
     -e "s|^OPEN_AMS_BACKUP_AGE_RECIPIENTS=.*|OPEN_AMS_BACKUP_AGE_RECIPIENTS=$(sed -n 's/^# public key: //p' "$key")|" \
     backup.env.example > backup.env
