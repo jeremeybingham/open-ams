@@ -270,7 +270,10 @@ def test_only_a_report_without_personal_fields_gets_a_secret_url(client, folk, c
     token = publishing.set_secret(plain)
     url = reverse("api-v1:report_secret", kwargs={"key": "by-type", "secret": token, "fmt": "json"})
     assert client.get(url).json()["total"]["count"] == 3
-    wrong = reverse("api-v1:report_secret", kwargs={"key": "by-type", "secret": "x" + token[1:], "fmt": "json"})
+    wrong = reverse(
+        "api-v1:report_secret",
+        kwargs={"key": "by-type", "secret": ("y" if token[0] == "x" else "x") + token[1:], "fmt": "json"},
+    )
     assert client.get(wrong).status_code == 404
     publishing.clear_secret(plain)
     assert client.get(url).status_code == 404
