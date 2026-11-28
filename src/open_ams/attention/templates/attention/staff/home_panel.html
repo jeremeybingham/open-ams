@@ -1,0 +1,13 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n wagtailadmin_tags %}
+{% panel id="needs-attention" heading=_("Needs attention") classname="w-panel--dashboard" %}
+    {% if counts %}
+        <ul>
+            {% for kind, label, count in counts %}
+                <li><a href="{% url 'open_ams_attention:queue' %}?kind={{ kind|urlencode }}">{{ label }}</a>: {{ count }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{% trans "Nothing needs attention." %}</p>
+    {% endif %}
+{% endpanel %}

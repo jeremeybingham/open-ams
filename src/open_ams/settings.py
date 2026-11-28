@@ -150,6 +150,7 @@ INSTALLED_APPS = [
     "open_ams.groups",
     "open_ams.memberships",
     "open_ams.billing",
+    "open_ams.attention",  # after the modules: its demo step marks their items
     *LAYERS,
 ]
 

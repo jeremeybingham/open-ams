@@ -157,17 +157,18 @@ documents in `plan/`, not here.
 | D-0149 | 2026-11-27 | Load test method: `tools/load-test.sh` runs the Compose install in a Docker-in-Docker box limited to the minimum server (2 CPUs, 4 GB, no swap) with Locust outside it; peak hour 4,000 portal visits (login, home, profile, one in five saves details, logout) plus 10 staff users (list, search, member page every 5 to 15 s); 10,000 demo members; footprint sampled at rest and under load | Claude (#31) | accepted (owner) |
 | D-0150 | 2026-11-27 | Password hashes: Argon2id (`django[argon2]`, Django's settings: 100 MB, two passes) first in `PASSWORD_HASHERS`, PBKDF2 kept to check older hashes, which are rehashed at the next login | Claude (#31) | accepted (owner) |
 | D-0151 | 2026-11-27 | Minimum server stays 2 CPUs, 4 GB, 40 GB: the load test (D-0149, with Argon2, D-0150) met the D-0104 target with 95% of requests under 300 ms, at most 884 MB of memory and 1.1 CPUs; per install before PostgreSQL about 350 MB at rest; results in `docs/load-test.md` | Claude (#31) | accepted (owner) |
-| D-0152 | 2026-11-27 | Catalogue fields marked `dated` hold a row's own in-force dates (memberships, terms, relationships, group memberships); as-of reports filter on them; every other field is its current value | Claude (#68) | proposed |
-| D-0153 | 2026-11-27 | Membership types: eligibility checks are child rows (a registered check key plus generic settings: number, other type, code) edited inline on the type; benefits are registered flag keys; a layer's types are created by `migrate` when their code is missing and never changed after; requirements (#74) point at types, the type stores no link | Claude (#68) | proposed |
-| D-0154 | 2026-11-27 | Memberships: the association defaults to `OPEN_AMS_ASSOCIATION`; a status field with D-0036's states now, moves in #69; types and holders in use cannot be deleted; "holds another type" counts active or provisional, not ended, with any association | Claude (#68) | proposed |
-| D-0155 | 2026-11-27 | Term dates: anniversary terms run the length from the start; calendar terms end before the next renewal date (renewal day 1 to 28, then every term length), so a first term is short; terms of one membership never overlap; renewal due is the grace period after the latest term | Claude (#68) | proposed |
-| D-0156 | 2026-11-27 | Type screens under Settings in the Wagtail admin, checked through the permission service (`ServicePermissionPolicy`); the membership role adds and changes types, only the executive role deletes them | Claude (#68) | proposed |
+| D-0152 | 2026-11-27 | Catalogue fields marked `dated` hold a row's own in-force dates (memberships, terms, relationships, group memberships); as-of reports filter on them; every other field is its current value | Claude (#68) | accepted (owner) |
+| D-0153 | 2026-11-27 | Membership types: eligibility checks are child rows (a registered check key plus generic settings: number, other type, code) edited inline on the type; benefits are registered flag keys; a layer's types are created by `migrate` when their code is missing and never changed after; requirements (#74) point at types, the type stores no link | Claude (#68) | accepted (owner) |
+| D-0154 | 2026-11-27 | Memberships: the association defaults to `OPEN_AMS_ASSOCIATION`; a status field with D-0036's states now, moves in #69; types and holders in use cannot be deleted; "holds another type" counts active or provisional, not ended, with any association | Claude (#68) | accepted (owner) |
+| D-0155 | 2026-11-27 | Term dates: anniversary terms run the length from the start; calendar terms end before the next renewal date (renewal day 1 to 28, then every term length), so a first term is short; terms of one membership never overlap; renewal due is the grace period after the latest term | Claude (#68) | accepted (owner) |
+| D-0156 | 2026-11-27 | Type screens under Settings in the Wagtail admin, checked through the permission service (`ServicePermissionPolicy`); the membership role adds and changes types, only the executive role deletes them | Claude (#68) | accepted (owner) |
 | D-0157 | 2026-11-27 | Membership moves table: applied → rejected, withdrawn, provisional, active; rejected and withdrawn → applied; provisional → active, suspended, withdrawn, lapsed, terminated, resigned, deceased; active ↔ suspended, and both → lapsed, terminated, resigned, deceased; lapsed, terminated, resigned → active (reinstatement) or deceased; deceased is final. A move to an ending state sets `ended_on` to its effective date, a move back clears it | Claude (#69) | accepted (owner) |
 | D-0158 | 2026-11-27 | A suspension or termination needs a person: one staff member's own move, or a confirmed membership batch; jobs, imports and layers prepare a batch. Confirming runs the moves at once in the request; a move no longer allowed is recorded on its item, not raised | Claude (#69) | accepted (owner) |
 | D-0159 | 2026-11-27 | Scheduled moves: a daily job at 00:05 association time applies moves whose day has come, re-checking each; a move no longer allowed is cancelled with the reason as its note | Claude (#69) | accepted (owner) |
 | D-0160 | 2026-11-27 | Grace job: renewal due stays computed (not stored); the same daily job moves an active or provisional membership to lapsed, effective the day after grace ends, unless it already has a scheduled move | Claude (#69) | accepted (owner) |
 | D-0161 | 2026-11-27 | Status labels are ten fixed rows staff rename (reports show the built-in labels); reasons are a code list; `status_changed` is sent inside the applying transaction; layers map their codes onto core states through `register_status_codes` (one code per state per system, one code may cover several states) | Claude (#69) | accepted (owner) |
 | D-0162 | 2026-11-27 | Lifecycle screens in the Wagtail admin: a status page per membership and batch screens; the executive and membership roles move memberships and confirm batches; accounting, education and read-only roles see status changes and batches | Claude (#69) | accepted (owner) |
+| D-0163 | 2026-11-27 | Work queue: a platform app `open_ams.attention` below the domain modules; sources register in each app's `attention.py` and are shown to staff holding the source's permission, read through `scoped`; at most 500 items per source; titles carry no personal data; `ItemState` stores assignment, snooze and done by kind and key; failed and stuck jobs need `attention.view_job_problems` (executive); items without a screen yet have no link | Claude (#70) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1667,7 +1668,7 @@ documents in `plan/`, not here.
 - **Reason:** #68, 2026-11-27. The issue asks for dated history marked for as-of reports. Marking the date fields
   is the lightest form that tells the report builder which fields it may use for "as of"; reading values out of the
   change history for every field would be slow and is not needed yet. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0153: Membership types, eligibility checks and benefits as data
 
@@ -1684,7 +1685,7 @@ documents in `plan/`, not here.
 - **Reason:** #68, 2026-11-27, following D-0034 and D-0025. Generic settings keep checks as data without a rule
   language (D-0039) or one table per check. Installing layer types once lets staff rename them. Open for the owner
   to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0154: Memberships
 
@@ -1696,7 +1697,7 @@ documents in `plan/`, not here.
 - **Reason:** #68, 2026-11-27, following D-0035 and D-0036. The status column is needed now for renewal due and the
   holds check; keeping memberships from vanishing with their holder keeps history and future invoices whole. Open
   for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0155: Term dates
 
@@ -1709,7 +1710,7 @@ documents in `plan/`, not here.
   day after its latest term ends until the grace period is over.
 - **Reason:** #68, 2026-11-27, following D-0037. Days 29 to 31 would need a rule for short months; a short first term
   keeps every member of a calendar type renewing on the same day. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0156: Membership type screens
 
@@ -1720,7 +1721,7 @@ documents in `plan/`, not here.
 - **Reason:** #68, 2026-11-27, following D-0138 and D-0106. A viewset gives list, add, edit and inspect screens with
   inline checks at little cost. Deleting a type is rare and a type in use cannot be deleted anyway. Open for the owner
   to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0157: The table of membership moves
 
@@ -1791,3 +1792,29 @@ documents in `plan/`, not here.
   and batches.
 - **Reason:** #69, 2026-11-27, following D-0138 and D-0106. Open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-27.
+
+## D-0163: The work queue
+
+- **Decision:**
+  - The "Needs attention" queue (D-0069) is a platform app, `open_ams.attention`, in the import layers below the
+    domain modules and above `open_ams.demo` (which moves down one layer; it only needs the permission service).
+    Each app registers its **queue sources** in an `attention.py` (`register_source(QueueSource(kind, label,
+    permission, items))`); `items(subject)` yields `Item(key, title, since, url, detail)` oldest first, reading
+    through the permission service (`scoped` on the source's catalogue rows).
+  - Staff see a source only with its permission: possible duplicates need `people.merge_person`, import errors
+    `imports.view_importrun`, failed message deliveries `notifications.view_message`, batches waiting for review
+    `memberships.confirm_membershipbatch`, and failed and stuck background jobs a new
+    `attention.view_job_problems`, granted to the executive role.
+  - Item titles and details carry no names or addresses (record numbers, the kind of message, the batch title); the
+    linked screen shows the record through the field policy. Duplicates link to the first person's member page,
+    messages to the person's page; imports and jobs have no screen yet, so their items have no link and are cleared
+    with "done".
+  - `ItemState` (change history on) stores assignment (any active login holding a role), snooze (a day, a week,
+    30 days) and done, by kind and key. A done item stays out of the queue; a snoozed one is listed only when asked
+    for and is left out of the counts.
+  - A source lists at most 500 items, oldest first, and the screen says when there are more. The counts on the
+    dashboard and the gauge `open_ams_attention_items{kind}` count open items (not done or snoozed) up to that limit.
+- **Reason:** #70, 2026-11-27, following D-0069, D-0106 and D-0099. Computing items keeps the queue from going stale;
+  the limit keeps one large import's duplicates from making the screen slow. Titles without names mean the queue
+  needs no field policy of its own. Open for the owner to overrule.
+- **Status:** proposed.

@@ -17,7 +17,7 @@ sensitive-field switches), the import framework `open_ams.imports`, the demo dat
 federation, duplicates, merge and the people importer), `open_ams.groups` and `open_ams.memberships` (types,
 memberships with any association, terms, eligibility checks; D-0153 to D-0156; the lifecycle service,
 scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162), the message records and direct email
-backend `open_ams.notifications` (D-0139), logins in `open_ams.accounts` (django-allauth: password, emailed code,
+backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
@@ -104,6 +104,9 @@ data=...)` (D-0062, D-0139).
 Counts worth watching (queue depths, failures) go in its `metrics.py` with `open_ams.observability.register_gauge`,
 imported from its `AppConfig.ready`; labels are kinds and statuses, never record IDs. Its log lines carry IDs and
 counts, never names or addresses; extra values go in `extra={"fields": {...}}` (D-0099, D-0144).
+What needs a person (items for the "Needs attention" queue) goes in its `attention.py`
+(`open_ams.attention.register_source(QueueSource(kind, label, permission, items))`; items read through `scoped`, oldest
+first, titles without names; D-0163).
 What it can import goes in its `imports.py` (`open_ams.imports.register_importer`, `register_mapping`; D-0136).
 Its demo records go in its `demo.py` (`@open_ams.demo.register(key, fills=[...])`, D-0137); `tests/demo` fails when
 one of its models gets no demo rows.
@@ -201,6 +204,8 @@ src/open_ams/core/       platform: code-list base, custom fields (definitions, v
                          the Content Security Policy middleware (D-0143)
 src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
+src/open_ams/attention/  platform: the "Needs attention" work queue (source registry, item states, staff screen,
+                         dashboard panel, gauge; the failed and stuck jobs sources; D-0069, D-0163)
 src/open_ams/backups/    platform: backup run records, the morning missed-backup check, backup gauges (D-0146)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
                          duplicate rules and the merge service; the people importer; staff list and member page
