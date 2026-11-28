@@ -50,6 +50,10 @@ progress 2 "load images"
 docker image inspect postgres:18 caddy:2 > /dev/null 2>&1 || { docker pull -q postgres:18; docker pull -q caddy:2; }
 docker save "$image" postgres:18 caddy:2 | inbox docker load -q
 docker cp deploy/compose "$box:/srv/compose"
+# Caddy replaces X-Forwarded-For from clients it does not trust; in the box it trusts Locust (a private address), so
+# each visit's invented address reaches the app behind it as the client's (OPEN_AMS_TRUSTED_PROXY_COUNT=2 below).
+inbox sh -c 'printf "{\n\tservers {\n\t\ttrusted_proxies static private_ranges\n\t}\n}\n\n" |
+  cat - /srv/compose/Caddyfile > /tmp/Caddyfile && mv /tmp/Caddyfile /srv/compose/Caddyfile'
 password=$(openssl rand -hex 16)
 sed -e "s|^OPEN_AMS_IMAGE=.*|OPEN_AMS_IMAGE=$image|" -e 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=db/' \
     -e 's/ams\.example\.org/localhost/g' -e "s|^OPEN_AMS_BASE_URL=.*|OPEN_AMS_BASE_URL=https://localhost:$port|" \
@@ -75,9 +79,7 @@ compose exec -T db psql -U open_ams -d open_ams -c "VACUUM ANALYZE" > /dev/null
 
 sample() {  # one line per container inside the box, then the box itself as the minimum server sees it
   inbox docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
-  docker stats --no-stream --format 'BOX {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' "$box"
-  # shellcheck disable=SC2016  # expanded inside the box
-  inbox sh -c 'echo "BOX memory.current $(cat /sys/fs/cgroup/memory.current) memory.peak $(cat /sys/fs/cgroup/memory.peak 2>/dev/null)"'
+  docker stats --no-stream --format 'BOX {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}' "$box"
 }
 progress 5 "footprint at rest"
 sample > "$out/footprint-rest.txt"
@@ -111,8 +113,8 @@ sample > "$out/footprint-after.txt"
   echo
   echo "== Memory at rest"; cat "$out/footprint-rest.txt"
   echo "== Database size"; cat "$out/database-size.txt"
-  echo "== Box memory (highest sample under load)"
-  grep '^BOX memory' "$out/stats.log" | sort -k4 -n | tail -1
+  echo "== Box memory, highest sample under load (Docker's figure: without the file cache)"
+  grep '^BOX open-ams-load' "$out/stats.log" | sort -t$'\t' -k4 -n | tail -1
   echo "== Box CPU (samples under load)"
   grep '^BOX open-ams-load' "$out/stats.log" | cut -f2 | tr '\n' ' '; echo
   echo "== Memory after the run"; cat "$out/footprint-after.txt"

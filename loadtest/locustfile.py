@@ -11,9 +11,9 @@ one visit in five opens the details form and saves it unchanged, then logs out. 
 password and an authenticator code, then opens a page every 5 to 15 seconds: the people list (a page of it), a
 search by part of a name, or a member page.
 
-Every visit sends its own invented client address in ``X-Forwarded-For`` (from the documentation ranges): the install
-under test trusts two proxies, this header and Caddy (OPEN_AMS_TRUSTED_PROXY_COUNT=2), so the per-address login
-limits count members, as they do on a real install.
+Every visit sends its own invented client address in ``X-Forwarded-For`` (from the benchmarking range, RFC 2544).
+In the box Caddy trusts Locust and passes the header on, and the app trusts two proxies
+(OPEN_AMS_TRUSTED_PROXY_COUNT=2), so the per-address login limits count members, as on a real install.
 """
 
 import base64
