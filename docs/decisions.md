@@ -177,7 +177,8 @@ documents in `plan/`, not here.
 | D-0169 | 2026-11-28 | Letters and certificates: a core module `open_ams.documents` above requirements with registries of document kinds and good-standing checks (billing and layers add theirs); three core kinds; the PDF is stored as issued and the same document on the same day is given back; withdrawal instead of edits; 12-character check codes and a public check page at `/check/` with only name, kind, date and validity, not indexed; staff batches by membership type, run by a job within the requester's scope, with one combined PDF; `OPEN_AMS_PAPER_SIZE` (letter); no fetched resources in the templates | Claude (#76) | accepted (owner) |
 | D-0170 | 2026-11-28 | Saved lists: the filter language `open_ams.reporting.filters` shared with the report builder (versioned JSON, all/any groups, one related row per group, relative dates registered by modules); module `open_ams.lists` at the top of the layers; lists run with the reader's permissions and are refused when they filter on a field the reader cannot see; static lists keep row keys and show today's values; only the owner changes a list; global folders; tags in the lists module; bulk actions behind a review-and-confirm step, the membership action only prepares a batch; exports recorded as access records | Claude (#77) | accepted (owner) |
 | D-0171 | 2026-11-28 | Report builder: module `open_ams.reports` at the top of the layers (reuses the lists' folders); definition version 1 (source, shape list or summary, saved list or filter with parameters, columns, up to 3 groupings by value, day, month or year, summaries, subtotals and a grand total, sort, limit, as-of date); one relation to several rows per summary; runs with the reader's permissions (columns they may not see left out, anything else refused); totals cover every row found; inline up to settings, else a background job with a kept gzip result and a "ready" message; exports re-run or read the kept result and are access records; drill-down can keep its rows as a static list; upgrade check on `migrate` and `check_reports` | Claude (#78) | accepted (owner) |
-| D-0172 | 2026-11-28 | First API (`/api/v1/`) on Django Ninja (prototype: simpler than DRF); module `open_ams.api` at the top of the layers; API client tokens `oams_<prefix>_<secret>` stored as prefix + SHA-256 hash, shown once; access per registered API resource (read only so far); field rules opt API clients in field by field, sensitive fields never; record scopes limit only their own sources (as for roles), new scopes `current_members` and `current_memberships`; rate limit by counting the last minute's calls (429); every call logged by route, kept a year; no docs page (CSP); 301 for a merged person; published reports left to #80 | Claude (#79) | proposed |
+| D-0172 | 2026-11-28 | First API (`/api/v1/`) on Django Ninja (prototype: simpler than DRF); module `open_ams.api` at the top of the layers; API client tokens `oams_<prefix>_<secret>` stored as prefix + SHA-256 hash, shown once; access per registered API resource (read only so far); field rules opt API clients in field by field, sensitive fields never; record scopes limit only their own sources (as for roles), new scopes `current_members` and `current_memberships`; rate limit by counting the last minute's calls (429); every call logged by route, kept a year; no docs page (CSP); 301 for a merged person; published reports left to #80 | Claude (#79) | accepted (owner) |
+| D-0173 | 2026-11-28 | JSON output layout v1 (`open-ams.report`, rows keyed by field key) for reports and saved lists; published reports in `open_ams.reports` with API routes in `open_ams.api` at `/api/v1/reports/`; executive-only `publish_report`; inline run when small, else stale result or 202; one shared run per parameters (advisory lock); feed stops on publisher problems until taken over; secret URLs only with no personal field, checked on each fetch; https webhooks signed with HMAC-SHA256, 5 retries, failures in the work queue; prune keeps the last N runs or N days, whichever keeps more | Claude (#80) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2185,4 +2186,61 @@ documents in `plan/`, not here.
     them), write endpoints.
 - **Reason:** #79, 2026-11-28, following D-0018, D-0099, D-0106, D-0107 and D-0108. Counting the call log keeps the
   rate limit exact across workers without new infrastructure. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0173: JSON output and published reports
+
+- **Decision:**
+  - **JSON layout, version 1** (`open_ams.reporting.output`): a document `{"format": "open-ams.report", "version": 1,
+    "meta": {...}, "columns": [...], "rows": [...]}`, plus `subtotals` and `total` for summary reports. `meta` holds
+    the name, source, shape, run ID, run time, as-of date, parameters, row count and the association's time zone.
+    Each column has a `key` (the catalogue field key; group, summary and repeated keys made unique with `~2`), label,
+    type, role (`column`, `group` or `summary`) and, for choice fields, its `choices` (code to label). Rows are
+    objects keyed by column key. Choices are given as codes, money and decimals as strings, dates as `YYYY-MM-DD`,
+    times in UTC as `YYYY-MM-DDTHH:MM:SSZ`. NDJSON is the same: the document without rows on the first line, then
+    `{"row": {...}}` per line. Staff export JSON and NDJSON from reports, runs and saved lists (each an access
+    record); a saved list streams.
+  - **Where it lives:** publications, runs, webhook targets and deliveries are models in `open_ams.reports`
+    (`Publication`, `PublishedRun`, `WebhookTarget`, `WebhookDelivery`); the API routes are in `open_ams.api`
+    (`api/reports.py`), which sits above reports. A client's report scopes are a many-to-many
+    `ApiClient.published_reports`: a client reads only the publications named on it, alongside any resource access.
+  - **Who publishes:** new permission `reports.publish_report`, held by the executive starter role only (a
+    publication sends data out under the publisher's name). Staff screens: Reports, "Published reports".
+  - **Routes:** `GET /api/v1/reports/` (the client's publications); `GET <key>/latest.<fmt>` (json, ndjson, csv,
+    xlsx, pdf); `POST <key>/run` (`202`, `Location`); `GET <key>/runs/<uuid>/` (state and links) and
+    `<key>/runs/<uuid>.<fmt>` (`409` until it has finished, `410` once pruned); the secret URL
+    `<key>/s/<secret>/latest.<fmt>`. Unknown or malformed parameters answer `422`; a stopped feed `503`.
+  - **Refresh:** a result younger than the publication's maximum age (60 minutes unless changed) is served at once.
+    An older one is run again at once if it fits the staff screen's limits (`REPORT_INLINE_ROWS`,
+    `REPORT_TIMEOUT`); if not, the old result is served with `X-Open-AMS-Stale: 1` and a background run queued, or
+    `202` when there is no result yet. A transaction-level PostgreSQL advisory lock per publication and parameter set
+    makes concurrent fetches share one run, and a partial unique constraint allows one waiting or running background
+    run per publication and parameters. Each answer carries `ETag` (run and format; `If-None-Match` gives `304`),
+    `Last-Modified`, `Cache-Control: private, max-age=<seconds left>` and `X-Open-AMS-Run`.
+  - **Results:** each run's result is stored once (gzipped JSON of the engine's result) and every format is rendered
+    from it, so all formats of one run agree.
+  - **Publisher's permissions:** each run is checked first: the publisher is active, still holds
+    `publish_report`, can still open the report or list, its fields still compile under their field policy, and no
+    column of a list is hidden from them. If any fails, the publication stops (`stopped_at`, a reason without
+    names), fetches answer `503`, and it shows in "Needs attention" ("Stopped published reports") until someone with
+    the permission takes it over and it runs with their permissions. The client's own field policy and record scopes
+    play no part.
+  - **Secret URLs:** a 43-character random token, only when every field the report or list uses (columns, groups,
+    filter, sort) is marked `personal=False`. Checked when it is made and again on every fetch, so a later edit that
+    adds a personal field turns it off (404). Stored plain so staff can copy it again; compared in constant time;
+    reset or removed on the publication's page. No token, so no rate limit for now.
+  - **Webhooks:** https targets only (http while `DEBUG`). One delivery per target and run (`Idempotency-Key`: the
+    run's UUID); body with event, publication, run, metadata and links to each format, and the JSON document itself
+    when the target asks for it and it is under `OPEN_AMS_REPORT_WEBHOOK_BODY_LIMIT` (256 KiB).
+    `X-Open-AMS-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<body>">` with the target's secret. Sent with
+    the standard library (no new dependency), 10-second timeout. A non-2xx answer or an error is tried again after
+    1, 5, 30, 120 and 360 minutes (a per-minute schedule picks up due deliveries), then the delivery fails and shows
+    in "Needs attention" ("Failed report webhooks"), where staff can try it again.
+  - **Retention (D-0108):** each publication keeps its last `keep_runs` finished runs or those of the last
+    `keep_days`, whichever keeps more (defaults `OPEN_AMS_REPORT_PUBLISHED_KEEP_RUNS` 20 and
+    `OPEN_AMS_REPORT_PUBLISHED_KEEP_DAYS` 90, changeable per publication); runs waiting or running are never pruned.
+  - Not yet: scheduled runs, delta outputs, writing runs to storage, a rate limit on secret URLs.
+- **Reason:** #80, 2026-11-28, following D-0062, D-0069, D-0080, D-0081, D-0107 and D-0108. Keeping publications in
+  the reports module keeps the permission checks next to the engine; the stored result rendered per format keeps
+  every format of one run identical. Open for the owner to overrule.
 - **Status:** proposed.

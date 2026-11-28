@@ -31,6 +31,7 @@ from open_ams.lists.models import SavedList, SavedListRow, Sharing
 from open_ams.memberships.models import association_today
 from open_ams.permissions import Subject, can, can_see, scoped, staff
 from open_ams.reporting import CatalogueError, FieldType, ResolvedField, catalogue, filters
+from open_ams.reporting import output as layout
 
 log = logging.getLogger(__name__)
 
@@ -292,6 +293,52 @@ def export_xlsx(user: Any, subject: Subject, saved_list: SavedList) -> HttpRespo
         out.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
     response["Content-Disposition"] = f'attachment; filename="{_file_name(saved_list, "xlsx")}"'
+    return response
+
+
+def layout_columns(cols: list[Column]) -> list[dict]:
+    """The list's columns in the JSON layout (``open_ams.reporting.output``); a field with several values is text."""
+    found = []
+    for col in cols:
+        resolved = col.resolved
+        kind = FieldType.TEXT if resolved.many else resolved.type
+        choices = dict(resolved.choices) if resolved.type is FieldType.CHOICE and not resolved.many else None
+        found.append(layout.column(col.path, col.label, kind, choices=choices))
+    return found
+
+
+def export_json(user: Any, subject: Subject, saved_list: SavedList, kind: str) -> StreamingHttpResponse:
+    """The list in the JSON layout (``json``: one document; ``ndjson``: one line per row), streamed."""
+    cols = columns(subject, saved_list.source, saved_list.columns)
+    queryset = values(rows(subject, saved_list), cols)
+    count = queryset.count()
+    _log_export(user, saved_list, kind, count)
+    described = layout_columns(cols)
+    meta = {
+        "name": saved_list.name,
+        "source": saved_list.source,
+        "shape": "list",
+        "saved_list": saved_list.pk,
+        "definition_version": 1,
+        "run": None,
+        "run_at": layout.value(FieldType.DATETIME, timezone.now()),
+        "as_of": None,
+        "parameters": {},
+        "row_count": count,
+        "truncated": False,
+        "time_zone": settings.ASSOCIATION_TIME_ZONE,
+    }
+
+    def items() -> Iterator[tuple[str, int, dict]]:
+        for row in queryset.iterator(chunk_size=2000):
+            yield "row", 0, layout.keyed(described, row[1:])
+
+    if kind == "ndjson":
+        body, content_type = layout.lines(meta, described, items()), layout.NDJSON_TYPE
+    else:
+        body, content_type = layout.stream_document(meta, described, (v for _k, _l, v in items())), layout.JSON_TYPE
+    response = StreamingHttpResponse(body, content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="{_file_name(saved_list, kind)}"'
     return response
 
 

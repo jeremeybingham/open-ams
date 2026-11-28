@@ -68,11 +68,17 @@ class ClientForm(forms.ModelForm):
 
     class Meta:
         model = ApiClient
-        fields = ("name", "description", "rate_limit")
-        widgets = {"description": forms.Textarea(attrs={"rows": 2})}  # noqa: RUF012
+        fields = ("name", "description", "published_reports", "rate_limit")
+        widgets = {  # noqa: RUF012
+            "description": forms.Textarea(attrs={"rows": 2}),
+            "published_reports": forms.CheckboxSelectMultiple,
+        }
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        self.fields["published_reports"].label = _("Published reports it may fetch")
+        if not self.fields["published_reports"].queryset.exists():
+            del self.fields["published_reports"]
         self.fields["record_scopes"].choices = scope_choices()
         if not self.fields["record_scopes"].choices:
             del self.fields["record_scopes"]
@@ -165,6 +171,7 @@ class NewView(_StaffView):
             record_scopes=draft.record_scopes,
             expires_at=draft.expires_at,
         )
+        client.published_reports.set(form.cleaned_data.get("published_reports") or [])
         # The token is on this page only: it is not stored and the page is not kept in caches.
         response = TemplateResponse(
             request,
@@ -198,6 +205,7 @@ class ClientView(_StaffView):
                 (r.label, resources.LEVEL_LABELS.get(self.client.access.get(r.key))) for r in resources.resources()
             ],
             scopes=[labels.get(key, key) for key in self.client.record_scopes],
+            published=self.client.published_reports.order_by("key"),
             calls=self.client.calls.order_by("-at")[:CALLS_SHOWN],
         )
         return context
@@ -210,6 +218,7 @@ class ClientView(_StaffView):
         client = form.save(commit=False)
         form.apply(client)
         client.save()
+        form.save_m2m()
         messages.success(request, _("The API client was saved."))
         return redirect("open_ams_api:client", pk=client.pk)
 

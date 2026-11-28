@@ -9,6 +9,7 @@
         <legend class="w-h3">{% trans "Access" %}</legend>
         {% for field in form.access_fields %}{% formattedfield field %}{% endfor %}
     </fieldset>
+    {% if form.published_reports %}{% formattedfield form.published_reports %}{% endif %}
     {% if form.record_scopes %}{% formattedfield form.record_scopes %}{% endif %}
     {% formattedfield form.rate_limit %}
     {% formattedfield form.expires_on %}

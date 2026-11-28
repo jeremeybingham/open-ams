@@ -209,14 +209,27 @@ def _log_export(user: Any, report: Report | None, item: ReportRun, kind: str, re
 
 
 def export(user: Any, report: Report | None, item: ReportRun, result: Result, kind: str) -> HttpResponse:
-    """The result as a CSV, Excel or PDF file; each export is an access record."""
+    """The result as a CSV, Excel, PDF, JSON or NDJSON file; each export is an access record."""
     name = report.name if report else _("Report")
-    if kind == Output.CSV:
+    if kind in (Output.JSON, Output.NDJSON):
+        from open_ams.reporting import output as layout
+        from open_ams.reports import output
+
+        meta = output.meta(
+            result, name=name, source=(item.definition or {}).get("source", ""),
+            run=item.pk, run_at=item.finished_at, parameters=item.parameters, report=getattr(report, "pk", None),
+        )  # fmt: skip
+        if kind == Output.JSON:
+            body, content_type = layout.dumps(output.document(result, meta)), layout.JSON_TYPE
+        else:
+            body, content_type = "".join(output.lines(result, meta)), layout.NDJSON_TYPE
+    elif kind == Output.CSV:
         body, content_type = _csv(result), "text/csv; charset=utf-8"
     elif kind == Output.XLSX:
         body, content_type = _xlsx(result, name), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     elif kind == Output.PDF:
-        body, content_type = _pdf(result, report, item), "application/pdf"
+        body = _pdf(result, name, report.description if report else "", item.finished_at or item.started_at)
+        content_type = "application/pdf"
     else:
         raise ValueError(kind)
     _log_export(user, report, item, kind, result)
@@ -304,16 +317,16 @@ def table(result: Result, rows: list[engine.Row] | None = None) -> list[dict]:
     ]
 
 
-def _pdf(result: Result, report: Report | None, item: ReportRun) -> bytes:
+def _pdf(result: Result, title: str, description: str, made_at: datetime.datetime | None) -> bytes:
     from open_ams.documents.service import association_name, render_pdf
 
     return render_pdf(
         "reports/pdf/report.html",
         {
             "association_name": association_name(),
-            "title": report.name if report else _("Report"),
-            "description": report.description if report else "",
-            "made_at": item.finished_at or item.started_at or timezone.now(),
+            "title": title,
+            "description": description,
+            "made_at": made_at or timezone.now(),
             "headers": result.headers,
             "rows": table(result),
             "summary": result.shape == "summary",

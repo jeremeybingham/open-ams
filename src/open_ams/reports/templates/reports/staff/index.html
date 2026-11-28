@@ -6,7 +6,10 @@
 
 {% block main_content %}
     {% help_block status="info" %}{% trans "A report lists rows with the columns you choose, or sums them up by groups with totals. Reports shared with you show the rows and fields you may see." %}{% endhelp_block %}
-    {% if can_add %}<p><a class="button" href="{% url 'open_ams_reports:new' %}">{% trans "New report" %}</a></p>{% endif %}
+    <p>
+        {% if can_add %}<a class="button" href="{% url 'open_ams_reports:new' %}">{% trans "New report" %}</a>{% endif %}
+        {% if can_publish %}<a class="button button-secondary" href="{% url 'open_ams_reports:published' %}">{% trans "Published reports" %}</a>{% endif %}
+    </p>
 
     {% if favourites %}
         <h2 class="w-h3">{% trans "Favourites" %}</h2>

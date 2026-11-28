@@ -3,7 +3,8 @@
 
 An ``ApiClient`` is a named outside system with one token. The token is shown once when it is made; only its first
 characters (``prefix``, to find it) and a SHA-256 hash of the whole token are kept. ``access`` says what the client may
-do with each API resource (``{"people": "read"}``); ``record_scopes`` limits it to the rows of registered record
+do with each API resource (``{"people": "read"}``); ``published_reports`` names the published reports it may fetch;
+``record_scopes`` limits it to the rows of registered record
 scopes (empty: every row). Every call is an ``ApiCall``: client, method, route (the URL pattern, never the path),
 status, time; kept for ``OPEN_AMS_RETENTION_API_CALLS_DAYS``.
 """
@@ -31,6 +32,10 @@ class ApiClient(models.Model):
     record_scopes = ArrayField(
         models.CharField(max_length=100), default=list, blank=True, verbose_name=_("record scopes")
     )
+    published_reports = models.ManyToManyField(
+        "reports.Publication", blank=True, related_name="clients", verbose_name=_("published reports"),
+        help_text=_("The published reports this client may fetch and run (D-0081)."),
+    )  # fmt: skip
     rate_limit = models.PositiveIntegerField(
         _("calls per minute"), default=_default_rate_limit, help_text=_("Calls over this in any minute get 429.")
     )

@@ -9,6 +9,7 @@
         <dt>{% trans "State" %}</dt><dd>{% include "api/staff/_state.html" %}</dd>
         <dt>{% trans "Token starts" %}</dt><dd><code>oams_{{ client.prefix }}_…</code></dd>
         {% for label, level in access %}<dt>{{ label }}</dt><dd>{{ level|default:_("No access") }}</dd>{% endfor %}
+        <dt>{% trans "Published reports" %}</dt><dd>{% for pub in published %}{{ pub.key }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd>
         <dt>{% trans "Records" %}</dt><dd>{% if scopes %}{{ scopes|join:", " }}{% else %}{% trans "Every record it may read" %}{% endif %}</dd>
         <dt>{% trans "Calls per minute" %}</dt><dd>{{ client.rate_limit }}</dd>
         <dt>{% trans "Expires" %}</dt><dd>{{ client.expires_at|date:"SHORT_DATETIME_FORMAT"|default:_("Never") }}</dd>

@@ -1,0 +1,15 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "The published report runs with your permissions: outside systems given access to it see what you see. If you lose a permission it needs, it stops until someone takes it over." %}{% endhelp_block %}
+    <form method="post" action="">
+        {% csrf_token %}
+        {% if report %}<input type="hidden" name="report" value="{{ report.pk }}">{% else %}<input type="hidden" name="list" value="{{ saved_list.pk }}">{% endif %}
+        {{ form.as_div }}
+        <p><button type="submit" class="button">{% trans "Publish" %}</button></p>
+    </form>
+{% endblock %}

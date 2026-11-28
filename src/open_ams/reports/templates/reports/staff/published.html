@@ -1,0 +1,24 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "A published report or saved list can be fetched by outside systems at a fixed URL under /api/v1/reports/, as JSON, NDJSON, CSV, Excel or PDF. It runs with its publisher's permissions. Publish one from its page." %}{% endhelp_block %}
+    <table class="oams-table">
+        <thead><tr><th scope="col">{% trans "Key" %}</th><th scope="col">{% trans "Report or list" %}</th><th scope="col">{% trans "Publisher" %}</th><th scope="col">{% trans "State" %}</th></tr></thead>
+        <tbody>
+            {% for pub in items %}
+                <tr>
+                    <td><a href="{% url 'open_ams_reports:publication' pub.pk %}">{{ pub.key }}</a></td>
+                    <td>{{ pub.name }}</td>
+                    <td>{{ pub.publisher|default:_("Nobody") }}</td>
+                    <td>{% if pub.stopped_at %}{% trans "Stopped" %}{% else %}{% trans "Running" %}{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="oams-muted">{% trans "Nothing is published yet." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

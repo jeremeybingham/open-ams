@@ -1,21 +1,30 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Demo reports (D-0137, D-0171): a summary of memberships by type and status with subtotals, shared with all staff
 and starred, and a list of recent joiners with a "joined since" parameter in the Renewals folder. Each is run once,
-so the run log has rows.
+so the run log has rows. The summary is published as ``memberships-by-type`` (D-0173), fetched once, with a webhook
+target and one delivered push (made as a record: nothing is sent).
 
 Runs after the lists step (its folders).
 """
 
 import datetime
 
+from django.utils import timezone
+
 from open_ams.demo import Demo, register
 from open_ams.lists.models import Folder, Sharing
 from open_ams.reports import definition as spec
-from open_ams.reports import service
-from open_ams.reports.models import Favourite, Report
+from open_ams.reports import publishing, service
+from open_ams.reports.models import DeliveryState, Favourite, Report, WebhookDelivery, WebhookTarget
 
 
-@register("reports", fills=["reports.Report", "reports.Favourite", "reports.ReportRun"])
+@register(
+    "reports",
+    fills=[
+        "reports.Report", "reports.Favourite", "reports.ReportRun", "reports.Publication", "reports.PublishedRun",
+        "reports.WebhookTarget", "reports.WebhookDelivery",
+    ],
+)  # fmt: skip
 def build(demo: Demo) -> None:
     user = demo.staff.user
     renewals = Folder.objects.filter(name="Renewals").first() or Folder.objects.create(name="Renewals")
@@ -46,4 +55,11 @@ def build(demo: Demo) -> None:
     Favourite.objects.create(user=user, report=summary)
     for report in (summary, joiners):
         service.run(user, report.definition, report=report, background_ok=False)
+    published = publishing.publish(user, key="memberships-by-type", report=summary, max_age_minutes=60)
+    run = publishing.fetch(published, publishing.parameters_from(published, {})).run
+    target = WebhookTarget.objects.create(publication=published, url="https://hooks.example.org/open-ams")
+    WebhookDelivery.objects.create(
+        target=target, run=run, state=DeliveryState.DELIVERED, attempts=1, last_status=200,
+        delivered_at=timezone.now(),
+    )  # fmt: skip
     demo.count("reports", Report.objects.count())
