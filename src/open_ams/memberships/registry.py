@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The memberships module's extension points (D-0025, D-0034, D-0035): eligibility checks, benefit flags, membership
-types a layer installs, and membership validators.
+"""The memberships module's extension points (D-0025, D-0034, D-0035, D-0036): eligibility checks, benefit flags,
+membership types a layer installs, membership validators and a layer's own status codes.
 
 A layer registers from its ``AppConfig.ready``::
 
@@ -12,11 +12,18 @@ A layer registers from its ``AppConfig.ready``::
     register_benefit(BenefitFlag("mls_access", _("MLS access")))
     register_type(TypeSpec("realtor", "REALTOR®", checks=(("license", {}),), benefits=("portal", "voting")))
     register_validator(only_one_primary)  # called from Membership.clean(); raises ValidationError
+    register_status_codes(StatusCodes("m1", _("NAR M1"), {"A": ("active",), "P": ("provisional",),
+                                                          "I": ("suspended", "lapsed", "terminated", ...)}))
 
 A check gets the holder (a ``Person`` or an ``Organization``), the type's check row (``rule.number``,
 ``rule.other_type``, ``rule.code`` carry its settings; ``uses`` names the ones it needs) and the date, and returns
 ``None`` when the holder passes or a short reason when not. It never puts personal values (a birth date) in the
 reason.
+
+Status codes map a layer's own codes onto the core states (D-0036): each core state has at most one code in a system,
+a code may stand for several states. ``status_code(system, status)`` and ``statuses_for(system, code)`` translate; the
+core never stores the layer's codes. To act on a move, a layer connects to
+``open_ams.memberships.signals.status_changed``.
 
 Types a layer registers are created by ``migrate`` when no type has their code; after that they are data, and staff
 changes to them are kept (D-0034).
@@ -70,6 +77,26 @@ class TypeSpec:
     checks: tuple[tuple[str, dict[str, Any]], ...] = field(default=())
 
 
+@dataclass(frozen=True)
+class StatusCodes:
+    """A layer's status codes: ``codes`` maps each of its codes to the core states it stands for."""
+
+    system: str
+    label: str | Promise
+    codes: dict[str, tuple[str, ...]]
+
+    def __post_init__(self) -> None:
+        seen: dict[str, str] = {}
+        for code, states in self.codes.items():
+            for state in states:
+                if state in seen:
+                    raise ValueError(
+                        f"status codes {self.system!r}: state {state!r} has codes {seen[state]!r} and {code!r}"
+                    )
+                seen[state] = code
+
+
+_STATUS_CODES: dict[str, StatusCodes] = {}
 _CHECKS: dict[str, EligibilityCheck] = {}
 _BENEFITS: dict[str, BenefitFlag] = {}
 _TYPES: dict[str, TypeSpec] = {}
@@ -101,6 +128,33 @@ def register_validator(validator: Callable[[Any], None]) -> None:
     _VALIDATORS.append(validator)
 
 
+def register_status_codes(*items: StatusCodes) -> None:
+    from open_ams.memberships.models import Status
+
+    for item in items:
+        unknown = {state for states in item.codes.values() for state in states} - set(Status.values)
+        if unknown:
+            raise ValueError(f"status codes {item.system!r} name unknown states {sorted(unknown)}")
+        _add(_STATUS_CODES, item.system, item, "status codes")
+
+
+def status_codes() -> dict[str, StatusCodes]:
+    return dict(_STATUS_CODES)
+
+
+def status_code(system: str, status: str) -> str | None:
+    """The layer code for a core state, or ``None`` when the system has none for it."""
+    for code, states in _STATUS_CODES[system].codes.items():
+        if status in states:
+            return code
+    return None
+
+
+def statuses_for(system: str, code: str) -> tuple[str, ...]:
+    """The core states a layer code stands for (empty for an unknown code)."""
+    return _STATUS_CODES[system].codes.get(code, ())
+
+
 def checks() -> dict[str, EligibilityCheck]:
     return dict(_CHECKS)
 
@@ -125,8 +179,16 @@ def benefit_choices() -> list[tuple[str, Any]]:
     return [(b.key, b.label) for b in _BENEFITS.values()]
 
 
-def unregister(*, checks: Iterable[str] = (), benefits: Iterable[str] = (), types: Iterable[str] = ()) -> None:
+def unregister(
+    *,
+    checks: Iterable[str] = (),
+    benefits: Iterable[str] = (),
+    types: Iterable[str] = (),
+    status_codes: Iterable[str] = (),
+) -> None:
     """Remove registrations (for tests)."""
+    for key in status_codes:
+        _STATUS_CODES.pop(key, None)
     for key in checks:
         _CHECKS.pop(key, None)
     for key in benefits:

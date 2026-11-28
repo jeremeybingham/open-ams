@@ -6,7 +6,9 @@ holder must pass and the benefits it gives. A membership is held by a person or 
 association or with another one; anyone may hold any number, and the core ranks none of them (D-0035). Each term is
 a child row with its dates and how it was granted, so billing can link an invoice to the term it pays for.
 
-Status moves go through the lifecycle service (#69); here a membership only gets its starting status.
+A membership gets its starting status when it is made; every later move goes through the lifecycle service
+(``open_ams.memberships.lifecycle``, D-0036), which writes a ``StatusChange`` row for it. Suspensions and terminations
+come from a ``MembershipBatch`` staff confirm, or from one staff member's own move (D-0041).
 """
 
 import datetime
@@ -25,7 +27,7 @@ from modelcluster.fields import ParentalKey
 from modelcluster.models import ClusterableModel
 from wagtail.models import Orderable
 
-from open_ams.core.models import HasCustomFields, code_validator
+from open_ams.core.models import CodeList, HasCustomFields, code_validator
 from open_ams.history import track
 from open_ams.memberships import registry
 from open_ams.people.models import Organization, Person
@@ -48,7 +50,8 @@ class TermRule(models.TextChoices):
 
 
 class Status(models.TextChoices):
-    """The lifecycle states (D-0036). Moves between them are the lifecycle service's (#69)."""
+    """The lifecycle states (D-0036): fixed in code. Staff rename their labels (``StatusLabel``); the moves between
+    them are the lifecycle service's (``lifecycle.ALLOWED``)."""
 
     APPLIED = "applied", _("Applied")
     REJECTED = "rejected", _("Rejected")
@@ -380,3 +383,200 @@ class MembershipTerm(models.Model):
             ).exclude(pk=self.pk)
             if overlap.exists():
                 raise ValidationError(_("This membership already has a term on some of these days."))
+
+
+# --- the lifecycle (D-0036, D-0041) ---
+
+
+@track()
+class StatusLabel(models.Model):
+    """The label staff give one of the fixed states (D-0036). One row per state, made by migration; staff change only
+    the label. ``status_labels()`` reads them, falling back to the built-in label."""
+
+    status = models.CharField(_("status"), max_length=20, choices=Status.choices, unique=True, editable=False)
+    label = models.CharField(_("label"), max_length=200)
+
+    class Meta:
+        verbose_name = _("membership status label")
+        verbose_name_plural = _("membership status labels")
+        ordering = ("pk",)
+
+    def __str__(self) -> str:
+        return self.label
+
+
+def status_labels() -> dict[str, str]:
+    """Every state's label: the staff label when there is one, else the built-in one."""
+    labels = {value: str(label) for value, label in Status.choices}
+    labels.update(StatusLabel.objects.values_list("status", "label"))
+    return labels
+
+
+@track()
+class StatusReason(CodeList):
+    """Why a membership changed status (D-0036): joined, non-payment, member's request, grace period ended..."""
+
+    class Meta(CodeList.Meta):
+        verbose_name = _("status change reason")
+        verbose_name_plural = _("status change reasons")
+
+
+class MoveSource(models.TextChoices):
+    """Who or what made a status move."""
+
+    STAFF = "staff", _("Staff")
+    BATCH = "batch", _("Confirmed batch")
+    JOB = "job", _("Scheduled job")
+    IMPORT = "import", _("Import")
+    LAYER = "layer", _("Layer")
+
+
+@track()
+class MembershipBatch(models.Model):
+    """A prepared set of status moves, one kind of move for many memberships, that staff review and confirm before
+    anything happens (D-0041). Prepared by a job (a requirement's sanction date) or by staff."""
+
+    class State(models.TextChoices):
+        PREPARED = "prepared", _("Waiting for review")
+        CONFIRMED = "confirmed", _("Confirmed")
+        CANCELLED = "cancelled", _("Cancelled")
+
+    title = models.CharField(_("title"), max_length=200)
+    to_status = models.CharField(_("move to"), max_length=20, choices=Status.choices)
+    reason = models.ForeignKey(StatusReason, on_delete=models.PROTECT, related_name="+", verbose_name=_("reason"))
+    effective_on = models.DateField(_("takes effect"))
+    note = models.TextField(_("note"), blank=True)
+    state = models.CharField(_("state"), max_length=20, choices=State.choices, default=State.PREPARED)
+    source = models.CharField(_("prepared by"), max_length=20, choices=MoveSource.choices, default=MoveSource.STAFF)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("confirmed or cancelled by"),
+    )
+    decided_at = models.DateTimeField(_("confirmed or cancelled"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("membership batch")
+        verbose_name_plural = _("membership batches")
+        ordering = ("-created_at", "-pk")
+        permissions = (("confirm_membershipbatch", _("Can confirm a membership batch")),)
+        constraints = (
+            models.CheckConstraint(
+                condition=Q(state="prepared") | Q(decided_at__isnull=False), name="memberships_batch_decided"
+            ),
+        )
+
+    def __str__(self) -> str:
+        return self.title
+
+
+@track()
+class MembershipBatchItem(models.Model):
+    """One membership in a batch. Staff take it out by turning ``included`` off before confirming; once confirmed
+    it links the status change made for it, or says why none was."""
+
+    batch = models.ForeignKey(MembershipBatch, on_delete=models.CASCADE, related_name="items", verbose_name=_("batch"))
+    membership = models.ForeignKey(
+        Membership, on_delete=models.PROTECT, related_name="batch_items", verbose_name=_("membership")
+    )
+    included = models.BooleanField(_("included"), default=True)
+    change = models.OneToOneField(
+        "StatusChange",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="batch_item",
+        verbose_name=_("status change"),
+    )
+    skipped = models.CharField(_("not moved because"), max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = _("membership batch item")
+        verbose_name_plural = _("membership batch items")
+        ordering = ("pk",)
+        constraints = (models.UniqueConstraint(fields=("batch", "membership"), name="memberships_batch_item_once"),)
+
+    def __str__(self) -> str:
+        return f"{self.batch_id}:{self.membership_id}"
+
+
+@track()
+class StatusChange(models.Model):
+    """One status move of a membership (D-0036): from, to, why, who, and the day it takes effect.
+
+    A move dated ahead is ``scheduled`` until the daily job applies it; ``from_status`` is then set to the status it
+    actually moved from. A scheduled move no longer allowed when its day comes is cancelled, with the reason in
+    ``cancel_note``. A move back to active from an ended or suspended state is a reinstatement on its effective day.
+    """
+
+    class State(models.TextChoices):
+        SCHEDULED = "scheduled", _("Scheduled")
+        APPLIED = "applied", _("Applied")
+        CANCELLED = "cancelled", _("Cancelled")
+
+    membership = models.ForeignKey(
+        Membership, on_delete=models.CASCADE, related_name="status_changes", verbose_name=_("membership")
+    )
+    from_status = models.CharField(_("from"), max_length=20, choices=Status.choices)
+    to_status = models.CharField(_("to"), max_length=20, choices=Status.choices)
+    reason = models.ForeignKey(StatusReason, on_delete=models.PROTECT, related_name="+", verbose_name=_("reason"))
+    note = models.TextField(_("note"), blank=True)
+    effective_on = models.DateField(_("takes effect"))
+    state = models.CharField(_("state"), max_length=20, choices=State.choices, default=State.SCHEDULED)
+    source = models.CharField(_("made by"), max_length=20, choices=MoveSource.choices)
+    batch = models.ForeignKey(
+        MembershipBatch,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="changes",
+        verbose_name=_("batch"),
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("made by user"),
+    )
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    applied_at = models.DateTimeField(_("applied"), null=True, blank=True)
+    cancelled_at = models.DateTimeField(_("cancelled"), null=True, blank=True)
+    cancel_note = models.CharField(_("why cancelled"), max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = _("membership status change")
+        verbose_name_plural = _("membership status changes")
+        ordering = ("-effective_on", "-pk")
+        permissions = (("move_membership", _("Can change a membership's status")),)
+        constraints = (
+            models.CheckConstraint(
+                condition=Q(state="applied", applied_at__isnull=False)
+                | Q(state="cancelled", cancelled_at__isnull=False)
+                | Q(state="scheduled", applied_at__isnull=True, cancelled_at__isnull=True),
+                name="memberships_status_change_state",
+            ),
+        )
+        indexes = (
+            models.Index(fields=["effective_on"], condition=Q(state="scheduled"), name="memberships_status_change_due"),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.from_status} -> {self.to_status} ({self.effective_on})"
+
+    @property
+    def is_reinstatement(self) -> bool:
+        return self.to_status == Status.ACTIVE and self.from_status not in (Status.APPLIED, Status.PROVISIONAL)

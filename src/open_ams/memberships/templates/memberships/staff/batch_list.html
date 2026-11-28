@@ -1,0 +1,39 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "A batch is a set of status moves prepared for review. Nothing happens until it is confirmed; suspensions and terminations only happen this way or by one staff member's own move." %}{% endhelp_block %}
+    {% if can_add %}<p><a class="button" href="{% url 'open_ams_memberships:batch_new' %}">{% trans "Prepare a batch" %}</a></p>{% endif %}
+    {% if page.object_list %}
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Batch" %}</th>
+                    <th scope="col">{% trans "Move to" %}</th>
+                    <th scope="col">{% trans "Takes effect" %}</th>
+                    <th scope="col" class="oams-number">{% trans "Memberships" %}</th>
+                    <th scope="col">{% trans "State" %}</th>
+                    <th scope="col">{% trans "Prepared" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in page.object_list %}
+                    <tr>
+                        <td><a href="{% url 'open_ams_memberships:batch' batch.pk %}">{{ batch.title }}</a></td>
+                        <td>{{ batch.to_label }}</td>
+                        <td>{{ batch.effective_on }}</td>
+                        <td class="oams-number">{{ batch.included }}</td>
+                        <td>{{ batch.get_state_display }}</td>
+                        <td>{{ batch.created_at|date:"SHORT_DATE_FORMAT" }} ({{ batch.get_source_display }})</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+    {% else %}
+        <p class="oams-muted">{% trans "No batches yet." %}</p>
+    {% endif %}
+{% endblock %}

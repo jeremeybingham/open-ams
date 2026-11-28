@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Staff URLs of the memberships module, mounted inside the Wagtail admin by ``wagtail_hooks.py``."""
+
+from django.urls import path
+
+from open_ams.memberships import views
+
+app_name = "open_ams_memberships"
+urlpatterns = [
+    path("<int:pk>/status/", views.MembershipStatusView.as_view(), name="status"),
+    path("batches/", views.BatchListView.as_view(), name="batches"),
+    path("batches/new/", views.BatchCreateView.as_view(), name="batch_new"),
+    path("batches/<int:pk>/", views.BatchView.as_view(), name="batch"),
+]

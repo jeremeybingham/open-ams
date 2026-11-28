@@ -2,21 +2,28 @@
 """Demo memberships (D-0137): six types (calendar and anniversary terms, a firm type, a type with an age check and
 one that needs another type, a retired one), a membership with this association for every member with up to three
 years of terms, some lapsed, ended, provisional or in their grace period, memberships with the state association
-recorded for reference, and firm memberships.
+recorded for reference, and firm memberships. Every membership that ended or lapsed has the status change that ended it;
+a few have a resignation scheduled ahead, and one batch of suspensions waits for review (D-0036, D-0041).
 
 Reads ``association``, ``members`` and ``workplaces`` from the people step; leaves ``memberships`` in ``demo.made``.
 """
 
 import datetime
 
+from django.utils import timezone
+
 from open_ams.demo import Demo, register
+from open_ams.memberships import batches, lifecycle
 from open_ams.memberships.models import (
     EligibilityRule,
     HolderKind,
     Membership,
     MembershipTerm,
     MembershipType,
+    MoveSource,
     Status,
+    StatusChange,
+    StatusReason,
     TermRule,
 )
 from open_ams.memberships.terms import ONE_DAY, term_end
@@ -123,13 +130,63 @@ class _Builder:
         ]
         MembershipTerm.objects.bulk_create(rows, batch_size=_BATCH)
         self.demo.count("membership terms", len(rows))
+        self.demo.count("status changes", self.changes(saved))
         return saved
+
+    def changes(self, saved: list[Membership]) -> int:
+        """The applied move that ended each lapsed or ended membership."""
+        reasons = {r.code: r for r in StatusReason.objects.all()}
+        why = {
+            Status.LAPSED: "grace_ended",
+            Status.RESIGNED: "member_request",
+            Status.TERMINATED: "non_payment",
+            Status.DECEASED: "deceased",
+        }
+        now = timezone.now()
+        rows = [
+            StatusChange(
+                membership=m,
+                from_status=Status.ACTIVE,
+                to_status=m.status,
+                reason=reasons[why[m.status]],
+                effective_on=m.ended_on,
+                state=StatusChange.State.APPLIED,
+                source=MoveSource.JOB if m.status == Status.LAPSED else MoveSource.STAFF,
+                applied_at=now,
+            )
+            for m in saved
+            if m.status in why
+        ]
+        StatusChange.objects.bulk_create(rows, batch_size=_BATCH)
+        return len(rows)
+
+
+def _lifecycle(demo: Demo, memberships: list[Membership]) -> None:
+    """A few resignations scheduled for next month and a batch of suspensions waiting for review."""
+    active = [m for m in memberships if m.status == Status.ACTIVE and m.person_id and m.type.code != "state"]
+    next_month = (demo.today.replace(day=1) + datetime.timedelta(days=32)).replace(day=1)
+    picked = demo.rng.sample(active, min(len(active), 3 + 15))
+    for membership in picked[:3]:
+        lifecycle.move(membership, Status.RESIGNED, reason="member_request", effective_on=next_month, today=demo.today)
+    batch = batches.prepare_batch(
+        title="Suspend: continuing education not complete",
+        to_status=Status.SUSPENDED,
+        reason="requirement_not_met",
+        effective_on=next_month,
+        memberships=picked[3:],
+        note="Prepared by the requirement job for staff review.",
+        source=MoveSource.JOB,
+    )
+    demo.count("membership batches", 1)
+    demo.count("scheduled moves", 3)
+    demo.count("batch items", batch.items.count())
 
 
 @register(
     "memberships",
     fills=["memberships.MembershipType", "memberships.EligibilityRule", "memberships.Membership",
-           "memberships.MembershipTerm"],
+           "memberships.MembershipTerm", "memberships.StatusChange", "memberships.MembershipBatch",
+           "memberships.MembershipBatchItem"],
 )  # fmt: skip
 def build(demo: Demo) -> None:
     types = _types()
@@ -153,4 +210,5 @@ def build(demo: Demo) -> None:
             builder.add(types["firm"], association, demo.date_between(demo.years_ago(8), demo.today), organization=firm)
     memberships = builder.save()
     demo.count("memberships", len(memberships))
+    _lifecycle(demo, memberships)
     demo.made["memberships"] = memberships

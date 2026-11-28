@@ -17,7 +17,7 @@
                     <td>{{ row.membership.type.label }}</td>
                     {% if panel.show_association %}<td>{{ row.association }}</td>{% endif %}
                     <td>
-                        {{ row.membership.get_status_display }}
+                        {% if panel.can_move %}<a href="{% url 'open_ams_memberships:status' row.membership.pk %}">{{ row.status }}</a>{% else %}{{ row.status }}{% endif %}
                         {% if row.renewal_due %}<span class="w-status w-status--label">{% trans "Renewal due" %}</span>{% endif %}
                     </td>
                     <td>{{ row.membership.joined_on }}{% if row.membership.ended_on %} – {{ row.membership.ended_on }}{% endif %}</td>
