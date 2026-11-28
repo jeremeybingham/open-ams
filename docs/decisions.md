@@ -153,6 +153,7 @@ documents in `plan/`, not here.
 | D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | accepted (owner) |
 | D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | accepted (owner) |
 | D-0147 | 2026-11-27 | Release build details: `release.yml` on `v*` tags and by hand; app and backup images on GHCR (X.Y.Z, X.Y, latest; trials `test-<commit>`); Trivy scan fails on fixable HIGH/CRITICAL and makes the SPDX SBOM; cosign keyless with the SBOM as a signed attestation once public, a per-run key and no public log while private; tags refused while private; base image's pip and gosu removed, Debian security updates applied at build; Compose pulls the backup image | Claude (#30) | accepted (owner) |
+| D-0148 | 2026-11-27 | Client addresses behind a proxy: `OPEN_AMS_TRUSTED_PROXY_COUNT` (allauth's `ALLAUTH_TRUSTED_PROXY_COUNT`, default 0) takes the client from `X-Forwarded-For`; Compose sets 1 for Caddy; login records use the same address as the rate limits | Claude (#31) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1583,3 +1584,16 @@ documents in `plan/`, not here.
   signing and real tags at going public. The lightest set: Docker, Trivy and cosign, one third-party action
   (`sigstore/cosign-installer`). Open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-27.
+
+## D-0148: Client addresses behind a proxy
+
+- **Decision:** `OPEN_AMS_TRUSTED_PROXY_COUNT` (default 0) sets allauth's `ALLAUTH_TRUSTED_PROXY_COUNT`: the number of
+  proxies that append to `X-Forwarded-For`, so allauth takes the client's address from that header instead of the
+  peer's. The Compose install sets it to 1 (Caddy). Login, logout and failed-login records (`open_ams.history`) take
+  their address from the same allauth method, so they match the rate limits.
+- **Reason:** #31, 2026-11-27. Reading the login code for the load test: behind Caddy every request came from Caddy's
+  address, so allauth's per-address limits counted the whole site as one client: 30 logins a minute for everyone,
+  under the D-0104 peak of about 67, and ten failed logins a minute by anyone would block every login. Login records
+  all showed Caddy's address. A count, not a header name, because Caddy appends and a client can write its own
+  `X-Forwarded-For` first. Open for the owner to overrule.
+- **Status:** proposed.

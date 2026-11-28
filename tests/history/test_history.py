@@ -8,7 +8,7 @@ import pytest
 from django.contrib.auth.models import Group
 from django.db import ProgrammingError, connection, transaction
 from django.http import HttpResponse
-from django.test import RequestFactory
+from django.test import RequestFactory, override_settings
 from django.utils import timezone
 from pghistory.middleware import HistoryMiddleware
 from wagtail.models import ModelLogEntry
@@ -143,3 +143,14 @@ def test_access_record_retention_is_a_setting():
     assert load_settings({**base, "OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS": "90"}).returncode == 0
     result = load_settings({**base, "OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS": "0"})
     assert "must be at least 1" in result.stderr
+
+
+@override_settings(ALLAUTH_TRUSTED_PROXY_COUNT=1)
+def test_behind_a_proxy_a_login_records_the_forwarded_address():
+    # Regression (#31): behind Caddy every login was recorded with the proxy's address.
+    from django.contrib.auth.signals import user_logged_in
+
+    user = User.objects.create_user("member5@example.org")
+    request = RequestFactory().get("/", REMOTE_ADDR="172.18.0.5", HTTP_X_FORWARDED_FOR="198.51.100.1, 192.0.2.20")
+    user_logged_in.send(sender=User, request=request, user=user)
+    assert LoginRecord.objects.get().ip_address == "192.0.2.20"  # the one Caddy appended; the first is the client's say

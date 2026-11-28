@@ -156,6 +156,25 @@ def test_repeated_failures_lock_the_address_even_for_the_right_password(client):
     assert "Too many failed login attempts" in response.text
 
 
+@override_settings(ALLAUTH_TRUSTED_PROXY_COUNT=1, ACCOUNT_RATE_LIMITS={"login": "2/m/ip"})
+def test_behind_a_proxy_the_login_limit_counts_each_member_not_the_proxy(client):
+    # Regression (#31): behind Caddy every request came from the proxy, so allauth's per-address limit (30 logins a
+    # minute) counted the whole site as one client; the load test hit it.
+    make_login()
+
+    def log_in(client_address: str) -> bool:
+        client.logout()
+        client.post(
+            reverse("account_login"),
+            {"login": "ada@example.org", "password": PASSWORD},
+            REMOTE_ADDR="172.18.0.5",  # the proxy
+            HTTP_X_FORWARDED_FOR=client_address,
+        )
+        return "_auth_user_id" in client.session
+
+    assert [log_in(f"192.0.2.{number}") for number in (1, 2, 3, 3, 3)] == [True, True, True, True, False]
+
+
 # --- staff: MFA and the one login page ---
 
 

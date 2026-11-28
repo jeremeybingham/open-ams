@@ -156,3 +156,5 @@ Each release lists its changes, every migration (and any that are slow on large 
   with the SBOM as a signed attestation, once the repository is public). The images drop the base image's unused pip
   and gosu and take Debian's security updates at build. Compose pulls the backup image instead of building it: new
   setting `OPEN_AMS_BACKUP_IMAGE` in `env.example` (the same release tag as `OPEN_AMS_IMAGE`). Migrations: none.
+- Client addresses behind a proxy (#31, D-0148): new setting `OPEN_AMS_TRUSTED_PROXY_COUNT` (Compose sets 1), so
+  the login rate limits and login records see the member's address, not Caddy's. Migrations: none.

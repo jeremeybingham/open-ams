@@ -10,6 +10,7 @@ x-app: &app
   environment:
     DATABASE_URL: ${DATABASE_URL:-postgres://open_ams:${POSTGRES_PASSWORD:-}@db:5432/open_ams}
     OPEN_AMS_TRUST_FORWARDED_PROTO: "true"  # Caddy ends TLS and sets X-Forwarded-Proto
+    OPEN_AMS_TRUSTED_PROXY_COUNT: ${OPEN_AMS_TRUSTED_PROXY_COUNT:-1}  # Caddy appends the client to X-Forwarded-For
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
