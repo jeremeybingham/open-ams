@@ -25,7 +25,7 @@ stored statuses; D-0167; reminders and sanction batches; D-0168), letters and ce
 and static lists, sharing, exports, tags and bulk actions; D-0170), the report builder in `open_ams.reports` (list and summary
 reports, editor with live preview, drill-down, background runs, exports; D-0171; JSON output, published reports
 at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174; the staff dashboard on the
-admin home page; D-0175), the REST API `open_ams.api` at
+admin home page; D-0175; reporting views for outside tools; D-0176), the REST API `open_ams.api` at
 `/api/v1/` on Django Ninja (API client tokens, people and memberships read through the client's field policy and
 record scopes, rate limit, call log; D-0172), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
@@ -104,7 +104,8 @@ its `tasks.py` using `open_ams.jobs` (`@task`, `@schedule`); data it must prune 
 Its models get change history with `@open_ams.history.track()` (then `makemigrations` adds the event model and triggers).
 What it offers for reporting goes in its `catalogue.py` (`open_ams.reporting.register`, or `extend` from a layer); field
 keys are public, so a rename keeps the old key in `former_keys`; mark non-personal fields `personal=False` and
-D-0101's fields `sensitive=True`. Its permissions go in its models' `Meta.permissions`; in its `access.py` it grants
+D-0101's fields `sensitive=True`. A computed field that depends on today uses a database
+function, not Python's date: the reporting views fix their SQL when built (D-0176). Its permissions go in its models' `Meta.permissions`; in its `access.py` it grants
 them to the starter roles (`open_ams.permissions.grant`) and registers field rules (`FieldRule`, `sync_only`) and
 record scopes (`Scope`); `manage.py check` (`permissions.E001`) catches unknown names. API clients see a field only
 when its rule lists `Actor.API_CLIENT`, and may be limited only to scopes that list it; an API resource (what a
@@ -160,6 +161,8 @@ uv run python manage.py import_file people members.csv --user EMAIL --suggest   
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 uv run python manage.py check_reports                                        # reports that no longer fit the catalogue
+uv run python manage.py reporting_views enable --role "Read-only"            # views for outside tools (D-0176); refresh,
+                                                                             # list, columns, disable
 ```
 
 Browser tests (marker `browser`; the `browser` fixture is in `tests/conftest.py`) run axe on the portal and login pages
@@ -274,7 +277,8 @@ src/open_ams/reports/    the report builder (D-0171): definitions and their chec
                          publishing.py, webhooks.py, staff screens in publish_views.py, attention.py);
                          standard reports (D-0174: standard.py, written by checks.py after migrate); the
                          staff dashboard (D-0175: tile registry and layouts in dashboard.py, home panel and
-                         arrange screen in dashboard_views.py)
+                         arrange screen in dashboard_views.py); reporting views for outside tools (D-0176:
+                         outside.py, reporting_views command; dropped before and rebuilt after migrate)
 src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token check (v1.py), API clients and calls
                          (models.py), tokens, rate limit (service.py), resources (resources.py), call log
                          (middleware.py), published report routes (reports.py, D-0173), staff screens (views.py,

@@ -35,3 +35,19 @@ def prune_report_results() -> int:
 @register_pruner("published report runs")
 def prune_published_runs() -> int:
     return publishing.prune()
+
+
+@task(name="open_ams.reports.refresh_reporting_views")
+def refresh_reporting_views() -> None:
+    """Rebuild the reporting views for outside tools, after a role they are built for changed (D-0176)."""
+    from open_ams.reports import outside
+
+    outside.refresh_all()
+
+
+@schedule("20 3 * * *", name="open_ams.reports.refresh_reporting_views_nightly")
+def refresh_reporting_views_nightly() -> None:
+    """Every night: rebuild the reporting views, so nothing a role lost stays in them for long (D-0176)."""
+    from open_ams.reports import outside
+
+    outside.refresh_all()

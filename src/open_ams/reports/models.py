@@ -324,3 +324,32 @@ class DashboardLayout(models.Model):
 
     def __str__(self) -> str:
         return str(self.user_id)
+
+
+# --- reporting views for outside tools (D-0073, D-0176) ---
+
+
+class ReportingSchema(models.Model):
+    """One schema of reporting views (``outside.py``): built for one staff role, granted to one database role.
+
+    ``role`` is the staff role whose fields and rows the views hold; when it is deleted the views go with it and the
+    schema stays empty until another role is set. ``views``, ``refreshed_at`` and ``error`` describe the last build.
+    """
+
+    name = models.CharField(_("schema"), max_length=63, unique=True)
+    role = models.ForeignKey(
+        Group, on_delete=models.SET_NULL, null=True, related_name="+", verbose_name=_("staff role")
+    )
+    db_role = models.CharField(_("database role"), max_length=63)
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    refreshed_at = models.DateTimeField(_("last built"), null=True, blank=True)
+    views = models.PositiveIntegerField(_("views"), default=0)
+    error = models.TextField(_("last error"), blank=True)
+
+    class Meta:
+        verbose_name = _("reporting schema")
+        verbose_name_plural = _("reporting schemas")
+        ordering = ("name",)
+
+    def __str__(self) -> str:
+        return self.name

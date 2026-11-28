@@ -305,3 +305,8 @@ Each release lists its changes, every migration (and any that are slow on large 
   ("Arrange your tiles", "Add to dashboard" on a report); layers add tiles with `register_tile`. New standard report
   "Renewals by date range" and catalogue field `membership_terms.created_at`. Migration:
   `reports.0004_dashboard_layout` (a new table; fast).
+- Reporting views for outside tools (#82, D-0176): `manage.py reporting_views enable --role ROLE` builds a
+  `reporting` schema with one view per catalogue source (columns named by field key, former keys kept as copies,
+  `_id` and `_<relation>_id` keys, `_about` and `_columns`) holding what that staff role may see, granted to a
+  no-login database role; rebuilt after every `migrate`, nightly and when the role changes; `refresh`, `list`,
+  `columns`, `disable`. Off unless turned on. Migration: `reports.0005_reporting_schema` (a new table; fast).

@@ -194,6 +194,49 @@ the installed release.
 both somewhere safe, apart from the key), start only the database (`docker compose up -d --wait db`), restore with
 `--live`, then `docker compose up -d --wait`.
 
+## Reporting views for outside tools (optional)
+
+For Metabase, Power BI, Excel Power Query and similar (D-0073, D-0176). Off unless you turn it on.
+
+1. Choose the staff role whose view of the data the tool gets (Settings, Groups in the admin). The views hold only
+   the fields and rows a staff member with just that role sees, so a role made for the purpose is best. Roles limited
+   to a member's own record cannot be used.
+2. Build the views:
+
+   ```sh
+   docker compose exec web django-admin reporting_views enable --role "Read-only"
+   ```
+
+   This makes a `reporting` schema with one view per kind of record and a database role `open_ams_reporting`
+   (no login) that may read those views and nothing else.
+3. Make a login for the tool and give it the role (use your own name for it; `\password` asks for the password so
+   it stays out of the shell history):
+
+   ```sh
+   docker compose exec db psql -U open_ams -d open_ams
+   CREATE ROLE metabase LOGIN IN ROLE open_ams_reporting;
+   ALTER ROLE metabase SET search_path = reporting;
+   \password metabase
+   ```
+
+4. Let the tool reach the database. The `db` service publishes no port. Either run the tool in this Compose project
+   (a `compose.override.yaml` service on the same network connects to host `db`, port 5432), or publish the port on
+   the server's loopback only and reach it through an SSH tunnel (`ssh -L 5432:localhost:5432 SERVER`):
+
+   ```yaml
+   # compose.override.yaml
+   services:
+     db:
+       ports: ["127.0.0.1:5432:5432"]
+   ```
+
+The views are rebuilt after every upgrade, every night and soon after the role's permissions change; do not build
+your own views on them, as a rebuild drops those. `reporting_views list` shows when they were last built and any
+error, `reporting_views columns` prints every view and column (the same list is in the view `reporting._columns`),
+and `reporting_views disable --schema reporting` removes them (drop the login role yourself). For a second set with
+more fields, run `enable` again with another role and `--schema reporting_NAME`. With an outside PostgreSQL server
+whose `open_ams` user may not create roles, `enable` prints the `CREATE ROLE` line for the administrator to run.
+
 ## Using an outside PostgreSQL server
 
 Remove the `COMPOSE_PROFILES=db` line from `.env` (the `db` service then does not run) and set `DATABASE_URL` to the
