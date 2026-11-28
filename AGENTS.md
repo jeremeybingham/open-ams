@@ -9,7 +9,7 @@ add what one industry needs. The first layer is for REALTOR® associations (NAR 
 It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
 package, an email marketing tool or an LMS: it connects to those.
 
-**Stage: building v0.1.** The project scaffold is in place (packages, settings, the local gate), the background-job
+**Stage: building v0.2** (v0.1 done; tracker #33). The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
@@ -39,7 +39,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Staff UI, portal, website, saved lists and the report builder | `docs/plan/09-experience-and-reporting.md` |
 | REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |
 | Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
-| Roadmap: milestones, v0.1 issues, definition of done | `docs/plan/12-roadmap.md` |
+| Roadmap: milestones, v0.1 and v0.2 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, `open-ams/`; research summary in `docs/plan/01-research-summary.md` |
 | Installing on one server (Docker Compose), upgrades, backups and restore | `deploy/compose/README.md` |

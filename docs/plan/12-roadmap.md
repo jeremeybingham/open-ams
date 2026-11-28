@@ -40,8 +40,8 @@ notifications module.
 
 - One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents:
   #32 (v0.1), #33 (v0.2), #34 (v0.3), #35 (v0.4), #36 (v0.5), #37 (v1.0).
-- **v0.1 has its child issues now** (list below). Later milestones keep a checklist in their tracker; their child
-  issues are written when the milestone starts, from the session documents, so they match what we learned on the
+- **v0.1 had its child issues from the start** (list below; done, #32 closed 2026-11-27). Later milestones keep a
+  checklist in their tracker; their child issues are written when the milestone starts (v0.2: below), from the session documents, so they match what we learned on the
   way.
 - Every child issue names the decisions it carries out and links the session document.
 
@@ -72,6 +72,34 @@ notifications module.
 | 21 | #31 | Load test (Locust: portal logins and staff pages) and footprint measurement; set the minimum server | D-0104, D-0110 |
 
 The staff-shell prototype (#22) comes right after People (#17), before other screens are built (10.11).
+
+### v0.2 child issues
+
+Written when v0.2 started (2026-11-27), from sessions 4, 7 and 9; tracker #33. The tracker's checklist became these
+issues: the requirement line split into credentials, evidence, the engine, and reminders with sanction batches.
+
+| # | GitHub | Issue | Decisions |
+|---|---|---|---|
+| 1 | #68 | Membership types, memberships and terms | D-0025, D-0029, D-0034, D-0035, D-0037 |
+| 2 | #69 | Lifecycle service and staff-confirmed batches | D-0021, D-0025, D-0036, D-0041 |
+| 3 | #70 | Needs attention queue | D-0069, D-0106 |
+| 4 | #71 | Applications without payment | D-0026, D-0036, D-0038, D-0069 |
+| 5 | #72 | Credentials | D-0025, D-0042 |
+| 6 | #73 | Evidence and member submissions | D-0040, D-0069 |
+| 7 | #74 | Requirement engine | D-0025, D-0039, D-0069 |
+| 8 | #75 | Reminders and sanction batches | D-0036, D-0041, D-0042, D-0062 |
+| 9 | #76 | Letters and certificates | D-0023, D-0043, D-0099 |
+| 10 | #77 | Saved lists and bulk actions | D-0036, D-0065, D-0070, D-0071, D-0106 |
+| 11 | #78 | Report builder: list and summary reports | D-0021, D-0043, D-0070, D-0072, D-0121 |
+| 12 | #79 | First API endpoints and API client tokens | D-0018, D-0106, D-0107, D-0108 |
+| 13 | #80 | JSON output and published reports | D-0062, D-0069, D-0080, D-0081, D-0107, D-0108 |
+| 14 | #81 | Standard reports and the dashboard | D-0069, D-0072, D-0074 |
+| 15 | #82 | Optional reporting schema views | D-0070, D-0073, D-0098, D-0106 |
+
+Memberships come first (#68, #69); the work queue (#70) comes before the modules that feed it; credentials (#72) and
+evidence (#73) come before the requirement engine (#74); API client tokens (#79) come before published reports (#80).
+Not in v0.2: payment (v0.3), sends and list sync (v0.4), cross-tabs, charts and scheduled reports (after v1.0,
+D-0121).
 
 ## Definition of done (10.4)
 

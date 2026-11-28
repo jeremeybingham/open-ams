@@ -156,7 +156,7 @@ documents in `plan/`, not here.
 | D-0148 | 2026-11-27 | Client addresses behind a proxy: `OPEN_AMS_TRUSTED_PROXY_COUNT` (allauth's `ALLAUTH_TRUSTED_PROXY_COUNT`, default 0) takes the client from `X-Forwarded-For`; Compose sets 1 for Caddy; login records use the same address as the rate limits | Claude (#31) | accepted (owner) |
 | D-0149 | 2026-11-27 | Load test method: `tools/load-test.sh` runs the Compose install in a Docker-in-Docker box limited to the minimum server (2 CPUs, 4 GB, no swap) with Locust outside it; peak hour 4,000 portal visits (login, home, profile, one in five saves details, logout) plus 10 staff users (list, search, member page every 5 to 15 s); 10,000 demo members; footprint sampled at rest and under load | Claude (#31) | accepted (owner) |
 | D-0150 | 2026-11-27 | Password hashes: Argon2id (`django[argon2]`, Django's settings: 100 MB, two passes) first in `PASSWORD_HASHERS`, PBKDF2 kept to check older hashes, which are rehashed at the next login | Claude (#31) | accepted (owner) |
-| D-0151 | 2026-11-27 | Minimum server stays 2 CPUs, 4 GB, 40 GB: the load test (D-0149, with Argon2, D-0150) met the D-0104 target with 95% of requests under 300 ms, at most 884 MB of memory and 1.1 CPUs; per install before PostgreSQL about 350 MB at rest; results in `docs/load-test.md` | Claude (#31) | proposed |
+| D-0151 | 2026-11-27 | Minimum server stays 2 CPUs, 4 GB, 40 GB: the load test (D-0149, with Argon2, D-0150) met the D-0104 target with 95% of requests under 300 ms, at most 884 MB of memory and 1.1 CPUs; per install before PostgreSQL about 350 MB at rest; results in `docs/load-test.md` | Claude (#31) | accepted (owner) |
 | D-0152 | 2026-11-27 | Catalogue fields marked `dated` hold a row's own in-force dates (memberships, terms, relationships, group memberships); as-of reports filter on them; every other field is its current value | Claude (#68) | proposed |
 | D-0153 | 2026-11-27 | Membership types: eligibility checks are child rows (a registered check key plus generic settings: number, other type, code) edited inline on the type; benefits are registered flag keys; a layer's types are created by `migrate` when their code is missing and never changed after; requirements (#74) point at types, the type stores no link | Claude (#68) | proposed |
 | D-0154 | 2026-11-27 | Memberships: the association defaults to `OPEN_AMS_ASSOCIATION`; a status field with D-0036's states now, moves in #69; types and holders in use cannot be deleted; "holds another type" counts active or provisional, not ended, with any association | Claude (#68) | proposed |
@@ -1650,7 +1650,7 @@ documents in `plan/`, not here.
   the 2 CPUs. Memory alone would allow 2 GB, but the test does not have payments or the bill run yet (v0.3), and
   backups, upgrades and PostgreSQL's cache need room; Argon2 uses both CPUs during a login. Lowering the minimum
   waits for the v0.3 run. One limit: the box ran on a desktop CPU, which is faster per core than a typical cloud vCPU.
-- **Status:** proposed.
+- **Status:** accepted (owner, 2026-11-27).
 
 ## D-0152: Dated catalogue fields
 
@@ -1715,4 +1715,3 @@ documents in `plan/`, not here.
   inline checks at little cost. Deleting a type is rare and a type in use cannot be deleted anyway. Open for the owner
   to overrule.
 - **Status:** proposed.
-
