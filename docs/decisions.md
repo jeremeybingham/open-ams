@@ -168,6 +168,7 @@ documents in `plan/`, not here.
 | D-0160 | 2026-11-27 | Grace job: renewal due stays computed (not stored); the same daily job moves an active or provisional membership to lapsed, effective the day after grace ends, unless it already has a scheduled move | Claude (#69) | accepted (owner) |
 | D-0161 | 2026-11-27 | Status labels are ten fixed rows staff rename (reports show the built-in labels); reasons are a code list; `status_changed` is sent inside the applying transaction; layers map their codes onto core states through `register_status_codes` (one code per state per system, one code may cover several states) | Claude (#69) | accepted (owner) |
 | D-0162 | 2026-11-27 | Lifecycle screens in the Wagtail admin: a status page per membership and batch screens; the executive and membership roles move memberships and confirm batches; accounting, education and read-only roles see status changes and batches | Claude (#69) | accepted (owner) |
+| D-0163 | 2026-11-27 | Work queue: a platform app `open_ams.attention` below the domain modules; sources register in each app's `attention.py` and are shown to staff holding the source's permission, read through `scoped`; at most 500 items per source; titles carry no personal data; `ItemState` stores assignment, snooze and done by kind and key; failed and stuck jobs need `attention.view_job_problems` (executive); items without a screen yet have no link | Claude (#70) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1791,3 +1792,29 @@ documents in `plan/`, not here.
   and batches.
 - **Reason:** #69, 2026-11-27, following D-0138 and D-0106. Open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-27.
+
+## D-0163: The work queue
+
+- **Decision:**
+  - The "Needs attention" queue (D-0069) is a platform app, `open_ams.attention`, in the import layers below the
+    domain modules and above `open_ams.demo` (which moves down one layer; it only needs the permission service).
+    Each app registers its **queue sources** in an `attention.py` (`register_source(QueueSource(kind, label,
+    permission, items))`); `items(subject)` yields `Item(key, title, since, url, detail)` oldest first, reading
+    through the permission service (`scoped` on the source's catalogue rows).
+  - Staff see a source only with its permission: possible duplicates need `people.merge_person`, import errors
+    `imports.view_importrun`, failed message deliveries `notifications.view_message`, batches waiting for review
+    `memberships.confirm_membershipbatch`, and failed and stuck background jobs a new
+    `attention.view_job_problems`, granted to the executive role.
+  - Item titles and details carry no names or addresses (record numbers, the kind of message, the batch title); the
+    linked screen shows the record through the field policy. Duplicates link to the first person's member page,
+    messages to the person's page; imports and jobs have no screen yet, so their items have no link and are cleared
+    with "done".
+  - `ItemState` (change history on) stores assignment (any active login holding a role), snooze (a day, a week,
+    30 days) and done, by kind and key. A done item stays out of the queue; a snoozed one is listed only when asked
+    for and is left out of the counts.
+  - A source lists at most 500 items, oldest first, and the screen says when there are more. The counts on the
+    dashboard and the gauge `open_ams_attention_items{kind}` count open items (not done or snoozed) up to that limit.
+- **Reason:** #70, 2026-11-27, following D-0069, D-0106 and D-0099. Computing items keeps the queue from going stale;
+  the limit keeps one large import's duplicates from making the screen slow. Titles without names mean the queue
+  needs no field policy of its own. Open for the owner to overrule.
+- **Status:** proposed.

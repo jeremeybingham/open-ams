@@ -187,3 +187,9 @@ Each release lists its changes, every migration (and any that are slow on large 
   sources `membership_status_changes` and `membership_batches`; demo moves and a batch. Migrations:
   `memberships.0002_lifecycle` (new tables, history triggers, an index; new and empty, so fast) and
   `memberships.0003_starter_lifecycle_lists` (status labels and starter reasons).
+- Needs-attention work queue (#70, D-0069, D-0163): `open_ams.attention`, one staff screen (menu item "Needs
+  attention") listing what waits for a person, filtered by kind, assignee and age, with assign, snooze and done; open
+  counts on the admin dashboard and the gauge `open_ams_attention_items{kind}`. First sources: membership batches
+  waiting for review, possible duplicates, import errors, failed message deliveries, failed and stuck background
+  jobs. New permission `attention.view_job_problems` (executive role). Migrations: `attention.0001_initial` (a new
+  table with its change-history triggers; fast).

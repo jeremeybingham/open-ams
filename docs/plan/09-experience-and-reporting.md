@@ -60,6 +60,10 @@ One **"Needs attention"** view with filters by kind, assignee and age.
   D-0040), duplicate pairs (D-0030), import errors (D-0032), failed webhooks and jobs.
 - Queue counts show on the dashboard.
 
+Built in #70 (`open_ams.attention`, D-0163): the screen, the state table, the dashboard counts and the first
+sources (batches to review, duplicates, import errors, failed message deliveries, failed and stuck jobs); the other
+sources come with their modules.
+
 ## The catalogue (owner's change, groundwork)
 
 Saved lists, standard reports and the report builder all depend on one **catalogue** of what can be reported on, so

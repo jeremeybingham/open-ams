@@ -1,0 +1,86 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <form method="get" class="oams-filters">
+        {% for field in form %}
+            <label>{{ field.label }} {{ field }}</label>
+        {% endfor %}
+        <button type="submit" class="button button-secondary">{% trans "Filter" %}</button>
+    </form>
+    {% for label in more %}
+        {% help_block status="warning" %}{% blocktrans %}{{ label }}: only the oldest items are listed; resolve them to see more.{% endblocktrans %}{% endhelp_block %}
+    {% endfor %}
+    {% if page.object_list %}
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Item" %}</th>
+                    <th scope="col">{% trans "Kind" %}</th>
+                    <th scope="col">{% trans "Since" %}</th>
+                    <th scope="col">{% trans "Assigned to" %}</th>
+                    <th scope="col">{% trans "Actions" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in page.object_list %}
+                    <tr>
+                        <td>
+                            {% if row.item.url %}<a href="{{ row.item.url }}">{{ row.item.title }}</a>{% else %}{{ row.item.title }}{% endif %}
+                            {% if row.item.detail %}<br><span class="oams-muted">{{ row.item.detail }}</span>{% endif %}
+                            {% if row.snoozed_until and row.snoozed_until > now %}<br><span class="oams-muted">{% blocktrans with until=row.snoozed_until|date:"SHORT_DATETIME_FORMAT" %}Snoozed until {{ until }}{% endblocktrans %}</span>{% endif %}
+                        </td>
+                        <td>{{ row.source.label }}</td>
+                        <td>{{ row.item.since|timesince }}</td>
+                        <td>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="kind" value="{{ row.kind }}">
+                                <input type="hidden" name="key" value="{{ row.item.key }}">
+                                <input type="hidden" name="query" value="{{ query }}">
+                                <input type="hidden" name="action" value="assign">
+                                <select name="assigned_to" aria-label="{% trans 'Assigned to' %}">
+                                    <option value="">{% trans "Nobody" %}</option>
+                                    {% for pk, label in assignees %}
+                                        <option value="{{ pk }}"{% if row.assigned_to.pk == pk %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="button button-small button-secondary">{% trans "Assign" %}</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="kind" value="{{ row.kind }}">
+                                <input type="hidden" name="key" value="{{ row.item.key }}">
+                                <input type="hidden" name="query" value="{{ query }}">
+                                {% if row.snoozed_until and row.snoozed_until > now %}
+                                    <button type="submit" name="action" value="wake" class="button button-small button-secondary">{% trans "Wake" %}</button>
+                                {% else %}
+                                    <input type="hidden" name="action" value="snooze">
+                                    <select name="days" aria-label="{% trans 'Snooze for' %}">
+                                        {% for days, label in snoozes %}<option value="{{ days }}">{{ label }}</option>{% endfor %}
+                                    </select>
+                                    <button type="submit" class="button button-small button-secondary">{% trans "Snooze" %}</button>
+                                {% endif %}
+                            </form>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="kind" value="{{ row.kind }}">
+                                <input type="hidden" name="key" value="{{ row.item.key }}">
+                                <input type="hidden" name="query" value="{{ query }}">
+                                <button type="submit" name="action" value="done" class="button button-small">{% trans "Done" %}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+    {% else %}
+        <p class="oams-muted">{% trans "Nothing needs attention." %}</p>
+    {% endif %}
+{% endblock %}

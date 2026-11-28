@@ -8,8 +8,8 @@ Two kinds:
   record identifiers and stay few. With several web processes (gunicorn workers) set ``PROMETHEUS_MULTIPROC_DIR`` to
   an empty directory shared by them, so a scrape adds up every process's counts.
 - **Gauges read from the database** at each scrape, registered by modules with ``register_gauge``: job queue depth
-  and failures (``open_ams.jobs``), messages by status (``open_ams.notifications``). They are the same whichever
-  process answers.
+  and failures (``open_ams.jobs``), messages by status (``open_ams.notifications``), open work queue items by kind
+  (``open_ams.attention``). They are the same whichever process answers.
 """
 
 import os

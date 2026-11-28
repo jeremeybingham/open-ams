@@ -85,6 +85,7 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("open_ams_memberships:status", args=[membership.pk]),
         reverse("open_ams_memberships:batches"),
         reverse("open_ams_memberships:batch_new"),
+        reverse("open_ams_attention:queue"),
         reverse("open_ams_memberships:batch", args=[batch.pk]),
         reverse("wagtailusers_users:index"),
         reverse("wagtailusers_users:edit", args=[staff.pk]),
