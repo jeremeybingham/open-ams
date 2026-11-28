@@ -158,3 +158,6 @@ Each release lists its changes, every migration (and any that are slow on large 
   setting `OPEN_AMS_BACKUP_IMAGE` in `env.example` (the same release tag as `OPEN_AMS_IMAGE`). Migrations: none.
 - Client addresses behind a proxy (#31, D-0148): new setting `OPEN_AMS_TRUSTED_PROXY_COUNT` (Compose sets 1), so
   the login rate limits and login records see the member's address, not Caddy's. Migrations: none.
+- Load test (#31, D-0149): `tools/load-test.sh` runs the Compose install on a box the size of the minimum server and
+  Locust against it (`loadtest/`): portal logins and staff pages at the D-0104 peak, memory at rest and under load.
+  Migrations: none.

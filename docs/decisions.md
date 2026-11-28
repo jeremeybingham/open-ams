@@ -154,6 +154,7 @@ documents in `plan/`, not here.
 | D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | accepted (owner) |
 | D-0147 | 2026-11-27 | Release build details: `release.yml` on `v*` tags and by hand; app and backup images on GHCR (X.Y.Z, X.Y, latest; trials `test-<commit>`); Trivy scan fails on fixable HIGH/CRITICAL and makes the SPDX SBOM; cosign keyless with the SBOM as a signed attestation once public, a per-run key and no public log while private; tags refused while private; base image's pip and gosu removed, Debian security updates applied at build; Compose pulls the backup image | Claude (#30) | accepted (owner) |
 | D-0148 | 2026-11-27 | Client addresses behind a proxy: `OPEN_AMS_TRUSTED_PROXY_COUNT` (allauth's `ALLAUTH_TRUSTED_PROXY_COUNT`, default 0) takes the client from `X-Forwarded-For`; Compose sets 1 for Caddy; login records use the same address as the rate limits | Claude (#31) | proposed |
+| D-0149 | 2026-11-27 | Load test method: `tools/load-test.sh` runs the Compose install in a Docker-in-Docker box limited to the minimum server (2 CPUs, 4 GB, no swap) with Locust outside it; peak hour 4,000 portal visits (login, home, profile, one in five saves details, logout) plus 10 staff users (list, search, member page every 5 to 15 s); 10,000 demo members; footprint sampled at rest and under load | Claude (#31) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1596,4 +1597,25 @@ documents in `plan/`, not here.
   under the D-0104 peak of about 67, and ten failed logins a minute by anyone would block every login. Login records
   all showed Caddy's address. A count, not a header name, because Caddy appends and a client can write its own
   `X-Forwarded-For` first. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0149: Load test method
+
+- **Decision:** #31 measures D-0104 and D-0110 with `tools/load-test.sh`:
+  - **The server:** the Compose install (web, worker, PostgreSQL, Caddy) inside a Docker-in-Docker container limited
+    to the minimum server, 2 CPUs and 4 GB with no swap, so every service shares the one budget as on a real server.
+    Locust runs outside the box. The box's memory and CPU, and each service's, are sampled every 15 seconds.
+  - **The peak hour:** a fifth of D-0104's 20,000 portal logins a day, 4,000 visits an hour. A visit is the login
+    page, logging in, the portal home, the profile and logging out; one visit in five opens the details form and saves
+    it. Payments and the bill run are not built yet: they join the test in v0.3 (D-0104).
+  - **Staff:** 10 staff logged in at the same time (password and authenticator code), each opening a page every 5 to
+    15 seconds: a page of the people list, a search by part of a name, or a member page.
+  - **Data:** `demo_data` with 10,000 members; `loadtest/prepare.py` gives 2,000 of them and 20 staff logins (one
+    password hash shared, known TOTP secrets). Never on a real install.
+  - **Client addresses:** each visit sends its own invented address in `X-Forwarded-For` and the box trusts two
+    proxies (that header and Caddy, D-0148), so the per-address login limits count members as on a real install.
+  - **Locust:** run with `uv run --with locust==2.47.0`, not a project dependency.
+- **Reason:** #31, 2026-11-27. A limited container is the lightest way to hold the whole install to the minimum
+  server on one machine; the staff count is a guess for a small association's office at its busiest. Open for the
+  owner to overrule.
 - **Status:** proposed.
