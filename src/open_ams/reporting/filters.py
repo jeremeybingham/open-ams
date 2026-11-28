@@ -219,6 +219,11 @@ def _parse_date(value: Any) -> Any:
         raise FilterError(_("“%(value)s” is not a date (YYYY-MM-DD).") % {"value": value}) from None
 
 
+def check_date(value: Any) -> Any:
+    """A date value (ISO date or relative date) in canonical form, or ``FilterError``: for a report's as-of date."""
+    return _parse_date(value)
+
+
 def _parse_value(resolved: ResolvedField, value: Any) -> Any:
     kind = resolved.type
     if kind in _DATES:
@@ -251,7 +256,13 @@ def _parse_value(resolved: ResolvedField, value: Any) -> Any:
     return text[:MAX_TEXT]
 
 
-def _normalize_condition(catalogue: Catalogue, source_key: str, node: dict) -> dict:
+def _is_param(value: Any) -> bool:
+    return isinstance(value, dict) and set(value) == {"param"}
+
+
+def _normalize_condition(
+    catalogue: Catalogue, source_key: str, node: dict, params: dict[str, Any] | None = None
+) -> dict:
     if set(node) - {"field", "op", "value"}:
         raise FilterError(_("A condition holds only a field, an operator and a value."))
     try:
@@ -265,6 +276,15 @@ def _normalize_condition(catalogue: Catalogue, source_key: str, node: dict) -> d
         raise FilterError(_("“%(field)s” does not offer that operator.") % {"field": resolved.label})
     out: dict[str, Any] = {"field": resolved.path, "op": op.key}
     value = node.get("value")
+    if _is_param(value):  # a report's run-time parameter: checked with its sample value, kept as the reference
+        key = value["param"]
+        if params is None or key not in params:
+            raise FilterError(_("Unknown parameter %(key)s.") % {"key": key})
+        if op.value not in {"one", "list"}:
+            raise FilterError(_("“%(field)s” cannot take a parameter with that operator.") % {"field": resolved.label})
+        _normalize_condition(catalogue, source_key, {**node, "value": params[key]})
+        out["value"] = {"param": key}
+        return out
     if op.value == "one":
         out["value"] = _parse_value(resolved, value)
     elif op.value == "list":
@@ -278,8 +298,14 @@ def _normalize_condition(catalogue: Catalogue, source_key: str, node: dict) -> d
     return out
 
 
-def normalize(definition: Any, source_key: str, *, catalogue: Catalogue | None = None) -> dict[str, Any]:
-    """Check a stored definition against the catalogue; return it in canonical form, or raise ``FilterError``."""
+def normalize(
+    definition: Any, source_key: str, *, catalogue: Catalogue | None = None, params: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Check a stored definition against the catalogue; return it in canonical form, or raise ``FilterError``.
+
+    ``params`` allows a report's parameters (D-0171): a condition's value ``{"param": KEY}`` is checked with the
+    sample value ``params[KEY]`` and kept as the reference; ``substitute`` puts the values in before ``apply``.
+    """
     if catalogue is None:
         from open_ams.reporting import catalogue
     if not isinstance(definition, dict) or definition.get("version") != VERSION:
@@ -299,7 +325,7 @@ def normalize(definition: Any, source_key: str, *, catalogue: Catalogue | None =
                 count += 1
                 if count > MAX_CONDITIONS:
                     raise FilterError(_("A filter holds at most %(count)s conditions.") % {"count": MAX_CONDITIONS})
-                out.append(_normalize_condition(catalogue, source_key, item))
+                out.append(_normalize_condition(catalogue, source_key, item, params))
             else:
                 raise FilterError(_("A group holds conditions and groups."))
         return {kind: out}
@@ -321,6 +347,29 @@ def paths(definition: dict) -> list[str]:
 
     walk(definition["filter"])
     return found
+
+
+def parameter_uses(definition: dict) -> list[tuple[str, dict]]:
+    """Each condition of a (normalized) definition that takes a parameter, with the parameter's key."""
+    return [(c["value"]["param"], c) for c in conditions(definition) if _is_param(c.get("value"))]
+
+
+def substitute(definition: dict, values: dict[str, Any]) -> dict:
+    """The definition with each ``{"param": KEY}`` value replaced by ``values[KEY]`` (normalize it again after)."""
+
+    def walk(node: dict) -> dict:
+        kind, items = next(iter(node.items()))
+        out = []
+        for item in items:
+            if "field" not in item:
+                out.append(walk(item))
+            elif _is_param(item.get("value")):
+                out.append({**item, "value": values[item["value"]["param"]]})
+            else:
+                out.append(item)
+        return {kind: out}
+
+    return {**definition, "filter": walk(definition["filter"])}
 
 
 # --- compiling ---

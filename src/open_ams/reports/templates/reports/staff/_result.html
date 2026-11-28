@@ -1,0 +1,23 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# A result as a table. Summary rows link each number to the rows behind it (drill_url and query given). #}
+{% load i18n %}
+{% if result.truncated %}<p class="oams-muted">{% blocktrans with count=result.count %}Only the first rows are shown: the report found {{ count }}.{% endblocktrans %}</p>{% endif %}
+{% if rows %}
+    <div class="oams-scroll">
+        <table class="oams-table oams-report">
+            <thead><tr>{% if result.shape == "summary" %}<th scope="col"><span class="w-sr-only">{% trans "Row" %}</span></th>{% endif %}{% for header in headers %}<th scope="col"{% if header.number %} class="oams-number"{% endif %}>{{ header.label }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr class="oams-row-{{ row.kind }} oams-level-{{ row.level }}">
+                        {% if result.shape == "summary" %}<th scope="row">{{ row.label }}</th>{% endif %}
+                        {% for cell in row.cells %}
+                            <td{% if cell.number %} class="oams-number"{% endif %}>{% if drill_url and cell.number and row.drill_json %}<a href="{{ drill_url }}?{{ query }}{% if query %}&amp;{% endif %}d={{ row.drill_json|urlencode:"" }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p class="oams-muted">{% trans "The report finds no rows." %}</p>
+{% endif %}

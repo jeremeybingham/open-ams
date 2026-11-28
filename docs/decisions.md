@@ -175,7 +175,8 @@ documents in `plan/`, not here.
 | D-0167 | 2026-11-28 | The requirement engine: four core rule types registered through `register_rule_type` (credit hours, a named course, a valid credential, a document on file); rules apply to holders of their membership types with this association in active, provisional or suspended memberships; a stored status per person, rule and cycle (met beats exempt, late evidence clears an overdue cycle); recalculated in the same transaction for a person's changes, by a job for a rule change and nightly at 00:30; due and overdue rows go when a rule stops applying, met and exempt rows stay; type exemptions on the rule, person exemptions with dates and who granted them; overdue requirements in "Needs attention" | Claude (#74) | accepted (owner) |
 | D-0168 | 2026-11-28 | Requirement consequences: reminder days per rule (default 90/60/30 before, 1 and 30 after) and per credential type (90/60/30 before, none after), sent nightly through notifications and recorded once each; suspend and terminate days after the deadline on the rule; on each day a job prepares a membership batch for staff to confirm; people who meet the requirement leave a waiting batch; reinstatement suggested in "Needs attention" once nothing is overdue | Claude (#75) | accepted (owner) |
 | D-0169 | 2026-11-28 | Letters and certificates: a core module `open_ams.documents` above requirements with registries of document kinds and good-standing checks (billing and layers add theirs); three core kinds; the PDF is stored as issued and the same document on the same day is given back; withdrawal instead of edits; 12-character check codes and a public check page at `/check/` with only name, kind, date and validity, not indexed; staff batches by membership type, run by a job within the requester's scope, with one combined PDF; `OPEN_AMS_PAPER_SIZE` (letter); no fetched resources in the templates | Claude (#76) | accepted (owner) |
-| D-0170 | 2026-11-28 | Saved lists: the filter language `open_ams.reporting.filters` shared with the report builder (versioned JSON, all/any groups, one related row per group, relative dates registered by modules); module `open_ams.lists` at the top of the layers; lists run with the reader's permissions and are refused when they filter on a field the reader cannot see; static lists keep row keys and show today's values; only the owner changes a list; global folders; tags in the lists module; bulk actions behind a review-and-confirm step, the membership action only prepares a batch; exports recorded as access records | Claude (#77) | proposed |
+| D-0170 | 2026-11-28 | Saved lists: the filter language `open_ams.reporting.filters` shared with the report builder (versioned JSON, all/any groups, one related row per group, relative dates registered by modules); module `open_ams.lists` at the top of the layers; lists run with the reader's permissions and are refused when they filter on a field the reader cannot see; static lists keep row keys and show today's values; only the owner changes a list; global folders; tags in the lists module; bulk actions behind a review-and-confirm step, the membership action only prepares a batch; exports recorded as access records | Claude (#77) | accepted (owner) |
+| D-0171 | 2026-11-28 | Report builder: module `open_ams.reports` at the top of the layers (reuses the lists' folders); definition version 1 (source, shape list or summary, saved list or filter with parameters, columns, up to 3 groupings by value, day, month or year, summaries, subtotals and a grand total, sort, limit, as-of date); one relation to several rows per summary; runs with the reader's permissions (columns they may not see left out, anything else refused); totals cover every row found; inline up to settings, else a background job with a kept gzip result and a "ready" message; exports re-run or read the kept result and are access records; drill-down can keep its rows as a static list; upgrade check on `migrate` and `check_reports` | Claude (#78) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2085,4 +2086,58 @@ documents in `plan/`, not here.
 - **Reason:** #77, 2026-11-28, following D-0036, D-0070, D-0071 and D-0106. One filter language keeps lists and
   reports in step. Running with the reader's permissions keeps sharing from leaking fields or rows. A confirm step
   with a count matches how batches already work. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0171: The report builder
+
+- **Decision:**
+  - **Module:** `open_ams.reports`, a new top layer above `open_ams.lists` (it starts reports from saved lists and
+    keeps drill-down rows as static lists). Reports use the lists' global folders. Models: `Report` (tracked, so edits
+    are kept in history), `Favourite` and `ReportRun` (every run: who, mode, output, state, row count, no names).
+  - **Definition, version 1** (`open_ams.reports.definition`): `source`; `shape` (`list` or `summary`); `saved_list`
+    (start from its rows) and `filter` (the D-0170 language, where a value can be `{"param": KEY}`); `columns`
+    (`field`, `label`; up to 30; for a summary they are the drill-down's columns); `groups` (`field`, `by`: `value`,
+    or `day`, `month` or `year` for dates; up to 3); `summaries` (`count`, `count_distinct`, `sum`, `avg`, `min`,
+    `max`; up to 10); `totals` (`subtotals`, `grand_total`); `sort` (`by` column, group or summary and an `index`; up
+    to 3); `limit`; `parameters` (`key`, `label`, `default`; up to 10; each stands for one kind of value, found from
+    where it is used); `as_of` (a date, a relative date or `{"param": KEY}`). `normalize` checks it and gives the
+    canonical form; `migrate` will upgrade older versions. No column formats beyond a label for now.
+  - **Relations:** a field can be grouped on when it is a date, a choice, yes/no or marked `groupable`; a summary may
+    follow one chain of relations to several rows, and then sums and averages of fields outside it are refused (they
+    would count a row once per related row).
+  - **Permissions:** saving refuses every field the maker may not see. A run uses the reader's permissions: columns
+    they may not see are left out (and counted on screen); a filter, grouping or summary on such a field refuses the
+    run. A saved list the reader may not see refuses it too. Needs `reports.view_report`; making, changing and
+    deleting their own reports needs the add, change and delete permissions; `reports.export_report` for exports
+    (every starter role but read-only).
+  - **As of a date:** rows whose first dated field is on or before the day and whose second (when there is one) is
+    empty or on or after it; a relative date uses the last day of its range. Fields without `dated` are marked
+    "current value only" in the field tree.
+  - **Totals** cover every row found, even when a limit cuts the rows shown.
+  - **Running:** ORM querysets under `SET LOCAL statement_timeout`. A report runs on the page when it has at most
+    `OPEN_AMS_REPORT_INLINE_ROWS` rows (5,000) and takes at most `OPEN_AMS_REPORT_TIMEOUT` seconds (15); otherwise it
+    is queued as a background job (`OPEN_AMS_REPORT_JOB_TIMEOUT`, 300 s; at most `OPEN_AMS_REPORT_MAX_ROWS`, 100,000
+    rows), its result kept as gzip JSON for `OPEN_AMS_REPORT_KEEP_DAYS` (7) and seen only by the person who ran it,
+    who gets a `reports.ready` message with a link. Paging a report runs it again; every run is a `ReportRun` and a
+    log line with IDs and counts. The editor's preview is not logged.
+  - **Outputs:** screen (paged), CSV (as lists: byte-order mark, formulas defused), Excel (bold headings and totals,
+    number formats) and PDF (`reports/pdf/report.html`, the D-0043 way). An export runs the report again, or reads a
+    kept background result; each is an access record (`export_csv`, `export_xlsx`, `export_pdf`, target
+    `report-run:<id>`).
+  - **Drill-down:** a number in a summary links to the rows behind it, with the report's columns (or the groupings'
+    fields); they can be kept as a static saved list.
+  - **Sharing and copies:** as saved lists (private, roles, all staff; only the owner changes or deletes). Anyone who
+    may add reports can copy one they can see into a private copy of their own. Favourites per user, first on the
+    index.
+  - **Upgrade check:** `migrate` (post-migrate) and `manage.py check_reports` check every definition and keep the
+    reason on `Report.problem`; such a report does not run, and its owner sees it in "Needs attention"
+    (`invalid_reports`).
+  - **Editor:** one page in numbered steps that works without JavaScript; the field tree has a search box
+    (`reports/editor.js`) and buttons to add a field as a column, condition, grouping or total; htmx redraws the
+    preview (first 20 rows) when the form changes.
+  - No catalogue source for reports or runs yet. Cross-tabs, charts, scheduled reports, JSON output and published
+    reports (#80), standard reports and the dashboard (#81) come later.
+- **Reason:** #78, 2026-11-28, following D-0070, D-0072, D-0081 and D-0170. Reusing the filter language and the
+  reader's-permission model keeps reports and lists in step and keeps sharing from leaking fields. Thresholds as
+  settings let a bigger install move them. Open for the owner to overrule.
 - **Status:** proposed.

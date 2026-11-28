@@ -22,7 +22,8 @@ adapters for outside checks; D-0165; evidence with member submissions and staff 
 stored statuses; D-0167; reminders and sanction batches; D-0168), letters and certificates in `open_ams.documents`
 (document kinds and good-standing checks, PDFs with check codes, portal, batches and the public check page at
 `/check/`; D-0169), saved lists in `open_ams.lists` (the filter language in `open_ams.reporting.filters`, dynamic
-and static lists, sharing, exports, tags and bulk actions; D-0170), the message records and direct email
+and static lists, sharing, exports, tags and bulk actions; D-0170), the report builder in `open_ams.reports` (list and summary
+reports, editor with live preview, drill-down, background runs, exports; D-0171), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
@@ -148,6 +149,7 @@ read and write only through the permission service with the `member(user)` subje
 uv run python manage.py import_file people members.csv --user EMAIL --suggest   # test run of a file; --run imports
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
+uv run python manage.py check_reports                                        # reports that no longer fit the catalogue
 ```
 
 Browser tests (marker `browser`; the `browser` fixture is in `tests/conftest.py`) run axe on the portal and login pages
@@ -254,6 +256,10 @@ src/open_ams/lists/      saved lists (D-0170): lists, folders, static rows, tags
                          with the reader's permissions and exports (service.py); bulk actions (actions.py); the
                          no-JavaScript editor (editor.py, static/lists/editor.js); staff screens (views.py,
                          wagtail_hooks.py)
+src/open_ams/reports/    the report builder (D-0171): definitions and their checks (definition.py), compiling and
+                         running them (engine.py), runs, exports, copies and the upgrade check (service.py,
+                         check_reports command), background job (tasks.py), editor (editor.py, static/reports/),
+                         staff screens (views.py, wagtail_hooks.py), PDF template
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

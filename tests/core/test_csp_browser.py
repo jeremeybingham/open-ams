@@ -13,6 +13,8 @@ from open_ams.lists.models import SavedList
 from open_ams.memberships.batches import prepare_batch
 from open_ams.memberships.models import Application, Membership, MembershipType, StatusReason
 from open_ams.people.models import Organization, Person
+from open_ams.reports import definition as spec
+from open_ams.reports.models import Report
 from tests.helpers import with_mfa
 
 pytestmark = [pytest.mark.browser, pytest.mark.django_db(transaction=True)]
@@ -93,6 +95,13 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
     )
     documents = DocumentBatch.objects.create(kind="good_standing", title="Awards", created_by=staff)
     saved = SavedList.objects.create(name="Everyone", source="people", columns=["name"], owner=staff)
+    summary = Report.objects.create(
+        name="By type", owner=staff,
+        definition={"version": 1, "source": "memberships", "shape": "summary", "groups": [{"field": "type"}],
+                    "summaries": [{"fn": "count"}]},
+    )  # fmt: skip
+    summary.definition = spec.normalize(summary.definition)
+    summary.save()
     urls = [
         reverse("open_ams_documents:document", args=[letter.pk]),
         reverse("open_ams_documents:batches"),
@@ -104,6 +113,11 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("open_ams_lists:edit", args=[saved.pk]),
         reverse("open_ams_lists:action", args=[saved.pk, "add_tag"]),
         reverse("list_tags:index"),
+        reverse("open_ams_reports:index"),
+        reverse("open_ams_reports:new"),
+        reverse("open_ams_reports:report", args=[summary.pk]),
+        reverse("open_ams_reports:edit", args=[summary.pk]),
+        reverse("open_ams_reports:drill", args=[summary.pk]) + "?d=%5B%22Regular%22%5D",
         reverse("open_ams_memberships:applications"),
         reverse("open_ams_memberships:application", args=[application.pk]),
         reverse("wagtailadmin_home"),

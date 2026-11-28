@@ -1,0 +1,39 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# A report as PDF (D-0043, D-0171), rendered by WeasyPrint with nothing fetched from outside: keep styles here. An install overrides it with its own in a template directory. #}
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<meta name="author" content="{{ association_name }}">
+<style>
+  @page { size: {{ paper_size }} landscape; margin: 15mm 12mm 18mm;
+          @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; color: #444; } }
+  body { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; font-size: 8.5pt; color: #111; }
+  .association { font-size: 11pt; font-weight: bold; margin: 0; }
+  h1 { font-size: 15pt; margin: 2mm 0 1mm; }
+  .meta { color: #444; margin: 0 0 5mm; }
+  table { border-collapse: collapse; width: 100%; }
+  thead { display: table-header-group; }
+  th, td { text-align: left; padding: 1mm 2mm; border-bottom: 0.5pt solid #ccc; vertical-align: top; }
+  th { border-bottom: 1pt solid #333; }
+  .number { text-align: right; }
+  tr.subtotal td, tr.subtotal th, tr.total td, tr.total th { font-weight: bold; }
+  tr.total td, tr.total th { border-top: 1pt solid #333; }
+</style>
+</head>
+<body>
+  <p class="association">{{ association_name }}</p>
+  <h1>{{ title }}</h1>
+  <p class="meta">{% blocktranslate with when=made_at|date:"SHORT_DATETIME_FORMAT" %}Made {{ when }}{% endblocktranslate %}{% if truncated %} · {% blocktranslate %}Only the first rows: the report found {{ count }}.{% endblocktranslate %}{% endif %}</p>
+  {% if description %}<p>{{ description }}</p>{% endif %}
+  <table>
+    <thead><tr>{% if summary %}<th></th>{% endif %}{% for header in headers %}<th{% if header.number %} class="number"{% endif %}>{{ header.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr class="{{ row.kind }}">{% if summary %}<th>{{ row.label }}</th>{% endif %}{% for cell in row.cells %}<td{% if cell.number %} class="number"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

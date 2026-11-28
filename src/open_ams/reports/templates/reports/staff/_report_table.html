@@ -1,0 +1,31 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+<table class="oams-table">
+    <thead>
+        <tr>
+            <th scope="col">{% trans "Report" %}</th>
+            <th scope="col">{% trans "Kind" %}</th>
+            <th scope="col">{% trans "Shared with" %}</th>
+            <th scope="col">{% trans "Owner" %}</th>
+            <th scope="col">{% trans "Updated" %}</th>
+            <th scope="col"><span class="w-sr-only">{% trans "Favourite" %}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in reports %}
+            <tr>
+                <td><a href="{% url 'open_ams_reports:report' item.pk %}">{{ item.name }}</a>{% if item.problem %} <span class="oams-badge">{% trans "needs fixing" %}</span>{% endif %}{% if item.description %}<br><span class="oams-muted">{{ item.description|truncatechars:120 }}</span>{% endif %}</td>
+                <td>{% if item.shape == "summary" %}{% trans "Summary" %}{% else %}{% trans "List" %}{% endif %}</td>
+                <td>{{ item.get_sharing_display }}</td>
+                <td>{{ item.owner|default:"" }}</td>
+                <td>{{ item.updated_at|date:"SHORT_DATE_FORMAT" }}</td>
+                <td>
+                    <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:favourite' item.pk %}">
+                        {% csrf_token %}<input type="hidden" name="next" value="index">
+                        <button type="submit" class="button button-small button-secondary">{% if item.is_favourite %}{% trans "Unfavourite" %}{% else %}{% trans "Favourite" %}{% endif %}</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

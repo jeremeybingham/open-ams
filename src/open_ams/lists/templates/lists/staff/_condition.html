@@ -46,6 +46,14 @@
             <label class="w-sr-only" for="cond-{{ row.n }}-value">{% trans "Value" %}</label>
             <input id="cond-{{ row.n }}-value" type="text" name="cond-{{ row.n }}-value" value="{{ row.cond.value|join:', ' }}"{% if row.needs == "list" %} placeholder="{% trans 'values, separated by commas' %}"{% endif %}>
         {% endif %}
+        {% if params and row.needs == "one" or params and row.needs == "list" %}
+            {# Reports only: the value can come from a parameter asked for when the report runs (D-0171). #}
+            <label class="w-sr-only" for="cond-{{ row.n }}-param">{% trans "Value from" %}</label>
+            <select id="cond-{{ row.n }}-param" name="cond-{{ row.n }}-param">
+                <option value="">{% trans "the value given here" %}</option>
+                {% for key in params %}<option value="{{ key }}"{% if key == row.cond.param %} selected{% endif %}>{% blocktrans %}parameter “{{ key }}”{% endblocktrans %}</option>{% endfor %}
+            </select>
+        {% endif %}
     {% endif %}
     <button type="submit" class="button button-small button-secondary" name="cond-{{ row.n }}-remove" value="1">{% trans "Remove" %}</button>
 </li>
