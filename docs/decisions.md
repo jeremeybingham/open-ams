@@ -178,7 +178,8 @@ documents in `plan/`, not here.
 | D-0170 | 2026-11-28 | Saved lists: the filter language `open_ams.reporting.filters` shared with the report builder (versioned JSON, all/any groups, one related row per group, relative dates registered by modules); module `open_ams.lists` at the top of the layers; lists run with the reader's permissions and are refused when they filter on a field the reader cannot see; static lists keep row keys and show today's values; only the owner changes a list; global folders; tags in the lists module; bulk actions behind a review-and-confirm step, the membership action only prepares a batch; exports recorded as access records | Claude (#77) | accepted (owner) |
 | D-0171 | 2026-11-28 | Report builder: module `open_ams.reports` at the top of the layers (reuses the lists' folders); definition version 1 (source, shape list or summary, saved list or filter with parameters, columns, up to 3 groupings by value, day, month or year, summaries, subtotals and a grand total, sort, limit, as-of date); one relation to several rows per summary; runs with the reader's permissions (columns they may not see left out, anything else refused); totals cover every row found; inline up to settings, else a background job with a kept gzip result and a "ready" message; exports re-run or read the kept result and are access records; drill-down can keep its rows as a static list; upgrade check on `migrate` and `check_reports` | Claude (#78) | accepted (owner) |
 | D-0172 | 2026-11-28 | First API (`/api/v1/`) on Django Ninja (prototype: simpler than DRF); module `open_ams.api` at the top of the layers; API client tokens `oams_<prefix>_<secret>` stored as prefix + SHA-256 hash, shown once; access per registered API resource (read only so far); field rules opt API clients in field by field, sensitive fields never; record scopes limit only their own sources (as for roles), new scopes `current_members` and `current_memberships`; rate limit by counting the last minute's calls (429); every call logged by route, kept a year; no docs page (CSP); 301 for a merged person; published reports left to #80 | Claude (#79) | accepted (owner) |
-| D-0173 | 2026-11-28 | JSON output layout v1 (`open-ams.report`, rows keyed by field key) for reports and saved lists; published reports in `open_ams.reports` with API routes in `open_ams.api` at `/api/v1/reports/`; executive-only `publish_report`; inline run when small, else stale result or 202; one shared run per parameters (advisory lock); feed stops on publisher problems until taken over; secret URLs only with no personal field, checked on each fetch; https webhooks signed with HMAC-SHA256, 5 retries, failures in the work queue; prune keeps the last N runs or N days, whichever keeps more | Claude (#80) | proposed |
+| D-0173 | 2026-11-28 | JSON output layout v1 (`open-ams.report`, rows keyed by field key) for reports and saved lists; published reports in `open_ams.reports` with API routes in `open_ams.api` at `/api/v1/reports/`; executive-only `publish_report`; inline run when small, else stale result or 202; one shared run per parameters (advisory lock); feed stops on publisher problems until taken over; secret URLs only with no personal field, checked on each fetch; https webhooks signed with HMAC-SHA256, 5 retries, failures in the work queue; prune keeps the last N runs or N days, whichever keeps more | Claude (#80) | accepted (owner) |
+| D-0174 | 2026-11-28 | Standard reports: a registry in `open_ams.reports.standard` (`register_standard(StandardReport(...))`, the core's ten in that file, a layer's from its `AppConfig.ready`); written after every `migrate` as ordinary `Report` rows with `standard_key`, shared with all staff, owner none, in a "Standard reports" folder, and kept equal to the code; nobody changes or deletes them (superusers neither), staff copy one to see and change it; a standard report whose registration is gone stays and the upgrade check marks it; "members by office" waits for offices (REALTOR® layer) | Claude (#81) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2243,4 +2244,35 @@ documents in `plan/`, not here.
 - **Reason:** #80, 2026-11-28, following D-0062, D-0069, D-0080, D-0081, D-0107 and D-0108. Keeping publications in
   the reports module keeps the permission checks next to the engine; the stored result rendered per format keeps
   every format of one run identical. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0174: Standard reports
+
+- **Decision:**
+  - **Where they are defined:** a registry in `open_ams.reports.standard`: `StandardReport(key, name, description,
+    definition, order)` added with `register_standard`. The core modules' standard reports are defined in that
+    file (the reports module sits above them, so it may name their catalogue fields); a layer registers its own from
+    its `AppConfig.ready`. Each definition is an ordinary report definition (version 1), so it is checked like any
+    other and staff see how it is built in the editor.
+  - **How they reach staff:** after every `migrate`, before the upgrade check, each registered standard report is
+    written as a `Report` with `standard_key` set (unique), shared with all staff, no owner, in a folder named
+    "Standard reports" (made once, in the install's language), and its name, description and definition are brought
+    up to the code's. Labels are written in the active language at that time.
+  - **Read-only:** nobody changes or deletes a standard report, superusers included (`may_change` is false). "Make a
+    copy" gives a private copy in no folder, which is the staff member's own. Standard reports can be favourites,
+    exported and published like any report.
+  - **When one goes away:** a standard report whose registration is gone (a layer turned off) is kept; the upgrade
+    check marks it when it no longer fits. A definition that does not fit is written with its problem rather than
+    failing `migrate`.
+  - **The first ten (v0.2):** membership: active roster, joins by date range, drops and terminations (applied moves
+    to lapsed, terminated or resigned, with the reason), members by status and type, renewal status (memberships in
+    force whose latest term ends within 90 days unless changed); requirements: status by rule, non-compliant list
+    (due or overdue), credentials expiring, letters in batch; groups: committee rosters (as of a day, today unless
+    changed). Date ranges are parameters with relative defaults (this year, today, the next 90 days). "By office"
+    waits for offices (session 8, REALTOR® layer); financial, education and communications reports come with
+    their modules (v0.3, v0.4).
+- **Reason:** #81, 2026-11-28, following D-0072, D-0074 and D-0171. Shipping them as ordinary rows lets every
+  screen, export, favourite and publication work on them unchanged, and the builder has to express each one.
+  Keeping them read-only means an upgrade can bring them up to date without losing anyone's changes. Open for the
+  owner to overrule.
 - **Status:** proposed.

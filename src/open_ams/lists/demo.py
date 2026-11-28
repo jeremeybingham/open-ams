@@ -20,8 +20,8 @@ def _where(*conditions: dict) -> dict:
 
 @register(
     "lists",
-    fills=[
-        "lists.Folder", "lists.SavedList", "lists.SavedListRow", "lists.Tag", "lists.PersonTag", "lists.BulkActionRun",
+    fills=[  # not lists.Folder: migrate makes the standard reports' folder (D-0174)
+        "lists.SavedList", "lists.SavedListRow", "lists.Tag", "lists.PersonTag", "lists.BulkActionRun",
     ],
 )  # fmt: skip
 def build(demo: Demo) -> None:

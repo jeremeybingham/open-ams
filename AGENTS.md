@@ -24,7 +24,7 @@ stored statuses; D-0167; reminders and sanction batches; D-0168), letters and ce
 `/check/`; D-0169), saved lists in `open_ams.lists` (the filter language in `open_ams.reporting.filters`, dynamic
 and static lists, sharing, exports, tags and bulk actions; D-0170), the report builder in `open_ams.reports` (list and summary
 reports, editor with live preview, drill-down, background runs, exports; D-0171; JSON output, published reports
-at `/api/v1/reports/` and their webhooks; D-0173), the REST API `open_ams.api` at
+at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174), the REST API `open_ams.api` at
 `/api/v1/` on Django Ninja (API client tokens, people and memberships read through the client's field policy and
 record scopes, rate limit, call log; D-0172), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
@@ -139,7 +139,9 @@ rule, window)` returns an `Outcome` (D-0167). A module or layer adds a good-stan
 label, check))` (returns a reason or `None`) and a letter or certificate with `register_kind(DocumentKind(...))` (D-0169).
 A module or layer adds a relative date to the filter language with
 `open_ams.reporting.filters.register_relative_date(RelativeDate(key, label, resolve, ...))` (`resolve(today, arg)`
-returns the first and last day) and a bulk action on saved lists with
+returns the first and last day), a standard report with
+`open_ams.reports.standard.register_standard(StandardReport(key, name, description, definition))` (written
+read-only after every `migrate`, D-0174) and a bulk action on saved lists with
 `open_ams.lists.actions.register_action(BulkAction(key, label, sources, permissions, form, describe, run))`; nothing
 runs before staff confirm the description and row count (D-0170).
 A layer maps its status codes onto the core states with
@@ -266,7 +268,8 @@ src/open_ams/reports/    the report builder (D-0171): definitions and their chec
                          check_reports command), background job (tasks.py), editor (editor.py, static/reports/),
                          staff screens (views.py, wagtail_hooks.py), PDF template; JSON and NDJSON output
                          (output.py; the layout itself in reporting/output.py); published reports (D-0173:
-                         publishing.py, webhooks.py, staff screens in publish_views.py, attention.py)
+                         publishing.py, webhooks.py, staff screens in publish_views.py, attention.py);
+                         standard reports (D-0174: standard.py, written by checks.py after migrate)
 src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token check (v1.py), API clients and calls
                          (models.py), tokens, rate limit (service.py), resources (resources.py), call log
                          (middleware.py), published report routes (reports.py, D-0173), staff screens (views.py,

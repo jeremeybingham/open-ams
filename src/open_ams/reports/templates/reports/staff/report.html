@@ -6,6 +6,7 @@
 
 {% block main_content %}
     {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+    {% if item.is_standard %}<p class="oams-muted">{% trans "A standard report, shipped with open-ams: nobody changes it. Make a copy to see how it is built and change it as your own." %}</p>{% endif %}
     <p>
         {% if can_change %}<a class="button button-secondary" href="{% url 'open_ams_reports:edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}
         {% if can_publish %}<a class="button button-secondary" href="{% url 'open_ams_reports:publish' %}?report={{ item.pk }}">{% trans "Publish" %}</a>{% endif %}

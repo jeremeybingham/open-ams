@@ -252,8 +252,9 @@ def test_a_shared_report_runs_with_the_readers_permissions(folk, clerk, counter)
 def test_reports_are_private_shared_with_roles_or_with_all_staff(clerk, counter):
     mine = make_report(clerk, members_list())
     for_staff = make_report(clerk, members_list(), sharing=Sharing.STAFF)
-    assert set(service.visible_reports(clerk)) == {mine, for_staff}
-    assert set(service.visible_reports(counter)) == {for_staff}
+    own = service.visible_reports  # the standard reports (D-0174) are shared with all staff too
+    assert set(own(clerk).filter(standard_key=None)) == {mine, for_staff}
+    assert set(own(counter).filter(standard_key=None)) == {for_staff}
     assert list(service.visible_reports(make_user("nobody"))) == []
     assert service.may_change(clerk, for_staff) and not service.may_change(counter, for_staff)
 
@@ -373,7 +374,7 @@ def test_make_a_summary_report_on_the_editor_screen(client, folk, clerk):
     added = client.post(reverse("open_ams_reports:new"), base | {"do": "add:grouping:status"})
     assert b'name="grp-1-field"' in added.content
     saved = client.post(reverse("open_ams_reports:new"), base | {"do": "save", "new_folder": "Renewals"})
-    report = Report.objects.get()
+    report = Report.objects.get(standard_key=None)
     assert saved["Location"] == reverse("open_ams_reports:report", args=[report.pk])
     assert (report.owner, report.folder.name, report.shape) == (clerk, "Renewals", "summary")
     shown = client.get(saved["Location"])

@@ -293,3 +293,9 @@ Each release lists its changes, every migration (and any that are slow on large 
   `OPEN_AMS_REPORT_PUBLISHED_KEEP_RUNS`, `OPEN_AMS_REPORT_PUBLISHED_KEEP_DAYS`, `OPEN_AMS_REPORT_WEBHOOK_BODY_LIMIT`.
   Migrations: `reports.0002_publications` (new tables and history triggers; fast), `api.0002_published_reports`
   (new link table; fast).
+- Standard reports (#81, D-0174): ten report definitions shipped with the code (active roster, joins, drops and
+  terminations, members by status and type, renewal status, requirement status by rule, non-compliant list,
+  credentials expiring, letters in batch, committee rosters), written after every `migrate` as read-only reports
+  shared with all staff in a "Standard reports" folder; staff copy one to change it; layers add theirs with
+  `register_standard`. Migration: `reports.0003_standard_key` (a new nullable column with a unique index on
+  `reports_report`, and the history triggers again; fast).
