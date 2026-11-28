@@ -162,12 +162,12 @@ documents in `plan/`, not here.
 | D-0154 | 2026-11-27 | Memberships: the association defaults to `OPEN_AMS_ASSOCIATION`; a status field with D-0036's states now, moves in #69; types and holders in use cannot be deleted; "holds another type" counts active or provisional, not ended, with any association | Claude (#68) | proposed |
 | D-0155 | 2026-11-27 | Term dates: anniversary terms run the length from the start; calendar terms end before the next renewal date (renewal day 1 to 28, then every term length), so a first term is short; terms of one membership never overlap; renewal due is the grace period after the latest term | Claude (#68) | proposed |
 | D-0156 | 2026-11-27 | Type screens under Settings in the Wagtail admin, checked through the permission service (`ServicePermissionPolicy`); the membership role adds and changes types, only the executive role deletes them | Claude (#68) | proposed |
-| D-0157 | 2026-11-27 | Membership moves table: applied → rejected, withdrawn, provisional, active; rejected and withdrawn → applied; provisional → active, suspended, withdrawn, lapsed, terminated, resigned, deceased; active ↔ suspended, and both → lapsed, terminated, resigned, deceased; lapsed, terminated, resigned → active (reinstatement) or deceased; deceased is final. A move to an ending state sets `ended_on` to its effective date, a move back clears it | Claude (#69) | proposed |
-| D-0158 | 2026-11-27 | A suspension or termination needs a person: one staff member's own move, or a confirmed membership batch; jobs, imports and layers prepare a batch. Confirming runs the moves at once in the request; a move no longer allowed is recorded on its item, not raised | Claude (#69) | proposed |
-| D-0159 | 2026-11-27 | Scheduled moves: a daily job at 00:05 association time applies moves whose day has come, re-checking each; a move no longer allowed is cancelled with the reason as its note | Claude (#69) | proposed |
-| D-0160 | 2026-11-27 | Grace job: renewal due stays computed (not stored); the same daily job moves an active or provisional membership to lapsed, effective the day after grace ends, unless it already has a scheduled move | Claude (#69) | proposed |
-| D-0161 | 2026-11-27 | Status labels are ten fixed rows staff rename (reports show the built-in labels); reasons are a code list; `status_changed` is sent inside the applying transaction; layers map their codes onto core states through `register_status_codes` (one code per state per system, one code may cover several states) | Claude (#69) | proposed |
-| D-0162 | 2026-11-27 | Lifecycle screens in the Wagtail admin: a status page per membership and batch screens; the executive and membership roles move memberships and confirm batches; accounting, education and read-only roles see status changes and batches | Claude (#69) | proposed |
+| D-0157 | 2026-11-27 | Membership moves table: applied → rejected, withdrawn, provisional, active; rejected and withdrawn → applied; provisional → active, suspended, withdrawn, lapsed, terminated, resigned, deceased; active ↔ suspended, and both → lapsed, terminated, resigned, deceased; lapsed, terminated, resigned → active (reinstatement) or deceased; deceased is final. A move to an ending state sets `ended_on` to its effective date, a move back clears it | Claude (#69) | accepted (owner) |
+| D-0158 | 2026-11-27 | A suspension or termination needs a person: one staff member's own move, or a confirmed membership batch; jobs, imports and layers prepare a batch. Confirming runs the moves at once in the request; a move no longer allowed is recorded on its item, not raised | Claude (#69) | accepted (owner) |
+| D-0159 | 2026-11-27 | Scheduled moves: a daily job at 00:05 association time applies moves whose day has come, re-checking each; a move no longer allowed is cancelled with the reason as its note | Claude (#69) | accepted (owner) |
+| D-0160 | 2026-11-27 | Grace job: renewal due stays computed (not stored); the same daily job moves an active or provisional membership to lapsed, effective the day after grace ends, unless it already has a scheduled move | Claude (#69) | accepted (owner) |
+| D-0161 | 2026-11-27 | Status labels are ten fixed rows staff rename (reports show the built-in labels); reasons are a code list; `status_changed` is sent inside the applying transaction; layers map their codes onto core states through `register_status_codes` (one code per state per system, one code may cover several states) | Claude (#69) | accepted (owner) |
+| D-0162 | 2026-11-27 | Lifecycle screens in the Wagtail admin: a status page per membership and batch screens; the executive and membership roles move memberships and confirm batches; accounting, education and read-only roles see status changes and batches | Claude (#69) | accepted (owner) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1734,7 +1734,7 @@ documents in `plan/`, not here.
   date.
 - **Reason:** #69, 2026-11-27, following D-0036. Reopening an application and recording a death from any held state
   are common; a death recorded in error is fixed by a correction outside the table. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0158: Who may suspend or terminate
 
@@ -1746,7 +1746,7 @@ documents in `plan/`, not here.
 - **Reason:** #69, 2026-11-27, following D-0041. A staff member moving one membership by hand is already a person's
   decision; batches are for moves a machine proposes. Batches are sized by the association (hundreds, not
   millions), so running them in the request is simpler than a job. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0159: Moves dated ahead
 
@@ -1756,7 +1756,7 @@ documents in `plan/`, not here.
   meanwhile) is cancelled with the reason as its note. Staff can cancel a scheduled move on the status page.
 - **Reason:** #69, 2026-11-27, following D-0036. Cancelling rather than failing keeps the job from stopping on one
   membership and leaves the reason where staff see it. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0160: The grace job
 
@@ -1767,7 +1767,7 @@ documents in `plan/`, not here.
 - **Reason:** #69, 2026-11-27, following D-0037 and D-0155. A stored flag would need its own job and could disagree
   with the terms; leaving scheduled memberships alone respects a move staff already planned. Open for the owner to
   overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0161: Status labels, reasons, the signal and layer codes
 
@@ -1779,7 +1779,7 @@ documents in `plan/`, not here.
   state has at most one code per system, and one code may stand for several states (M1's I).
 - **Reason:** #69, 2026-11-27, following D-0033, D-0025 and D-0036. Sending inside the transaction keeps a layer's
   record (an M1 update queued) in step with the move. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0162: Lifecycle screens and permissions
 
@@ -1790,4 +1790,4 @@ documents in `plan/`, not here.
   membership starter roles get both permissions; the accounting, education and read-only roles see status changes
   and batches.
 - **Reason:** #69, 2026-11-27, following D-0138 and D-0106. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
