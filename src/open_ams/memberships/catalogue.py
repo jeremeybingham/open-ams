@@ -33,8 +33,12 @@ register(
             Field("term_rule", choices=tuple(TermRule.choices), groupable=True, personal=False),
             Field("term_months", personal=False),
             Field("grace_days", personal=False),
+            Field("applications_open", groupable=True, personal=False),
         ),
-        relations=(Relation("memberships", target="memberships", label=_("memberships"), many=True),),
+        relations=(
+            Relation("memberships", target="memberships", label=_("memberships"), many=True),
+            Relation("applications", target="membership_applications", label=_("applications"), many=True),
+        ),
     ),
     Source(
         key="memberships",
@@ -65,6 +69,7 @@ register(
             Relation("association", target="organizations", label=_("association")),
             Relation("terms", target="membership_terms", label=_("terms"), many=True),
             Relation("status_changes", target="membership_status_changes", label=_("status changes"), many=True),
+            Relation("application", target="membership_applications", label=_("application")),
         ),
     ),
     Source(
@@ -120,8 +125,63 @@ register(
     ),
 )
 
+register(
+    Source(
+        key="membership_applications",
+        model="memberships.Application",
+        label=_("Membership applications"),
+        permission="memberships.view_application",
+        fields=(
+            Field("type", path="type__label", label=_("membership type"), groupable=True, personal=False),
+            Field("type_code", path="type__code", label=_("membership type code"), groupable=True, personal=False),
+            Field(
+                "status",
+                path="membership__status",
+                label=_("status"),
+                choices=tuple(Status.choices),
+                groupable=True,
+                help_text=_("Where the application stands: its membership's status."),
+            ),
+            Field("submitted_at"),
+            Field("checked_at"),
+            Field("decided_at"),
+            Field("decision_note"),
+        ),
+        relations=(
+            Relation("membership", target="memberships", label=_("membership")),
+            Relation("person", target="people", label=_("person")),
+            Relation("membership_type", target="membership_types", path="type", label=_("membership type")),
+            Relation("steps", target="membership_application_steps", label=_("checklist steps"), many=True),
+        ),
+    ),
+    Source(
+        key="membership_application_steps",
+        model="memberships.ApplicationStep",
+        label=_("Membership application steps"),
+        permission="memberships.view_applicationstep",
+        fields=(
+            Field("step", path="step__label", label=_("step"), groupable=True, personal=False),
+            Field("step_code", path="step__code", label=_("step code"), groupable=True, personal=False),
+            Field("done_at"),
+        ),
+        relations=(Relation("application", target="membership_applications", label=_("application")),),
+    ),
+)
+
 # Memberships sit above people (D-0024), so the relations from a person or organization are added here.
-extend("people", relations=(Relation("memberships", target="memberships", label=_("memberships"), many=True),))
+extend(
+    "people",
+    relations=(
+        Relation("memberships", target="memberships", label=_("memberships"), many=True),
+        Relation(
+            "membership_applications",
+            target="membership_applications",
+            path="applications",
+            label=_("applications"),
+            many=True,
+        ),
+    ),
+)
 extend(
     "organizations",
     relations=(

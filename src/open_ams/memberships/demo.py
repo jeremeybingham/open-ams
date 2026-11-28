@@ -3,7 +3,9 @@
 one that needs another type, a retired one), a membership with this association for every member with up to three
 years of terms, some lapsed, ended, provisional or in their grace period, memberships with the state association
 recorded for reference, and firm memberships. Every membership that ended or lapsed has the status change that ended it;
-a few have a resignation scheduled ahead, and one batch of suspensions waits for review (D-0036, D-0041).
+a few have a resignation scheduled ahead, and one batch of suspensions waits for review (D-0036, D-0041). Associate
+and student types take online applications (D-0038), the associate type with two questions and two checklist steps;
+a few applications wait for a decision, a few are provisional with steps open and one was rejected.
 
 Reads ``association``, ``members`` and ``workplaces`` from the people step; leaves ``memberships`` in ``demo.made``.
 """
@@ -15,6 +17,10 @@ from django.utils import timezone
 from open_ams.demo import Demo, register
 from open_ams.memberships import batches, lifecycle
 from open_ams.memberships.models import (
+    Application,
+    ApplicationQuestion,
+    ApplicationStep,
+    ChecklistStep,
     EligibilityRule,
     HolderKind,
     Membership,
@@ -25,6 +31,7 @@ from open_ams.memberships.models import (
     StatusChange,
     StatusReason,
     TermRule,
+    TypeChecklistStep,
 )
 from open_ams.memberships.terms import ONE_DAY, term_end
 from open_ams.people.models import Organization
@@ -182,11 +189,102 @@ def _lifecycle(demo: Demo, memberships: list[Membership]) -> None:
     demo.count("batch items", batch.items.count())
 
 
+def _application_setup(types: dict[str, MembershipType]) -> list[ChecklistStep]:
+    associate, student = types["associate"], types["student"]
+    for mtype in (associate, student):
+        mtype.applications_open = True
+        mtype.save(update_fields=["applications_open"])
+    ApplicationQuestion.objects.create(
+        membership_type=associate, key="brokerage", label="Which firm do you work with?", sort_order=0
+    )
+    ApplicationQuestion.objects.create(
+        membership_type=associate,
+        key="heard_from",
+        label="How did you hear about us?",
+        kind=ApplicationQuestion.Kind.CHOICE,
+        choices=["A member", "An event", "Online"],
+        required=False,
+        sort_order=1,
+    )
+    ApplicationQuestion.objects.create(membership_type=student, key="school", label="Where do you study?", sort_order=0)
+    steps = []
+    for order, (code, label) in enumerate(
+        (("orientation", "Orientation attended"), ("documents", "Documents received"))
+    ):
+        step, _made = ChecklistStep.objects.get_or_create(code=code, defaults={"label": label, "order": order})
+        TypeChecklistStep.objects.create(membership_type=associate, step=step, sort_order=order)
+        steps.append(step)
+    return steps
+
+
+def _applications(demo: Demo, types: dict[str, MembershipType], members: list, association: Organization) -> None:
+    """Applications for the associate type from members who hold no associate membership: four waiting, three
+    provisional (one step done), one rejected. Made directly, without messages; the portal's member is left out."""
+    steps = _application_setup(types)
+    associate = types["associate"]
+    holders = set(Membership.objects.filter(type=associate).values_list("person_id", flat=True))
+    applicants = [p for p in members[1:] if p.pk not in holders][:8]
+    reasons = {r.code: r for r in StatusReason.objects.filter(code__in=["approved", "not_approved"])}
+    now = timezone.now()
+    for n, person in enumerate(applicants):
+        status = Status.APPLIED if n < 4 else Status.PROVISIONAL if n < 7 else Status.REJECTED
+        submitted = demo.date_between(demo.today - datetime.timedelta(days=40), demo.today)
+        membership = Membership.objects.create(
+            type=associate, person=person, association=association, status=status, joined_on=submitted
+        )
+        decided = status != Status.APPLIED
+        application = Application.objects.create(
+            membership=membership,
+            person=person,
+            type=associate,
+            submitted_at=now - datetime.timedelta(days=(demo.today - submitted).days),
+            answers={"brokerage": "Example Realty", "heard_from": "A member"},
+            checks=[
+                {
+                    "key": "example",
+                    "label": "Example check",
+                    "passed": n % 3 != 0,
+                    "reason": "" if n % 3 else "Not found",
+                }
+            ],
+            checked_at=now,
+            decided_at=now if decided else None,
+            decision_note="Not eligible yet." if status == Status.REJECTED else "",
+        )
+        ApplicationStep.objects.bulk_create(
+            ApplicationStep(
+                application=application,
+                step=step,
+                order=i,
+                done_at=now if status == Status.PROVISIONAL and i == 0 else None,
+            )
+            for i, step in enumerate(steps)
+        )
+        if decided:
+            StatusChange.objects.create(
+                membership=membership,
+                from_status=Status.APPLIED,
+                to_status=status,
+                reason=reasons["approved" if status == Status.PROVISIONAL else "not_approved"],
+                effective_on=demo.today,
+                state=StatusChange.State.APPLIED,
+                source=MoveSource.STAFF,
+                applied_at=now,
+            )
+        if status == Status.PROVISIONAL:
+            MembershipTerm.objects.create(
+                membership=membership, start_date=submitted, end_date=term_end(associate, submitted),
+                granted=MembershipTerm.Granted.JOIN,
+            )  # fmt: skip
+    demo.count("membership applications", len(applicants))
+
+
 @register(
     "memberships",
     fills=["memberships.MembershipType", "memberships.EligibilityRule", "memberships.Membership",
            "memberships.MembershipTerm", "memberships.StatusChange", "memberships.MembershipBatch",
-           "memberships.MembershipBatchItem"],
+           "memberships.MembershipBatchItem", "memberships.TypeChecklistStep",
+           "memberships.ApplicationQuestion", "memberships.Application", "memberships.ApplicationStep"],
 )  # fmt: skip
 def build(demo: Demo) -> None:
     types = _types()
@@ -211,4 +309,5 @@ def build(demo: Demo) -> None:
     memberships = builder.save()
     demo.count("memberships", len(memberships))
     _lifecycle(demo, memberships)
+    _applications(demo, types, members, association)
     demo.made["memberships"] = memberships

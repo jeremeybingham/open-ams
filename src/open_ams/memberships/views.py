@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff screens of the lifecycle (D-0036, D-0041, D-0138): one membership's status (a move, its history, cancelling a
-scheduled move) and membership batches (list, prepare, review, confirm or cancel).
+scheduled move), membership batches (list, prepare, review, confirm or cancel) and membership applications (list,
+review, tick steps, approve or reject; D-0038).
 
 Every check goes through the permission service: actions with ``can``, memberships through ``scoped``. Moves go
 through the lifecycle service; nothing here writes a status itself.
 """
 
-from typing import Any
+from typing import Any, ClassVar
 
 from django import forms
 from django.contrib import messages
@@ -20,8 +21,9 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 from wagtail.admin.views.generic.base import WagtailAdminTemplateMixin
 
-from open_ams.memberships import batches, lifecycle
+from open_ams.memberships import applications, batches, lifecycle
 from open_ams.memberships.models import (
+    Application,
     Membership,
     MembershipBatch,
     MembershipType,
@@ -336,5 +338,145 @@ class BatchView(_StaffView):
             counts=items.aggregate(all=Count("pk"), included=Count("pk", filter=Q(included=True))),
             prepared=prepared,
             can_confirm=prepared and can(self.subject, CONFIRM_BATCH),
+        )
+        return context
+
+
+# --- applications (D-0038) ---
+
+VIEW_APPLICATION = "memberships.view_application"
+CHANGE_APPLICATION = "memberships.change_application"
+DECIDE_APPLICATION = "memberships.decide_application"
+
+
+def _applicant(subject: Subject, person: Any) -> str:
+    if can_see(subject, "people", "name"):
+        return person.display_name
+    return str(_("Person %(id)s") % {"id": person.pk})
+
+
+class ApplicationListView(_StaffView):
+    """Membership applications: waiting for a decision (the default), provisional with steps open, or all."""
+
+    template_name = "memberships/staff/application_list.html"
+    page_title = _("Membership applications")
+    FILTERS: ClassVar[dict[str, tuple[Any, Q]]] = {
+        "waiting": (_("Waiting for a decision"), Q(membership__status=Status.APPLIED)),
+        "steps": (_("Provisional, steps open"), Q(membership__status=Status.PROVISIONAL)),
+        "all": (_("All"), Q()),
+    }
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.subject = _require(request, VIEW_APPLICATION)
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        shown = self.request.GET.get("show", "waiting")
+        if shown not in self.FILTERS:
+            shown = "waiting"
+        rows = scoped(
+            self.subject,
+            "membership_applications",
+            Application.objects.filter(self.FILTERS[shown][1]).select_related("type", "person", "membership"),
+        )
+        order = "submitted_at" if shown == "waiting" else "-submitted_at"
+        page = Paginator(rows.order_by(order, "pk"), 50).get_page(self.request.GET.get("p"))
+        labels = status_labels()
+        for application in page:
+            application.applicant = _applicant(self.subject, application.person)
+            application.status_label = labels[application.membership.status]
+        context.update(
+            page=page,
+            shown=shown,
+            filters=[(key, label) for key, (label, _q) in self.FILTERS.items()],
+        )
+        return context
+
+
+class DecideForm(forms.Form):
+    note = forms.CharField(
+        label=_("Note"),
+        widget=forms.Textarea(attrs={"rows": 3}),
+        required=False,
+        help_text=_("Kept with the decision and the status change; not sent to the applicant."),
+    )
+
+
+class ApplicationView(_StaffView):
+    """One application: the answers, the check results, the checklist steps, and the decision."""
+
+    template_name = "memberships/staff/application.html"
+
+    def trail(self) -> list[dict[str, Any]]:
+        return [{"url": reverse("open_ams_memberships:applications"), "label": _("Membership applications")}]
+
+    def get_page_title(self) -> str:
+        return str(_("Application: %(type)s") % {"type": self.application.type.label})
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.subject = _require(request, VIEW_APPLICATION)
+        rows = scoped(
+            self.subject,
+            "membership_applications",
+            Application.objects.select_related("type", "person", "membership", "decided_by"),
+        )
+        self.application = rows.filter(pk=kwargs["pk"]).first()
+        if self.application is None:
+            raise Http404
+        self.form = DecideForm(request.POST or None)
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        here = reverse("open_ams_memberships:application", args=[self.application.pk])
+        action = request.POST.get("action", "")
+        try:
+            if action in ("approve", "reject"):
+                _require(request, DECIDE_APPLICATION, MOVE)
+                if not self.form.is_valid():
+                    return self.render_to_response(self.get_context_data(**kwargs))
+                note = self.form.cleaned_data["note"]
+                if action == "approve":
+                    applications.approve(self.application, by=request.user, note=note)
+                    messages.success(request, _("The application was approved."))
+                else:
+                    applications.reject(self.application, by=request.user, note=note)
+                    messages.success(request, _("The application was rejected."))
+            elif action == "checks":
+                _require(request, CHANGE_APPLICATION)
+                applications.run_checks(self.application)
+                messages.success(request, _("The checks were run again."))
+            elif action in ("done", "open"):
+                _require(request, CHANGE_APPLICATION, MOVE)
+                step = self.application.steps.filter(pk=request.POST.get("step") or 0).first()
+                if step is None:
+                    raise Http404
+                applications.tick(step, by=request.user, done=action == "done")
+                messages.success(request, _("The step was updated."))
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        return redirect(here)
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        application = self.application
+        status = application.membership.status
+        questions = {q.key: q.label for q in application.type.application_questions.all()}
+        answers = []
+        for key, value in application.answers.items():
+            if isinstance(value, bool):
+                value = _("Yes") if value else _("No")
+            answers.append((questions.get(key, key), value))
+        steps_change = status in (Status.APPLIED, Status.PROVISIONAL) and can(self.subject, CHANGE_APPLICATION)
+        context.update(
+            application=application,
+            applicant=_applicant(self.subject, application.person),
+            status_label=status_labels()[status],
+            answers=answers,
+            steps=application.steps.select_related("step", "done_by"),
+            can_tick=steps_change and can(self.subject, MOVE),
+            can_check=status == Status.APPLIED and can(self.subject, CHANGE_APPLICATION),
+            can_decide=status == Status.APPLIED and can(self.subject, DECIDE_APPLICATION) and can(self.subject, MOVE),
+            form=self.form,
         )
         return context

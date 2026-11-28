@@ -1,0 +1,83 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        <dt>{% trans "Applicant" %}</dt><dd><a href="{% url 'open_ams_people:member' application.person_id %}">{{ applicant }}</a></dd>
+        <dt>{% trans "Membership" %}</dt><dd>{{ application.type.label }}</dd>
+        <dt>{% trans "Status" %}</dt><dd>{{ status_label }}</dd>
+        <dt>{% trans "Submitted" %}</dt><dd>{{ application.submitted_at }}</dd>
+        {% if application.decided_at %}<dt>{% trans "Decided" %}</dt><dd>{{ application.decided_at }} ({{ application.decided_by }})</dd>{% endif %}
+    </dl>
+    {% if application.decision_note %}<p>{{ application.decision_note }}</p>{% endif %}
+
+    <h2>{% trans "Answers" %}</h2>
+    {% if answers %}
+        <dl class="oams-summary">
+            {% for question, answer in answers %}<dt>{{ question }}</dt><dd>{{ answer }}</dd>{% endfor %}
+        </dl>
+    {% else %}
+        <p class="oams-muted">{% trans "No questions were answered." %}</p>
+    {% endif %}
+
+    <h2>{% trans "Checks" %}</h2>
+    {% help_block status="info" %}{% trans "A failed check is for you to weigh: it does not reject the application on its own." %}{% endhelp_block %}
+    {% if application.checks %}
+        <table class="oams-table">
+            <thead><tr><th scope="col">{% trans "Check" %}</th><th scope="col">{% trans "Result" %}</th></tr></thead>
+            <tbody>
+                {% for result in application.checks %}
+                    <tr>
+                        <td>{{ result.label }}</td>
+                        <td>{% if result.passed %}{% trans "Passed" %}{% else %}<strong>{% trans "Failed" %}</strong>: {{ result.reason }}{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="oams-muted">{% blocktrans with when=application.checked_at %}Checked {{ when }}.{% endblocktrans %}</p>
+    {% else %}
+        <p class="oams-muted">{% trans "This membership type has no checks." %}</p>
+    {% endif %}
+    {% if can_check %}
+        <form method="post" action="">{% csrf_token %}<button type="submit" name="action" value="checks" class="button button-secondary">{% trans "Run the checks again" %}</button></form>
+    {% endif %}
+
+    <h2>{% trans "Checklist steps" %}</h2>
+    {% if steps %}
+        <table class="oams-table">
+            <thead><tr><th scope="col">{% trans "Step" %}</th><th scope="col">{% trans "Done" %}</th>{% if can_tick %}<th scope="col"><span class="visually-hidden">{% trans "Action" %}</span></th>{% endif %}</tr></thead>
+            <tbody>
+                {% for row in steps %}
+                    <tr>
+                        <td>{{ row.step.label }}</td>
+                        <td>{% if row.done_at %}{{ row.done_at|date:"SHORT_DATE_FORMAT" }} ({{ row.done_by }}){% else %}{% trans "Open" %}{% endif %}</td>
+                        {% if can_tick %}
+                            <td>
+                                <form method="post" action="">{% csrf_token %}<input type="hidden" name="step" value="{{ row.pk }}">
+                                    {% if row.done_at %}<button type="submit" name="action" value="open" class="button button-small button-secondary">{% trans "Mark open" %}</button>
+                                    {% else %}<button type="submit" name="action" value="done" class="button button-small">{% trans "Mark done" %}</button>{% endif %}
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="oams-muted">{% trans "An approved applicant is provisional until every step is done; the last step makes the membership active." %}</p>
+    {% else %}
+        <p class="oams-muted">{% trans "This membership type has no checklist steps." %}</p>
+    {% endif %}
+
+    {% if can_decide %}
+        <h2>{% trans "Decision" %}</h2>
+        <form method="post" action="" novalidate>
+            {% csrf_token %}
+            {% for field in form %}{% formattedfield field %}{% endfor %}
+            <button type="submit" name="action" value="approve" class="button">{% trans "Approve" %}</button>
+            <button type="submit" name="action" value="reject" class="button button-secondary no">{% trans "Reject" %}</button>
+        </form>
+    {% endif %}
+{% endblock %}

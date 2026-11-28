@@ -1,0 +1,4 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% blocktranslate trimmed %}Your application for {{ membership_type }} membership was approved. Welcome!{% endblocktranslate %}
+
+{% translate "If any steps are still open, such as an orientation, your membership is provisional until they are done. You can see them in the member portal." %}

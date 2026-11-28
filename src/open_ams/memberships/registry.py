@@ -14,11 +14,16 @@ A layer registers from its ``AppConfig.ready``::
     register_validator(only_one_primary)  # called from Membership.clean(); raises ValidationError
     register_status_codes(StatusCodes("m1", _("NAR M1"), {"A": ("active",), "P": ("provisional",),
                                                           "I": ("suspended", "lapsed", "terminated", ...)}))
+    register_application_check(ApplicationCheck("nrds", _("No NRDS record already"), no_existing_nrds_id))
 
 A check gets the holder (a ``Person`` or an ``Organization``), the type's check row (``rule.number``,
 ``rule.other_type``, ``rule.code`` carry its settings; ``uses`` names the ones it needs) and the date, and returns
 ``None`` when the holder passes or a short reason when not. It never puts personal values (a birth date) in the
 reason.
+
+An application check (D-0038) gets the ``Application`` and returns ``None`` when it passes or a short reason (no
+personal values) when not. It runs on submission and again before approval, on every type, after the type's own
+eligibility checks; a failed check is shown to staff and rejects nothing on its own.
 
 Status codes map a layer's own codes onto the core states (D-0036): each core state has at most one code in a system,
 a code may stand for several states. ``status_code(system, status)`` and ``statuses_for(system, code)`` translate; the
@@ -51,6 +56,13 @@ class EligibilityCheck:
         object.__setattr__(self, "uses", frozenset(self.uses))
         if not self.uses <= PARAMETERS:
             raise ValueError(f"eligibility check {self.key!r} uses unknown settings {sorted(self.uses - PARAMETERS)}")
+
+
+@dataclass(frozen=True)
+class ApplicationCheck:
+    key: str
+    label: str | Promise
+    run: Callable[[Any], str | Promise | None]
 
 
 @dataclass(frozen=True)
@@ -101,6 +113,7 @@ _CHECKS: dict[str, EligibilityCheck] = {}
 _BENEFITS: dict[str, BenefitFlag] = {}
 _TYPES: dict[str, TypeSpec] = {}
 _VALIDATORS: list[Callable[[Any], None]] = []
+_APPLICATION_CHECKS: dict[str, ApplicationCheck] = {}
 
 
 def _add(registry: dict, key: str, item: Any, what: str) -> None:
@@ -122,6 +135,15 @@ def register_benefit(*items: BenefitFlag) -> None:
 def register_type(*items: TypeSpec) -> None:
     for item in items:
         _add(_TYPES, item.code, item, "membership type")
+
+
+def register_application_check(*items: ApplicationCheck) -> None:
+    for item in items:
+        _add(_APPLICATION_CHECKS, item.key, item, "application check")
+
+
+def application_checks() -> dict[str, ApplicationCheck]:
+    return dict(_APPLICATION_CHECKS)
 
 
 def register_validator(validator: Callable[[Any], None]) -> None:
@@ -185,8 +207,11 @@ def unregister(
     benefits: Iterable[str] = (),
     types: Iterable[str] = (),
     status_codes: Iterable[str] = (),
+    application_checks: Iterable[str] = (),
 ) -> None:
     """Remove registrations (for tests)."""
+    for key in application_checks:
+        _APPLICATION_CHECKS.pop(key, None)
     for key in status_codes:
         _STATUS_CODES.pop(key, None)
     for key in checks:

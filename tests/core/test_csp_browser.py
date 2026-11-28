@@ -4,11 +4,12 @@ no CSP violation. Uses the ``browser`` fixture from ``tests/conftest.py``."""
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from wagtail.models import Collection, Locale, Page
 
 from open_ams.accounts.models import User
 from open_ams.memberships.batches import prepare_batch
-from open_ams.memberships.models import Membership, MembershipType, StatusReason
+from open_ams.memberships.models import Application, Membership, MembershipType, StatusReason
 from open_ams.people.models import Organization, Person
 from tests.helpers import with_mfa
 
@@ -37,7 +38,10 @@ def _visit(browser, live_server, client, user, urls: list[str]) -> dict[str, lis
 def test_member_and_login_pages_load_without_violations(browser, live_server, client):
     user = User.objects.create_user("ada@example.org")
     Person.objects.create(given_name="Ada", family_name="Quill", account=user)
+    MembershipType.objects.create(code="associate", label="Associate", applications_open=True)
     urls = [
+        reverse("memberships_portal:apply_list"),
+        reverse("memberships_portal:apply", args=["associate"]),
         reverse("portal:home"),
         reverse("portal:profile"),
         reverse("portal:edit_details"),
@@ -73,7 +77,12 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
     batch = prepare_batch(
         title="Suspend", to_status="suspended", reason=reason, effective_on="2026-07-01", memberships=[membership]
     )
+    application = Application.objects.create(
+        membership=membership, person=person, type=mtype, submitted_at=timezone.now()
+    )
     urls = [
+        reverse("open_ams_memberships:applications"),
+        reverse("open_ams_memberships:application", args=[application.pk]),
         reverse("wagtailadmin_home"),
         reverse("open_ams_people:list"),
         reverse("open_ams_people:member", args=[person.pk]),

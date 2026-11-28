@@ -10,5 +10,6 @@ urlpatterns: list = [
     path("admin/", include(wagtailadmin_urls)),
     path("accounts/", include("allauth.urls")),
     # The member portal (D-0075, D-0142).
+    path("portal/memberships/", include("open_ams.memberships.urls_portal")),
     path("portal/", include("open_ams.portal.urls")),
 ]

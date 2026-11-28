@@ -161,7 +161,7 @@ class DetailsForm(forms.ModelForm):
         self.custom_definitions = list(custom)
         for definition in self.custom_definitions:
             name = f"custom__{definition.key}"
-            self.fields[name] = _custom_form_field(definition)
+            self.fields[name] = custom_form_field(definition)
             value = self.instance.custom.get(definition.key)
             if isinstance(value, bool):
                 self.initial[name] = "yes" if value else "no"
@@ -190,7 +190,7 @@ class DetailsForm(forms.ModelForm):
         return cleaned
 
 
-def _custom_form_field(definition: Any) -> forms.Field:
+def custom_form_field(definition: Any) -> forms.Field:
     from open_ams.core.models import CustomFieldDefinition as Definition
 
     common = {"label": definition.label, "required": definition.required, "help_text": definition.help_text}

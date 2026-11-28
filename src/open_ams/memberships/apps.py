@@ -15,6 +15,16 @@ class MembershipsConfig(AppConfig):
             install,
             staff,
         )
+        from open_ams.portal import PortalPage, register_page
 
+        register_page(
+            PortalPage(
+                "applications",
+                _("Apply"),
+                "memberships_portal:apply_list",
+                order=20,
+                description=_("Apply for a membership and follow your application."),
+            )
+        )
         staff.register()  # the memberships panel on the member page
         post_migrate.connect(install.on_post_migrate, sender=self, dispatch_uid="open_ams.memberships.types")

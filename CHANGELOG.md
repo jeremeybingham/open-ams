@@ -193,3 +193,15 @@ Each release lists its changes, every migration (and any that are slow on large 
   waiting for review, possible duplicates, import errors, failed message deliveries, failed and stuck background
   jobs. New permission `attention.view_job_problems` (executive role). Migrations: `attention.0001_initial` (a new
   table with its change-history triggers; fast).
+- Membership applications without payment (#71, D-0038, D-0164): a type may take online applications (a new setting
+  on the type, with its questions and checklist steps); the portal page "Apply" lists the open types and the member's
+  own applications with their steps, and a form per type takes the member's details, the membership's custom fields
+  and the answers. Staff decide on the "Membership applications" screen: checks (the type's eligibility checks and
+  any a layer registers with `register_application_check`) run on submission and before approval and never reject on
+  their own; approval moves to provisional while steps are open, else active, and grants the first term; ticking the
+  last step makes a provisional membership active. Waiting applications appear in "Needs attention". Messages
+  `memberships.application_received`, `_approved`, `_rejected`. New permission `memberships.decide_application`
+  (executive and membership roles); catalogue sources `membership_applications` and `membership_application_steps`;
+  record scopes `own_applications` and `own_application_steps`; a "Checklist steps" code list under Settings. Migrations:
+  `memberships.0004_applications` (a column with a database default on membership types, new tables and history
+  triggers; fast) and `memberships.0005_starter_checklist_steps` (three starter steps).

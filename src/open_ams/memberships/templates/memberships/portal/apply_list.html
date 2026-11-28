@@ -1,0 +1,44 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "Apply for membership" %}</h1>
+
+{% if rows %}
+<section class="panel" aria-labelledby="mine-heading">
+  <h2 id="mine-heading">{% translate "Your applications" %}</h2>
+  <ul class="rows">
+    {% for row in rows %}
+      <li>
+        <span class="row-text">{{ row.application.type.label }}</span>
+        {% if row.status %}<span class="tag">{{ row.status }}</span>{% endif %}
+        <span class="muted">{% blocktranslate with day=row.application.submitted_at|date:"DATE_FORMAT" %}Sent {{ day }}{% endblocktranslate %}</span>
+        {% if row.steps %}
+          <ul class="steps">
+            {% for step in row.steps %}
+              <li>{{ step.step.label }}: {% if step.done_at %}{% translate "done" %}{% else %}{% translate "to do" %}{% endif %}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="types-heading">
+  <h2 id="types-heading">{% translate "Memberships you can apply for" %}</h2>
+  {% if types %}
+    <ul class="rows">
+      {% for type in types %}
+        <li>
+          <span class="row-text">{{ type.label }}</span>
+          <span class="row-actions"><a class="button" href="{% url 'memberships_portal:apply' type.code %}">{% translate "Apply" %}<span class="visually-hidden"> {{ type.label }}</span></a></span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{% translate "There is nothing to apply for at the moment." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

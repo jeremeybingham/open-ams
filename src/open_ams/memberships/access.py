@@ -3,9 +3,11 @@
 and the starter-role grants.
 
 Members see their own memberships and terms (type, status, dates) and the moves of their memberships (from, to, the
-day; not the reason or note). Types, status labels and reasons are configuration: the membership role may add and
-change them, only the executive role may delete one. The membership role moves memberships, prepares batches and
-confirms them; status changes are never edited or deleted by hand (the lifecycle service cancels a scheduled one).
+day; not the reason or note); their own applications (type, when submitted and decided, not the check results or the
+staff note) and their checklist steps (which step, done or not). Types, status labels and reasons are configuration:
+the membership role may add and change them, only the executive role may delete one. The membership role moves
+memberships, prepares batches and confirms them; status changes are never edited or deleted by
+hand (the lifecycle service cancels a scheduled one).
 """
 
 from django.db.models import Q
@@ -27,6 +29,8 @@ register_rule(
     *_member_sees("memberships", "uuid", "type", "type_code", "status", "joined_on", "ended_on", "term_end"),
     *_member_sees("membership_terms", "start_date", "end_date"),
     *_member_sees("membership_status_changes", "from_status", "to_status", "effective_on", "state"),
+    *_member_sees("membership_applications", "type", "type_code", "status", "submitted_at", "decided_at"),
+    *_member_sees("membership_application_steps", "step", "done_at"),
 )
 
 
@@ -47,6 +51,14 @@ def _own_terms(subject: Subject) -> Q:
     return Q(membership__person__account=subject.user) if _signed_in(subject) else Q(pk__in=[])
 
 
+def _own_applications(subject: Subject) -> Q:
+    return Q(person__account=subject.user) if _signed_in(subject) else Q(pk__in=[])
+
+
+def _own_application_steps(subject: Subject) -> Q:
+    return Q(application__person__account=subject.user) if _signed_in(subject) else Q(pk__in=[])
+
+
 _MEMBER = frozenset({MEMBER})
 register_scope(
     Scope("own_memberships", "memberships", _("My memberships"), _own_memberships, actors=_MEMBER),
@@ -58,10 +70,27 @@ register_scope(
         _own_changes,
         actors=_MEMBER,
     ),
+    Scope("own_applications", "membership_applications", _("My applications"), _own_applications, actors=_MEMBER),
+    Scope(
+        "own_application_steps",
+        "membership_application_steps",
+        _("My application steps"),
+        _own_application_steps,
+        actors=_MEMBER,
+    ),
 )
 
 _RECORDS = ("membership", "membershipterm")
-_TYPES = ("membershiptype", "eligibilityrule", "statuslabel", "statusreason")
+_TYPES = (
+    "membershiptype",
+    "eligibilityrule",
+    "statuslabel",
+    "statusreason",
+    "checkliststep",
+    "typecheckliststep",
+    "applicationquestion",
+)
+_APPLICATIONS = ("application", "applicationstep")
 _LIFECYCLE = ("statuschange", "membershipbatch", "membershipbatchitem")
 
 
@@ -70,14 +99,23 @@ def _perms(actions: tuple[str, ...], models: tuple[str, ...]) -> list[str]:
 
 
 _ALL = ("view", "add", "change", "delete")
-_MOVES = ("memberships.move_membership", "memberships.confirm_membershipbatch")
-grant("executive", *_perms(_ALL, _RECORDS + _TYPES), *_perms(("view", "add"), _LIFECYCLE), *_MOVES)
+_MOVES = ("memberships.move_membership", "memberships.confirm_membershipbatch", "memberships.decide_application")
+# Applications are made in the portal and changed only by the service: staff view them, tick steps (change) and decide.
+_APPLICATION_STAFF = _perms(("view", "change"), _APPLICATIONS)
+grant(
+    "executive",
+    *_perms(_ALL, _RECORDS + _TYPES),
+    *_perms(("view", "add"), _LIFECYCLE),
+    *_APPLICATION_STAFF,
+    *_MOVES,
+)
 grant(
     "membership",
     *_perms(_ALL, _RECORDS),
     *_perms(("view", "add", "change"), _TYPES),
     *_perms(("view", "add"), _LIFECYCLE),
+    *_APPLICATION_STAFF,
     *_MOVES,
 )
 for role in ("accounting", "education", "read_only"):
-    grant(role, *_perms(("view",), _RECORDS + _TYPES + _LIFECYCLE))
+    grant(role, *_perms(("view",), _RECORDS + _TYPES + _LIFECYCLE + _APPLICATIONS))
