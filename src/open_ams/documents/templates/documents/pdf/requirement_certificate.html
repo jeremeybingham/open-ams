@@ -1,0 +1,14 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "documents/pdf/base.html" %}
+{% load i18n %}
+{% block body %}
+<div class="certificate">
+  <p class="association">{{ association_name }}</p>
+  <h1>{% translate "Certificate of completion" %}</h1>
+  <p>{% translate "This certifies that" %}</p>
+  <p class="name">{{ document.name }}</p>
+  <p>{% blocktranslate with rule=data.rule start=data.cycle_start|date:"DATE_FORMAT" end=data.cycle_end|date:"DATE_FORMAT" %}completed the requirement “{{ rule }}” for the period {{ start }} to {{ end }}{% endblocktranslate %}{% if data.met_on %}{% blocktranslate with day=data.met_on|date:"DATE_FORMAT" %}, on {{ day }}{% endblocktranslate %}{% endif %}.</p>
+  {% if data.hours %}<p>{% blocktranslate with hours=data.hours|floatformat:"-2" %}Hours: {{ hours }}{% endblocktranslate %}</p>{% endif %}
+  <p>{% blocktranslate with day=document.issued_on|date:"DATE_FORMAT" %}Issued on {{ day }}.{% endblocktranslate %}</p>
+</div>
+{% endblock %}

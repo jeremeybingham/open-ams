@@ -8,6 +8,7 @@ from django.utils import timezone
 from wagtail.models import Collection, Locale, Page
 
 from open_ams.accounts.models import User
+from open_ams.documents.models import Document, DocumentBatch
 from open_ams.memberships.batches import prepare_batch
 from open_ams.memberships.models import Application, Membership, MembershipType, StatusReason
 from open_ams.people.models import Organization, Person
@@ -48,6 +49,9 @@ def test_member_and_login_pages_load_without_violations(browser, live_server, cl
         reverse("requirements_portal:evidence_list"),
         reverse("requirements_portal:evidence_submit"),
         reverse("requirements_portal:requirement_list"),
+        reverse("documents_portal:list"),
+        reverse("documents_check:form"),
+        reverse("documents_check:code", args=["ABCDEFGH2345"]),
         reverse("account_email"),
         reverse("account_change_password"),
         reverse("mfa_index"),
@@ -83,7 +87,15 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
     application = Application.objects.create(
         membership=membership, person=person, type=mtype, submitted_at=timezone.now()
     )
+    letter = Document.objects.create(
+        kind="good_standing", person=person, name="Ada Quill", title="Letter of good standing", issued_on="2026-06-15"
+    )
+    documents = DocumentBatch.objects.create(kind="good_standing", title="Awards", created_by=staff)
     urls = [
+        reverse("open_ams_documents:document", args=[letter.pk]),
+        reverse("open_ams_documents:batches"),
+        reverse("open_ams_documents:batch_new"),
+        reverse("open_ams_documents:batch", args=[documents.pk]),
         reverse("open_ams_memberships:applications"),
         reverse("open_ams_memberships:application", args=[application.pk]),
         reverse("wagtailadmin_home"),

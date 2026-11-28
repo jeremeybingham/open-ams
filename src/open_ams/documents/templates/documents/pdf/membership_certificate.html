@@ -1,0 +1,14 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "documents/pdf/base.html" %}
+{% load i18n %}
+{% block body %}
+<div class="certificate">
+  <p class="association">{{ association_name }}</p>
+  <h1>{% translate "Certificate of membership" %}</h1>
+  <p>{% translate "This certifies that" %}</p>
+  <p class="name">{{ document.name }}</p>
+  <p>{% blocktranslate with type=data.type day=data.joined_on|date:"DATE_FORMAT" %}is a {{ type }} member, a member since {{ day }}.{% endblocktranslate %}</p>
+  {% if data.member_number %}<p>{% blocktranslate with number=data.member_number %}Member number: {{ number }}{% endblocktranslate %}</p>{% endif %}
+  <p>{% blocktranslate with day=document.issued_on|date:"DATE_FORMAT" %}Issued on {{ day }}.{% endblocktranslate %}</p>
+</div>
+{% endblock %}

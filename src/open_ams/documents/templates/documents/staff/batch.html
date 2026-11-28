@@ -1,0 +1,24 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        <dt>{% trans "Document" %}</dt><dd>{{ kind_label }}</dd>
+        <dt>{% trans "Membership types" %}</dt><dd>{{ types|join:", " }}</dd>
+        <dt>{% trans "State" %}</dt><dd>{{ batch.get_state_display }}</dd>
+        <dt>{% trans "Made" %}</dt><dd>{{ batch.issued }}</dd>
+        <dt>{% trans "Skipped" %}</dt><dd>{{ batch.skipped }}</dd>
+        <dt>{% trans "Requested" %}</dt><dd>{{ batch.created_at }}{% if batch.created_by %} ({{ batch.created_by }}){% endif %}</dd>
+        {% if batch.finished_at %}<dt>{% trans "Finished" %}</dt><dd>{{ batch.finished_at }}</dd>{% endif %}
+    </dl>
+    {% if batch.state == "queued" or batch.state == "running" %}
+        <p class="oams-muted">{% trans "The batch is being made in the background. Reload this page to see when it is done." %}</p>
+    {% elif batch.state == "failed" %}
+        {% help_block status="critical" %}{% trans "The batch failed. The failed job is in the work queue; request a new batch once it is fixed." %}{% endhelp_block %}
+    {% elif batch.file and can_download %}
+        <p><a class="button" href="{% url 'open_ams_documents:batch_file' batch.pk %}">{% trans "Download all as one PDF" %}</a></p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "documents/pdf/base.html" %}
+{% load i18n %}
+{% block body %}
+<p class="association">{{ association_name }}</p>
+<p class="date">{{ document.issued_on|date:"DATE_FORMAT" }}</p>
+<h1>{{ document.title }}</h1>
+<p>{% blocktranslate with name=document.name association=association_name day=document.issued_on|date:"DATE_FORMAT" %}This letter confirms that {{ name }} is a member in good standing of {{ association }} on {{ day }}.{% endblocktranslate %}</p>
+{% if data.member_number %}<p>{% blocktranslate with number=data.member_number %}Member number: {{ number }}{% endblocktranslate %}</p>{% endif %}
+{% if data.memberships %}
+<table>
+  <thead><tr><th scope="col">{% translate "Membership" %}</th><th scope="col">{% translate "Member since" %}</th></tr></thead>
+  <tbody>{% for m in data.memberships %}<tr><td>{{ m.type }}</td><td>{{ m.joined_on|date:"DATE_FORMAT" }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+<p>{% translate "Good standing means meeting the association's conditions on this date, such as an active membership and no overdue requirement." %}</p>
+{% endblock %}

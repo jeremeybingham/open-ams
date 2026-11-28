@@ -248,3 +248,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   new fields `suspend_after_days`, `terminate_after_days`). Permissions `requirements.view_reminder` and
   `view_sanction` for the roles that view statuses. Migration: `requirements.0006_consequences` (new columns with
   defaults on rule and credential type tables, two new tables, history triggers recreated; fast).
+- Letters and certificates (#76, D-0043, D-0169): new module `open_ams.documents` with registries of document kinds
+  and good-standing checks; letters of good standing, membership certificates and requirement completion
+  certificates as PDFs (WeasyPrint, pypdf) with a check code; "My documents" in the portal; issue and withdraw from
+  the member page; document batches by membership type run by a job with one combined PDF; the public check page at
+  `/check/`; demo letters, a certificate and a batch; catalogue sources `documents` and `document_batches`.
+  Permissions `documents.*_document`, `withdraw_document` and `*_documentbatch` for the starter roles; record scope
+  `own_documents`. New setting `OPEN_AMS_PAPER_SIZE`. The image now installs Pango, HarfBuzz and DejaVu fonts.
+  Migration: `documents.0001_initial` (new tables and history triggers; fast); `memberships.0001_initial` gains a
+  dependency on `groups.0001_initial` (no schema change).
