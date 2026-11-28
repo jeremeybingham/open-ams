@@ -118,6 +118,8 @@ A general engine: **built-in rule types with settings, no rule language.** Layer
 - **Status:** for each person, rule and cycle the engine stores a **requirement status**: met, due (with the
   deadline), overdue, exempt. It is recalculated when evidence, membership or exemptions change, and once a night.
   Reports and the staff queue read the stored status; they do not recalculate.
+- *(Built in #74, D-0167: `open_ams.requirements` (`rules.py`, `engine.py`); reminders come with #75, "paid" in
+  v0.3.)*
 
 ## Evidence (4.6)
 

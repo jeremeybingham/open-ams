@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The credentials and evidence panels on the member page (D-0025, D-0165, D-0166): the person's credentials, valid
-ones first, and their evidence, newest first with the approved hours, each with links to add and to open."""
+"""The requirements, credentials and evidence panels on the member page (D-0025, D-0165, D-0166, D-0167): the
+person's requirement statuses (the current cycle of each rule and any earlier one still overdue) with their
+exemptions, their credentials, valid ones first, and their evidence, newest first with the approved hours, each with
+links to add and to open."""
 
 from typing import Any
 
@@ -10,7 +12,32 @@ from django.utils.translation import gettext_lazy as _
 
 from open_ams.people.staff import MemberPanel, register_member_panel
 from open_ams.permissions import can, can_see, scoped, staff
-from open_ams.requirements.models import Credential, Evidence, EvidenceStatus, association_today
+from open_ams.requirements import engine
+from open_ams.requirements.models import (
+    Credential,
+    Evidence,
+    EvidenceStatus,
+    RequirementExemption,
+    RequirementStatus,
+    association_today,
+)
+
+
+def requirements(request: HttpRequest, person: Any) -> dict[str, Any] | None:
+    subject = staff(request.user)
+    if not all(can_see(subject, "requirement_statuses", f) for f in ("rule", "deadline", "state")):
+        return None
+    rows = scoped(subject, "requirement_statuses", RequirementStatus.objects.filter(person=person))
+    exemptions = []
+    if can(subject, "requirements.view_requirementexemption"):
+        found = RequirementExemption.objects.filter(person=person).select_related("rule")
+        exemptions = list(scoped(subject, "requirement_exemptions", found).order_by("-starts_on", "-pk"))
+    return {
+        "rows": engine.current_rows(rows),
+        "exemptions": exemptions,
+        "can_exempt": can(subject, "requirements.add_requirementexemption"),
+        "can_change_exemption": can(subject, "requirements.change_requirementexemption"),
+    }
 
 
 def credentials(request: HttpRequest, person: Any) -> dict[str, Any] | None:
@@ -47,6 +74,11 @@ def evidence(request: HttpRequest, person: Any) -> dict[str, Any] | None:
 
 
 def register() -> None:
+    register_member_panel(
+        MemberPanel(
+            "requirements", _("Requirements"), "requirements/staff/requirements_panel.html", requirements, order=7
+        )
+    )
     register_member_panel(
         MemberPanel("credentials", _("Credentials"), "requirements/staff/member_panel.html", credentials, order=8)
     )

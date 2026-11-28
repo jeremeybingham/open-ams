@@ -1,0 +1,28 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if exemption and exemption.granted_by %}
+        <dl class="oams-summary">
+            <dt>{% trans "Granted by" %}</dt><dd>{{ exemption.granted_by }}</dd>
+        </dl>
+    {% endif %}
+
+    <form method="post" action="" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+        {% for field in form %}{% formattedfield field %}{% endfor %}
+        <button type="submit" class="button">{% trans "Save" %}</button>
+        <a href="{{ back }}" class="button button-secondary">{% trans "Cancel" %}</a>
+    </form>
+
+    {% if exemption and can_delete %}
+        <form method="post" action="">
+            {% csrf_token %}
+            <button type="submit" name="delete" value="1" class="button no">{% trans "Remove this exemption" %}</button>
+        </form>
+    {% endif %}
+{% endblock %}

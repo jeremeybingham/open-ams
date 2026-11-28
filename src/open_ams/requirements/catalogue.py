@@ -11,8 +11,10 @@ from open_ams.requirements.models import (
     CredentialKind,
     CredentialSource,
     CredentialStatus,
+    CycleKind,
     EvidenceSource,
     EvidenceStatus,
+    RequirementState,
 )
 
 register(
@@ -120,3 +122,84 @@ register(
 )  # fmt: skip
 
 extend("people", relations=(Relation("evidence", target="evidence", label=_("evidence"), many=True),))
+
+register(
+    Source(
+        key="requirement_rules",
+        model="requirements.RequirementRule",
+        label=_("Requirement rules"),
+        permission="requirements.view_requirementrule",
+        fields=(
+            Field("code", groupable=True, personal=False),
+            Field("label", groupable=True, personal=False),
+            Field("description", personal=False),
+            Field("active", groupable=True, personal=False),
+            Field("rule_type", groupable=True, personal=False),
+            Field("hours", personal=False),
+            Field("credential_type", path="credential_type__label", label=_("credential type"), personal=False),
+            Field("region", groupable=True, personal=False),
+            Field("valid_months", personal=False),
+            Field("cycle_kind", choices=tuple(CycleKind.choices), groupable=True, personal=False),
+            Field("cycle_months", personal=False),
+            Field("cycle_starts_on", personal=False),
+            Field("new_member_days", personal=False),
+            Field("window_counts_for_next_cycle", personal=False),
+            Field("created_at", personal=False),
+            Field("updated_at", personal=False),
+        ),
+        relations=(
+            Relation("statuses", target="requirement_statuses", label=_("statuses"), many=True),
+            Relation("exemptions", target="requirement_exemptions", label=_("exemptions"), many=True),
+        ),
+    ),
+    Source(
+        key="requirement_statuses",
+        model="requirements.RequirementStatus",
+        label=_("Requirement statuses"),
+        permission="requirements.view_requirementstatus",
+        fields=(
+            Field("rule", path="rule__label", label=_("requirement"), groupable=True, personal=False),
+            Field("rule_code", path="rule__code", label=_("requirement code"), groupable=True, personal=False),
+            Field("cycle_start", groupable=True),
+            Field("cycle_end", groupable=True),
+            Field("deadline", groupable=True),
+            Field("state", choices=tuple(RequirementState.choices), groupable=True),
+            Field("met_on"),
+            Field("progress", summable=True),
+            Field("calculated_at", personal=False),
+        ),
+        relations=(
+            Relation("requirement_rule", target="requirement_rules", path="rule", label=_("requirement rule")),
+            Relation("person", target="people", label=_("person")),
+        ),
+    ),
+    Source(
+        key="requirement_exemptions",
+        model="requirements.RequirementExemption",
+        label=_("Requirement exemptions"),
+        permission="requirements.view_requirementexemption",
+        fields=(
+            Field("rule", path="rule__label", label=_("requirement"), groupable=True, personal=False),
+            Field("rule_code", path="rule__code", label=_("requirement code"), groupable=True, personal=False),
+            Field("reason", groupable=True),
+            Field("starts_on"),
+            Field("ends_on"),
+            Field("created_at", personal=False),
+            Field("updated_at", personal=False),
+        ),
+        relations=(
+            Relation("requirement_rule", target="requirement_rules", path="rule", label=_("requirement rule")),
+            Relation("person", target="people", label=_("person")),
+        ),
+    ),
+)  # fmt: skip
+
+extend(
+    "people",
+    relations=(
+        Relation("requirement_statuses", target="requirement_statuses", label=_("requirement statuses"), many=True),
+        Relation(
+            "requirement_exemptions", target="requirement_exemptions", label=_("requirement exemptions"), many=True
+        ),
+    ),
+)

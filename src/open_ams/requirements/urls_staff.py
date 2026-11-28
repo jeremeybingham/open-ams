@@ -12,4 +12,6 @@ urlpatterns = [
     path("evidence/add/<int:person_pk>/", views.EvidenceAddView.as_view(), name="evidence_add"),
     path("evidence/<int:pk>/", views.EvidenceEditView.as_view(), name="evidence"),
     path("evidence/<int:pk>/file/", views.evidence_file, name="evidence_file"),
+    path("exemptions/add/<int:person_pk>/", views.ExemptionAddView.as_view(), name="exemption_add"),
+    path("exemptions/<int:pk>/", views.ExemptionEditView.as_view(), name="exemption"),
 ]

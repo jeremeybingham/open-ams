@@ -225,3 +225,16 @@ Each release lists its changes, every migration (and any that are slow on large 
   `*_evidencekind` for the starter roles; record scope `own_evidence`. New setting `OPEN_AMS_EVIDENCE_MAX_MB`
   (default 10). Migrations: `requirements.0003_evidence` (new tables and history triggers; fast) and
   `requirements.0004_starter_evidence_kinds` (three starter kinds).
+- Requirement engine (#74, D-0039, D-0167): requirement rules in `open_ams.requirements` under Settings, with four
+  core rule types (credit hours, a named course, a valid credential, a document on file; layers add more with
+  `register_rule_type`), fixed or rolling cycles, a new-member window, membership types it applies to and types
+  exempt from it; person exemptions with reason, dates and who granted them; a stored status per person, rule and
+  cycle (met, due, overdue, exempt), recalculated on every change to a person's evidence, credentials, memberships or
+  exemptions, by the job `open_ams.requirements.recalculate_rule` when a rule changes and nightly at 00:30
+  (`open_ams.requirements.recalculate_all`); a Requirements panel on the member page with exemption screens; "My
+  requirements" in the portal; overdue requirements in "Needs attention"; the gauge `open_ams_requirement_statuses`;
+  demo rules, exemptions and statuses; catalogue sources `requirement_rules`, `requirement_statuses` and
+  `requirement_exemptions` (with relations from people). Permissions `requirements.*_requirementrule`,
+  `*_requirementexemption` and `view_requirementstatus` for the starter roles; record scope
+  `own_requirement_statuses`. Migration: `requirements.0005_requirement_rules` (new tables and history triggers;
+  fast).

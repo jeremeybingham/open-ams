@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Evidence in the member portal (D-0040, D-0142, D-0166).
+"""Evidence and requirements in the member portal (D-0040, D-0142, D-0166, D-0167).
 
 ``evidence_list`` shows the member's own evidence (what counts, what waits for approval) with their approved hours;
 ``evidence_submit`` is the form for evidence of an outside course, with its file; ``evidence_file`` downloads the
-file of one of their own records. Everything reads through the permission service with the ``member(user)``
-subject; the form offers only the fields the member may edit, and the record is made by ``evidence.submit``.
+file of one of their own records. ``requirement_list`` shows the member's requirement statuses: the current cycle
+of each rule and any earlier one still overdue, with the deadline and progress. Everything reads through the
+permission service with the ``member(user)`` subject; the form offers only the fields the member may edit, and the
+record is made by ``evidence.submit``.
 """
 
 from typing import Any, ClassVar
@@ -21,8 +23,8 @@ from django.utils.translation import gettext_lazy
 
 from open_ams.people.models import Person
 from open_ams.permissions import Subject, can_edit, can_see, member, scoped
-from open_ams.requirements import evidence
-from open_ams.requirements.models import Evidence, EvidenceKind, EvidenceStatus
+from open_ams.requirements import engine, evidence
+from open_ams.requirements.models import Evidence, EvidenceKind, EvidenceStatus, RequirementStatus
 
 FIELDS = ("kind", "title", "provider", "hours", "completed_on")
 
@@ -110,3 +112,18 @@ def evidence_file(request: HttpRequest, uuid: str) -> HttpResponse:
     if found is None or not found.file:
         raise Http404
     return evidence.file_response(found)
+
+
+@login_required
+def requirement_list(request: HttpRequest) -> HttpResponse:
+    subject, person = _own(request)
+    if person is None:
+        return _no_record(request)
+    visible = all(can_see(subject, "requirement_statuses", f) for f in ("rule", "deadline", "state"))
+    rows = scoped(subject, "requirement_statuses", RequirementStatus.objects.all()) if visible else None
+    context = {
+        "page_title": _("My requirements"),
+        "rows": engine.current_rows(rows) if rows is not None else [],
+        "show_progress": can_see(subject, "requirement_statuses", "progress"),
+    }
+    return render(request, "requirements/portal/requirement_list.html", context)

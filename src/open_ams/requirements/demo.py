@@ -3,7 +3,8 @@
 licensing board, most active, some expired, a few suspended or inactive, about half checked against the board's
 register), and invented designations and certifications for about one member in six. Membership types are left
 as the memberships step made them (no ``holds_credential`` check), so renewals in the demo are not refused.
-Evidence of courses comes from a second step (``build_evidence``).
+Evidence of courses comes from a second step (``build_evidence``), and requirement rules, a few exemptions and the
+statuses they give from a third (``build_rules``, D-0167).
 
 Reads ``members`` from the people step.
 """
@@ -14,7 +15,9 @@ from decimal import Decimal
 from django.utils import timezone
 
 from open_ams.demo import Demo, register
+from open_ams.memberships.models import MembershipType
 from open_ams.people.models import Organization
+from open_ams.requirements import engine
 from open_ams.requirements.models import (
     Credential,
     CredentialKind,
@@ -25,6 +28,8 @@ from open_ams.requirements.models import (
     EvidenceKind,
     EvidenceSource,
     EvidenceStatus,
+    RequirementExemption,
+    RequirementRule,
 )
 
 _TYPES = (
@@ -135,3 +140,52 @@ def build_evidence(demo: Demo) -> None:
             )  # fmt: skip
     Evidence.objects.bulk_create(rows, batch_size=2000)
     demo.count("evidence", len(rows))
+
+
+@register(
+    "requirement_rules",
+    fills=["requirements.RequirementRule", "requirements.RequirementExemption", "requirements.RequirementStatus"],
+)
+def build_rules(demo: Demo) -> None:
+    """Three rules for members: 12 hours of continuing education a year (calendar years, new members get 90 days),
+    a fair housing course every three years, and a valid real estate license; life members are exempt from the
+    hours. One member in a hundred (at least one) has an exemption from the hours (for illness), then every
+    status is worked out for the demo association."""
+    kinds = {kind.code: kind for kind in EvidenceKind.objects.all()}
+    types = {t.code: t for t in MembershipType.objects.filter(code__in=("member", "life"))}
+    start = datetime.date(demo.today.year, 1, 1)
+    hours = RequirementRule.objects.create(
+        code="ce_hours", label="Continuing education", rule_type="credit_hours", hours=Decimal(12), order=10,
+        description="Twelve hours of continuing education each calendar year.",
+        cycle_starts_on=start, cycle_months=12, new_member_days=90,
+    )  # fmt: skip
+    hours.evidence_kinds.set([kinds["continuing_education"], kinds["course"]])
+    fair = RequirementRule.objects.create(
+        code="fair_housing", label="Fair housing course", rule_type="course", order=20,
+        description="A fair housing course every three years.",
+        cycle_starts_on=datetime.date(start.year - 1, 1, 1), cycle_months=36,
+    )  # fmt: skip
+    fair.evidence_kinds.set([kinds["continuing_education"]])
+    license_rule = RequirementRule.objects.create(
+        code="license", label="Real estate license", rule_type="credential", order=30,
+        credential_type=CredentialType.objects.get(code="re_license"), cycle_starts_on=start, cycle_months=12,
+    )  # fmt: skip
+    for rule in (hours, fair, license_rule):
+        rule.membership_types.set([types["member"]])
+    hours.exempt_types.set([types["life"]])
+    members = demo.made["members"]
+    exemptions = [
+        RequirementExemption(
+            person=person,
+            rule=hours,
+            reason="Medical leave",
+            starts_on=start,
+            ends_on=start + datetime.timedelta(days=364),
+            granted_by=demo.staff.user,
+        )
+        for person in demo.rng.sample(members, max(1, len(members) // 100))
+    ]
+    RequirementExemption.objects.bulk_create(exemptions)
+    engine.recalculate_all(demo.today, association=demo.made["association"])
+    demo.count("requirement rules", 3)
+    demo.count("requirement exemptions", len(exemptions))

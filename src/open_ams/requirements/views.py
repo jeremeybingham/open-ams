@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff screens for credentials (D-0042, D-0138, D-0165): add one to a person, change or remove one, and check one
 with an outside issuer through a layer's adapter. Staff screens for evidence (D-0040, D-0166): add it, change or
-remove it, approve or reject a member's submission, download its file.
+remove it, approve or reject a member's submission, download its file. Staff screens for requirement exemptions
+(D-0039, D-0167): grant one to a person, change or remove it; who granted it is recorded.
 
 Every check goes through the permission service: actions with ``can``, people and credentials through ``scoped``,
 form fields through ``can_edit`` on the ``credentials`` catalogue source.
@@ -32,6 +33,8 @@ from open_ams.requirements.models import (
     EvidenceKind,
     EvidenceSource,
     EvidenceStatus,
+    RequirementExemption,
+    RequirementRule,
 )
 
 ADD, CHANGE, DELETE = "requirements.add_credential", "requirements.change_credential", "requirements.delete_credential"
@@ -357,3 +360,97 @@ def evidence_file(request: HttpRequest, pk: int) -> HttpResponse:
     if not found.file or not can_see(subject, "evidence", "file_name"):
         raise Http404
     return evidence.file_response(found)
+
+
+# --- requirement exemptions (D-0039, D-0167) ---
+
+ADD_EXEMPTION, CHANGE_EXEMPTION = "requirements.add_requirementexemption", "requirements.change_requirementexemption"
+DELETE_EXEMPTION = "requirements.delete_requirementexemption"
+
+
+class ExemptionForm(forms.ModelForm):
+    class Meta:
+        model = RequirementExemption
+        fields = ("rule", "reason", "starts_on", "ends_on")
+        widgets: ClassVar = {"starts_on": DATE, "ends_on": DATE}
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        rules = RequirementRule.objects.filter(active=True)
+        if self.instance.rule_id:
+            rules = RequirementRule.objects.filter(pk=self.instance.rule_id) | rules
+        self.fields["rule"].queryset = rules.order_by("order", "label")
+
+
+class _ExemptionView(_StaffView):
+    template_name = "requirements/staff/exemption_form.html"
+    exemption: RequirementExemption | None = None
+
+    def save_form(self, form: ExemptionForm) -> bool:
+        exemption = form.save(commit=False)
+        try:
+            exemption.full_clean()
+        except ValidationError as error:
+            form.add_error(None, error)
+            return False
+        exemption.save()
+        return True
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context.update(exemption=self.exemption, can_delete=can(self.subject, DELETE_EXEMPTION))
+        return context
+
+
+class ExemptionAddView(_ExemptionView):
+    page_title = _("Add an exemption")
+
+    def setup_person(self, request: HttpRequest, person_pk: int) -> None:
+        self.subject = _require(request, ADD_EXEMPTION)
+        self.person = scoped(self.subject, "people", Person.objects.all()).filter(pk=person_pk).first()
+        if self.person is None:
+            raise Http404
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_person(request, kwargs["person_pk"])
+        self.form = ExemptionForm(instance=RequirementExemption(person=self.person))
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_person(request, kwargs["person_pk"])
+        instance = RequirementExemption(person=self.person, granted_by=request.user)
+        self.form = ExemptionForm(request.POST, instance=instance)
+        if self.form.is_valid() and self.save_form(self.form):
+            messages.success(request, _("The exemption was added."))
+            return redirect(self.back)
+        return self.render_to_response(self.get_context_data(**kwargs))
+
+
+class ExemptionEditView(_ExemptionView):
+    page_title = _("Exemption")
+
+    def setup_exemption(self, request: HttpRequest, pk: int) -> None:
+        self.subject = _require(request, CHANGE_EXEMPTION)
+        rows = scoped(self.subject, "requirement_exemptions", RequirementExemption.objects.select_related("person"))
+        self.exemption = rows.filter(pk=pk).first()
+        if self.exemption is None:
+            raise Http404
+        self.person = self.exemption.person
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_exemption(request, kwargs["pk"])
+        self.form = ExemptionForm(instance=self.exemption)
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_exemption(request, kwargs["pk"])
+        if request.POST.get("delete"):
+            _require(request, DELETE_EXEMPTION)
+            self.exemption.delete()
+            messages.success(request, _("The exemption was removed."))
+            return redirect(self.back)
+        self.form = ExemptionForm(request.POST, instance=self.exemption)
+        if self.form.is_valid() and self.save_form(self.form):
+            messages.success(request, _("The exemption was saved."))
+            return redirect(self.back)
+        return self.render_to_response(self.get_context_data(**kwargs))

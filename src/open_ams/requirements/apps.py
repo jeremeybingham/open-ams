@@ -13,6 +13,8 @@ class RequirementsConfig(AppConfig):
         from open_ams.requirements import (
             checks,  # noqa: F401 (registers the "holds a credential type" eligibility check)
             evidence,  # noqa: F401 (removes an evidence record's file with it)
+            metrics,  # noqa: F401 (the requirement status gauge)
+            signals,  # noqa: F401 (recalculates requirement statuses on change)
             staff,
         )
 
@@ -25,4 +27,13 @@ class RequirementsConfig(AppConfig):
                 description=_("Your courses and hours, and evidence of courses you took elsewhere."),
             )
         )
-        staff.register()  # the credentials and evidence panels on the member page
+        register_page(
+            PortalPage(
+                "requirements",
+                _("My requirements"),
+                "requirements_portal:requirement_list",
+                order=31,
+                description=_("What you must complete, by when, and how far along you are."),
+            )
+        )
+        staff.register()  # the requirements, credentials and evidence panels on the member page
