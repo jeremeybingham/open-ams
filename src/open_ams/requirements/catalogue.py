@@ -6,6 +6,7 @@ D-0152); its status is the current one, and the change history keeps the earlier
 from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.utils.translation import gettext_lazy as _
 
+from open_ams.memberships.models import MembershipBatch
 from open_ams.reporting import Field, FieldType, Relation, Source, extend, register
 from open_ams.requirements.models import (
     CredentialKind,
@@ -15,6 +16,7 @@ from open_ams.requirements.models import (
     EvidenceSource,
     EvidenceStatus,
     RequirementState,
+    SanctionAction,
 )
 
 register(
@@ -144,12 +146,15 @@ register(
             Field("cycle_starts_on", personal=False),
             Field("new_member_days", personal=False),
             Field("window_counts_for_next_cycle", personal=False),
+            Field("suspend_after_days", personal=False),
+            Field("terminate_after_days", personal=False),
             Field("created_at", personal=False),
             Field("updated_at", personal=False),
         ),
         relations=(
             Relation("statuses", target="requirement_statuses", label=_("statuses"), many=True),
             Relation("exemptions", target="requirement_exemptions", label=_("exemptions"), many=True),
+            Relation("sanctions", target="requirement_sanctions", label=_("sanctions"), many=True),
         ),
     ),
     Source(
@@ -201,5 +206,63 @@ extend(
         Relation(
             "requirement_exemptions", target="requirement_exemptions", label=_("requirement exemptions"), many=True
         ),
+    ),
+)
+
+register(
+    Source(
+        key="requirement_reminders",
+        model="requirements.Reminder",
+        label=_("Requirement and credential reminders"),
+        permission="requirements.view_reminder",
+        fields=(
+            Field("rule", path="rule__label", label=_("requirement"), groupable=True, personal=False),
+            Field("rule_code", path="rule__code", label=_("requirement code"), groupable=True, personal=False),
+            Field(
+                "credential_type", path="credential__type__label", label=_("credential type"), groupable=True,
+                personal=False,
+            ),
+            Field("due_on", groupable=True),
+            Field("offset", groupable=True),
+            Field(
+                "sent", type=FieldType.BOOLEAN, label=_("sent"), groupable=True,
+                expression=lambda p: ExpressionWrapper(
+                    Q(**{p + "message__isnull": False}), output_field=BooleanField()
+                ),
+            ),
+            Field("created_at"),
+        ),
+        relations=(Relation("person", target="people", label=_("person")),),
+    ),
+    Source(
+        key="requirement_sanctions",
+        model="requirements.Sanction",
+        label=_("Requirement sanctions"),
+        permission="requirements.view_sanction",
+        fields=(
+            Field("rule", path="rule__label", label=_("requirement"), groupable=True, personal=False),
+            Field("rule_code", path="rule__code", label=_("requirement code"), groupable=True, personal=False),
+            Field("cycle_start", groupable=True),
+            Field("deadline", groupable=True),
+            Field("action", choices=tuple(SanctionAction.choices), groupable=True),
+            Field("sanction_on", groupable=True),
+            Field(
+                "batch_state", path="batch__state", label=_("batch state"),
+                choices=tuple(MembershipBatch.State.choices), groupable=True,
+            ),
+            Field("created_at"),
+        ),
+        relations=(
+            Relation("requirement_rule", target="requirement_rules", path="rule", label=_("requirement rule")),
+            Relation("person", target="people", label=_("person")),
+        ),
+    ),
+)  # fmt: skip
+
+extend(
+    "people",
+    relations=(
+        Relation("reminders", target="requirement_reminders", label=_("reminders"), many=True),
+        Relation("sanctions", target="requirement_sanctions", label=_("requirement sanctions"), many=True),
     ),
 )

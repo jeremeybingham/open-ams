@@ -173,6 +173,7 @@ documents in `plan/`, not here.
 | D-0165 | 2026-11-27 | Credentials live in a new core module `open_ams.requirements` (above memberships), which registers the "holds a credential type" eligibility check (by type code); "expired" is worked out from the expiry date, never stored; the issuer is an organization or a name, not both; outside checks are adapters a layer registers (`register_adapter`), run by staff from the credential screen, updating status and dates only when the issuer has the credential and always recording the check; credentials are not unique, so a merge moves them | Claude (#72) | accepted (owner) |
 | D-0166 | 2026-11-28 | Evidence lives in `open_ams.requirements`: one record with person, kind, hours, completion date, source, status (pending, approved, rejected), who entered it, an optional file and a generic link to what made it; staff, import and outside-sync entries are approved at once, a member's portal submission needs a file and counts only once staff approve it; PDF, JPEG and PNG up to `OPEN_AMS_EVIDENCE_MAX_MB` (10), checked by content, stored under a random name and served only by permission-checked views; new permission `decide_evidence`; the import run reaches the importer through `current_run()` | Claude (#73) | accepted (owner) |
 | D-0167 | 2026-11-28 | The requirement engine: four core rule types registered through `register_rule_type` (credit hours, a named course, a valid credential, a document on file); rules apply to holders of their membership types with this association in active, provisional or suspended memberships; a stored status per person, rule and cycle (met beats exempt, late evidence clears an overdue cycle); recalculated in the same transaction for a person's changes, by a job for a rule change and nightly at 00:30; due and overdue rows go when a rule stops applying, met and exempt rows stay; type exemptions on the rule, person exemptions with dates and who granted them; overdue requirements in "Needs attention" | Claude (#74) | proposed |
+| D-0168 | 2026-11-28 | Requirement consequences: reminder days per rule (default 90/60/30 before, 1 and 30 after) and per credential type (90/60/30 before, none after), sent nightly through notifications and recorded once each; suspend and terminate days after the deadline on the rule; on each day a job prepares a membership batch for staff to confirm; people who meet the requirement leave a waiting batch; reinstatement suggested in "Needs attention" once nothing is overdue | Claude (#75) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1959,4 +1960,38 @@ documents in `plan/`, not here.
   transaction keeps reports right straight after a change, and the nightly run catches what time alone changes
   (deadlines passing, credentials expiring). Keeping met and exempt rows keeps the record a later audit asks for.
   Open for the owner to overrule.
+- **Status:** proposed by Claude, 2026-11-28.
+
+## D-0168: Reminders and sanction batches
+
+- **Decision:**
+  - **Schedules (D-0041):** each requirement rule has reminder days before its deadline (default 90, 60 and 30) and
+    after it (default 1 and 30), and optional **suspend** and **terminate** days after the deadline (terminate after
+    suspend). Each credential type has reminder days before expiry (default 90, 60 and 30) and after it (default
+    none). Days are counted from the deadline; a calendar date such as NAR's (suspend January 1, terminate March 1)
+    is a layer setting for v0.5.
+  - **The nightly run** (`consequences.run`, in the 00:30 job right after the statuses are worked out): due and
+    overdue statuses get the reminder for the latest reminder day that has come; current members with this
+    association get a reminder for a credential that expires or has expired, unless they hold the same type for
+    longer (a renewal). After a missed night only the latest reminder goes, not every one that was missed. Each
+    reminder is a `Reminder` row (person, rule or credential, deadline, offset, the message), so it goes once; a
+    person without an email address gets the row and no message. Messages go through `open_ams.notifications`
+    (kinds `requirements.reminder` and `requirements.credential_reminder`; merge fields carry no names or numbers).
+  - **Sanctions:** on the day a rule's suspend or terminate day comes, the job prepares one membership batch per
+    rule, action and day (`prepare_batch`, source "job", reason `requirement_not_met`, dated that day) with the
+    memberships of overdue people the rule applies to whose move is allowed. Nothing moves until staff confirm
+    (D-0042, D-0158). A `Sanction` row per person, rule, cycle and action keeps it to one batch: a batch staff
+    cancel, or a person they take out, is not prepared again. If the terminate day has also come by the first run,
+    only the termination is prepared.
+  - **Release:** when a person's requirement stops being overdue (late evidence, an exemption), they are taken out of
+    any batch still waiting for that rule, at once and in the nightly run.
+  - **Reinstatement:** once a suspension from a confirmed batch has nothing overdue left on any active rule, "Needs
+    attention" suggests reinstating the membership (source `reinstatement_suggested`, for staff who may move
+    memberships; no names). Staff move it with the reason "reinstated"; nothing is reinstated automatically.
+  - Reports read `requirement_reminders` and `requirement_sanctions` (and relations from people and rules); the roles
+    that view statuses view these. The demo runs the consequences once without sending anything.
+- **Reason:** #75, 2026-11-28, following D-0036, D-0041, D-0042 and D-0062. Days after the deadline fit rolling and
+  fixed cycles alike; the rows that record each reminder and sanction make the nightly job safe to run again and
+  keep staff decisions final. Taking people who comply out of a waiting batch avoids suspending someone who has
+  already done what was asked. Open for the owner to overrule.
 - **Status:** proposed by Claude, 2026-11-28.

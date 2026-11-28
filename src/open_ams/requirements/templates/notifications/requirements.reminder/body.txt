@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% if overdue %}{% blocktranslate trimmed %}Our records show that you have not yet met the requirement “{{ requirement }}”, which was due on {{ deadline }}.{% endblocktranslate %}
+
+{% blocktranslate trimmed %}Please complete it as soon as you can, or contact us if you think our records are wrong. Members who stay overdue may have their membership suspended.{% endblocktranslate %}{% else %}{% blocktranslate trimmed %}This is a reminder that the requirement “{{ requirement }}” is due by {{ deadline }}, and our records show that you have not met it yet.{% endblocktranslate %}
+
+{% blocktranslate trimmed %}You can see your requirements and what counts towards them in the member portal.{% endblocktranslate %}{% endif %}

@@ -12,7 +12,7 @@ from django.urls import reverse
 
 from open_ams import attention, permissions, reporting
 from open_ams.memberships import lifecycle
-from open_ams.memberships.models import Membership, MembershipType
+from open_ams.memberships.models import Membership
 from open_ams.memberships.models import Status as S
 from open_ams.people.merge import merge_people
 from open_ams.people.models import Organization, Person
@@ -56,30 +56,8 @@ def clock(monkeypatch) -> Clock:
 
 
 @pytest.fixture
-def here():
-    association = Organization.objects.create(name="Riverbend Area Association", kind=Organization.Kind.ASSOCIATION)
-    with override_settings(ASSOCIATION_UUID=association.uuid):
-        yield association
-
-
-@pytest.fixture
-def regular() -> MembershipType:
-    return MembershipType.objects.create(code="regular", label="Regular")
-
-
-@pytest.fixture
-def emeritus() -> MembershipType:
-    return MembershipType.objects.create(code="emeritus", label="Emeritus")
-
-
-@pytest.fixture
 def ada() -> Person:
     return Person.objects.create(given_name="Ada", family_name="Quill", member_number="1001")
-
-
-@pytest.fixture
-def ce() -> EvidenceKind:
-    return EvidenceKind.objects.get(code="continuing_education")
 
 
 @pytest.fixture

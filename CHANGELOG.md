@@ -238,3 +238,13 @@ Each release lists its changes, every migration (and any that are slow on large 
   `*_requirementexemption` and `view_requirementstatus` for the starter roles; record scope
   `own_requirement_statuses`. Migration: `requirements.0005_requirement_rules` (new tables and history triggers;
   fast).
+- Reminders and sanction batches (#75, D-0041, D-0168): reminder days before and after the deadline on each
+  requirement rule (default 90/60/30 and 1/30) and before and after expiry on each credential type (default
+  90/60/30), sent by the nightly job through notifications (kinds `requirements.reminder` and
+  `requirements.credential_reminder`) and recorded once each; suspend and terminate days on the rule, on which the
+  job prepares a membership batch for staff to confirm; people who meet the requirement are taken out of a waiting
+  batch; "Needs attention" suggests reinstatement (`reinstatement_suggested`); demo orientation rule, reminders and
+  sanctions; catalogue sources `requirement_reminders` and `requirement_sanctions` (relations from people and rules,
+  new fields `suspend_after_days`, `terminate_after_days`). Permissions `requirements.view_reminder` and
+  `view_sanction` for the roles that view statuses. Migration: `requirements.0006_consequences` (new columns with
+  defaults on rule and credential type tables, two new tables, history triggers recreated; fast).

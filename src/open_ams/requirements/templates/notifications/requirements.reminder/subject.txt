@@ -1,0 +1,2 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% if overdue %}{% blocktranslate trimmed %}Overdue: {{ requirement }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed count days=days %}Reminder: {{ requirement }} is due in {{ days }} day{% plural %}Reminder: {{ requirement }} is due in {{ days }} days{% endblocktranslate %}{% endif %}

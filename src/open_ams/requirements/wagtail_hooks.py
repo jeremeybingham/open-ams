@@ -26,7 +26,7 @@ class CredentialTypeViewSet(ModelViewSet):
     search_fields = ("code", "label")
     list_display = ("label", Column("code", label=_("code")), "kind", BooleanColumn("active"))
     list_filter = ("active", "kind")
-    form_fields = ("label", "code", "kind", "description", "order", "active")
+    form_fields = ("label", "code", "kind", "description", "reminders_before", "reminders_after", "order", "active")
 
     @property
     def permission_policy(self):
@@ -112,6 +112,13 @@ class RequirementRuleViewSet(ModelViewSet):
             MultiFieldPanel(
                 [FieldPanel("membership_types"), FieldPanel("exempt_types")],
                 heading=_("Who it applies to"),
+            ),
+            MultiFieldPanel(
+                [
+                    FieldRowPanel([FieldPanel("reminders_before"), FieldPanel("reminders_after")]),
+                    FieldRowPanel([FieldPanel("suspend_after_days"), FieldPanel("terminate_after_days")]),
+                ],
+                heading=_("Reminders and sanctions"),
             ),
         ],
         base_form_class=RequirementRuleForm,

@@ -1,0 +1,2 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% if expired %}{% blocktranslate trimmed %}Your {{ credential }} has expired{% endblocktranslate %}{% else %}{% blocktranslate trimmed %}Your {{ credential }} expires on {{ expires_on }}{% endblocktranslate %}{% endif %}

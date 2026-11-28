@@ -2,7 +2,8 @@
 """The requirements module's background jobs (D-0019, D-0039)."""
 
 from open_ams.jobs import schedule, task
-from open_ams.requirements import engine
+from open_ams.memberships.models import association_today
+from open_ams.requirements import consequences, engine
 from open_ams.requirements.models import RequirementRule
 
 
@@ -17,5 +18,8 @@ def recalculate_rule(rule_id: int) -> None:
 @schedule("30 0 * * *", name="open_ams.requirements.recalculate_all")
 def recalculate_all() -> None:
     """Every night, after the membership moves of the day (00:05): work out every status again, so due becomes
-    overdue on the day after the deadline and credentials that expired stop counting."""
-    engine.recalculate_all()
+    overdue on the day after the deadline and credentials that expired stop counting; then prepare the sanction
+    batches and send the reminders that are due (D-0168), from the statuses just worked out."""
+    today = association_today()
+    engine.recalculate_all(today)
+    consequences.run(today)
