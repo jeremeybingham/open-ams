@@ -245,7 +245,7 @@ saved list to start from, columns across relations, up to three groupings, summa
 sort, limit, parameters and an as-of date; the one-page editor with its field tree and live preview; drill-down (kept
 as a static list if wanted); background runs with a "ready" message; screen, CSV, Excel and PDF; sharing, folders,
 favourites and copies; the run log and the upgrade check (`check_reports`). Not yet: column formats, cross-tabs,
-charts, scheduled reports, standard reports (#81). JSON output and published reports: below (#80).
+charts, scheduled reports. Standard reports: below (#81). JSON output and published reports: below (#80).
 
 ### What we do not build
 
@@ -278,6 +278,13 @@ The Appendix C list, made generic for any association, each a report definition 
 
 The REALTOR® layer adds its own (session 8): COE completion and non-compliance, Fair Housing status, unreported
 licensees, RPAC contributions, M1 sync problems.
+
+Built in #81 (D-0174): a registry of standard reports (`open_ams.reports.standard`, `register_standard`) written as
+read-only reports shared with all staff in a "Standard reports" folder after every `migrate`; staff copy one to
+change it. The ten for v0.2: active roster, joins by date range, drops and terminations, members by status and type,
+renewal status; requirement status by rule, non-compliant list, credentials expiring, letters in batch; committee
+rosters. Not yet: "by office" (offices come with the REALTOR® layer), attendance at group meetings (events, v0.4),
+and the financial, education and communications reports (v0.3, v0.4).
 
 ## Dashboard (7.6)
 

@@ -20,8 +20,8 @@ from open_ams.reports.models import DeliveryState, Favourite, Report, WebhookDel
 
 @register(
     "reports",
-    fills=[
-        "reports.Report", "reports.Favourite", "reports.ReportRun", "reports.Publication", "reports.PublishedRun",
+    fills=[  # not reports.Report: migrate writes the standard reports (D-0174)
+        "reports.Favourite", "reports.ReportRun", "reports.Publication", "reports.PublishedRun",
         "reports.WebhookTarget", "reports.WebhookDelivery",
     ],
 )  # fmt: skip

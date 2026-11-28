@@ -49,6 +49,10 @@ class Report(models.Model):
     copied_from = models.ForeignKey(
         "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name=_("copied from")
     )
+    standard_key = models.CharField(
+        _("standard report"), max_length=80, unique=True, null=True, blank=True, editable=False,
+        help_text=_("Set on a report shipped with the code (D-0174): nobody changes or deletes it; copy it instead."),
+    )  # fmt: skip
     problem = models.CharField(
         _("problem"), max_length=500, blank=True,
         help_text=_("Why the definition no longer fits the catalogue, found by the upgrade check."),
@@ -67,6 +71,10 @@ class Report(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def is_standard(self) -> bool:
+        return bool(self.standard_key)
 
     @property
     def shape(self) -> str:

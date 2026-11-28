@@ -52,6 +52,9 @@ def visible_reports(user: Any) -> models.QuerySet:
 
 
 def may_change(user: Any, report: Report) -> bool:
+    """Only the owner (or a superuser) changes or deletes a report; nobody changes a standard report (D-0174)."""
+    if report.standard_key:
+        return False
     return bool(user.is_superuser or report.owner_id == user.pk) and can(staff(user), CHANGE)
 
 
@@ -340,12 +343,13 @@ def _pdf(result: Result, title: str, description: str, made_at: datetime.datetim
 
 
 def copy(user: Any, report: Report) -> Report:
-    """A private copy of a report for ``user``, to change as their own."""
+    """A private copy of a report for ``user``, to change as their own. A standard report's copy goes in no folder:
+    the standard reports' folder holds only them."""
     with transaction.atomic():
         made = Report.objects.create(
             name=_("Copy of %(name)s") % {"name": report.name},
             description=report.description,
-            folder=report.folder,
+            folder=None if report.standard_key else report.folder,
             definition=report.definition,
             sharing=Sharing.PRIVATE,
             owner=user,

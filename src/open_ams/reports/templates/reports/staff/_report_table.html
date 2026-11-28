@@ -17,7 +17,7 @@
                 <td><a href="{% url 'open_ams_reports:report' item.pk %}">{{ item.name }}</a>{% if item.problem %} <span class="oams-badge">{% trans "needs fixing" %}</span>{% endif %}{% if item.description %}<br><span class="oams-muted">{{ item.description|truncatechars:120 }}</span>{% endif %}</td>
                 <td>{% if item.shape == "summary" %}{% trans "Summary" %}{% else %}{% trans "List" %}{% endif %}</td>
                 <td>{{ item.get_sharing_display }}</td>
-                <td>{{ item.owner|default:"" }}</td>
+                <td>{% if item.is_standard %}{% trans "Standard" %}{% else %}{{ item.owner|default:"" }}{% endif %}</td>
                 <td>{{ item.updated_at|date:"SHORT_DATE_FORMAT" }}</td>
                 <td>
                     <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:favourite' item.pk %}">
