@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The core's eligibility checks and benefit flags (D-0034). The "holds a credential type" check comes with
-credentials (#72); layers register their own (``registry.py``)."""
+"""The core's eligibility checks and benefit flags (D-0034). The "holds a credential type" check is registered
+by ``open_ams.requirements`` (D-0165); layers register their own (``registry.py``)."""
 
 import datetime
 from typing import Any

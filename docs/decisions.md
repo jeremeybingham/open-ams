@@ -169,7 +169,8 @@ documents in `plan/`, not here.
 | D-0161 | 2026-11-27 | Status labels are ten fixed rows staff rename (reports show the built-in labels); reasons are a code list; `status_changed` is sent inside the applying transaction; layers map their codes onto core states through `register_status_codes` (one code per state per system, one code may cover several states) | Claude (#69) | accepted (owner) |
 | D-0162 | 2026-11-27 | Lifecycle screens in the Wagtail admin: a status page per membership and batch screens; the executive and membership roles move memberships and confirm batches; accounting, education and read-only roles see status changes and batches | Claude (#69) | accepted (owner) |
 | D-0163 | 2026-11-27 | Work queue: a platform app `open_ams.attention` below the domain modules; sources register in each app's `attention.py` and are shown to staff holding the source's permission, read through `scoped`; at most 500 items per source; titles carry no personal data; `ItemState` stores assignment, snooze and done by kind and key; failed and stuck jobs need `attention.view_job_problems` (executive); items without a screen yet have no link | Claude (#70) | accepted (owner) |
-| D-0164 | 2026-11-27 | Applications: a type opts in (`applications_open`) with its questions and checklist steps; the application makes the membership in `applied`; checks (the type's eligibility checks and layer `register_application_check`) run on submission and before approval and never reject; approval sets the join date to that day, moves to provisional while steps are open (else active) and grants the first term; the last step done makes it active; persons only, and only members with a login (signup stays closed); answers are shown to staff who may view applications; new permission `memberships.decide_application` | Claude (#71) | proposed |
+| D-0164 | 2026-11-27 | Applications: a type opts in (`applications_open`) with its questions and checklist steps; the application makes the membership in `applied`; checks (the type's eligibility checks and layer `register_application_check`) run on submission and before approval and never reject; approval sets the join date to that day, moves to provisional while steps are open (else active) and grants the first term; the last step done makes it active; persons only, and only members with a login (signup stays closed); answers are shown to staff who may view applications; new permission `memberships.decide_application` | Claude (#71) | accepted (owner) |
+| D-0165 | 2026-11-27 | Credentials live in a new core module `open_ams.requirements` (above memberships), which registers the "holds a credential type" eligibility check (by type code); "expired" is worked out from the expiry date, never stored; the issuer is an organization or a name, not both; outside checks are adapters a layer registers (`register_adapter`), run by staff from the credential screen, updating status and dates only when the issuer has the credential and always recording the check; credentials are not unique, so a merge moves them | Claude (#72) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1853,4 +1854,34 @@ documents in `plan/`, not here.
 - **Reason:** #71, 2026-11-27, following D-0038, D-0036 and D-0069. Making the membership at submission keeps one
   status for one record and puts every move through the lifecycle service. Setting the join date at approval means
   terms start when the person is admitted. Open for the owner to overrule, in particular the closed-signup limit.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0165: Credentials
+
+- **Decision:**
+  - Credentials (D-0042) live in a new core module, **`open_ams.requirements`**, which sits above memberships in the
+    layers contract (D-0024). It registers the **"holds a credential type"** eligibility check with the memberships
+    registry, the way billing will register "paid"; the check names one credential type by its code (no region).
+  - A credential has a person, a **type** (a code list under Settings with a kind: license, designation,
+    certification or other; three starter types), an **issuer** (an organization, or a name as text, not both), a
+    number, an optional region, issue and expiry dates, a **status** (active, pending, suspended, revoked, inactive),
+    its **source** (staff, import, outside check) and when it was last checked, against what, with a short note.
+  - **Valid** on a day means active, issued on or before that day (or no issue date) and not expired (expiring that
+    day still counts). **Expired** is worked out from the expiry date and never stored as a status.
+  - **Outside checks** are adapters a layer registers with
+    `open_ams.requirements.credentials.register_adapter(CredentialAdapter(key, label, run, types))`; the core
+    registers none. Staff run one from the credential screen (needs `requirements.change_credential`): when the issuer
+    has the credential its status and dates replace the stored ones and the source becomes "outside check"; either
+    way the check's time, the adapter's label and a note are stored. A failure to reach the issuer stores nothing;
+    the log has the error, the screen a short line.
+  - Staff add, change and remove credentials from a **Credentials panel on the member page**; ticking "checked today"
+    with what it was checked against records a manual check. Members see their own credentials through the field
+    policy (not how they were checked); there is no portal page yet.
+  - Credentials have **no uniqueness rule**, so a merge simply moves them to the survivor. The importer finds the
+    person by UUID, member number or email (never creates one) and matches a credential on its UUID or on the
+    person's type, number and region.
+  - **Not yet:** expiry reminders (with the requirement reminders, #75), scheduled outside checks, a portal page.
+- **Reason:** #72, 2026-11-27, following D-0025 and D-0042. Putting credentials above memberships lets the check
+  register downward without memberships knowing about credentials. Working out expiry from the date keeps one source
+  of truth and needs no nightly job. Open for the owner to overrule.
 - **Status:** proposed.

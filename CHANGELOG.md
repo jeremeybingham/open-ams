@@ -205,3 +205,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   record scopes `own_applications` and `own_application_steps`; a "Checklist steps" code list under Settings. Migrations:
   `memberships.0004_applications` (a column with a database default on membership types, new tables and history
   triggers; fast) and `memberships.0005_starter_checklist_steps` (three starter steps).
+- Credentials (#72, D-0042, D-0165): a new core module `open_ams.requirements` with credential records (person, type,
+  issuer, number, region, issue and expiry dates, status, source, last check), a "Credential types" code list under
+  Settings (starter types license, designation, certification), a Credentials panel on the member page with add,
+  change, remove and check screens, the eligibility check "holds a credential type", an adapter registry for checks
+  with outside issuers (`register_adapter`; none in the core), the `credentials` importer, demo credentials and
+  catalogue sources `credential_types` and `credentials` (with relations from people and issuing organizations).
+  Permissions `requirements.*_credential` and `*_credentialtype` for the starter roles; record scope
+  `own_credentials`. Migrations: `requirements.0001_initial` (new tables and history triggers; fast) and
+  `requirements.0002_starter_credential_types` (three starter types).
