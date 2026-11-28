@@ -163,3 +163,5 @@ Each release lists its changes, every migration (and any that are slow on large 
   Migrations: none.
 - Password hashes (#31, D-0150): Argon2id instead of PBKDF2, which took 630 ms a login on the minimum server.
   Existing passwords still work and are rehashed at the next login. New dependency: argon2-cffi. Migrations: none.
+- Load test results (#31, D-0151): `docs/load-test.md`. The minimum server stays 2 CPUs, 4 GB and 40 GB, now
+  measured: 95% of requests under 300 ms at the peak hour, at most 884 MB of memory. Migrations: none.

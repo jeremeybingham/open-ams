@@ -37,7 +37,8 @@ The reference install for a small association:
 - **Docker Compose** with four services: `web` (gunicorn), `worker` (the Procrastinate worker, same image),
   `db` (PostgreSQL) and `caddy` (TLS with automatic certificates, reverse proxy). Named volumes for the database,
   media files and Caddy's certificates. One `.env` file holds the settings.
-- **Minimum size:** 2 CPUs, 4 GB of memory, 40 GB of disk. To be confirmed by the load test (9.11) on the skeleton.
+- **Minimum size:** 2 CPUs, 4 GB of memory, 40 GB of disk; measured by the load test (9.11) on the skeleton
+  ([`../load-test.md`](../load-test.md), D-0151).
 - **PostgreSQL 18** is the supported version at the start; 19 is added once CloudNativePG supports it, so both
   deployment paths run the same version. Supported versions are listed in the release notes.
 - The compose file and an install guide live in the repo (`deploy/compose/`). An association can use an outside
@@ -228,9 +229,10 @@ them in the portal.
 
 ## Footprint and the hosted numbers (9.17)
 
-The estimate in [`04-architecture.md`](04-architecture.md) (0.5 to 1 GB of memory per install before PostgreSQL)
-stays an estimate. It is measured on the skeleton together with the load test (9.11); session 10 schedules that
-work. The hosted option's sizing (associations per server) comes from the measurement.
+The estimate in [`04-architecture.md`](04-architecture.md) was 0.5 to 1 GB of memory per install before PostgreSQL.
+The load test on the skeleton (#31, [`../load-test.md`](../load-test.md), D-0151) measured about 350 MB at rest and
+470 MB after the peak hour, plus about 130 MB for PostgreSQL. The hosted option's sizing (associations per server)
+comes from this measurement, re-run in v0.3 with money in it.
 
 ## Open questions
 
@@ -238,7 +240,6 @@ None left open by the owner in this session. Carried:
 
 | Question | Session | Proposed default |
 |---|---|---|
-| Measured footprint and minimum server size | build (skeleton) | measure with the load test; change the minimum, not the target |
 | Exact lockout counts, password list source | build | 10 failures in 15 minutes locks for 15 minutes; range API with a local fallback |
 | SAQ A wording for the association | before the payments release | check current PCI SSC guidance again |
 | When the hosted-option kit is built | when the hosted service goes ahead | not in the first releases |

@@ -19,8 +19,8 @@ published with each release; the server does not need it).
 
 ## What you need
 
-- A Linux server with at least **2 CPUs, 4 GB of memory and 40 GB of disk** (D-0094; to be confirmed by the load
-  test). Any distribution that runs Docker.
+- A Linux server with at least **2 CPUs, 4 GB of memory and 40 GB of disk** (D-0094; measured by the load
+  test, D-0151). Any distribution that runs Docker.
 - **Docker Engine** with the Compose plugin (`docker compose version` prints 2.24 or later).
 - A **domain name** for the install, such as `ams.example.org`, with a DNS `A` (and `AAAA`, if the server has IPv6)
   record pointing at the server.
