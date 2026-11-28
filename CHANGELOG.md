@@ -156,3 +156,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   with the SBOM as a signed attestation, once the repository is public). The images drop the base image's unused pip
   and gosu and take Debian's security updates at build. Compose pulls the backup image instead of building it: new
   setting `OPEN_AMS_BACKUP_IMAGE` in `env.example` (the same release tag as `OPEN_AMS_IMAGE`). Migrations: none.
+- Client addresses behind a proxy (#31, D-0148): new setting `OPEN_AMS_TRUSTED_PROXY_COUNT` (Compose sets 1), so
+  the login rate limits and login records see the member's address, not Caddy's. Migrations: none.
+- Load test (#31, D-0149): `tools/load-test.sh` runs the Compose install on a box the size of the minimum server and
+  Locust against it (`loadtest/`): portal logins and staff pages at the D-0104 peak, memory at rest and under load.
+  Migrations: none.
+- Password hashes (#31, D-0150): Argon2id instead of PBKDF2, which took 630 ms a login on the minimum server.
+  Existing passwords still work and are rehashed at the next login. New dependency: argon2-cffi. Migrations: none.
+- Load test results (#31, D-0151): `docs/load-test.md`. The minimum server stays 2 CPUs, 4 GB and 40 GB, now
+  measured: 95% of requests under 300 ms at the peak hour, at most 884 MB of memory. Migrations: none.

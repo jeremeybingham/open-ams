@@ -3,8 +3,10 @@
 
 from typing import Any
 
+from allauth.account.adapter import get_adapter
 from django.contrib.auth import get_user_model
 from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.dispatch import receiver
 
 from open_ams.history.models import LoginRecord
@@ -13,9 +15,14 @@ from open_ams.history.models import LoginRecord
 def _request_details(request: Any) -> dict[str, Any]:
     if request is None:
         return {}
-    # REMOTE_ADDR is the direct peer; behind a proxy it is the proxy until the deployment work (#28) trusts its header.
+    # The client's address as the login rate limits see it: X-Forwarded-For behind OPEN_AMS_TRUSTED_PROXY_COUNT
+    # proxies, else the direct peer.
+    try:
+        ip_address = get_adapter(request).get_client_ip(request)
+    except PermissionDenied, ImproperlyConfigured:  # no address, or fewer forwarded addresses than proxies
+        ip_address = None
     return {
-        "ip_address": request.META.get("REMOTE_ADDR") or None,
+        "ip_address": ip_address or None,
         "user_agent": request.META.get("HTTP_USER_AGENT", "")[:300],
     }
 

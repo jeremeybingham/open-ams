@@ -6,8 +6,9 @@
 # Build: docker build -t open-ams .   Settings come from the environment (src/open_ams/settings.py).
 #
 # Slim Debian with the official Python. The C in it comes inside the wheels in uv.lock (psycopg-binary with libpq,
-# cryptography with OpenSSL, Pillow and pillow-heif with their image libraries); no extra system packages are
-# installed. WeasyPrint's libraries come with the first feature that makes PDFs (D-0145).
+# cryptography with OpenSSL, argon2-cffi-bindings with libargon2, Pillow and pillow-heif with their image
+# libraries); no extra system packages are installed. WeasyPrint's libraries come with the first feature that makes
+# PDFs (D-0145).
 
 ARG PYTHON_IMAGE=python:3.14-slim-trixie
 

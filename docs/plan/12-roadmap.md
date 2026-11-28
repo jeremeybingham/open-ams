@@ -169,6 +169,6 @@ None left open by the owner in this session. Carried:
 | The accountant's review of [`07-money.md`](07-money.md) | before v0.3 | answers supersede the provisional decisions |
 | Wagtail admin or our own staff UI | v0.1, #22 | answered: Wagtail admin (D-0138) |
 | DRF or Django Ninja | v0.2, first endpoint | the simpler of the two on one endpoint |
-| Measured footprint and minimum server size | v0.1, #31 | change the minimum, not the target |
+| Measured footprint and minimum server size | v0.1, #31 | answered: 2 CPUs, 4 GB stays ([`../load-test.md`](../load-test.md), D-0151) |
 | Trademark search and NAR legal's answer | before going public | owner |
 | NAR Policy Manual dates for COE, Fair Housing and DR dues | before the layer's step 3 | checked then |

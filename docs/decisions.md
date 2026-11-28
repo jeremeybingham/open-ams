@@ -147,12 +147,16 @@ documents in `plan/`, not here.
 | D-0139 | 2026-11-27 | Minimal notifications: `open_ams.notifications` sits just above people; message kinds registered per module with merge fields and a topic key; render on send, claim-then-send for once-only delivery, failures recorded by error kind and not retried by themselves; secret kinds keep no merge data or body; email settings fill Django 6.1 `MAILERS` (Django 6.1 minimum), anymail for providers | Claude (#23) | accepted (owner) |
 | D-0140 | 2026-11-27 | The custom user model of D-0031 built now: `accounts.User` in a new app `open_ams.accounts`, email as the login name (unique, case-insensitive), no username; accounts and their role links tracked there; history migrations regenerated (nothing released) | Claude (#24) | accepted (owner) |
 | D-0141 | 2026-11-27 | Login details: django-allauth with password, emailed code and passkeys; no emailed link (allauth has none); signup closed; addresses confirmed by code; staff must add TOTP or a passkey; lockout of 5 failures per 15 min per account through allauth rate limits on a database cache; breach check against Have I Been Pwned (k-anonymity) falling back to the common-password list; staff sessions 8 h with 30 min idle, member sessions 14 days; Wagtail login sends to allauth | Claude (#24) | accepted (owner) |
-| D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | proposed |
-| D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | proposed |
-| D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | proposed |
-| D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | proposed |
-| D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | proposed |
-| D-0147 | 2026-11-27 | Release build details: `release.yml` on `v*` tags and by hand; app and backup images on GHCR (X.Y.Z, X.Y, latest; trials `test-<commit>`); Trivy scan fails on fixable HIGH/CRITICAL and makes the SPDX SBOM; cosign keyless with the SBOM as a signed attestation once public, a per-run key and no public log while private; tags refused while private; base image's pip and gosu removed, Debian security updates applied at build; Compose pulls the backup image | Claude (#30) | proposed |
+| D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | accepted (owner) |
+| D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | accepted (owner) |
+| D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | accepted (owner) |
+| D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | accepted (owner) |
+| D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | accepted (owner) |
+| D-0147 | 2026-11-27 | Release build details: `release.yml` on `v*` tags and by hand; app and backup images on GHCR (X.Y.Z, X.Y, latest; trials `test-<commit>`); Trivy scan fails on fixable HIGH/CRITICAL and makes the SPDX SBOM; cosign keyless with the SBOM as a signed attestation once public, a per-run key and no public log while private; tags refused while private; base image's pip and gosu removed, Debian security updates applied at build; Compose pulls the backup image | Claude (#30) | accepted (owner) |
+| D-0148 | 2026-11-27 | Client addresses behind a proxy: `OPEN_AMS_TRUSTED_PROXY_COUNT` (allauth's `ALLAUTH_TRUSTED_PROXY_COUNT`, default 0) takes the client from `X-Forwarded-For`; Compose sets 1 for Caddy; login records use the same address as the rate limits | Claude (#31) | accepted (owner) |
+| D-0149 | 2026-11-27 | Load test method: `tools/load-test.sh` runs the Compose install in a Docker-in-Docker box limited to the minimum server (2 CPUs, 4 GB, no swap) with Locust outside it; peak hour 4,000 portal visits (login, home, profile, one in five saves details, logout) plus 10 staff users (list, search, member page every 5 to 15 s); 10,000 demo members; footprint sampled at rest and under load | Claude (#31) | accepted (owner) |
+| D-0150 | 2026-11-27 | Password hashes: Argon2id (`django[argon2]`, Django's settings: 100 MB, two passes) first in `PASSWORD_HASHERS`, PBKDF2 kept to check older hashes, which are rehashed at the next login | Claude (#31) | accepted (owner) |
+| D-0151 | 2026-11-27 | Minimum server stays 2 CPUs, 4 GB, 40 GB: the load test (D-0149, with Argon2, D-0150) met the D-0104 target with 95% of requests under 300 ms, at most 884 MB of memory and 1.1 CPUs; per install before PostgreSQL about 350 MB at rest; results in `docs/load-test.md` | Claude (#31) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1401,7 +1405,7 @@ documents in `plan/`, not here.
 - **Reason:** #25, 2026-11-27. A registry keeps the portal open to modules and layers without editing it; reusing
   allauth's pages keeps one login flow; the field policy is the one place that says who sees and edits what. Open for
   the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0143: Security headers
 
@@ -1439,7 +1443,7 @@ documents in `plan/`, not here.
 - **Reason:** #26, 2026-11-27. Django's own CSP needs no new package; a strict policy everywhere members go, and the
   loosest the Wagtail admin needs where only staff with MFA go, measured in a browser rather than guessed. The HSTS
   options that are hard to undo stay the association's choice. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0144: Monitoring details
 
@@ -1478,7 +1482,7 @@ documents in `plan/`, not here.
 - **Reason:** #27, 2026-11-27. The standard Prometheus and Sentry clients instead of home-grown ones; allow-lists
   rather than pattern scrubbing, since a missed pattern leaks and a missed field only loses detail; probes ahead of
   the host check so Kubernetes and Compose need no special host names. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0145: Container image and Compose details
 
@@ -1515,7 +1519,7 @@ documents in `plan/`, not here.
     of the required checks (D-0129) until the owner makes it one.
 - **Reason:** #28, 2026-11-27. The lightest layout that keeps one image (D-0023) and needs no hand edits to change
   databases or upgrade. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0146: Backup details
 
@@ -1552,7 +1556,7 @@ documents in `plan/`, not here.
 - **Reason:** #29, 2026-11-27. The lightest set-up that keeps backups encrypted before they leave the server, needs
   no host cron or tools beyond Docker, and makes the quarterly test restore one command with a pass/fail answer.
   Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0147: Release build details
 
@@ -1582,4 +1586,63 @@ documents in `plan/`, not here.
 - **Reason:** #30, 2026-11-27. The owner chose to build the full release path while private and switch to keyless
   signing and real tags at going public. The lightest set: Docker, Trivy and cosign, one third-party action
   (`sigstore/cosign-installer`). Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0148: Client addresses behind a proxy
+
+- **Decision:** `OPEN_AMS_TRUSTED_PROXY_COUNT` (default 0) sets allauth's `ALLAUTH_TRUSTED_PROXY_COUNT`: the number of
+  proxies that append to `X-Forwarded-For`, so allauth takes the client's address from that header instead of the
+  peer's. The Compose install sets it to 1 (Caddy). Login, logout and failed-login records (`open_ams.history`) take
+  their address from the same allauth method, so they match the rate limits.
+- **Reason:** #31, 2026-11-27. Reading the login code for the load test: behind Caddy every request came from Caddy's
+  address, so allauth's per-address limits counted the whole site as one client: 30 logins a minute for everyone,
+  under the D-0104 peak of about 67, and ten failed logins a minute by anyone would block every login. Login records
+  all showed Caddy's address. A count, not a header name, because Caddy appends and a client can write its own
+  `X-Forwarded-For` first. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0149: Load test method
+
+- **Decision:** #31 measures D-0104 and D-0110 with `tools/load-test.sh`:
+  - **The server:** the Compose install (web, worker, PostgreSQL, Caddy) inside a Docker-in-Docker container limited
+    to the minimum server, 2 CPUs and 4 GB with no swap, so every service shares the one budget as on a real server.
+    Locust runs outside the box. The box's memory and CPU, and each service's, are sampled every 15 seconds.
+  - **The peak hour:** a fifth of D-0104's 20,000 portal logins a day, 4,000 visits an hour. A visit is the login
+    page, logging in, the portal home, the profile and logging out; one visit in five opens the details form and saves
+    it. Payments and the bill run are not built yet: they join the test in v0.3 (D-0104).
+  - **Staff:** 10 staff logged in at the same time (password and authenticator code), each opening a page every 5 to
+    15 seconds: a page of the people list, a search by part of a name, or a member page.
+  - **Data:** `demo_data` with 10,000 members; `loadtest/prepare.py` gives 2,000 of them and 20 staff logins (one
+    password hash shared, known TOTP secrets). Never on a real install.
+  - **Client addresses:** each visit sends its own invented address in `X-Forwarded-For` and the box trusts two
+    proxies (that header and Caddy, D-0148), so the per-address login limits count members as on a real install.
+  - **Locust:** run with `uv run --with locust==2.47.0`, not a project dependency.
+- **Reason:** #31, 2026-11-27. A limited container is the lightest way to hold the whole install to the minimum
+  server on one machine; the staff count is a guess for a small association's office at its busiest. Open for the
+  owner to overrule.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0150: Password hashes with Argon2
+
+- **Decision:** passwords are hashed with Argon2id (`django.contrib.auth.hashers.Argon2PasswordHasher`, from the
+  `django[argon2]` extra, argon2-cffi) with Django's settings for it: 100 MB of memory and two passes. PBKDF2 stays
+  second in `PASSWORD_HASHERS` to check hashes made before; Django rehashes each with Argon2 at its next login.
+- **Reason:** #31, 2026-11-27. The load test (D-0149) on the minimum server measured a member login at 630 ms median
+  and 790 ms for 95% with Django's PBKDF2 (1.5 million rounds), the only page past the 500 ms target; every other
+  page stayed under 130 ms for 95%. Argon2 hashes in about 40 ms here and is the hasher Django and OWASP recommend
+  first. Its memory (100 MB a hash while it runs) is within the minimum server: at most one hash per web process.
+  The owner approved changing the hasher if login missed the target.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0151: The minimum server after the load test
+
+- **Decision:** the minimum server stays **2 CPUs, 4 GB of memory and 40 GB of disk** (D-0094), now measured. One
+  install's footprint is about 350 MB before PostgreSQL at rest, 470 MB after the peak hour, against the 0.5 to 1 GB
+  estimate; PostgreSQL adds about 130 MB, and 10,000 members take 56 MB of database. Results:
+  [`load-test.md`](load-test.md).
+- **Reason:** #31, 2026-11-27. With Argon2 (D-0150) the D-0104 peak hour (4,000 portal visits and 10 staff) gave 95%
+  of all requests under 300 ms and member logins under 400 ms, no failures, at most 884 MB of the 4 GB and 1.1 of
+  the 2 CPUs. Memory alone would allow 2 GB, but the test does not have payments or the bill run yet (v0.3), and
+  backups, upgrades and PostgreSQL's cache need room; Argon2 uses both CPUs during a login. Lowering the minimum
+  waits for the v0.3 run. One limit: the box ran on a desktop CPU, which is faster per core than a typical cloud vCPU.
 - **Status:** proposed.

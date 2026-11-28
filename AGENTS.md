@@ -60,6 +60,8 @@ docker build -t open-ams:dev .                  # the container image (D-0023, D
 docker build -t open-ams-backup:local deploy/compose/backup   # the backup service's image (D-0146)
 tools/compose-smoke.sh open-ams:dev open-ams-backup:local     # deploy/compose on https://localhost, checked
                                                 # (backup and restore too), then removed
+tools/load-test.sh open-ams:dev                 # load test and footprint on a 2-CPU, 4 GB box (D-0149): about
+                                                # 20 min, ~2 GB of Docker volume; results in /tmp/open-ams-load/
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
@@ -214,6 +216,8 @@ tools/check.sh           local gate
 tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
 tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it (backup and restore
                          too), removes it
+tools/load-test.sh       the load test: deploy/compose in a box the size of the minimum server, Locust against it
+loadtest/                the Locust file and the script that makes load-test logins on demo data (D-0149)
 .github/                 CI and release workflows, Dependabot config, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes

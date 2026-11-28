@@ -194,6 +194,9 @@ worker container (about 150 MB), plus the association's database on a shared Pos
 1 GB of memory per install** before PostgreSQL. That fits one-install-per-association: a 4 GB server holds a few
 small associations. Session 9 sets the numbers for the hosted option from the measurement.
 
+Measured on the skeleton (#31, [`../load-test.md`](../load-test.md), D-0151): about 350 MB at rest and 470 MB after
+the peak hour before PostgreSQL, which adds about 130 MB.
+
 ## Open questions
 
 None left open by the owner in this session. Carried to later sessions:
@@ -203,5 +206,4 @@ None left open by the owner in this session. Carried to later sessions:
 | DRF or Django Ninja | build (first endpoint) | prototype both on one endpoint, pick the simpler |
 | Does Wagtail admin carry a dense member page and a bill run? | 10 (prototype placement) | yes; fallback is our own staff UI |
 | Source-file license headers; license of separately published layers and plugins | 10 | SPDX header `AGPL-3.0-or-later` on every file; layers in this repo AGPL too |
-| Measured footprint of one install | 9 | measure on the skeleton |
 | Move the job wrapper to `django.tasks` | when a production database backend exists | keep Procrastinate until then |

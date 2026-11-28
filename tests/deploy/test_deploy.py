@@ -81,6 +81,13 @@ def test_compose_runs_migrations_before_web_and_worker():
         assert services[name]["cap_drop"] == ["ALL"]
 
 
+def test_the_app_trusts_one_proxy_for_client_addresses():
+    # Regression (#31): without it every member shared Caddy's address for the login rate limits.
+    services = yaml.safe_load((COMPOSE / "compose.yaml").read_text())["services"]
+    for name in ("web", "worker", "migrate"):
+        assert services[name]["environment"]["OPEN_AMS_TRUSTED_PROXY_COUNT"] == "${OPEN_AMS_TRUSTED_PROXY_COUNT:-1}"
+
+
 def test_backups_read_media_and_only_a_restore_writes_it():
     """D-0146: the nightly service reads the media volume; the hand-run restore replaces it. Only these two read
     backup.env, so the storage keys are not in the app containers."""

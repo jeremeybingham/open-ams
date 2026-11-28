@@ -156,6 +156,25 @@ def test_repeated_failures_lock_the_address_even_for_the_right_password(client):
     assert "Too many failed login attempts" in response.text
 
 
+@override_settings(ALLAUTH_TRUSTED_PROXY_COUNT=1, ACCOUNT_RATE_LIMITS={"login": "2/m/ip"})
+def test_behind_a_proxy_the_login_limit_counts_each_member_not_the_proxy(client):
+    # Regression (#31): behind Caddy every request came from the proxy, so allauth's per-address limit (30 logins a
+    # minute) counted the whole site as one client; the load test hit it.
+    make_login()
+
+    def log_in(client_address: str) -> bool:
+        client.logout()
+        client.post(
+            reverse("account_login"),
+            {"login": "ada@example.org", "password": PASSWORD},
+            REMOTE_ADDR="172.18.0.5",  # the proxy
+            HTTP_X_FORWARDED_FOR=client_address,
+        )
+        return "_auth_user_id" in client.session
+
+    assert [log_in(f"192.0.2.{number}") for number in (1, 2, 3, 3, 3)] == [True, True, True, True, False]
+
+
 # --- staff: MFA and the one login page ---
 
 
@@ -302,3 +321,16 @@ def test_a_staff_session_cookie_lasts_only_the_idle_time_and_members_keep_two_we
     client.post(reverse("account_login"), {"login": member.email, "password": PASSWORD})
     assert client.session["_auth_user_id"] == str(member.pk)
     assert client.session.get_expiry_age() == 14 * 86400
+
+
+def test_passwords_are_hashed_with_argon2_and_older_hashes_upgrade_at_login(client):
+    # #31 (D-0150): PBKDF2 took 630 ms a login on the minimum server.
+    from django.contrib.auth.hashers import make_password
+
+    user = make_login()
+    assert user.password.startswith("argon2$")
+    User.objects.filter(pk=user.pk).update(password=make_password(PASSWORD, hasher="pbkdf2_sha256"))
+    client.post(reverse("account_login"), {"login": "ada@example.org", "password": PASSWORD})
+    assert "_auth_user_id" in client.session
+    user.refresh_from_db()
+    assert user.password.startswith("argon2$")

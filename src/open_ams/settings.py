@@ -39,7 +39,10 @@ HTTPS and headers (D-0100, D-0143): OPEN_AMS_HSTS_SECONDS (default one year, 315
 off), OPEN_AMS_HSTS_INCLUDE_SUBDOMAINS and OPEN_AMS_HSTS_PRELOAD (default off: they bind every subdomain of the
 address, and preloading is hard to undo); OPEN_AMS_TRUST_FORWARDED_PROTO (default off): set it when a proxy that ends
 TLS sits in front and sets ``X-Forwarded-Proto``, never otherwise, or HSTS, secure cookies and links will not know the
-request came over HTTPS; OPEN_AMS_SSL_REDIRECT (default off): send plain HTTP requests to HTTPS from the app, when the
+request came over HTTPS; OPEN_AMS_TRUSTED_PROXY_COUNT (default 0): how many proxies in front append to
+``X-Forwarded-For`` (1 behind the Compose install's Caddy), so login rate limits and login records see the member's
+address instead of the proxy's; never more than there are, or a client can choose its own address;
+OPEN_AMS_SSL_REDIRECT (default off): send plain HTTP requests to HTTPS from the app, when the
 proxy does not already do it. The Content Security Policy, frame and referrer policies are fixed (below).
 Monitoring (D-0099, D-0144): OPEN_AMS_LOG_FORMAT, ``json`` (the default: one JSON object per line on standard error)
 or ``text`` (the default when DEBUG is on); OPEN_AMS_LOG_LEVEL (default INFO); OPEN_AMS_METRICS_TOKEN: the bearer
@@ -217,6 +220,9 @@ ACCOUNT_SESSION_REMEMBER = True
 ACCOUNT_RATE_LIMITS = {
     "login_failed": f"10/m/ip,{env_int('OPEN_AMS_LOGIN_FAILURES', 5)}/{env_int('OPEN_AMS_LOCKOUT_MINUTES', 15)}m/key"
 }
+# Behind a proxy every request comes from the proxy's address: without this, the per-address limits above (30 logins
+# a minute) would count the whole site as one client. Login records use the same address (open_ams.history).
+ALLAUTH_TRUSTED_PROXY_COUNT = env_int("OPEN_AMS_TRUSTED_PROXY_COUNT", 0, minimum=0)
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
 MFA_PASSKEY_LOGIN_ENABLED = True
 MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = DEBUG  # passkeys on http://localhost while developing
@@ -232,6 +238,13 @@ WAGTAIL_EMAIL_MANAGEMENT_ENABLED = False
 PASSWORD_BREACH_CHECK = os.environ.get("OPEN_AMS_PASSWORD_BREACH_CHECK") or "online"
 if PASSWORD_BREACH_CHECK not in {"online", "local"}:
     raise ImproperlyConfigured("OPEN_AMS_PASSWORD_BREACH_CHECK must be online or local")
+# Hashes (D-0150): Argon2id, Django's settings for it (100 MB, two passes). The load test (#31) measured a member
+# login at 630 ms median and 790 ms for 95% with Django's PBKDF2 (1.5 million rounds) on the minimum server, past the
+# 500 ms page target. PBKDF2 stays to check older hashes; each is rehashed with Argon2 at its next login.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
