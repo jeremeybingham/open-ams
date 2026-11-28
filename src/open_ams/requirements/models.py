@@ -17,6 +17,11 @@ for staff to approve it.
 **Requirements** (D-0039, D-0167) are rules on membership types: a rule type from ``rules.py`` with its settings and
 its cycle. People excused from one get an exemption (or hold an exempt type). The engine (``engine.py``) stores a
 status per person, rule and cycle: met, due, overdue or exempt.
+
+**Consequences** (D-0041, D-0168): each rule and each credential type has a reminder schedule (days before and after
+the deadline or expiry); a rule may also name the days after its deadline on which a suspension and a termination
+are prepared as a membership batch for staff to confirm. ``Reminder`` and ``Sanction`` record what was sent and
+prepared, so nothing is sent or prepared twice (``consequences.py``).
 """
 
 import datetime
@@ -27,6 +32,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -36,8 +42,29 @@ from django.utils.translation import gettext_lazy as _
 from open_ams.core.models import CodeList, HasCustomFields, code_validator
 from open_ams.groups.models import association_today
 from open_ams.history import track
+from open_ams.memberships.models import MembershipBatch
 from open_ams.people.models import Organization, Person
 from open_ams.requirements import rules
+
+
+def default_reminders_before() -> list[int]:
+    """The reminder schedule a new rule or credential type starts with (D-0041): 90, 60 and 30 days before."""
+    return [90, 60, 30]
+
+
+def default_reminders_after() -> list[int]:
+    """The reminders a new rule starts with after its deadline: the day after, and 30 days after."""
+    return [1, 30]
+
+
+def reminder_days(verbose_name: str, help_text: str, default) -> ArrayField:
+    return ArrayField(
+        models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(3650)]),
+        verbose_name=verbose_name,
+        default=default,
+        blank=True,
+        help_text=help_text,
+    )
 
 
 class CredentialKind(models.TextChoices):
@@ -54,6 +81,16 @@ class CredentialType(CodeList):
 
     kind = models.CharField(_("kind"), max_length=20, choices=CredentialKind.choices, default=CredentialKind.OTHER)
     description = models.TextField(_("description"), blank=True)
+    reminders_before = reminder_days(
+        _("reminders before expiry"),
+        _("Days before a credential expires on which its holder is reminded, separated by commas (empty: none)."),
+        default_reminders_before,
+    )
+    reminders_after = reminder_days(
+        _("reminders after expiry"),
+        _("Days after a credential expired on which its holder is reminded, while they hold no valid one."),
+        list,
+    )
 
     class Meta(CodeList.Meta):
         verbose_name = _("credential type")
@@ -343,6 +380,26 @@ class RequirementRule(models.Model):
         "memberships.MembershipType", blank=True, related_name="requirement_exemptions",
         verbose_name=_("holders exempt"), help_text=_("Holders of these types are exempt (a life or emeritus type)."),
     )  # fmt: skip
+    reminders_before = reminder_days(
+        _("reminders before the deadline"),
+        _("Days before the deadline on which people who have not met it are reminded, separated by commas."),
+        default_reminders_before,
+    )
+    reminders_after = reminder_days(
+        _("reminders after the deadline"),
+        _("Days after the deadline on which people who are overdue are reminded, separated by commas."),
+        default_reminders_after,
+    )
+    suspend_after_days = models.PositiveSmallIntegerField(
+        _("prepare suspensions after (days)"), null=True, blank=True, validators=[MinValueValidator(1)],
+        help_text=_("Days after the deadline on which a batch suspending overdue members is prepared for staff to "
+                    "confirm (empty: none)."),
+    )  # fmt: skip
+    terminate_after_days = models.PositiveSmallIntegerField(
+        _("prepare terminations after (days)"), null=True, blank=True, validators=[MinValueValidator(1)],
+        help_text=_("Days after the deadline on which a batch terminating overdue members is prepared for staff to "
+                    "confirm (empty: none)."),
+    )  # fmt: skip
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated"), auto_now=True)
 
@@ -357,6 +414,12 @@ class RequirementRule(models.Model):
             models.CheckConstraint(
                 condition=~Q(cycle_kind="fixed") | Q(cycle_starts_on__isnull=False),
                 name="requirements_rule_fixed_cycle_start",
+            ),
+            models.CheckConstraint(
+                condition=Q(suspend_after_days__isnull=True)
+                | Q(terminate_after_days__isnull=True)
+                | Q(terminate_after_days__gt=F("suspend_after_days")),
+                name="requirements_rule_terminate_after_suspend",
             ),
         )
 
@@ -381,6 +444,9 @@ class RequirementRule(models.Model):
             errors["valid_months"] = _("This rule type needs how many months a document stays valid.")
         if self.cycle_kind == CycleKind.FIXED and self.cycle_starts_on is None:
             errors["cycle_starts_on"] = _("Fixed cycles need the day the first one starts.")
+        suspend, terminate = self.suspend_after_days, self.terminate_after_days
+        if suspend and terminate and terminate <= suspend:
+            errors["terminate_after_days"] = _("Terminations come after suspensions.")
         if errors:
             raise ValidationError(errors)
 
@@ -462,3 +528,86 @@ class RequirementStatus(models.Model):
 
     def __str__(self) -> str:
         return f"{self.rule} {self.cycle_start} to {self.cycle_end}"
+
+
+class Reminder(models.Model):
+    """One reminder sent (D-0041, D-0168): about a requirement (``rule``, with the cycle's deadline) or a credential
+    (``credential``, with its expiry date), ``offset`` days from that date (negative: before it). It is written once,
+    so the same reminder is never sent twice; ``message`` is empty when none could be sent (no email address)."""
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="reminders", verbose_name=_("person"))
+    rule = models.ForeignKey(
+        RequirementRule, on_delete=models.CASCADE, null=True, blank=True, related_name="reminders",
+        verbose_name=_("requirement"),
+    )  # fmt: skip
+    credential = models.ForeignKey(
+        Credential, on_delete=models.CASCADE, null=True, blank=True, related_name="reminders",
+        verbose_name=_("credential"),
+    )  # fmt: skip
+    due_on = models.DateField(_("deadline or expiry"))
+    offset = models.SmallIntegerField(_("days from it"), help_text=_("Negative: before the date."))
+    message = models.ForeignKey(
+        "notifications.Message", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name=_("message"),
+    )  # fmt: skip
+    created_at = models.DateTimeField(_("sent"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("reminder")
+        verbose_name_plural = _("reminders")
+        ordering = ("-created_at", "-pk")
+        constraints = (
+            models.CheckConstraint(
+                condition=Q(rule__isnull=True) ^ Q(credential__isnull=True), name="requirements_reminder_about_one"
+            ),
+            models.UniqueConstraint(
+                fields=["person", "rule", "due_on", "offset"], condition=Q(rule__isnull=False),
+                name="requirements_reminder_rule_once",
+            ),
+            models.UniqueConstraint(
+                fields=["credential", "due_on", "offset"], condition=Q(credential__isnull=False),
+                name="requirements_reminder_credential_once",
+            ),
+        )  # fmt: skip
+
+    def __str__(self) -> str:
+        return f"{self.rule or self.credential} {self.offset:+d}"
+
+
+class SanctionAction(models.TextChoices):
+    SUSPEND = "suspend", _("Suspend")
+    TERMINATE = "terminate", _("Terminate")
+
+
+class Sanction(models.Model):
+    """One sanction prepared (D-0041, D-0168): a person overdue on a rule's cycle, put in a membership batch to be
+    suspended or terminated on ``sanction_on``. Written once per person, rule, cycle and action, so staff who take
+    someone out of a batch, or cancel it, do not see them again the next night. ``batch`` is empty when the person
+    had no membership that could make the move."""
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="sanctions", verbose_name=_("person"))
+    rule = models.ForeignKey(
+        RequirementRule, on_delete=models.CASCADE, related_name="sanctions", verbose_name=_("requirement")
+    )
+    cycle_start = models.DateField(_("cycle starts"))
+    deadline = models.DateField(_("deadline"))
+    action = models.CharField(_("action"), max_length=20, choices=SanctionAction.choices)
+    sanction_on = models.DateField(_("takes effect"))
+    batch = models.ForeignKey(
+        MembershipBatch, on_delete=models.SET_NULL, null=True, blank=True, related_name="sanctions",
+        verbose_name=_("batch"),
+    )  # fmt: skip
+    created_at = models.DateTimeField(_("prepared"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("sanction")
+        verbose_name_plural = _("sanctions")
+        ordering = ("-created_at", "-pk")
+        constraints = (
+            models.UniqueConstraint(
+                fields=["person", "rule", "cycle_start", "action"], name="requirements_sanction_once"
+            ),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.rule} {self.get_action_display()}"

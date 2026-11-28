@@ -4,7 +4,8 @@ licensing board, most active, some expired, a few suspended or inactive, about h
 register), and invented designations and certifications for about one member in six. Membership types are left
 as the memberships step made them (no ``holds_credential`` check), so renewals in the demo are not refused.
 Evidence of courses comes from a second step (``build_evidence``), and requirement rules, a few exemptions and the
-statuses they give from a third (``build_rules``, D-0167).
+statuses they give from a third (``build_rules``, D-0167); a fourth adds a rule with sanctions and runs the
+reminders and sanction batches once (``build_consequences``, D-0168).
 
 Reads ``members`` from the people step.
 """
@@ -17,7 +18,7 @@ from django.utils import timezone
 from open_ams.demo import Demo, register
 from open_ams.memberships.models import MembershipType
 from open_ams.people.models import Organization
-from open_ams.requirements import engine
+from open_ams.requirements import consequences, engine
 from open_ams.requirements.models import (
     Credential,
     CredentialKind,
@@ -28,6 +29,7 @@ from open_ams.requirements.models import (
     EvidenceKind,
     EvidenceSource,
     EvidenceStatus,
+    Reminder,
     RequirementExemption,
     RequirementRule,
 )
@@ -189,3 +191,47 @@ def build_rules(demo: Demo) -> None:
     engine.recalculate_all(demo.today, association=demo.made["association"])
     demo.count("requirement rules", 3)
     demo.count("requirement exemptions", len(exemptions))
+
+
+@register("requirement_consequences", fills=["requirements.Reminder", "requirements.Sanction"])
+def build_consequences(demo: Demo) -> None:
+    """A fourth rule with sanctions (D-0168): a new member orientation within 90 days of joining, suspension 30
+    days after that. Every member who joined in the last five years took it, except two (or as many as there are)
+    who joined long enough ago to be past their suspension day. Then the nightly consequences run once for the
+    demo day without sending anything: reminders are recorded and suspension batches wait for staff."""
+    kind = EvidenceKind.objects.create(code="orientation", label="New member orientation", order=5)
+    start = demo.years_ago(5)
+    rule = RequirementRule.objects.create(
+        code="orientation", label="New member orientation", rule_type="course", order=40,
+        description="An orientation course within 90 days of joining.",
+        cycle_starts_on=start, cycle_months=120, new_member_days=90, suspend_after_days=30,
+    )  # fmt: skip
+    rule.evidence_kinds.set([kind])
+    rule.membership_types.set(MembershipType.objects.filter(code="member"))
+    late = demo.today - datetime.timedelta(days=121)
+    joined = sorted(
+        {
+            (m.person_id, m.joined_on)
+            for m in demo.made["memberships"]
+            if m.type.code == "member" and m.person_id and start <= m.joined_on <= demo.today
+        }
+    )
+    overdue = [person_id for person_id, day in joined if day <= late]
+    laggards = set(demo.rng.sample(overdue, min(2, len(overdue))))
+    rows = [
+        Evidence(
+            person_id=person_id, kind=kind, title="New Member Orientation", provider="Riverbend Area Association",
+            hours=Decimal(2),
+            completed_on=demo.date_between(day, min(day + datetime.timedelta(days=60), demo.today)),
+            source=EvidenceSource.STAFF, status=EvidenceStatus.APPROVED,
+        )
+        for person_id, day in joined
+        if person_id not in laggards
+    ]  # fmt: skip
+    Evidence.objects.bulk_create(rows)
+    association = demo.made["association"]
+    engine.recalculate_rule(rule, demo.today, association)
+    counts = consequences.run(demo.today, association, notify=False)
+    demo.count("orientation courses", len(rows))
+    demo.count("requirement reminders", Reminder.objects.count())
+    demo.count("suspension batches", counts["batches"])

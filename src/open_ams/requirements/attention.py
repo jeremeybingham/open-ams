@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The requirements module's work queue sources (D-0069, D-0163): evidence members submitted that waits for staff to
-approve or reject it (D-0166), and overdue requirements (D-0039, D-0167), read from the stored status. Titles name the
-kind or the rule and the person's record number, never a name or the course."""
+approve or reject it (D-0166), overdue requirements (D-0039, D-0167), read from the stored status, and memberships a
+requirement sanction suspended whose person has since met every requirement, for staff to reinstate (D-0041,
+D-0168). Titles name the kind or the rule and the person's record number, never a name or the course."""
 
 import datetime
 
@@ -9,7 +10,9 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from open_ams.attention import Item, QueueSource, register_source
+from open_ams.memberships.models import Membership
 from open_ams.permissions import Subject, scoped
+from open_ams.requirements import consequences
 from open_ams.requirements.models import Evidence, EvidenceStatus, RequirementState, RequirementStatus
 
 
@@ -47,5 +50,27 @@ register_source(
     QueueSource(
         "overdue_requirements", _("Overdue requirements"), "requirements.add_requirementexemption", _overdue,
         order=120,
+    )
+)  # fmt: skip
+
+
+def _reinstate(subject: Subject):
+    visible = scoped(subject, "memberships", Membership.objects.all())
+    for suggestion in consequences.reinstatement_suggestions(visible):
+        membership, sanction = suggestion.membership, suggestion.sanction
+        yield Item(
+            key=str(membership.pk),
+            title=_("Reinstate membership %(membership)s, person %(person)s")
+            % {"membership": membership.pk, "person": membership.person_id},
+            since=datetime.datetime.combine(sanction.sanction_on, datetime.time(), datetime.UTC),
+            url=reverse("open_ams_memberships:status", args=[membership.pk]),
+            detail=_("suspended for %(rule)s; nothing overdue now") % {"rule": sanction.rule.label},
+        )
+
+
+register_source(
+    QueueSource(
+        "reinstatement_suggested", _("Reinstatements suggested"), "memberships.move_membership", _reinstate,
+        order=125,
     )
 )  # fmt: skip

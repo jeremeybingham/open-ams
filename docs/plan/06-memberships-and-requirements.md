@@ -118,8 +118,8 @@ A general engine: **built-in rule types with settings, no rule language.** Layer
 - **Status:** for each person, rule and cycle the engine stores a **requirement status**: met, due (with the
   deadline), overdue, exempt. It is recalculated when evidence, membership or exemptions change, and once a night.
   Reports and the staff queue read the stored status; they do not recalculate.
-- *(Built in #74, D-0167: `open_ams.requirements` (`rules.py`, `engine.py`); reminders come with #75, "paid" in
-  v0.3.)*
+- *(Built in #74, D-0167: `open_ams.requirements` (`rules.py`, `engine.py`); reminders came with #75 (D-0168),
+  "paid" comes in v0.3.)*
 
 ## Evidence (4.6)
 
@@ -143,6 +143,8 @@ Each rule has a **schedule**:
 - When an overdue requirement becomes met, **reinstatement is suggested** in the staff work queue.
 - The NAR dates (suspend January 1 for the first two months, terminate March 1) are **settings in the REALTOR®
   layer**, not in the core.
+- *(Built in #75, D-0168: `open_ams.requirements.consequences`; sanction days are counted after the deadline, and a
+  calendar date for the REALTOR® layer comes in v0.5.)*
 
 ## Credentials (4.8)
 
@@ -153,7 +155,7 @@ Each rule has a **schedule**:
 - Expiry alerts use the same reminder schedule as requirements; "a valid credential" is a rule type (4.5).
 - **Checks with outside issuers** (a state licence board, a designation body) are **adapters** that layers provide.
   Manual entry always works.
-- *(Built in #72, D-0165: `open_ams.requirements`; expiry reminders come with #75.)*
+- *(Built in #72, D-0165: `open_ams.requirements`; expiry reminders built in #75, D-0168.)*
 
 ## Letters of good standing and certificates (4.9)
 

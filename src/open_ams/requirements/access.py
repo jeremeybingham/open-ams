@@ -13,7 +13,8 @@ read-only staff see them.
 Requirements (D-0039, D-0167): members see the rules that apply to them (label, description, type, hours, cycle) and
 their own statuses; they do not see exemptions (the reason may be private), only that they are exempt. The executive,
 membership and education roles keep rules and grant exemptions; accounting and read-only staff see them. Nobody
-edits a status: the engine writes it.
+edits a status: the engine writes it. Reminders sent and sanctions prepared (D-0168) are written by the nightly job
+only; every staff role that sees statuses sees them, members do not.
 """
 
 from django.db.models import Q
@@ -80,7 +81,7 @@ grant(
     "executive",
     *_perms(_ALL, ("credential", "credentialtype", "evidence", "evidencekind")),
     *_perms(_ALL, ("requirementrule", "requirementexemption")),
-    *_perms(("view",), ("requirementstatus",)),
+    *_perms(("view",), ("requirementstatus", "reminder", "sanction")),
     "requirements.decide_evidence",
 )
 grant(
@@ -89,7 +90,7 @@ grant(
     *_perms(("view", "add", "change"), ("credentialtype", "evidencekind")),
     *_perms(("view", "add", "change"), ("requirementrule",)),
     *_perms(_ALL, ("requirementexemption",)),
-    *_perms(("view",), ("requirementstatus",)),
+    *_perms(("view",), ("requirementstatus", "reminder", "sanction")),
     "requirements.decide_evidence",
 )
 grant(
@@ -99,9 +100,9 @@ grant(
     *_perms(("view",), ("credentialtype",)),
     *_perms(("view", "add", "change"), ("evidencekind", "requirementrule")),
     *_perms(_ALL, ("requirementexemption",)),
-    *_perms(("view",), ("requirementstatus",)),
+    *_perms(("view",), ("requirementstatus", "reminder", "sanction")),
     "requirements.decide_evidence",
 )
 _SEEN = ("credential", "credentialtype", "evidence", "evidencekind", "requirementrule", "requirementexemption")
 for role in ("accounting", "read_only"):
-    grant(role, *_perms(("view",), (*_SEEN, "requirementstatus")))
+    grant(role, *_perms(("view",), (*_SEEN, "requirementstatus", "reminder", "sanction")))

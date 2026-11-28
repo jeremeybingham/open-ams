@@ -234,7 +234,8 @@ src/open_ams/requirements/ credentials (D-0165): types, records, the "holds a cr
                          importer, panel and screens, portal "My learning" at /portal/requirements/, attention.py);
                          requirement rules and the engine (D-0167: rule types in rules.py, cycles and stored
                          statuses in engine.py, recalculation in signals.py and tasks.py, exemption screens,
-                         portal "My requirements")
+                         portal "My requirements"); reminders, sanction batches and reinstatement suggestions
+                         (D-0168: consequences.py)
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
