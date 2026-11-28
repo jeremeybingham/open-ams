@@ -168,7 +168,8 @@ documents in `plan/`, not here.
 | D-0160 | 2026-11-27 | Grace job: renewal due stays computed (not stored); the same daily job moves an active or provisional membership to lapsed, effective the day after grace ends, unless it already has a scheduled move | Claude (#69) | accepted (owner) |
 | D-0161 | 2026-11-27 | Status labels are ten fixed rows staff rename (reports show the built-in labels); reasons are a code list; `status_changed` is sent inside the applying transaction; layers map their codes onto core states through `register_status_codes` (one code per state per system, one code may cover several states) | Claude (#69) | accepted (owner) |
 | D-0162 | 2026-11-27 | Lifecycle screens in the Wagtail admin: a status page per membership and batch screens; the executive and membership roles move memberships and confirm batches; accounting, education and read-only roles see status changes and batches | Claude (#69) | accepted (owner) |
-| D-0163 | 2026-11-27 | Work queue: a platform app `open_ams.attention` below the domain modules; sources register in each app's `attention.py` and are shown to staff holding the source's permission, read through `scoped`; at most 500 items per source; titles carry no personal data; `ItemState` stores assignment, snooze and done by kind and key; failed and stuck jobs need `attention.view_job_problems` (executive); items without a screen yet have no link | Claude (#70) | proposed |
+| D-0163 | 2026-11-27 | Work queue: a platform app `open_ams.attention` below the domain modules; sources register in each app's `attention.py` and are shown to staff holding the source's permission, read through `scoped`; at most 500 items per source; titles carry no personal data; `ItemState` stores assignment, snooze and done by kind and key; failed and stuck jobs need `attention.view_job_problems` (executive); items without a screen yet have no link | Claude (#70) | accepted (owner) |
+| D-0164 | 2026-11-27 | Applications: a type opts in (`applications_open`) with its questions and checklist steps; the application makes the membership in `applied`; checks (the type's eligibility checks and layer `register_application_check`) run on submission and before approval and never reject; approval sets the join date to that day, moves to provisional while steps are open (else active) and grants the first term; the last step done makes it active; persons only, and only members with a login (signup stays closed); answers are shown to staff who may view applications; new permission `memberships.decide_application` | Claude (#71) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1817,4 +1818,39 @@ documents in `plan/`, not here.
 - **Reason:** #70, 2026-11-27, following D-0069, D-0106 and D-0099. Computing items keeps the queue from going stale;
   the limit keeps one large import's duplicates from making the screen slow. Titles without names mean the queue
   needs no field policy of its own. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-27.
+
+## D-0164: Membership applications
+
+- **Decision:**
+  - A membership type takes online applications only when staff turn on **"takes online applications"**; the type
+    then lists its **questions** (key, wording, short text, long text, yes/no or a choice; required by default) and
+    its **checklist steps**, chosen from a code list under Settings (starter steps: orientation attended, board
+    approval, documents received).
+  - Submitting makes the **membership in `applied`** (so where an application stands is the membership's status,
+    through the one lifecycle service) and an `Application` holding the answers and one open `ApplicationStep` per
+    checklist step. A person may not apply for a type they already hold or have applied for; after a rejection they
+    may apply again.
+  - **Checks:** the type's eligibility checks (D-0153) and every check a layer registers with
+    `open_ams.memberships.registry.register_application_check` run on submission and again on approval (staff may
+    also run them again). Results are stored on the application; a failed check is shown to staff and in the queue
+    item's detail and rejects nothing on its own.
+  - **Approval** (new permission `memberships.decide_application`, plus `memberships.move_membership`; executive and
+    membership roles) sets the **join date to the day of approval**, moves the membership to provisional while steps
+    are open or straight to active when none are, and grants the first term. **Ticking** the last open step of a
+    provisional membership moves it to active (reason `conditions_met`). **Rejection** moves it to rejected with the
+    staff note, which the applicant does not see.
+  - Messages `memberships.application_received`, `_approved` and `_rejected` (D-0139); a person without an email
+    address still applies, and the miss is logged by id.
+  - The member sees their own applications (type, status, when sent and decided) and the steps (which, done or not),
+    not the check results or the staff note. **Answers** are shown on the staff screen to anyone who may view
+    applications; the catalogue does not list them (no JSON field type yet).
+  - Waiting applications appear in "Needs attention" (D-0163) for holders of `memberships.decide_application`, titled
+    by type and person number.
+  - **Limits for now:** persons only (organization applications come with the firm work); the applicant needs a login
+    linked to a person record, because signup stays closed (D-0141), so a newcomer is set up by staff first; payment
+    with the application comes with billing (v0.3); steps are ticked by staff (an event ticks them in v0.4).
+- **Reason:** #71, 2026-11-27, following D-0038, D-0036 and D-0069. Making the membership at submission keeps one
+  status for one record and puts every move through the lifecycle service. Setting the join date at approval means
+  terms start when the person is admitted. Open for the owner to overrule, in particular the closed-signup limit.
 - **Status:** proposed.

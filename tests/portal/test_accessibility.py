@@ -8,6 +8,7 @@ import pytest
 from django.urls import reverse
 
 from open_ams.accounts.models import User
+from open_ams.memberships.models import ApplicationQuestion, MembershipType
 from open_ams.people.models import Address, ContactType, EmailAddress, Person
 
 pytestmark = [pytest.mark.browser, pytest.mark.django_db(transaction=True)]
@@ -57,7 +58,14 @@ def test_portal_and_login_pages_pass_axe(browser, live_server, client):
     context = browser.new_context(viewport={"width": 390, "height": 844})  # a phone first (D-0010)
     context.add_cookies([{"name": "sessionid", "value": client.cookies["sessionid"].value, "url": live_server.url}])
     page = context.new_page()
+    mtype = MembershipType.objects.create(code="associate", label="Associate", applications_open=True)
+    ApplicationQuestion.objects.create(membership_type=mtype, key="firm", label="Your firm")
+    ApplicationQuestion.objects.create(
+        membership_type=mtype, key="licensed", label="Licensed?", kind=ApplicationQuestion.Kind.YES_NO
+    )
     urls = [
+        reverse("memberships_portal:apply_list"),
+        reverse("memberships_portal:apply", args=["associate"]),
         reverse("portal:home"),
         reverse("portal:profile"),
         reverse("portal:edit_details"),

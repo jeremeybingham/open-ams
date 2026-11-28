@@ -12,7 +12,7 @@ def with_mfa(user):
 
 def starter_code_lists():
     """Put back the starter code lists of people.0002 (contact types, relationship roles) and memberships.0003
-    (status labels and reasons). A ``transaction=True``
+    (status labels and reasons) and memberships.0005 (checklist steps). A ``transaction=True``
     test runs after a flush that removes data-migration rows, so one that needs them calls this first."""
     import importlib
 
@@ -20,3 +20,4 @@ def starter_code_lists():
 
     importlib.import_module("open_ams.people.migrations.0002_starter_code_lists").add(apps, None)
     importlib.import_module("open_ams.memberships.migrations.0003_starter_lifecycle_lists").add(apps, None)
+    importlib.import_module("open_ams.memberships.migrations.0005_starter_checklist_steps").add(apps, None)

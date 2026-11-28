@@ -1,0 +1,26 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+{% if form.errors or details.errors %}<p class="error-summary" role="alert">{% translate "Please correct the errors below." %}</p>{% endif %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if details %}
+    <fieldset>
+      <legend>{% translate "Your details" %}</legend>
+      {{ details }}
+    </fieldset>
+  {% endif %}
+  {% if form.fields %}
+    <fieldset>
+      <legend>{% translate "About your application" %}</legend>
+      {{ form }}
+    </fieldset>
+  {% endif %}
+  <p class="form-actions">
+    <button type="submit" class="button">{% translate "Send application" %}</button>
+    <a href="{% url 'memberships_portal:apply_list' %}">{% translate "Cancel" %}</a>
+  </p>
+</form>
+{% endblock %}

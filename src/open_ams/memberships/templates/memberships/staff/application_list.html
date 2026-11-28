@@ -1,0 +1,42 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <nav aria-label="{% trans 'Show' %}">
+        <p>
+            {% for key, label in filters %}
+                {% if key == shown %}<strong aria-current="page">{{ label }}</strong>{% else %}<a href="?show={{ key }}">{{ label }}</a>{% endif %}{% if not forloop.last %} · {% endif %}
+            {% endfor %}
+        </p>
+    </nav>
+    {% if page.object_list %}
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Applicant" %}</th>
+                    <th scope="col">{% trans "Membership" %}</th>
+                    <th scope="col">{% trans "Submitted" %}</th>
+                    <th scope="col" class="oams-number">{% trans "Checks failed" %}</th>
+                    <th scope="col">{% trans "Status" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in page.object_list %}
+                    <tr>
+                        <td><a href="{% url 'open_ams_memberships:application' application.pk %}">{{ application.applicant }}</a></td>
+                        <td>{{ application.type.label }}</td>
+                        <td>{{ application.submitted_at|date:"SHORT_DATE_FORMAT" }}</td>
+                        <td class="oams-number">{{ application.failed_checks|length }}</td>
+                        <td>{{ application.status_label }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+    {% else %}
+        <p class="oams-muted">{% trans "No applications here." %}</p>
+    {% endif %}
+{% endblock %}

@@ -93,6 +93,7 @@ States are code (D-0033): a fixed set, with labels staff may rename.
   NRDS for an existing member ID and the license (I-17). A failed check is shown to staff; it does not reject the
   application on its own.
 - Applications show up in the staff work queue (session 7). *(Settled in session 7, D-0069.)*
+- *(Built in #71, D-0164: persons only, for a member who already has a login; payment comes with v0.3.)*
 
 ## Requirement rules (4.5)
 

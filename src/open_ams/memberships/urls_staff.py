@@ -11,4 +11,6 @@ urlpatterns = [
     path("batches/", views.BatchListView.as_view(), name="batches"),
     path("batches/new/", views.BatchCreateView.as_view(), name="batch_new"),
     path("batches/<int:pk>/", views.BatchView.as_view(), name="batch"),
+    path("applications/", views.ApplicationListView.as_view(), name="applications"),
+    path("applications/<int:pk>/", views.ApplicationView.as_view(), name="application"),
 ]

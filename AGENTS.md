@@ -16,7 +16,8 @@ the permission service `open_ams.permissions`, monitoring in `open_ams.observabi
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
 federation, duplicates, merge and the people importer), `open_ams.groups` and `open_ams.memberships` (types,
 memberships with any association, terms, eligibility checks; D-0153 to D-0156; the lifecycle service,
-scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162), the message records and direct email
+scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162; online applications with checklist
+steps; D-0164), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
@@ -116,8 +117,9 @@ service. A panel or tab on the member page is registered from its `AppConfig.rea
 `open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
 A screen for a model is a Wagtail `ModelViewSet` with `permission_policy = ServicePermissionPolicy(Model)` from
 `open_ams.permissions.wagtail` (see `open_ams/memberships/wagtail_hooks.py`).
-A layer adds membership eligibility checks, benefit flags, types and validators through
-`open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`);
+A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
+`open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
+`register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
 `migrate` creates its types once and never overwrites them (D-0153). It maps its status codes onto the core states with
 `register_status_codes` and reacts to moves through `open_ams.memberships.signals.status_changed` (D-0161). A catalogue field holding a row's in-force
 dates is marked `dated=True` (D-0152). A tracked model with a `ParentalKey` passes `event_fields` to
@@ -217,8 +219,9 @@ src/open_ams/portal/     the member portal shell at /portal/: page registry, hom
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
 src/open_ams/memberships/ membership types (registry of checks, benefits and layer types), memberships, terms and
                          their dates (terms.py), core eligibility checks; the lifecycle service (lifecycle.py),
-                         batches (batches.py), the daily moves job; member page panel, type, status and batch
-                         screens (views.py, wagtail_hooks.py)
+                         batches (batches.py), the daily moves job; applications (applications.py) with their
+                         portal pages (portal.py, urls_portal.py at /portal/memberships/); member page panel,
+                         type, status, batch and application screens (views.py, wagtail_hooks.py)
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

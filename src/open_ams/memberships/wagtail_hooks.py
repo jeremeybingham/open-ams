@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The memberships module in the Wagtail admin (D-0138): membership types, status labels and status change reasons
-under Settings; the lifecycle screens (a membership's status, batches) and the batches menu item. Every check goes
+"""The memberships module in the Wagtail admin (D-0138): membership types (with their application questions and
+checklist steps), status labels, status change reasons and checklist steps under Settings; the lifecycle screens (a
+membership's status, batches), the application screens and their menu items. Every check goes
 through the permission service (``ServicePermissionPolicy``, ``can``)."""
 
 from django import forms
@@ -14,7 +15,7 @@ from wagtail.admin.ui.tables import BooleanColumn, Column
 from wagtail.admin.viewsets.model import ModelViewSet
 
 from open_ams.memberships import registry
-from open_ams.memberships.models import MembershipType, StatusLabel, StatusReason
+from open_ams.memberships.models import ChecklistStep, MembershipType, StatusLabel, StatusReason
 from open_ams.permissions import can, staff
 from open_ams.permissions.wagtail import ServicePermissionPolicy
 
@@ -68,6 +69,39 @@ class MembershipTypeViewSet(ModelViewSet):
                 ),
                 panels=[FieldPanel("check_key"), FieldPanel("number"), FieldPanel("other_type"), FieldPanel("code")],
             ),
+            MultiFieldPanel(
+                [
+                    FieldPanel("applications_open"),
+                    InlinePanel(
+                        "application_questions",
+                        heading=_("Application questions"),
+                        label=_("question"),
+                        help_text=_(
+                            "Asked on the application form after the person's details and the membership's custom "
+                            "fields. The key names the answer in reports and exports and does not change."
+                        ),
+                        panels=[
+                            FieldPanel("label"),
+                            FieldPanel("key"),
+                            FieldPanel("kind"),
+                            FieldPanel("choices"),
+                            FieldPanel("required"),
+                            FieldPanel("help_text"),
+                        ],
+                    ),
+                    InlinePanel(
+                        "checklist_steps",
+                        heading=_("Checklist steps"),
+                        label=_("step"),
+                        help_text=_(
+                            "Steps staff tick after approval. While any is open the membership is provisional; the "
+                            "last one makes it active."
+                        ),
+                        panels=[FieldPanel("step")],
+                    ),
+                ],
+                heading=_("Applications"),
+            ),
         ],
         base_form_class=MembershipTypeForm,
     )
@@ -114,12 +148,29 @@ class StatusReasonViewSet(ModelViewSet):
         return ServicePermissionPolicy(self.model)
 
 
+class ChecklistStepViewSet(ModelViewSet):
+    model = ChecklistStep
+    icon = "tasks"
+    menu_label = _("Application checklist steps")
+    add_to_settings_menu = True
+    menu_order = 303
+    search_fields = ("code", "label")
+    list_display = ("label", Column("code", label=_("code")), BooleanColumn("active"))
+    list_filter = ("active",)
+    form_fields = ("label", "code", "order", "active")
+
+    @property
+    def permission_policy(self):
+        return ServicePermissionPolicy(self.model)
+
+
 @hooks.register("register_admin_viewset")
 def register_viewset() -> list[ModelViewSet]:
     return [
         MembershipTypeViewSet("membership_types"),
         StatusLabelViewSet("membership_status_labels"),
         StatusReasonViewSet("membership_status_reasons"),
+        ChecklistStepViewSet("membership_checklist_steps"),
     ]
 
 
@@ -137,4 +188,19 @@ class BatchesMenuItem(MenuItem):
 def register_menu_item() -> MenuItem:
     return BatchesMenuItem(
         _("Membership batches"), reverse_lazy("open_ams_memberships:batches"), icon_name="tasks", order=250
+    )
+
+
+class ApplicationsMenuItem(MenuItem):
+    def is_shown(self, request) -> bool:
+        return can(staff(request.user), "memberships.view_application")
+
+
+@hooks.register("register_admin_menu_item")
+def register_applications_menu_item() -> MenuItem:
+    return ApplicationsMenuItem(
+        _("Membership applications"),
+        reverse_lazy("open_ams_memberships:applications"),
+        icon_name="form",
+        order=245,
     )

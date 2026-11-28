@@ -9,6 +9,9 @@ a child row with its dates and how it was granted, so billing can link an invoic
 A membership gets its starting status when it is made; every later move goes through the lifecycle service
 (``open_ams.memberships.lifecycle``, D-0036), which writes a ``StatusChange`` row for it. Suspensions and terminations
 come from a ``MembershipBatch`` staff confirm, or from one staff member's own move (D-0041).
+
+An online application (D-0038) makes a membership in ``applied`` with an ``Application`` beside it: the answers to the
+type's questions, the results of the application checks and the checklist steps staff tick (``applications.py``).
 """
 
 import datetime
@@ -101,6 +104,12 @@ class MembershipType(ClusterableModel):
         _("grace period in days"),
         default=30,
         help_text=_("Days after a term ends during which the membership stays active and is marked renewal due."),
+    )
+    applications_open = models.BooleanField(
+        _("takes online applications"),
+        default=False,
+        db_default=False,  # old code running during the upgrade inserts without it (D-0098)
+        help_text=_("Members may apply for this type in the portal."),
     )
     benefits = ArrayField(
         models.CharField(max_length=50, choices=registry.benefit_choices),
@@ -580,3 +589,168 @@ class StatusChange(models.Model):
     @property
     def is_reinstatement(self) -> bool:
         return self.to_status == Status.ACTIVE and self.from_status not in (Status.APPLIED, Status.PROVISIONAL)
+
+
+# --- applications (D-0038) ---
+
+
+@track()
+class ChecklistStep(CodeList):
+    """A step an application may need before the membership is active (D-0038): orientation attended, board approval,
+    documents received. Staff pick the steps of each type; staff tick them (an event may, later)."""
+
+    class Meta(CodeList.Meta):
+        verbose_name = _("application checklist step")
+        verbose_name_plural = _("application checklist steps")
+
+
+_TYPE_LINK = {
+    "membership_type": models.ForeignKey(
+        MembershipType,
+        on_delete=models.DO_NOTHING,
+        db_constraint=False,
+        related_name="+",
+        related_query_name="+",
+        verbose_name=_("membership type"),
+    )
+}
+
+
+@track(event_fields=_TYPE_LINK)
+class TypeChecklistStep(Orderable):
+    """One checklist step a type's applications need."""
+
+    membership_type = ParentalKey(
+        MembershipType, on_delete=models.CASCADE, related_name="checklist_steps", verbose_name=_("membership type")
+    )
+    step = models.ForeignKey(ChecklistStep, on_delete=models.PROTECT, related_name="+", verbose_name=_("step"))
+
+    class Meta(Orderable.Meta):
+        verbose_name = _("checklist step")
+        verbose_name_plural = _("checklist steps")
+        ordering = ("sort_order", "pk")
+        constraints = (models.UniqueConstraint(fields=("membership_type", "step"), name="memberships_type_step_once"),)
+
+    def __str__(self) -> str:
+        return str(self.step)
+
+
+@track(event_fields=_TYPE_LINK)
+class ApplicationQuestion(Orderable):
+    """One question a type's application form asks (D-0038). The answer is stored on the application by ``key``."""
+
+    class Kind(models.TextChoices):
+        TEXT = "text", _("Short text")
+        LONG_TEXT = "long_text", _("Long text")
+        YES_NO = "yes_no", _("Yes or no")
+        CHOICE = "choice", _("Choice")
+
+    membership_type = ParentalKey(
+        MembershipType,
+        on_delete=models.CASCADE,
+        related_name="application_questions",
+        verbose_name=_("membership type"),
+    )
+    key = models.CharField(_("key"), max_length=50, validators=[code_validator])
+    label = models.CharField(_("question"), max_length=300)
+    help_text = models.CharField(_("help text"), max_length=300, blank=True)
+    kind = models.CharField(_("answer"), max_length=20, choices=Kind.choices, default=Kind.TEXT)
+    choices = ArrayField(
+        models.CharField(max_length=200),
+        default=list,
+        blank=True,
+        verbose_name=_("choices"),
+        help_text=_("The answers allowed, for a choice question, separated by commas."),
+    )
+    required = models.BooleanField(_("required"), default=True)
+
+    class Meta(Orderable.Meta):
+        verbose_name = _("application question")
+        verbose_name_plural = _("application questions")
+        ordering = ("sort_order", "pk")
+        constraints = (
+            models.UniqueConstraint(fields=("membership_type", "key"), name="memberships_question_key_once"),
+        )
+
+    def __str__(self) -> str:
+        return self.label
+
+    def clean(self) -> None:
+        super().clean()
+        if self.kind == self.Kind.CHOICE and not self.choices:
+            raise ValidationError({"choices": _("A choice question needs at least one choice.")})
+        if self.kind != self.Kind.CHOICE and self.choices:
+            raise ValidationError({"choices": _("Only a choice question has choices.")})
+
+
+@track()
+class Application(models.Model):
+    """An online application for a membership type (D-0038). Its membership is made in ``applied``; where it stands
+    is the membership's status. ``checks`` holds the latest results of the application checks:
+    ``[{"key", "label", "passed", "reason"}]``; a failed check informs staff and rejects nothing on its own."""
+
+    membership = models.OneToOneField(
+        Membership, on_delete=models.PROTECT, related_name="application", verbose_name=_("membership")
+    )
+    person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="applications", verbose_name=_("person"))
+    type = models.ForeignKey(
+        MembershipType, on_delete=models.PROTECT, related_name="applications", verbose_name=_("membership type")
+    )
+    submitted_at = models.DateTimeField(_("submitted"))
+    answers = models.JSONField(_("answers"), default=dict, blank=True)
+    checks = models.JSONField(_("check results"), default=list, blank=True)
+    checked_at = models.DateTimeField(_("checked"), null=True, blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("approved or rejected by"),
+    )
+    decided_at = models.DateTimeField(_("approved or rejected"), null=True, blank=True)
+    decision_note = models.TextField(_("note"), blank=True)
+
+    class Meta:
+        verbose_name = _("membership application")
+        verbose_name_plural = _("membership applications")
+        ordering = ("-submitted_at", "-pk")
+        permissions = (("decide_application", _("Can approve or reject a membership application")),)
+
+    def __str__(self) -> str:
+        return str(self.type)
+
+    @property
+    def failed_checks(self) -> list[dict]:
+        return [result for result in self.checks if not result.get("passed")]
+
+
+@track()
+class ApplicationStep(models.Model):
+    """One checklist step of one application: open until staff (or, later, an event) tick it done."""
+
+    application = models.ForeignKey(
+        Application, on_delete=models.CASCADE, related_name="steps", verbose_name=_("application")
+    )
+    step = models.ForeignKey(ChecklistStep, on_delete=models.PROTECT, related_name="+", verbose_name=_("step"))
+    order = models.PositiveIntegerField(_("order"), default=0)
+    done_at = models.DateTimeField(_("done"), null=True, blank=True)
+    done_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("ticked by"),
+    )
+
+    class Meta:
+        verbose_name = _("application step")
+        verbose_name_plural = _("application steps")
+        ordering = ("order", "pk")
+        constraints = (
+            models.UniqueConstraint(fields=("application", "step"), name="memberships_application_step_once"),
+        )
+
+    def __str__(self) -> str:
+        return str(self.step)

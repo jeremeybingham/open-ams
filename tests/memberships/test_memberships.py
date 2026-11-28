@@ -439,6 +439,8 @@ def test_staff_add_a_type_with_an_eligibility_check(client, regular):
         "holder_kind": "person", "term_rule": "anniversary", "term_months": "12", "renewal_month": "1",
         "renewal_day": "1", "grace_days": "30", "benefits": ["portal", "member_prices"],
         "eligibility_checks-TOTAL_FORMS": "1", "eligibility_checks-INITIAL_FORMS": "0",
+        "application_questions-TOTAL_FORMS": "0", "application_questions-INITIAL_FORMS": "0",
+        "checklist_steps-TOTAL_FORMS": "0", "checklist_steps-INITIAL_FORMS": "0",
         "eligibility_checks-MIN_NUM_FORMS": "0", "eligibility_checks-MAX_NUM_FORMS": "1000",
         "eligibility_checks-0-check_key": "maximum_age", "eligibility_checks-0-number": "30",
         "eligibility_checks-0-other_type": "", "eligibility_checks-0-code": "",
