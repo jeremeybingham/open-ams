@@ -13,6 +13,10 @@ may be open).
 hours, completion date, where it came from, who entered it, an optional file and a link to what created it. Only
 **approved** evidence counts; staff, imports and outside systems enter it approved, a member's own submission waits
 for staff to approve it.
+
+**Requirements** (D-0039, D-0167) are rules on membership types: a rule type from ``rules.py`` with its settings and
+its cycle. People excused from one get an exemption (or hold an exempt type). The engine (``engine.py``) stores a
+status per person, rule and cycle: met, due, overdue or exempt.
 """
 
 import datetime
@@ -24,15 +28,16 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
-from open_ams.core.models import CodeList, HasCustomFields
+from open_ams.core.models import CodeList, HasCustomFields, code_validator
 from open_ams.groups.models import association_today
 from open_ams.history import track
 from open_ams.people.models import Organization, Person
+from open_ams.requirements import rules
 
 
 class CredentialKind(models.TextChoices):
@@ -274,3 +279,186 @@ class Evidence(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+
+class CycleKind(models.TextChoices):
+    FIXED = "fixed", _("Fixed periods from a start date")
+    FROM_JOIN = "from_join", _("Rolling from the join date")
+    FROM_COMPLETION = "from_completion", _("Rolling from the last completion")
+
+
+@track()
+class RequirementRule(models.Model):
+    """One requirement (D-0039, D-0167): a rule type with its settings, its cycle, an optional new-member window,
+    the membership types it applies to and the types whose holders are exempt."""
+
+    code = models.CharField(_("code"), max_length=50, unique=True, validators=[code_validator])
+    label = models.CharField(_("label"), max_length=200)
+    description = models.TextField(_("description"), blank=True, help_text=_("Shown to members in the portal."))
+    active = models.BooleanField(
+        _("active"), default=True, help_text=_("An inactive rule is not checked and keeps only its met records.")
+    )
+    order = models.PositiveIntegerField(_("order"), default=0)
+    rule_type = models.CharField(_("rule type"), max_length=50, choices=rules.rule_type_choices)
+    hours = models.DecimalField(
+        _("hours"), max_digits=6, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))], help_text=_("For credit hours: the hours needed."),
+    )  # fmt: skip
+    evidence_kinds = models.ManyToManyField(
+        EvidenceKind, blank=True, related_name="requirement_rules", verbose_name=_("evidence kinds"),
+        help_text=_("The kinds of evidence that count."),
+    )  # fmt: skip
+    credential_type = models.ForeignKey(
+        CredentialType, on_delete=models.PROTECT, null=True, blank=True, related_name="requirement_rules",
+        verbose_name=_("credential type"), help_text=_("For a valid credential: its type."),
+    )  # fmt: skip
+    region = models.CharField(
+        _("region"), max_length=50, blank=True, help_text=_("For a valid credential: the region it must be for.")
+    )
+    valid_months = models.PositiveSmallIntegerField(
+        _("valid for months"), null=True, blank=True, validators=[MinValueValidator(1)],
+        help_text=_("For a document on file: how long a document stays valid."),
+    )  # fmt: skip
+    cycle_kind = models.CharField(_("cycle"), max_length=20, choices=CycleKind.choices, default=CycleKind.FIXED)
+    cycle_months = models.PositiveSmallIntegerField(
+        _("cycle length in months"), default=12, validators=[MinValueValidator(1), MaxValueValidator(120)]
+    )
+    cycle_starts_on = models.DateField(
+        _("first cycle starts"), null=True, blank=True,
+        help_text=_("Fixed periods: the day the first cycle starts; the next ones follow on."),
+    )  # fmt: skip
+    new_member_days = models.PositiveSmallIntegerField(
+        _("new-member window in days"), null=True, blank=True,
+        help_text=_("New members have this many days from joining to meet the requirement (empty: no window)."),
+    )  # fmt: skip
+    window_counts_for_next_cycle = models.BooleanField(
+        _("window counts for the next cycle"), default=True,
+        help_text=_("What a new member does in the window also counts for the cycle after the one they joined in."),
+    )  # fmt: skip
+    membership_types = models.ManyToManyField(
+        "memberships.MembershipType", blank=True, related_name="requirement_rules",
+        verbose_name=_("applies to holders of"),
+    )  # fmt: skip
+    exempt_types = models.ManyToManyField(
+        "memberships.MembershipType", blank=True, related_name="requirement_exemptions",
+        verbose_name=_("holders exempt"), help_text=_("Holders of these types are exempt (a life or emeritus type)."),
+    )  # fmt: skip
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("requirement rule")
+        verbose_name_plural = _("requirement rules")
+        ordering = ("order", "label")
+        constraints = (
+            models.CheckConstraint(
+                condition=Q(cycle_months__gte=1, cycle_months__lte=120), name="requirements_rule_cycle_months"
+            ),
+            models.CheckConstraint(
+                condition=~Q(cycle_kind="fixed") | Q(cycle_starts_on__isnull=False),
+                name="requirements_rule_fixed_cycle_start",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return self.label
+
+    @property
+    def kind(self) -> rules.RuleType | None:
+        return rules.rule_types().get(self.rule_type)
+
+    def clean(self) -> None:
+        super().clean()
+        kind = self.kind
+        if kind is None:
+            raise ValidationError({"rule_type": _("This rule type is not available.")})
+        errors = {}
+        if "hours" in kind.needs and self.hours is None:
+            errors["hours"] = _("This rule type needs the hours.")
+        if "credential_type" in kind.needs and self.credential_type_id is None:
+            errors["credential_type"] = _("This rule type needs a credential type.")
+        if "valid_months" in kind.needs and self.valid_months is None:
+            errors["valid_months"] = _("This rule type needs how many months a document stays valid.")
+        if self.cycle_kind == CycleKind.FIXED and self.cycle_starts_on is None:
+            errors["cycle_starts_on"] = _("Fixed cycles need the day the first one starts.")
+        if errors:
+            raise ValidationError(errors)
+
+
+@track()
+class RequirementExemption(models.Model):
+    """One person excused from one rule for a time (D-0039), with the reason and who granted it."""
+
+    person = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name="requirement_exemptions", verbose_name=_("person")
+    )
+    rule = models.ForeignKey(
+        RequirementRule, on_delete=models.CASCADE, related_name="exemptions", verbose_name=_("requirement")
+    )
+    reason = models.CharField(_("reason"), max_length=200)
+    starts_on = models.DateField(_("from"))
+    ends_on = models.DateField(_("until"), null=True, blank=True, help_text=_("Empty: no end."))
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name=_("granted by"),
+    )  # fmt: skip
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("requirement exemption")
+        verbose_name_plural = _("requirement exemptions")
+        ordering = ("person", "rule", "-starts_on")
+        constraints = (
+            models.CheckConstraint(
+                condition=Q(ends_on__isnull=True) | Q(ends_on__gte=F("starts_on")),
+                name="requirements_exemption_dates_in_order",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return str(self.rule)
+
+    def clean(self) -> None:
+        super().clean()
+        if self.ends_on and self.starts_on and self.ends_on < self.starts_on:
+            raise ValidationError({"ends_on": _("The end date is before the start date.")})
+
+
+class RequirementState(models.TextChoices):
+    MET = "met", _("Met")
+    DUE = "due", _("Due")
+    OVERDUE = "overdue", _("Overdue")
+    EXEMPT = "exempt", _("Exempt")
+
+
+class RequirementStatus(models.Model):
+    """The stored status of one person, rule and cycle (D-0039): written only by ``engine.recalculate``, read by
+    reports, the work queue, the member page and the portal. Not in the change history: it is worked out from
+    records that are."""
+
+    person = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name="requirement_statuses", verbose_name=_("person")
+    )
+    rule = models.ForeignKey(
+        RequirementRule, on_delete=models.CASCADE, related_name="statuses", verbose_name=_("requirement")
+    )
+    cycle_start = models.DateField(_("cycle starts"))
+    cycle_end = models.DateField(_("cycle ends"))
+    deadline = models.DateField(_("deadline"))
+    state = models.CharField(_("status"), max_length=20, choices=RequirementState.choices)
+    met_on = models.DateField(_("met on"), null=True, blank=True)
+    progress = models.DecimalField(_("hours so far"), max_digits=8, decimal_places=2, null=True, blank=True)
+    calculated_at = models.DateTimeField(_("calculated"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("requirement status")
+        verbose_name_plural = _("requirement statuses")
+        ordering = ("person", "rule", "-cycle_start")
+        constraints = (
+            models.UniqueConstraint(fields=["person", "rule", "cycle_start"], name="requirements_status_one_per_cycle"),
+        )
+        indexes = (models.Index(fields=["state", "deadline"], name="requirements_status_state"),)
+
+    def __str__(self) -> str:
+        return f"{self.rule} {self.cycle_start} to {self.cycle_end}"

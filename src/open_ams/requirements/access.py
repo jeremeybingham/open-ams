@@ -9,6 +9,11 @@ submission needs ``requirements.decide_evidence``: the membership and education 
 Credential types are configuration: the membership role may add and change them, only the executive role may delete
 one. The membership and education roles keep credentials (education staff record designations); accounting and
 read-only staff see them.
+
+Requirements (D-0039, D-0167): members see the rules that apply to them (label, description, type, hours, cycle) and
+their own statuses; they do not see exemptions (the reason may be private), only that they are exempt. The executive,
+membership and education roles keep rules and grant exemptions; accounting and read-only staff see them. Nobody
+edits a status: the engine writes it.
 """
 
 from django.db.models import Q
@@ -35,6 +40,14 @@ register_rule(
     ),
     *_member_sees("evidence_kinds", "code", "label", "description"),
     *_member_sees("evidence", "uuid", "kind_code", "source", "status", "decided_at", "has_file"),
+    *_member_sees(
+        "requirement_rules", "code", "label", "description", "rule_type", "hours", "cycle_kind", "cycle_months",
+        "new_member_days",
+    ),
+    *_member_sees(
+        "requirement_statuses", "rule", "rule_code", "cycle_start", "cycle_end", "deadline", "state", "met_on",
+        "progress",
+    ),
     *[
         FieldRule("evidence", f, see=_SEEN_BY_MEMBER, edit=_SUBMITTED_BY_MEMBER)
         for f in ("kind", "title", "provider", "hours", "completed_on", "file_name")
@@ -51,7 +64,11 @@ def _own_records(subject: Subject) -> Q:
 register_scope(
     Scope("own_credentials", "credentials", _("My credentials"), _own_records, actors=frozenset({MEMBER})),
     Scope("own_evidence", "evidence", _("My evidence"), _own_records, actors=frozenset({MEMBER})),
-)
+    Scope(
+        "own_requirement_statuses", "requirement_statuses", _("My requirements"), _own_records,
+        actors=frozenset({MEMBER}),
+    ),
+)  # fmt: skip
 
 
 def _perms(actions: tuple[str, ...], models: tuple[str, ...]) -> list[str]:
@@ -62,12 +79,17 @@ _ALL = ("view", "add", "change", "delete")
 grant(
     "executive",
     *_perms(_ALL, ("credential", "credentialtype", "evidence", "evidencekind")),
+    *_perms(_ALL, ("requirementrule", "requirementexemption")),
+    *_perms(("view",), ("requirementstatus",)),
     "requirements.decide_evidence",
 )
 grant(
     "membership",
     *_perms(_ALL, ("credential", "evidence")),
     *_perms(("view", "add", "change"), ("credentialtype", "evidencekind")),
+    *_perms(("view", "add", "change"), ("requirementrule",)),
+    *_perms(_ALL, ("requirementexemption",)),
+    *_perms(("view",), ("requirementstatus",)),
     "requirements.decide_evidence",
 )
 grant(
@@ -75,8 +97,11 @@ grant(
     *_perms(("view", "add", "change"), ("credential",)),
     *_perms(_ALL, ("evidence",)),
     *_perms(("view",), ("credentialtype",)),
-    *_perms(("view", "add", "change"), ("evidencekind",)),
+    *_perms(("view", "add", "change"), ("evidencekind", "requirementrule")),
+    *_perms(_ALL, ("requirementexemption",)),
+    *_perms(("view",), ("requirementstatus",)),
     "requirements.decide_evidence",
 )
+_SEEN = ("credential", "credentialtype", "evidence", "evidencekind", "requirementrule", "requirementexemption")
 for role in ("accounting", "read_only"):
-    grant(role, *_perms(("view",), ("credential", "credentialtype", "evidence", "evidencekind")))
+    grant(role, *_perms(("view",), (*_SEEN, "requirementstatus")))

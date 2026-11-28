@@ -1,0 +1,24 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "My requirements" %}</h1>
+
+<section class="panel" aria-labelledby="requirements-heading">
+  <h2 id="requirements-heading">{% translate "What you must complete" %}</h2>
+  {% if rows %}
+    <ul class="rows">
+      {% for row in rows %}
+        <li>
+          <span class="row-text">{{ row.rule.label }}</span>
+          <span class="tag">{{ row.get_state_display }}</span>
+          <span class="muted">{% if row.state == "met" and row.met_on %}{% blocktranslate with day=row.met_on|date:"DATE_FORMAT" %}Met on {{ day }}{% endblocktranslate %}{% elif row.state == "exempt" %}{% translate "You are exempt for this cycle" %}{% else %}{% blocktranslate with day=row.deadline|date:"DATE_FORMAT" %}Due by {{ day }}{% endblocktranslate %}{% endif %}{% if show_progress and row.progress is not None and row.rule.hours %}; {% blocktranslate with done=row.progress|floatformat:"-2" needed=row.rule.hours|floatformat:"-2" %}{{ done }} of {{ needed }} hours{% endblocktranslate %}{% endif %}</span>
+          {% if row.rule.description %}<span class="muted">{{ row.rule.description }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{% translate "No requirement applies to you." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

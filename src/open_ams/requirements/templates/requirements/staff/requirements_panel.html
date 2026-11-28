@@ -1,0 +1,38 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if panel.rows %}
+    <table class="oams-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Requirement" %}</th>
+                <th scope="col">{% trans "Cycle" %}</th>
+                <th scope="col">{% trans "Deadline" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+                <th scope="col">{% trans "Progress" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in panel.rows %}
+                <tr>
+                    <td>{{ row.rule.label }}</td>
+                    <td>{{ row.cycle_start }} – {{ row.cycle_end }}</td>
+                    <td>{{ row.deadline }}</td>
+                    <td>{{ row.get_state_display }}{% if row.met_on %} ({{ row.met_on }}){% endif %}</td>
+                    <td>{% if row.progress is not None and row.rule.hours %}{% blocktrans with done=row.progress|floatformat:"-2" needed=row.rule.hours|floatformat:"-2" %}{{ done }} of {{ needed }} hours{% endblocktrans %}{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="oams-muted">{% trans "No requirement applies." %}</p>
+{% endif %}
+{% if panel.exemptions %}
+    <h3>{% trans "Exemptions" %}</h3>
+    <ul>
+        {% for e in panel.exemptions %}
+            <li>{% if panel.can_change_exemption %}<a href="{% url 'open_ams_requirements:exemption' e.pk %}">{{ e.rule.label }}</a>{% else %}{{ e.rule.label }}{% endif %}:
+                {% if e.ends_on %}{% blocktrans with start=e.starts_on end=e.ends_on reason=e.reason %}{{ start }} to {{ end }}, {{ reason }}{% endblocktrans %}{% else %}{% blocktrans with start=e.starts_on reason=e.reason %}from {{ start }}, {{ reason }}{% endblocktrans %}{% endif %}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% if panel.can_exempt %}<p><a href="{% url 'open_ams_requirements:exemption_add' person.pk %}" class="button button-small button-secondary">{% trans "Add an exemption" %}</a></p>{% endif %}

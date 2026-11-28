@@ -71,6 +71,7 @@ def test_portal_and_login_pages_pass_axe(browser, live_server, client):
         reverse("portal:edit_details"),
         reverse("requirements_portal:evidence_list"),
         reverse("requirements_portal:evidence_submit"),
+        reverse("requirements_portal:requirement_list"),
         reverse("portal:add_contact", args=["email_addresses"]),
         reverse("portal:add_contact", args=["addresses"]),
         reverse("portal:edit_contact", args=["email_addresses", email.pk]),

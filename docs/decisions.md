@@ -171,7 +171,8 @@ documents in `plan/`, not here.
 | D-0163 | 2026-11-27 | Work queue: a platform app `open_ams.attention` below the domain modules; sources register in each app's `attention.py` and are shown to staff holding the source's permission, read through `scoped`; at most 500 items per source; titles carry no personal data; `ItemState` stores assignment, snooze and done by kind and key; failed and stuck jobs need `attention.view_job_problems` (executive); items without a screen yet have no link | Claude (#70) | accepted (owner) |
 | D-0164 | 2026-11-27 | Applications: a type opts in (`applications_open`) with its questions and checklist steps; the application makes the membership in `applied`; checks (the type's eligibility checks and layer `register_application_check`) run on submission and before approval and never reject; approval sets the join date to that day, moves to provisional while steps are open (else active) and grants the first term; the last step done makes it active; persons only, and only members with a login (signup stays closed); answers are shown to staff who may view applications; new permission `memberships.decide_application` | Claude (#71) | accepted (owner) |
 | D-0165 | 2026-11-27 | Credentials live in a new core module `open_ams.requirements` (above memberships), which registers the "holds a credential type" eligibility check (by type code); "expired" is worked out from the expiry date, never stored; the issuer is an organization or a name, not both; outside checks are adapters a layer registers (`register_adapter`), run by staff from the credential screen, updating status and dates only when the issuer has the credential and always recording the check; credentials are not unique, so a merge moves them | Claude (#72) | accepted (owner) |
-| D-0166 | 2026-11-28 | Evidence lives in `open_ams.requirements`: one record with person, kind, hours, completion date, source, status (pending, approved, rejected), who entered it, an optional file and a generic link to what made it; staff, import and outside-sync entries are approved at once, a member's portal submission needs a file and counts only once staff approve it; PDF, JPEG and PNG up to `OPEN_AMS_EVIDENCE_MAX_MB` (10), checked by content, stored under a random name and served only by permission-checked views; new permission `decide_evidence`; the import run reaches the importer through `current_run()` | Claude (#73) | proposed |
+| D-0166 | 2026-11-28 | Evidence lives in `open_ams.requirements`: one record with person, kind, hours, completion date, source, status (pending, approved, rejected), who entered it, an optional file and a generic link to what made it; staff, import and outside-sync entries are approved at once, a member's portal submission needs a file and counts only once staff approve it; PDF, JPEG and PNG up to `OPEN_AMS_EVIDENCE_MAX_MB` (10), checked by content, stored under a random name and served only by permission-checked views; new permission `decide_evidence`; the import run reaches the importer through `current_run()` | Claude (#73) | accepted (owner) |
+| D-0167 | 2026-11-28 | The requirement engine: four core rule types registered through `register_rule_type` (credit hours, a named course, a valid credential, a document on file); rules apply to holders of their membership types with this association in active, provisional or suspended memberships; a stored status per person, rule and cycle (met beats exempt, late evidence clears an overdue cycle); recalculated in the same transaction for a person's changes, by a job for a rule change and nightly at 00:30; due and overdue rows go when a rule stops applying, met and exempt rows stay; type exemptions on the rule, person exemptions with dates and who granted them; overdue requirements in "Needs attention" | Claude (#74) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1916,4 +1917,46 @@ documents in `plan/`, not here.
 - **Reason:** #73, 2026-11-28, following D-0040 and D-0113. Approving staff and system entries at once keeps data
   entry light; a member's claim needs a person to look at the proof. Serving files only through views keeps another
   member's certificate out of reach even with its address. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0167: The requirement engine
+
+- **Decision:**
+  - Requirement rules (D-0039) live in `open_ams.requirements` (`RequirementRule`, a screen under Settings). A rule
+    has a **rule type** with settings, no rule language. The core registers four types in `rules.py`: **credit
+    hours** (approved hours of the chosen evidence kinds, any kind when none is chosen, reach a number), **a named
+    course** (approved evidence of one of the chosen kinds in the cycle), **a valid credential** (of a type and,
+    optionally, a region, valid on the day of the calculation) and **a document on file** (approved evidence of a
+    chosen kind with a file, no older than a number of months). A layer, or billing for "paid" in v0.3, adds types
+    with `register_rule_type(RuleType(key, label, evaluate, needs))`.
+  - **Who:** a rule applies to people holding one of its membership types **with this association** in an
+    **active, provisional or suspended** membership; their join date for the rule is the earliest of those
+    memberships. Applied, lapsed and ended memberships carry no requirement.
+  - **Cycles:** fixed periods from a start day, rolling from the join date, or rolling from the last completion (the
+    next cycle starts on the day the last one was met; an unmet cycle stays current until it is met). The deadline is
+    the cycle's last day. A **new-member window** gives someone who joins during a cycle until the join date plus
+    the rule's days; whether what they do in the window also counts for the next cycle is a setting (default yes).
+  - **Status** per person, rule and cycle (`RequirementStatus`, not in the change history; it is derived): **met**
+    wins over **exempt**, which wins over **due** or **overdue**. Evidence completed after the deadline still counts
+    for an overdue cycle, so late evidence clears it (and it may count for the current cycle too; #75 may revisit
+    this). A credential rule keeps the first day it was met.
+  - **Exemptions:** by type, as a field on the rule ("holders exempt", for a life or emeritus type); by person, as a
+    `RequirementExemption` with a reason, from and until dates and who granted it. Members see their status, not the
+    reasons.
+  - **When it is worked out:** a person's statuses are recalculated **in the same transaction** whenever their
+    evidence, credentials, memberships or exemptions change; a change to a rule queues a job for all its people; and
+    every status is recalculated **nightly at 00:30**, after the membership moves. When a rule stops applying to a
+    person (or the rule is made inactive), their due and overdue rows are removed; met and exempt rows stay as the
+    record.
+  - Overdue requirements are in "Needs attention" (source `overdue_requirements`, for staff who may grant
+    exemptions; titles carry the record number, no name). A gauge counts statuses by rule code and state. Reports
+    read the stored status through catalogue sources `requirement_rules`, `requirement_statuses` and
+    `requirement_exemptions`.
+  - Roles: executive has everything; membership and education add and change rules and manage exemptions;
+    accounting and read-only view. Nobody edits a status by hand.
+  - **Not yet:** reminders and the reinstatement suggestion (#75), "paid" (v0.3), evidence from events (v0.4).
+- **Reason:** #74, 2026-11-28, following D-0039, D-0040, D-0113 and D-0165/D-0166. Recalculating a person in the same
+  transaction keeps reports right straight after a change, and the nightly run catches what time alone changes
+  (deadlines passing, credentials expiring). Keeping met and exempt rows keeps the record a later audit asks for.
+  Open for the owner to overrule.
+- **Status:** proposed by Claude, 2026-11-28.
