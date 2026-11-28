@@ -1,0 +1,112 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if item.stopped_at %}
+        {% help_block status="critical" %}{% blocktrans with when=item.stopped_at|date:"SHORT_DATETIME_FORMAT" reason=item.stop_reason %}Stopped {{ when }}: {{ reason }}{% endblocktrans %}{% endhelp_block %}
+    {% endif %}
+    <dl class="oams-summary">
+        <dt>{% if item.report %}{% trans "Report" %}{% else %}{% trans "Saved list" %}{% endif %}</dt>
+        <dd>{% if item.report %}<a href="{% url 'open_ams_reports:report' item.report.pk %}">{{ item.name }}</a>{% else %}<a href="{% url 'open_ams_lists:list' item.saved_list.pk %}">{{ item.name }}</a>{% endif %}</dd>
+        <dt>{% trans "Publisher" %}</dt><dd>{{ item.publisher|default:_("Nobody") }}</dd>
+        <dt>{% trans "Newest result" %}</dt><dd><code>{{ latest_url }}</code> {% trans "(or .ndjson, .csv, .xlsx, .pdf)" %}</dd>
+        <dt>{% trans "API clients with access" %}</dt><dd>{% for client in clients %}{{ client.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None yet: give a client access on its page." %}{% endfor %}</dd>
+    </dl>
+    <p>
+        {% if item.stopped_at or not is_publisher %}
+            <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:publication_take_over' item.pk %}">
+                {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% trans "Take it over (run it with my permissions)" %}</button>
+            </form>
+        {% endif %}
+        <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:publication_unpublish' item.pk %}">
+            {% csrf_token %}<button type="submit" class="button button-small no">{% trans "Unpublish" %}</button>
+        </form>
+    </p>
+
+    <h2 class="w-h3">{% trans "Settings" %}</h2>
+    <form method="post" action="">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <p><button type="submit" class="button">{% trans "Save" %}</button></p>
+    </form>
+
+    <h2 class="w-h3">{% trans "Secret URL" %}</h2>
+    {% if personal %}
+        <p class="oams-muted">{% trans "It uses fields holding personal data, so it cannot have a secret URL." %}</p>
+    {% else %}
+        {% if secret_url %}<p>{% trans "Anyone with this URL can fetch it without a token:" %} <code>{{ secret_url }}</code></p>{% endif %}
+        <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:publication_secret' item.pk %}">
+            {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% if secret_url %}{% trans "Make a new secret URL" %}{% else %}{% trans "Make a secret URL" %}{% endif %}</button>
+        </form>
+        {% if secret_url %}
+            <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:publication_secret' item.pk %}">
+                {% csrf_token %}<input type="hidden" name="clear" value="1"><button type="submit" class="button button-small no">{% trans "Turn the secret URL off" %}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    <h2 class="w-h3">{% trans "Webhooks" %}</h2>
+    <p class="oams-muted">{% trans "Each finished run is sent as a signed POST (header X-Open-AMS-Signature, HMAC-SHA256 with the secret shown here)." %}</p>
+    <table class="oams-table">
+        <thead><tr><th scope="col">{% trans "URL" %}</th><th scope="col">{% trans "Sends the JSON" %}</th><th scope="col">{% trans "Signing secret" %}</th><th scope="col"></th></tr></thead>
+        <tbody>
+            {% for target in webhooks %}
+                <tr>
+                    <td>{{ target.url }}</td>
+                    <td>{{ target.send_body|yesno }}</td>
+                    <td><code>{{ target.secret }}</code></td>
+                    <td><form method="post" action="{% url 'open_ams_reports:publication_remove_webhook' item.pk target.pk %}">{% csrf_token %}<button type="submit" class="button button-small no">{% trans "Remove" %}</button></form></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="oams-muted">{% trans "No webhooks." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <form method="post" action="{% url 'open_ams_reports:publication_add_webhook' item.pk %}">
+        {% csrf_token %}
+        <p><label for="webhook-url">{% trans "URL (https)" %}</label> <input id="webhook-url" type="url" name="url" required></p>
+        <p><label><input type="checkbox" name="send_body" value="1"> {% trans "Send the JSON when it is small enough" %}</label></p>
+        <p><button type="submit" class="button button-small">{% trans "Add a webhook" %}</button></p>
+    </form>
+
+    {% if deliveries %}
+        <h2 class="w-h3">{% trans "Latest pushes" %}</h2>
+        <table class="oams-table">
+            <thead><tr><th scope="col">{% trans "Run" %}</th><th scope="col">{% trans "URL" %}</th><th scope="col">{% trans "State" %}</th><th scope="col">{% trans "Attempts" %}</th><th scope="col">{% trans "Last answer" %}</th><th scope="col"></th></tr></thead>
+            <tbody>
+                {% for d in deliveries %}
+                    <tr>
+                        <td>{{ d.run.uuid|truncatechars:9 }}</td>
+                        <td>{{ d.target.url }}</td>
+                        <td>{{ d.get_state_display }}</td>
+                        <td>{{ d.attempts }}</td>
+                        <td>{{ d.last_status|default_if_none:"" }} {{ d.last_error }}</td>
+                        <td>{% if d.state == "failed" %}<form method="post" action="{% url 'open_ams_reports:publication_retry_delivery' item.pk d.pk %}">{% csrf_token %}<button type="submit" class="button button-small button-secondary">{% trans "Try again" %}</button></form>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2 class="w-h3">{% trans "Latest runs" %}</h2>
+    <table class="oams-table">
+        <thead><tr><th scope="col">{% trans "Run" %}</th><th scope="col">{% trans "Started" %}</th><th scope="col">{% trans "How" %}</th><th scope="col">{% trans "State" %}</th><th scope="col">{% trans "Rows" %}</th><th scope="col">{% trans "Parameters" %}</th></tr></thead>
+        <tbody>
+            {% for run in runs %}
+                <tr>
+                    <td>{{ run.uuid|truncatechars:9 }}</td>
+                    <td>{{ run.started_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                    <td>{{ run.get_mode_display }}</td>
+                    <td>{{ run.get_state_display }}{% if run.error %}: {{ run.error }}{% endif %}</td>
+                    <td>{{ run.rows|default_if_none:"" }}</td>
+                    <td>{% for k, v in run.parameters.items %}{{ k }}={{ v }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="oams-muted">{% trans "Not fetched yet." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

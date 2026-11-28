@@ -27,6 +27,10 @@ Reports (D-0171): OPEN_AMS_REPORT_TIMEOUT (seconds, default 15) and OPEN_AMS_REP
 report that takes longer or makes more rows runs as a background job instead, with OPEN_AMS_REPORT_JOB_TIMEOUT
 (seconds, default 300); OPEN_AMS_REPORT_MAX_ROWS (default 100000): the most rows one report makes;
 OPEN_AMS_REPORT_KEEP_DAYS (default 7): how long a background run's result is kept.
+Published reports (D-0081, D-0108, D-0173): OPEN_AMS_REPORT_PUBLISHED_KEEP_RUNS (default 20) and
+OPEN_AMS_REPORT_PUBLISHED_KEEP_DAYS (default 90): a new publication keeps its last runs or those of the last days,
+whichever keeps more (staff can change both per publication); OPEN_AMS_REPORT_WEBHOOK_BODY_LIMIT (bytes, default
+262144): the largest JSON sent inside a webhook POST (a bigger run sends only links).
 API (D-0107, D-0172): OPEN_AMS_API_RATE_LIMIT (default 60): the calls per minute a new API client is given (staff can
 change it per client); OPEN_AMS_RETENTION_API_CALLS_DAYS (default 365): how long the API call log is kept (D-0108).
 Email (D-0062): OPEN_AMS_FROM_EMAIL, the address messages come from (a ``noreply@localhost`` placeholder until set;
@@ -483,5 +487,8 @@ REPORT_JOB_TIMEOUT = env_int("OPEN_AMS_REPORT_JOB_TIMEOUT", 300)
 REPORT_INLINE_ROWS = env_int("OPEN_AMS_REPORT_INLINE_ROWS", 5000)
 REPORT_MAX_ROWS = env_int("OPEN_AMS_REPORT_MAX_ROWS", 100_000)
 REPORT_KEEP_DAYS = env_int("OPEN_AMS_REPORT_KEEP_DAYS", 7)
+REPORT_PUBLISHED_KEEP_RUNS = env_int("OPEN_AMS_REPORT_PUBLISHED_KEEP_RUNS", 20)
+REPORT_PUBLISHED_KEEP_DAYS = env_int("OPEN_AMS_REPORT_PUBLISHED_KEEP_DAYS", 90)
+REPORT_WEBHOOK_BODY_LIMIT = env_int("OPEN_AMS_REPORT_WEBHOOK_BODY_LIMIT", 262_144)
 # API clients (D-0107, D-0172): the calls per minute a new client gets.
 API_RATE_LIMIT = env_int("OPEN_AMS_API_RATE_LIMIT", 60)

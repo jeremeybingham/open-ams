@@ -208,6 +208,8 @@ Three levels, all through one permission service:
 - Built in #79 (D-0172): tokens `oams_<prefix>_<secret>` kept as a SHA-256 hash, access per API resource, the
   record scopes that list API clients, a calls-per-minute limit, the call log by route; staff screens under
   Settings, "API clients".
+- Built in #80 (D-0173): a client can also be given read access to named published reports, which run with their
+  publisher's permissions; staff choose them on the client's page.
 
 ## Retention defaults (9.15)
 

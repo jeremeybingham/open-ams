@@ -282,3 +282,14 @@ Each release lists its changes, every migration (and any that are slow on large 
   call by route, pruned after a year; staff screens under Settings, "API clients"; a demo client. Permissions
   `api.*_apiclient` for the executive role. New settings: `OPEN_AMS_API_RATE_LIMIT`,
   `OPEN_AMS_RETENTION_API_CALLS_DAYS`. Migration: `api.0001_initial` (new tables and history triggers; fast).
+- JSON output and published reports (#80, D-0173): JSON and NDJSON exports of reports, runs and saved lists in a
+  versioned layout (`open-ams.report` version 1, rows keyed by catalogue field key); a report or saved list can be
+  published at `/api/v1/reports/<key>/` (`latest.<fmt>` with json, ndjson, csv, xlsx and pdf, `POST run`, `runs/`),
+  with a maximum age, background runs, one shared run per parameters, ETags and `Cache-Control`; runs with its
+  publisher's permissions and stops (shown in "Needs attention") when they no longer hold; API clients get access to
+  named published reports; secret URLs for reports without personal fields; signed webhook pushes with retries and
+  failed deliveries in "Needs attention"; staff screens under Reports, "Published reports"; demo publication and
+  webhook. Permission `reports.publish_report` for the executive role. New settings:
+  `OPEN_AMS_REPORT_PUBLISHED_KEEP_RUNS`, `OPEN_AMS_REPORT_PUBLISHED_KEEP_DAYS`, `OPEN_AMS_REPORT_WEBHOOK_BODY_LIMIT`.
+  Migrations: `reports.0002_publications` (new tables and history triggers; fast), `api.0002_published_reports`
+  (new link table; fast).

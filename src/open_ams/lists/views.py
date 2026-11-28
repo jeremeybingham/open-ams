@@ -273,6 +273,7 @@ class ListView(_StaffView):
             can_change=service.may_change(self.request.user, item),
             can_delete=service.may_change(self.request.user, item) and can(subject, DELETE),
             can_export=can(subject, EXPORT) and not refused,
+            can_publish=can(subject, "reports.publish_report") and not refused,  # published by the reports module
             actions=[] if refused else actions.actions_for(subject, item.source),
             source_label=dict(service.sources_for(subject)).get(item.source, item.source),
         )
@@ -287,6 +288,8 @@ def export(request: HttpRequest, pk: int, kind: str) -> HttpResponse:
             return service.export_csv(request.user, subject, item)
         if kind == "xlsx":
             return service.export_xlsx(request.user, subject, item)
+        if kind in ("json", "ndjson"):
+            return service.export_json(request.user, subject, item, kind)
     except ListRefused as error:
         messages.error(request, str(error))
         return redirect("open_ams_lists:list", item.pk)

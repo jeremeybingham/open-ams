@@ -82,9 +82,14 @@ class Header:
     choices: dict[str, str] = field(default_factory=dict)
     by: str = "value"  # for a date grouping: day, month or year
     number: bool = False
+    key: str = ""  # the column's key in JSON output (D-0080): a field path, "path:month", "fn" or "fn:path"
+    role: str = "column"  # "column", "group" or "summary"
 
     def as_json(self) -> dict:
-        return {"label": self.label, "type": self.type, "choices": self.choices, "by": self.by, "number": self.number}
+        return {
+            "label": self.label, "type": self.type, "choices": self.choices, "by": self.by, "number": self.number,
+            "key": self.key, "role": self.role,
+        }  # fmt: skip
 
 
 @dataclass
@@ -295,9 +300,9 @@ def _column_expression(resolved: ResolvedField) -> Any:
 
 def _column_header(resolved: ResolvedField, label: str) -> Header:
     if resolved.many:
-        return Header(label, FieldType.TEXT)
+        return Header(label, FieldType.TEXT, key=resolved.path)
     choices = {str(k): str(v) for k, v in resolved.choices} if resolved.type is FieldType.CHOICE else {}
-    return Header(label, resolved.type, choices, number=resolved.type in spec.NUMBERS)
+    return Header(label, resolved.type, choices, number=resolved.type in spec.NUMBERS, key=resolved.path)
 
 
 def group_expression(resolved: ResolvedField, by: str) -> Any:
@@ -315,9 +320,10 @@ def group_expression(resolved: ResolvedField, by: str) -> Any:
 def _group_header(resolved: ResolvedField, by: str) -> Header:
     label = _label(resolved)
     if by != "value":
-        return Header(f"{label} ({spec.GROUPINGS[by]})", FieldType.DATE, by=by)
+        title = f"{label} ({spec.GROUPINGS[by]})"
+        return Header(title, FieldType.DATE, by=by, key=f"{resolved.path}:{by}", role="group")
     choices = {str(k): str(v) for k, v in resolved.choices} if resolved.type is FieldType.CHOICE else {}
-    return Header(label, resolved.type, choices)
+    return Header(label, resolved.type, choices, key=resolved.path, role="group")
 
 
 def _summary_expression(fn: str, resolved: ResolvedField | None) -> Any:
@@ -343,7 +349,8 @@ def _summary_header(fn: str, resolved: ResolvedField | None, label: str) -> Head
         kind = FieldType.DECIMAL
     else:
         kind = resolved.type
-    return Header(label or default, kind, number=kind in spec.NUMBERS)
+    key = fn if resolved is None else f"{fn}:{resolved.path}"
+    return Header(label or default, kind, number=kind in spec.NUMBERS, key=key, role="summary")
 
 
 def _order(name: str, desc: bool) -> Any:

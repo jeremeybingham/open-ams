@@ -8,10 +8,13 @@
     {% if item.description %}<p>{{ item.description }}</p>{% endif %}
     <p>
         {% if can_change %}<a class="button button-secondary" href="{% url 'open_ams_reports:edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}
+        {% if can_publish %}<a class="button button-secondary" href="{% url 'open_ams_reports:publish' %}?report={{ item.pk }}">{% trans "Publish" %}</a>{% endif %}
         {% if can_export %}
             <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'csv' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export CSV" %}</a>
             <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'xlsx' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export Excel" %}</a>
             <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'pdf' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export PDF" %}</a>
+                <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'json' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export JSON" %}</a>
+                <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'ndjson' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export NDJSON" %}</a>
         {% endif %}
     </p>
     <p>

@@ -23,7 +23,8 @@ stored statuses; D-0167; reminders and sanction batches; D-0168), letters and ce
 (document kinds and good-standing checks, PDFs with check codes, portal, batches and the public check page at
 `/check/`; D-0169), saved lists in `open_ams.lists` (the filter language in `open_ams.reporting.filters`, dynamic
 and static lists, sharing, exports, tags and bulk actions; D-0170), the report builder in `open_ams.reports` (list and summary
-reports, editor with live preview, drill-down, background runs, exports; D-0171), the REST API `open_ams.api` at
+reports, editor with live preview, drill-down, background runs, exports; D-0171; JSON output, published reports
+at `/api/v1/reports/` and their webhooks; D-0173), the REST API `open_ams.api` at
 `/api/v1/` on Django Ninja (API client tokens, people and memberships read through the client's field policy and
 record scopes, rate limit, call log; D-0172), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
@@ -263,10 +264,13 @@ src/open_ams/lists/      saved lists (D-0170): lists, folders, static rows, tags
 src/open_ams/reports/    the report builder (D-0171): definitions and their checks (definition.py), compiling and
                          running them (engine.py), runs, exports, copies and the upgrade check (service.py,
                          check_reports command), background job (tasks.py), editor (editor.py, static/reports/),
-                         staff screens (views.py, wagtail_hooks.py), PDF template
+                         staff screens (views.py, wagtail_hooks.py), PDF template; JSON and NDJSON output
+                         (output.py; the layout itself in reporting/output.py); published reports (D-0173:
+                         publishing.py, webhooks.py, staff screens in publish_views.py, attention.py)
 src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token check (v1.py), API clients and calls
                          (models.py), tokens, rate limit (service.py), resources (resources.py), call log
-                         (middleware.py), staff screens (views.py, wagtail_hooks.py)
+                         (middleware.py), published report routes (reports.py, D-0173), staff screens (views.py,
+                         wagtail_hooks.py)
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

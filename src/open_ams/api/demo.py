@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Demo API clients (D-0137, D-0172): a membership sync that reads people and memberships of current members, and a
-revoked old client, with a day of calls in the log. Tokens are made and thrown away (never printed).
+revoked old client, with a day of calls in the log. The sync may fetch the published demo report. Tokens are made
+and thrown away (never printed).
 """
 
 import datetime
@@ -10,6 +11,7 @@ from django.utils import timezone
 from open_ams.api import resources, service
 from open_ams.api.models import ApiCall, ApiClient
 from open_ams.demo import Demo, register
+from open_ams.reports.models import Publication
 
 ROUTES = ("/api/v1/people/", "/api/v1/people/{person}/", "/api/v1/memberships/")
 
@@ -24,6 +26,7 @@ def build(demo: Demo) -> None:
         access={"people": resources.READ, "memberships": resources.READ},
         record_scopes=["current_members", "current_memberships"],
     )
+    sync.published_reports.set(Publication.objects.all())  # the reports step's published report
     old, _token = service.create_client(user, name="Old newsletter tool", access={"people": resources.READ})
     service.revoke(old)
     now = timezone.now()

@@ -35,6 +35,7 @@ from open_ams.reports import editor, engine, service
 from open_ams.reports.models import Output, Report, ReportRun, RunState
 from open_ams.reports.service import ADD, CHANGE, DELETE, EXPORT, VIEW, ReportRefused
 
+EXPORTS = (Output.CSV, Output.XLSX, Output.PDF, Output.JSON, Output.NDJSON)
 PREVIEW_ROWS = 20
 TREE_DEPTH = 2
 
@@ -117,6 +118,7 @@ class IndexView(_StaffView):
             folders=sorted(folders.items()),
             runs=service.visible_runs(user)[:10],
             can_add=can(self.subject, ADD),
+            can_publish=can(self.subject, "reports.publish_report"),
         )
         return context
 
@@ -391,6 +393,7 @@ class ReportView(_StaffView):
             can_copy=can(self.subject, ADD),
             can_delete=service.may_change(user, item) and can(self.subject, DELETE),
             can_export=can(self.subject, EXPORT) and not context.get("refused"),
+            can_publish=can(self.subject, "reports.publish_report") and not context.get("refused"),
             drill_url=reverse("open_ams_reports:drill", args=[item.pk]),
         )
         return context
@@ -421,7 +424,7 @@ def result_context(request: HttpRequest, result: engine.Result, run: ReportRun) 
 def export(request: HttpRequest, pk: int, kind: str) -> HttpResponse:
     _require(request, VIEW, EXPORT)
     item = _report(request, pk)
-    if kind not in (Output.CSV, Output.XLSX, Output.PDF) or item.problem:
+    if kind not in EXPORTS or item.problem:
         raise Http404
     parameters = _parameters(request, item)
     try:
@@ -555,7 +558,7 @@ def run_export(request: HttpRequest, pk: int, kind: str) -> HttpResponse:
     _require(request, VIEW, EXPORT)
     item = _run(request, pk)
     result = service.stored_result(item)
-    if result is None or kind not in (Output.CSV, Output.XLSX, Output.PDF):
+    if result is None or kind not in EXPORTS:
         raise Http404
     return service.export(request.user, item.report, item, result, kind)
 

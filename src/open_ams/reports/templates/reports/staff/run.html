@@ -23,6 +23,8 @@
                 <a class="button button-secondary" href="{% url 'open_ams_reports:run_export' item.pk 'csv' %}">{% trans "Export CSV" %}</a>
                 <a class="button button-secondary" href="{% url 'open_ams_reports:run_export' item.pk 'xlsx' %}">{% trans "Export Excel" %}</a>
                 <a class="button button-secondary" href="{% url 'open_ams_reports:run_export' item.pk 'pdf' %}">{% trans "Export PDF" %}</a>
+                <a class="button button-secondary" href="{% url 'open_ams_reports:run_export' item.pk 'json' %}">{% trans "Export JSON" %}</a>
+                <a class="button button-secondary" href="{% url 'open_ams_reports:run_export' item.pk 'ndjson' %}">{% trans "Export NDJSON" %}</a>
             </p>
         {% endif %}
         {% include "reports/staff/_result.html" with drill_url="" %}

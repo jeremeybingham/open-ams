@@ -281,3 +281,10 @@ def get_membership(request: HttpRequest, membership: UUID) -> dict:
     if not rows:
         raise HttpError(404, "Not found.")
     return _strip(rows)[0]
+
+
+# --- published reports (D-0081, D-0173) ---
+
+from open_ams.api.reports import router as reports_router  # noqa: E402 (after the API object it is added to)
+
+api.add_router("/reports/", reports_router)

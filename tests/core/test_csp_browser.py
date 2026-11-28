@@ -15,6 +15,7 @@ from open_ams.memberships.batches import prepare_batch
 from open_ams.memberships.models import Application, Membership, MembershipType, StatusReason
 from open_ams.people.models import Organization, Person
 from open_ams.reports import definition as spec
+from open_ams.reports import publishing
 from open_ams.reports.models import Report
 from tests.helpers import with_mfa
 
@@ -103,6 +104,7 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
     )  # fmt: skip
     summary.definition = spec.normalize(summary.definition)
     summary.save()
+    published = publishing.publish(staff, key="by-type", report=summary)
     api_client, _token = api_service.create_client(staff, name="Sync", access={"people": "read"})
     urls = [
         reverse("open_ams_api:index"),
@@ -123,6 +125,9 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("open_ams_reports:report", args=[summary.pk]),
         reverse("open_ams_reports:edit", args=[summary.pk]),
         reverse("open_ams_reports:drill", args=[summary.pk]) + "?d=%5B%22Regular%22%5D",
+        reverse("open_ams_reports:published"),
+        reverse("open_ams_reports:publish") + f"?report={summary.pk}",
+        reverse("open_ams_reports:publication", args=[published.pk]),
         reverse("open_ams_memberships:applications"),
         reverse("open_ams_memberships:application", args=[application.pk]),
         reverse("wagtailadmin_home"),

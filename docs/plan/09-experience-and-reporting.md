@@ -226,6 +226,13 @@ refresh behaviour, the access method and push by webhook.
 **Later:** "rows changed since the last run" (delta) outputs, and writing runs to storage (an S3 bucket or folder) for
 a data warehouse.
 
+Built in #80 (D-0173): layout version 1 (`open_ams.reporting.output`) with JSON and NDJSON exports of reports, runs
+and saved lists; publications of a report or saved list (`reports.publish_report`, executive role) at
+`/api/v1/reports/<key>/`, with stored runs rendered to every format, the hybrid refresh, one shared run per
+parameters, ETags and `Cache-Control`; API clients named on each publication; stopping and taking over; secret URLs
+checked on every fetch; signed webhooks with retries; failed deliveries and stopped feeds in "Needs attention";
+staff screens under Reports, "Published reports". Not yet: scheduled runs, delta outputs, writing runs to storage.
+
 ### Over time
 
 - Definitions are **versioned JSON**; the format has its own version number and migrations, like the API (D-0018).
@@ -238,7 +245,7 @@ saved list to start from, columns across relations, up to three groupings, summa
 sort, limit, parameters and an as-of date; the one-page editor with its field tree and live preview; drill-down (kept
 as a static list if wanted); background runs with a "ready" message; screen, CSV, Excel and PDF; sharing, folders,
 favourites and copies; the run log and the upgrade check (`check_reports`). Not yet: column formats, cross-tabs,
-charts, scheduled reports and the JSON output and published reports (#80), standard reports (#81).
+charts, scheduled reports, standard reports (#81). JSON output and published reports: below (#80).
 
 ### What we do not build
 

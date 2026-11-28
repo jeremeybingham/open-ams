@@ -18,7 +18,10 @@
         {% if can_export %}
             <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'csv' %}">{% trans "Export CSV" %}</a>
             <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'xlsx' %}">{% trans "Export Excel" %}</a>
+            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'json' %}">{% trans "Export JSON" %}</a>
+            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'ndjson' %}">{% trans "Export NDJSON" %}</a>
         {% endif %}
+        {% if can_publish %}<a class="button button-secondary" href="{% url 'open_ams_reports:publish' %}?list={{ item.pk }}">{% trans "Publish" %}</a>{% endif %}
         {% for action in actions %}
             <a class="button button-secondary" href="{% url 'open_ams_lists:action' item.pk action.key %}">{{ action.label }}</a>
         {% endfor %}
