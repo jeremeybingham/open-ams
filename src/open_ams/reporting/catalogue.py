@@ -76,6 +76,10 @@ class Field:
     fields of D-0101 (birth date, gender, demographics...): they need the separate sensitive-data permission
     everywhere. ``personal`` says whether the field is personal data; it decides where it may appear without a login
     (D-0081). Fields are personal unless declared otherwise; a sensitive field is always personal.
+
+    ``dated`` marks a field that is one of a row's own dates in force (a term's start and end, a membership's join and
+    end): a report with an as-of date filters on those. Every other field holds its current value only, and the field
+    tree says so (D-0152).
     """
 
     key: str
@@ -92,6 +96,7 @@ class Field:
     personal: bool = True
     former_keys: tuple[str, ...] = ()
     help_text: str | Promise = ""
+    dated: bool = False
 
     def __post_init__(self) -> None:
         _check_key("Field", self.key)

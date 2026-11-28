@@ -26,6 +26,9 @@ Affiliate) through the registry (D-0025). A type carries:
 - **benefits as flags:** portal access, directory listing, member prices, voting; layers may add flags;
 - a link to its **fee**: prices and billing are designed in session 5.
 
+Built in #68 (`open_ams.memberships`): how checks, benefits and layer types are stored is D-0153, memberships
+D-0154, term dates D-0155 and the type screens D-0156.
+
 ## Memberships in other associations (4.1b)
 
 The core does not assume that membership works the way REALTOR® membership does.

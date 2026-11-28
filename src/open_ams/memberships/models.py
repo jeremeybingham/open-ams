@@ -1,0 +1,382 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Membership types, memberships and their terms (D-0034, D-0035, D-0037).
+
+A membership type is data: how long a term runs and when it renews, the grace period, who may hold it, the checks a
+holder must pass and the benefits it gives. A membership is held by a person or an organization, with this install's
+association or with another one; anyone may hold any number, and the core ranks none of them (D-0035). Each term is
+a child row with its dates and how it was granted, so billing can link an invoice to the term it pays for.
+
+Status moves go through the lifecycle service (#69); here a membership only gets its starting status.
+"""
+
+import datetime
+import uuid
+import zoneinfo
+
+from django.conf import settings
+from django.contrib.postgres.constraints import ExclusionConstraint
+from django.contrib.postgres.fields import ArrayField, DateRangeField, RangeOperators
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import ExpressionWrapper, F, Func, OuterRef, Q, Subquery, Value
+from django.utils.translation import gettext_lazy as _
+from modelcluster.fields import ParentalKey
+from modelcluster.models import ClusterableModel
+from wagtail.models import Orderable
+
+from open_ams.core.models import HasCustomFields, code_validator
+from open_ams.history import track
+from open_ams.memberships import registry
+from open_ams.people.models import Organization, Person
+
+
+def association_today() -> datetime.date:
+    """Today's date where the association is (``ASSOCIATION_TIME_ZONE``, D-0021)."""
+    return datetime.datetime.now(zoneinfo.ZoneInfo(settings.ASSOCIATION_TIME_ZONE)).date()
+
+
+class HolderKind(models.TextChoices):
+    PERSON = "person", _("Person")
+    ORGANIZATION = "organization", _("Organization")
+    EITHER = "either", _("Person or organization")
+
+
+class TermRule(models.TextChoices):
+    CALENDAR = "calendar", _("Calendar: every membership renews on the same date")
+    ANNIVERSARY = "anniversary", _("Anniversary: each membership renews on its join date")
+
+
+class Status(models.TextChoices):
+    """The lifecycle states (D-0036). Moves between them are the lifecycle service's (#69)."""
+
+    APPLIED = "applied", _("Applied")
+    REJECTED = "rejected", _("Rejected")
+    WITHDRAWN = "withdrawn", _("Withdrawn")
+    PROVISIONAL = "provisional", _("Provisional")
+    ACTIVE = "active", _("Active")
+    SUSPENDED = "suspended", _("Suspended")
+    LAPSED = "lapsed", _("Lapsed")
+    TERMINATED = "terminated", _("Terminated")
+    RESIGNED = "resigned", _("Resigned")
+    DECEASED = "deceased", _("Deceased")
+
+
+# States in which the holder is a member for the "holds another membership type" check and the renewal-due mark.
+HOLDING = (Status.ACTIVE, Status.PROVISIONAL)
+
+
+@track()
+class MembershipType(ClusterableModel):
+    """One kind of membership the association offers, or records for another body (D-0034)."""
+
+    code = models.CharField(_("code"), max_length=50, unique=True, validators=[code_validator])
+    label = models.CharField(_("label"), max_length=200)
+    description = models.TextField(_("description"), blank=True)
+    active = models.BooleanField(
+        _("active"), default=True, help_text=_("An inactive type keeps its memberships but takes no new ones.")
+    )
+    order = models.PositiveIntegerField(_("order"), default=0)
+    holder_kind = models.CharField(_("held by"), max_length=20, choices=HolderKind.choices, default=HolderKind.PERSON)
+    term_rule = models.CharField(_("term rule"), max_length=20, choices=TermRule.choices, default=TermRule.CALENDAR)
+    term_months = models.PositiveSmallIntegerField(
+        _("term length in months"), default=12, validators=[MinValueValidator(1), MaxValueValidator(120)]
+    )
+    renewal_month = models.PositiveSmallIntegerField(
+        _("renewal month"),
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(12)],
+        help_text=_("Calendar terms: the month every term starts in (1 is January)."),
+    )
+    renewal_day = models.PositiveSmallIntegerField(
+        _("renewal day"),
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(28)],
+        help_text=_("Calendar terms: the day of the month every term starts on (1 to 28)."),
+    )
+    grace_days = models.PositiveSmallIntegerField(
+        _("grace period in days"),
+        default=30,
+        help_text=_("Days after a term ends during which the membership stays active and is marked renewal due."),
+    )
+    benefits = ArrayField(
+        models.CharField(max_length=50, choices=registry.benefit_choices),
+        default=list,
+        blank=True,
+        verbose_name=_("benefits"),
+    )
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("membership type")
+        verbose_name_plural = _("membership types")
+        ordering = ("order", "label")
+        constraints = (
+            models.CheckConstraint(condition=Q(term_months__gte=1, term_months__lte=120), name="memberships_type_term"),
+            models.CheckConstraint(
+                condition=Q(renewal_month__gte=1, renewal_month__lte=12, renewal_day__gte=1, renewal_day__lte=28),
+                name="memberships_type_renewal_date",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return self.label
+
+    def holds(self, holder: Person | Organization) -> bool:
+        """Whether this type may be held by ``holder``."""
+        kind = HolderKind.PERSON if isinstance(holder, Person) else HolderKind.ORGANIZATION
+        return self.holder_kind in (kind, HolderKind.EITHER)
+
+
+# The history copy of the parent link is a plain foreign key: a ParentalKey's own related name rules forbid pghistory's.
+@track(
+    event_fields={
+        "membership_type": models.ForeignKey(
+            MembershipType,
+            on_delete=models.DO_NOTHING,
+            db_constraint=False,
+            related_name="+",
+            related_query_name="+",
+            verbose_name=_("membership type"),
+        )
+    }
+)
+class EligibilityRule(Orderable):
+    """One eligibility check on a type (D-0034): which registered check, and its settings."""
+
+    membership_type = ParentalKey(
+        MembershipType, on_delete=models.CASCADE, related_name="eligibility_checks", verbose_name=_("membership type")
+    )
+    check_key = models.CharField(_("check"), max_length=50, choices=registry.check_choices)
+    number = models.IntegerField(
+        _("number"), null=True, blank=True, help_text=_("For a check that needs a number, such as a minimum age.")
+    )
+    other_type = models.ForeignKey(
+        MembershipType,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("other membership type"),
+        help_text=_("For a check on another membership the holder must have."),
+    )
+    code = models.CharField(
+        _("code"), max_length=50, blank=True, help_text=_("For a check that needs a code, such as a credential type.")
+    )
+
+    class Meta(Orderable.Meta):
+        verbose_name = _("eligibility check")
+        verbose_name_plural = _("eligibility checks")
+        ordering = ("sort_order", "pk")
+
+    def __str__(self) -> str:
+        check = registry.checks().get(self.check_key)
+        return str(check.label) if check else self.check_key
+
+    def clean(self) -> None:
+        super().clean()
+        check = registry.checks().get(self.check_key)
+        if check is None:
+            raise ValidationError({"check": _("This check is not available.")})
+        needed = {"number": _("This check needs a number."), "code": _("This check needs a code.")}
+        needed["other_type"] = _("This check needs the other membership type.")
+        errors = {name: message for name, message in needed.items() if name in check.uses and _empty(self, name)}
+        if errors:
+            raise ValidationError(errors)
+
+
+def _empty(rule: EligibilityRule, name: str) -> bool:
+    value = rule.other_type_id if name == "other_type" else getattr(rule, name)
+    return value is None or value == ""
+
+
+class MembershipQuerySet(models.QuerySet):
+    def with_term_end(self) -> MembershipQuerySet:
+        """Annotate ``term_end``: the end of the latest term (``None`` without terms)."""
+        return self.annotate(term_end=latest_term_end(""))
+
+    def renewal_due(self, on: datetime.date | None = None) -> MembershipQuerySet:
+        """Memberships in their grace period on ``on``: active or provisional, the latest term over, grace not."""
+        on = on or association_today()
+        grace_ends = ExpressionWrapper(F("term_end") + F("type__grace_days"), output_field=models.DateField())
+        return (
+            self.with_term_end()
+            .filter(status__in=HOLDING, term_end__lt=on)
+            .alias(grace_ends=grace_ends)
+            .filter(grace_ends__gte=on)
+        )
+
+
+def latest_term_end(prefix: str) -> Subquery:
+    """The end date of a membership's latest term; ``prefix`` is the lookup path to the membership."""
+    terms = MembershipTerm.objects.filter(membership=OuterRef(f"{prefix}pk")).order_by("-end_date")
+    return Subquery(terms.values("end_date")[:1], output_field=models.DateField())
+
+
+@track()
+class Membership(HasCustomFields):
+    """A person or organization holding one membership type with one association (D-0035)."""
+
+    uuid = models.UUIDField(_("UUID"), default=uuid.uuid4, unique=True, editable=False)
+    type = models.ForeignKey(
+        MembershipType, on_delete=models.PROTECT, related_name="memberships", verbose_name=_("membership type")
+    )
+    person = models.ForeignKey(
+        Person, on_delete=models.PROTECT, null=True, blank=True, related_name="memberships", verbose_name=_("person")
+    )
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="memberships",
+        verbose_name=_("organization"),
+    )
+    association = models.ForeignKey(
+        Organization,
+        on_delete=models.PROTECT,
+        related_name="association_memberships",
+        limit_choices_to={"kind": Organization.Kind.ASSOCIATION},
+        verbose_name=_("association"),
+        help_text=_("Who the membership is with: this association unless another is chosen."),
+    )
+    status = models.CharField(_("status"), max_length=20, choices=Status.choices, default=Status.ACTIVE)
+    joined_on = models.DateField(_("joined"))
+    ended_on = models.DateField(_("ended"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated"), auto_now=True)
+
+    objects = MembershipQuerySet.as_manager()
+
+    class Meta(HasCustomFields.Meta):
+        verbose_name = _("membership")
+        verbose_name_plural = _("memberships")
+        ordering = ("-joined_on", "pk")
+        constraints = (
+            models.CheckConstraint(
+                condition=Q(person__isnull=False, organization__isnull=True)
+                | Q(person__isnull=True, organization__isnull=False),
+                name="memberships_membership_one_holder",
+            ),
+            models.CheckConstraint(
+                condition=Q(ended_on__isnull=True) | Q(ended_on__gte=F("joined_on")),
+                name="memberships_membership_dates_in_order",
+            ),
+        )
+        indexes = (*HasCustomFields.Meta.indexes, models.Index(fields=["status"], name="memberships_status"))
+
+    def __str__(self) -> str:
+        return str(self.type)
+
+    @property
+    def holder(self) -> Person | Organization | None:
+        return self.person or self.organization
+
+    def save(self, *args, **kwargs) -> None:
+        if self.association_id is None:
+            self.association = default_association()
+        super().save(*args, **kwargs)
+
+    def clean_fields(self, exclude=None) -> None:
+        if self.association_id is None:  # before the null check on the field
+            self.association = default_association()
+        super().clean_fields(exclude)
+
+    def clean(self) -> None:
+        super().clean()
+        if (self.person_id is None) == (self.organization_id is None):
+            raise ValidationError(_("A membership is held by one person or one organization."))
+        if self.type_id is not None and not self.type.holds(self.holder):
+            raise ValidationError({"type": _("This membership type cannot be held by this kind of holder.")})
+        if self.association_id is not None and self.association.kind != Organization.Kind.ASSOCIATION:
+            raise ValidationError({"association": _("Choose an association.")})
+        if self.ended_on and self.joined_on and self.ended_on < self.joined_on:
+            raise ValidationError({"ended_on": _("The end date is before the join date.")})
+        for validator in registry.validators():
+            validator(self)
+
+    def current_term(self, on: datetime.date | None = None) -> MembershipTerm | None:
+        on = on or association_today()
+        return self.terms.filter(start_date__lte=on, end_date__gte=on).first()
+
+    def latest_term(self) -> MembershipTerm | None:
+        return self.terms.order_by("-end_date").first()
+
+    def renewal_due(self, on: datetime.date | None = None) -> bool:
+        """In the grace period on ``on`` (D-0037): still a member, the latest term over, grace not yet."""
+        latest = self.latest_term()
+        return latest is not None and in_grace(self, latest.end_date, on or association_today())
+
+
+def in_grace(membership: Membership, term_end: datetime.date, on: datetime.date) -> bool:
+    """Whether a membership whose latest term ends on ``term_end`` is in its grace period on ``on``."""
+    if membership.status not in HOLDING or term_end >= on:
+        return False
+    return on <= term_end + datetime.timedelta(days=membership.type.grace_days)
+
+
+def default_association() -> Organization:
+    """This install's association (``OPEN_AMS_ASSOCIATION``), which a membership is with unless told otherwise."""
+    from open_ams.people.federation import this_association
+
+    association = this_association()
+    if association is None:
+        raise ValidationError(
+            {"association": _("Choose the association: OPEN_AMS_ASSOCIATION does not name this install's.")}
+        )
+    return association
+
+
+class _DateRange(Func):
+    function = "DATERANGE"
+    output_field = DateRangeField()
+
+
+@track()
+class MembershipTerm(models.Model):
+    """One term of a membership, from its start to its end date (D-0037)."""
+
+    class Granted(models.TextChoices):
+        JOIN = "join", _("Joined")
+        RENEWAL = "renewal", _("Renewed")
+        REINSTATEMENT = "reinstatement", _("Reinstated")
+        IMPORT = "import", _("Imported")
+        STAFF = "staff", _("Entered by staff")
+
+    membership = models.ForeignKey(
+        Membership, on_delete=models.CASCADE, related_name="terms", verbose_name=_("membership")
+    )
+    start_date = models.DateField(_("start date"))
+    end_date = models.DateField(_("end date"))
+    granted = models.CharField(_("granted by"), max_length=20, choices=Granted.choices)
+    created_at = models.DateTimeField(_("created"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("membership term")
+        verbose_name_plural = _("membership terms")
+        ordering = ("-start_date", "pk")
+        constraints = (
+            models.CheckConstraint(condition=Q(end_date__gte=F("start_date")), name="memberships_term_dates_in_order"),
+            ExclusionConstraint(
+                name="memberships_term_no_overlap",
+                expressions=(
+                    ("membership", RangeOperators.EQUAL),
+                    (_DateRange("start_date", "end_date", Value("[]")), RangeOperators.OVERLAPS),
+                ),
+            ),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.start_date} to {self.end_date}"
+
+    def clean(self) -> None:
+        super().clean()
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValidationError({"end_date": _("The end date is before the start date.")})
+        if self.membership_id and self.start_date and self.end_date:
+            overlap = MembershipTerm.objects.filter(
+                membership=self.membership_id, start_date__lte=self.end_date, end_date__gte=self.start_date
+            ).exclude(pk=self.pk)
+            if overlap.exists():
+                raise ValidationError(_("This membership already has a term on some of these days."))

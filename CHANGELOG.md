@@ -165,3 +165,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   Existing passwords still work and are rehashed at the next login. New dependency: argon2-cffi. Migrations: none.
 - Load test results (#31, D-0151): `docs/load-test.md`. The minimum server stays 2 CPUs, 4 GB and 40 GB, now
   measured: 95% of requests under 300 ms at the peak hour, at most 884 MB of memory. Migrations: none.
+- Memberships (#68, D-0034, D-0035, D-0037, D-0152 to D-0156): `open_ams.memberships` with membership types as data
+  (holder kind, calendar or anniversary terms, grace period, benefit flags, eligibility checks: minimum and maximum
+  age, holds another type), memberships held by a person or organization with this or another association, and terms
+  as child rows that never overlap; a registry for layers' checks, benefits, types and validators; a memberships
+  panel on the staff member page (renewal due marked) and type screens under Settings; catalogue sources
+  `membership_types`, `memberships`, `membership_terms` (dates marked `dated` for as-of reports) and relations from
+  people and organizations; field rules, member scopes and starter-role permissions; demo memberships. Persons and
+  organizations holding a membership can no longer be deleted. Migrations: `memberships.0001_initial` (new tables,
+  history triggers, an exclusion constraint; new and empty, so fast).

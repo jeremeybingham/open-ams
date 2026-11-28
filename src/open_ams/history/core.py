@@ -12,13 +12,18 @@ from django.db import models
 
 
 def track(
-    *, exclude: Iterable[str] = (), app_label: str | None = None, model_name: str | None = None
+    *,
+    exclude: Iterable[str] = (),
+    app_label: str | None = None,
+    model_name: str | None = None,
+    event_fields: dict[str, models.Field] | None = None,
 ) -> Callable[[type[models.Model]], type[models.Model]]:
     """Record every insert, update and delete of the decorated model.
 
     The event model is ``<Model>Event`` in the model's own app, so ``makemigrations`` adds it to that app. A model
     from Django or another package needs ``app_label`` (an app of ours) and ``model_name``. An update that changes
-    only ``exclude``d fields records nothing.
+    only ``exclude``d fields records nothing. ``event_fields`` replaces the event model's copy of a field, for a
+    field class that cannot be copied as it is (a Wagtail ``ParentalKey`` becomes a plain ``ForeignKey``).
     """
     return pghistory.track(
         pghistory.InsertEvent(),
@@ -27,6 +32,7 @@ def track(
         exclude=list(exclude) or None,
         app_label=app_label,
         model_name=model_name,
+        attrs=dict(event_fields) if event_fields else None,
     )
 
 

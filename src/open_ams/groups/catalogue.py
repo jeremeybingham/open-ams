@@ -38,8 +38,8 @@ register(
         fields=(
             Field("position", path="position__label", label=_("position"), groupable=True, personal=False),
             Field("position_code", path="position__code", label=_("position code"), groupable=True, personal=False),
-            Field("start_date"),
-            Field("end_date"),
+            Field("start_date", dated=True),
+            Field("end_date", dated=True),
         ),
         relations=(
             Relation("group", target="groups", label=_("group")),

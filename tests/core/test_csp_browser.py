@@ -69,6 +69,8 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("open_ams_people:list"),
         reverse("open_ams_people:member", args=[person.pk]),
         reverse("open_ams_billing:start"),
+        reverse("membership_types:index"),
+        reverse("membership_types:add"),
         reverse("wagtailusers_users:index"),
         reverse("wagtailusers_users:edit", args=[staff.pk]),
         reverse("wagtailusers_groups:index"),
