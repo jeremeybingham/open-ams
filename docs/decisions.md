@@ -147,12 +147,12 @@ documents in `plan/`, not here.
 | D-0139 | 2026-11-27 | Minimal notifications: `open_ams.notifications` sits just above people; message kinds registered per module with merge fields and a topic key; render on send, claim-then-send for once-only delivery, failures recorded by error kind and not retried by themselves; secret kinds keep no merge data or body; email settings fill Django 6.1 `MAILERS` (Django 6.1 minimum), anymail for providers | Claude (#23) | accepted (owner) |
 | D-0140 | 2026-11-27 | The custom user model of D-0031 built now: `accounts.User` in a new app `open_ams.accounts`, email as the login name (unique, case-insensitive), no username; accounts and their role links tracked there; history migrations regenerated (nothing released) | Claude (#24) | accepted (owner) |
 | D-0141 | 2026-11-27 | Login details: django-allauth with password, emailed code and passkeys; no emailed link (allauth has none); signup closed; addresses confirmed by code; staff must add TOTP or a passkey; lockout of 5 failures per 15 min per account through allauth rate limits on a database cache; breach check against Have I Been Pwned (k-anonymity) falling back to the common-password list; staff sessions 8 h with 30 min idle, member sessions 14 days; Wagtail login sends to allauth | Claude (#24) | accepted (owner) |
-| D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | proposed |
-| D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | proposed |
-| D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | proposed |
-| D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | proposed |
-| D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | proposed |
-| D-0147 | 2026-11-27 | Release build details: `release.yml` on `v*` tags and by hand; app and backup images on GHCR (X.Y.Z, X.Y, latest; trials `test-<commit>`); Trivy scan fails on fixable HIGH/CRITICAL and makes the SPDX SBOM; cosign keyless with the SBOM as a signed attestation once public, a per-run key and no public log while private; tags refused while private; base image's pip and gosu removed, Debian security updates applied at build; Compose pulls the backup image | Claude (#30) | proposed |
+| D-0142 | 2026-11-27 | Portal shell details: app `open_ams.portal` (layer above groups and accounts), page registry `register_page`, allauth pages restyled by a layout override, members land on `/portal/`; profile shown and edited only through the field policy; adding or removing a contact point needs edit access to its required fields; a new preferred row takes over; a login with no person sees a notice; theming by CSS custom properties for now; demo member login; axe checks in Playwright (dev deps, `browser` marker, Chromium installed in CI) | Claude (#25) | accepted (owner) |
+| D-0143 | 2026-11-27 | Security headers: Django's CSP on every page with no inline code (one hashed allauth style); the Wagtail admin allows inline scripts and styles; views may set their own policy (payment pages); HSTS one year by default outside DEBUG, subdomains and preload off; forwarded-proto and HTTPS redirect opt-in; same-origin framing and referrer; no Gravatar or Wagtail update check; SECURITY.md (7-day acknowledgement, 90-day disclosure, latest release supported) | Claude (#26) | accepted (owner) |
+| D-0144 | 2026-11-27 | Monitoring details: package `open_ams.observability` (bottom layer); JSON logs on standard error (not standard output, so command output stays clean), exceptions by type and frames only, routes instead of paths, job arguments cut; `X-Request-ID` kept from the proxy when well-formed; `/healthz`, `/readyz` answered before the host check and HTTPS redirect; `/metrics` off until `OPEN_AMS_METRICS_TOKEN` is set (bearer token), request counters by route plus database gauges (jobs, stuck jobs, waiting and failed messages), multiprocess through `PROMETHEUS_MULTIPROC_DIR`; Sentry (`sentry-sdk`) by `OPEN_AMS_SENTRY_DSN` with an allow-list scrubber, no tracing | Claude (#27) | accepted (owner) |
+| D-0145 | 2026-11-27 | Container image and Compose details: two-stage uv build on python:3.14-slim, uid 10001, no system packages, WeasyPrint deferred until PDFs; WhiteNoise with hashed names when collected; only image renditions served from the media volume; `open_ams.gunicorn_conf`; a `migrate` service before web and worker; read-only containers; `db` in a profile; smoke test in CI (not required) | Claude (#28) | accepted (owner) |
+| D-0146 | 2026-11-27 | Backup details: a `backup` Compose service with its own small image (postgres:18 + age + rclone), one script for backup and restore; one age-encrypted tar per night (dump, row counts in the dump's snapshot, media) to any rclone remote; monthly = first of the month; restore by test (scratch database) or live (app stopped, `--yes`), key piped in; runs recorded in `backups_backuprun`; morning check and gauges behind `OPEN_AMS_BACKUP_CHECK`; test restore due each 92 days; records kept a year | Claude (#29) | accepted (owner) |
+| D-0147 | 2026-11-27 | Release build details: `release.yml` on `v*` tags and by hand; app and backup images on GHCR (X.Y.Z, X.Y, latest; trials `test-<commit>`); Trivy scan fails on fixable HIGH/CRITICAL and makes the SPDX SBOM; cosign keyless with the SBOM as a signed attestation once public, a per-run key and no public log while private; tags refused while private; base image's pip and gosu removed, Debian security updates applied at build; Compose pulls the backup image | Claude (#30) | accepted (owner) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1401,7 +1401,7 @@ documents in `plan/`, not here.
 - **Reason:** #25, 2026-11-27. A registry keeps the portal open to modules and layers without editing it; reusing
   allauth's pages keeps one login flow; the field policy is the one place that says who sees and edits what. Open for
   the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0143: Security headers
 
@@ -1439,7 +1439,7 @@ documents in `plan/`, not here.
 - **Reason:** #26, 2026-11-27. Django's own CSP needs no new package; a strict policy everywhere members go, and the
   loosest the Wagtail admin needs where only staff with MFA go, measured in a browser rather than guessed. The HSTS
   options that are hard to undo stay the association's choice. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0144: Monitoring details
 
@@ -1478,7 +1478,7 @@ documents in `plan/`, not here.
 - **Reason:** #27, 2026-11-27. The standard Prometheus and Sentry clients instead of home-grown ones; allow-lists
   rather than pattern scrubbing, since a missed pattern leaks and a missed field only loses detail; probes ahead of
   the host check so Kubernetes and Compose need no special host names. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0145: Container image and Compose details
 
@@ -1515,7 +1515,7 @@ documents in `plan/`, not here.
     of the required checks (D-0129) until the owner makes it one.
 - **Reason:** #28, 2026-11-27. The lightest layout that keeps one image (D-0023) and needs no hand edits to change
   databases or upgrade. Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0146: Backup details
 
@@ -1552,7 +1552,7 @@ documents in `plan/`, not here.
 - **Reason:** #29, 2026-11-27. The lightest set-up that keeps backups encrypted before they leave the server, needs
   no host cron or tools beyond Docker, and makes the quarterly test restore one command with a pass/fail answer.
   Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
 
 ## D-0147: Release build details
 
@@ -1582,4 +1582,4 @@ documents in `plan/`, not here.
 - **Reason:** #30, 2026-11-27. The owner chose to build the full release path while private and switch to keyless
   signing and real tags at going public. The lightest set: Docker, Trivy and cosign, one third-party action
   (`sigstore/cosign-installer`). Open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-27.
