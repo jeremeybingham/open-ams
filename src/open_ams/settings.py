@@ -27,6 +27,8 @@ Reports (D-0171): OPEN_AMS_REPORT_TIMEOUT (seconds, default 15) and OPEN_AMS_REP
 report that takes longer or makes more rows runs as a background job instead, with OPEN_AMS_REPORT_JOB_TIMEOUT
 (seconds, default 300); OPEN_AMS_REPORT_MAX_ROWS (default 100000): the most rows one report makes;
 OPEN_AMS_REPORT_KEEP_DAYS (default 7): how long a background run's result is kept.
+API (D-0107, D-0172): OPEN_AMS_API_RATE_LIMIT (default 60): the calls per minute a new API client is given (staff can
+change it per client); OPEN_AMS_RETENTION_API_CALLS_DAYS (default 365): how long the API call log is kept (D-0108).
 Email (D-0062): OPEN_AMS_FROM_EMAIL, the address messages come from (a ``noreply@localhost`` placeholder until set;
 ``check --deploy`` warns); EMAIL_BACKEND, a Django email backend path, or a short name: ``smtp`` (the default),
 ``console`` (the default when DEBUG is on), or a django-anymail provider such as ``postmark``, ``amazon_ses``,
@@ -161,6 +163,7 @@ INSTALLED_APPS = [
     "open_ams.billing",
     "open_ams.lists",
     "open_ams.reports",
+    "open_ams.api",
     "open_ams.attention",  # after the modules: its demo step marks their items
     *LAYERS,
 ]
@@ -182,6 +185,7 @@ MIDDLEWARE = [
     "pghistory.middleware.HistoryMiddleware",  # the user and path on every change recorded during a request
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "open_ams.api.middleware.CallLog",  # every call under /api/ (D-0107)
 ]
 
 ROOT_URLCONF = "open_ams.urls"
@@ -356,6 +360,8 @@ RETENTION_FAILED_JOBS_DAYS = env_int("OPEN_AMS_RETENTION_FAILED_JOBS_DAYS", 365)
 
 # Change history (D-0021): kept forever. Login and access records: OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (D-0108).
 RETENTION_ACCESS_RECORDS_DAYS = env_int("OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS", 365)
+# API calls (D-0108): kept a year by default.
+RETENTION_API_CALLS_DAYS = env_int("OPEN_AMS_RETENTION_API_CALLS_DAYS", 365)
 
 # Imports (D-0136): the uploaded rows are personal data, pruned after this many days.
 RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
@@ -477,3 +483,5 @@ REPORT_JOB_TIMEOUT = env_int("OPEN_AMS_REPORT_JOB_TIMEOUT", 300)
 REPORT_INLINE_ROWS = env_int("OPEN_AMS_REPORT_INLINE_ROWS", 5000)
 REPORT_MAX_ROWS = env_int("OPEN_AMS_REPORT_MAX_ROWS", 100_000)
 REPORT_KEEP_DAYS = env_int("OPEN_AMS_REPORT_KEEP_DAYS", 7)
+# API clients (D-0107, D-0172): the calls per minute a new client gets.
+API_RATE_LIMIT = env_int("OPEN_AMS_API_RATE_LIMIT", 60)

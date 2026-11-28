@@ -95,10 +95,11 @@ step (for example for CSS) is added only when needed.
 
 - A REST API with an **OpenAPI** document, for integrations (accounting hand-off, MLS and lockbox vendors, the
   association's own tools).
-- Django REST Framework or Django Ninja: decided by a small prototype when the first endpoint is built. Both produce
-  OpenAPI.
+- **Django Ninja** (D-0172): a prototype of one endpoint in both found Ninja shorter (21 lines against 31) and
+  complete without add-ons; DRF needed drf-spectacular and an extension to show its token scheme in OpenAPI.
 - Versioned in the path from the first public endpoint (`/api/v1/`). Records leave the system by UUID (2.13).
-- Authentication and scopes for API clients are planned in session 9.
+- Authentication and scopes for API clients are planned in session 9 (9.14) and built in #79 (D-0172): bearer
+  tokens of named API clients, access per resource, the client's own field policy and record scopes.
 
 ## Background jobs and schedules (2.6)
 
@@ -203,7 +204,7 @@ None left open by the owner in this session. Carried to later sessions:
 
 | Question | Session | Proposed default |
 |---|---|---|
-| DRF or Django Ninja | build (first endpoint) | prototype both on one endpoint, pick the simpler |
+| DRF or Django Ninja | build (first endpoint) | prototype both on one endpoint, pick the simpler (done: Ninja, D-0172) |
 | Does Wagtail admin carry a dense member page and a bill run? | 10 (prototype placement) | yes; fallback is our own staff UI |
 | Source-file license headers; license of separately published layers and plugins | 10 | SPDX header `AGPL-3.0-or-later` on every file; layers in this repo AGPL too |
 | Move the job wrapper to `django.tasks` | when a production database backend exists | keep Procrastinate until then |

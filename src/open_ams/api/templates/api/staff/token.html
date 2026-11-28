@@ -1,0 +1,11 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n wagtailadmin_tags %}
+
+{% block main_content %}
+    {% help_block status="warning" %}{% trans "Copy this token now and give it to the client's owner by a safe channel. It is shown only this once: it is not stored, so it cannot be shown again. If it is lost, revoke the client and make a new one." %}{% endhelp_block %}
+    <p><label for="api-token">{% blocktrans with name=client.name %}Token for {{ name }}{% endblocktrans %}</label></p>
+    <p><input id="api-token" type="text" readonly value="{{ token }}" size="70" autocomplete="off" spellcheck="false"></p>
+    <p class="oams-muted">{% trans "The client sends it on every call as the header" %} <code>Authorization: Bearer …</code></p>
+    <p><a class="button" href="{% url 'open_ams_api:client' client.pk %}">{% trans "Done" %}</a></p>
+{% endblock %}

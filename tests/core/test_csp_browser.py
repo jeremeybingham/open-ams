@@ -8,6 +8,7 @@ from django.utils import timezone
 from wagtail.models import Collection, Locale, Page
 
 from open_ams.accounts.models import User
+from open_ams.api import service as api_service
 from open_ams.documents.models import Document, DocumentBatch
 from open_ams.lists.models import SavedList
 from open_ams.memberships.batches import prepare_batch
@@ -102,7 +103,11 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
     )  # fmt: skip
     summary.definition = spec.normalize(summary.definition)
     summary.save()
+    api_client, _token = api_service.create_client(staff, name="Sync", access={"people": "read"})
     urls = [
+        reverse("open_ams_api:index"),
+        reverse("open_ams_api:new"),
+        reverse("open_ams_api:client", args=[api_client.pk]),
         reverse("open_ams_documents:document", args=[letter.pk]),
         reverse("open_ams_documents:batches"),
         reverse("open_ams_documents:batch_new"),

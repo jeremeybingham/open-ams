@@ -3,6 +3,8 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 from wagtail.admin import urls as wagtailadmin_urls
 
+from open_ams.api.v1 import api as api_v1
+
 urlpatterns: list = [
     # One login page for everyone (D-0078): Wagtail's own would skip the second factor.
     path("admin/login/", RedirectView.as_view(pattern_name="account_login", query_string=True)),
@@ -15,4 +17,6 @@ urlpatterns: list = [
     path("portal/documents/", include("open_ams.documents.urls_portal")),
     path("check/", include("open_ams.documents.urls_public")),
     path("portal/", include("open_ams.portal.urls")),
+    # The REST API for API clients (D-0018, D-0107, D-0172).
+    path("api/v1/", api_v1.urls),
 ]

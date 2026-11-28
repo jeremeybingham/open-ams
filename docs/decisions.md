@@ -176,7 +176,8 @@ documents in `plan/`, not here.
 | D-0168 | 2026-11-28 | Requirement consequences: reminder days per rule (default 90/60/30 before, 1 and 30 after) and per credential type (90/60/30 before, none after), sent nightly through notifications and recorded once each; suspend and terminate days after the deadline on the rule; on each day a job prepares a membership batch for staff to confirm; people who meet the requirement leave a waiting batch; reinstatement suggested in "Needs attention" once nothing is overdue | Claude (#75) | accepted (owner) |
 | D-0169 | 2026-11-28 | Letters and certificates: a core module `open_ams.documents` above requirements with registries of document kinds and good-standing checks (billing and layers add theirs); three core kinds; the PDF is stored as issued and the same document on the same day is given back; withdrawal instead of edits; 12-character check codes and a public check page at `/check/` with only name, kind, date and validity, not indexed; staff batches by membership type, run by a job within the requester's scope, with one combined PDF; `OPEN_AMS_PAPER_SIZE` (letter); no fetched resources in the templates | Claude (#76) | accepted (owner) |
 | D-0170 | 2026-11-28 | Saved lists: the filter language `open_ams.reporting.filters` shared with the report builder (versioned JSON, all/any groups, one related row per group, relative dates registered by modules); module `open_ams.lists` at the top of the layers; lists run with the reader's permissions and are refused when they filter on a field the reader cannot see; static lists keep row keys and show today's values; only the owner changes a list; global folders; tags in the lists module; bulk actions behind a review-and-confirm step, the membership action only prepares a batch; exports recorded as access records | Claude (#77) | accepted (owner) |
-| D-0171 | 2026-11-28 | Report builder: module `open_ams.reports` at the top of the layers (reuses the lists' folders); definition version 1 (source, shape list or summary, saved list or filter with parameters, columns, up to 3 groupings by value, day, month or year, summaries, subtotals and a grand total, sort, limit, as-of date); one relation to several rows per summary; runs with the reader's permissions (columns they may not see left out, anything else refused); totals cover every row found; inline up to settings, else a background job with a kept gzip result and a "ready" message; exports re-run or read the kept result and are access records; drill-down can keep its rows as a static list; upgrade check on `migrate` and `check_reports` | Claude (#78) | proposed |
+| D-0171 | 2026-11-28 | Report builder: module `open_ams.reports` at the top of the layers (reuses the lists' folders); definition version 1 (source, shape list or summary, saved list or filter with parameters, columns, up to 3 groupings by value, day, month or year, summaries, subtotals and a grand total, sort, limit, as-of date); one relation to several rows per summary; runs with the reader's permissions (columns they may not see left out, anything else refused); totals cover every row found; inline up to settings, else a background job with a kept gzip result and a "ready" message; exports re-run or read the kept result and are access records; drill-down can keep its rows as a static list; upgrade check on `migrate` and `check_reports` | Claude (#78) | accepted (owner) |
+| D-0172 | 2026-11-28 | First API (`/api/v1/`) on Django Ninja (prototype: simpler than DRF); module `open_ams.api` at the top of the layers; API client tokens `oams_<prefix>_<secret>` stored as prefix + SHA-256 hash, shown once; access per registered API resource (read only so far); field rules opt API clients in field by field, sensitive fields never; record scopes limit only their own sources (as for roles), new scopes `current_members` and `current_memberships`; rate limit by counting the last minute's calls (429); every call logged by route, kept a year; no docs page (CSP); 301 for a merged person; published reports left to #80 | Claude (#79) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2140,4 +2141,48 @@ documents in `plan/`, not here.
 - **Reason:** #78, 2026-11-28, following D-0070, D-0072, D-0081 and D-0170. Reusing the filter language and the
   reader's-permission model keeps reports and lists in step and keeps sharing from leaking fields. Thresholds as
   settings let a bigger install move them. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0172: The first API endpoints and API client tokens
+
+- **Decision:**
+  - **Framework: Django Ninja** (with pydantic). A prototype of one endpoint (people, with a bearer token) in both:
+    Ninja took 21 lines and put the token scheme in the OpenAPI document by itself; Django REST Framework took 31,
+    needed drf-spectacular for OpenAPI and an extension class to describe the token, and its auth class had to live
+    in its own module to avoid a circular import. Ninja's docs page is off (`docs_url=None`): it loads scripts from a
+    CDN that the Content Security Policy blocks (D-0143). The document is at `/api/v1/openapi.json`.
+  - **Module:** `open_ams.api`, a new top layer above `open_ams.reports`. Models `ApiClient` (tracked, never the
+    hash) and `ApiCall`.
+  - **Tokens:** `oams_<8 hex prefix>_<43 characters, 256 bits>`. Only the prefix and a SHA-256 hash of the whole
+    token are stored (the secret is random, so no slow password hash on every call); compared in constant time;
+    shown once on the page that makes it (`Cache-Control: no-store`). Lost: revoke and make a new client. Optional
+    expiry (start of a UTC day); revoking is final.
+  - **Access per resource:** modules register API resources (`open_ams.api.resources.register_resource`) with the
+    model permissions read and write need; a client's `access` maps a resource to `read` or `write`, and gives it
+    those permissions. People and memberships are read-only for now; write comes with the first write endpoint.
+  - **Field policy:** API clients see a field only when its rule lists `Actor.API_CLIENT` (as before, D-0106); the
+    people and memberships modules now list it on the fields the endpoints return. Sensitive fields need
+    `view_sensitive`, which a token never has, so birth dates never leave through the API. Fields a client may not
+    see are left out of each record, not sent as null.
+  - **Record scopes:** a client may be limited to record scopes that list `Actor.API_CLIENT`; as for roles, a
+    scope limits only its own source (a client limited on people still reads every membership unless a membership
+    scope is chosen too). New scopes: `current_members` (people with an active or provisional membership of this
+    association) and `current_memberships`.
+  - **Endpoints:** `GET /api/v1/people/` and `/people/{uuid}/` (with email addresses, phones and addresses);
+    `GET /api/v1/memberships/` and `/memberships/{uuid}/` (filter by person, status, `updated_since`). Paging by
+    `limit` (up to 200) and `offset`, in record order, with a total `count`. A merged person's UUID answers 301 to the
+    person kept.
+  - **Rate limit:** calls per minute per client (`OPEN_AMS_API_RATE_LIMIT`, 60, changeable per client), counted from
+    the call log over the last minute (calls refused for the limit do not count); over it, 429 with
+    `Retry-After: 60`. No cache or Redis needed.
+  - **Call log:** middleware writes an `ApiCall` for every request under `/api/` (client, method, route pattern,
+    status, milliseconds), also for missing or refused tokens; never the path, so no UUIDs or query values
+    (D-0099). Kept `OPEN_AMS_RETENTION_API_CALLS_DAYS` (365, D-0108). The client ID also goes on the access line.
+  - **Staff screens:** Settings, "API clients": list (state, last call, calls in the last day), new client, a
+    client's settings and latest 50 calls, revoke. `api.view_apiclient`, `add_apiclient`, `change_apiclient`; the
+    executive starter role holds them.
+  - Not yet: read-only access to named published reports (#80), OAuth client credentials (when a partner needs
+    them), write endpoints.
+- **Reason:** #79, 2026-11-28, following D-0018, D-0099, D-0106, D-0107 and D-0108. Counting the call log keeps the
+  rate limit exact across workers without new infrastructure. Open for the owner to overrule.
 - **Status:** proposed.

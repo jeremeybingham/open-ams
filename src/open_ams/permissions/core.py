@@ -148,7 +148,8 @@ class Scope:
 
     ``filter`` gets the subject and returns a ``Q`` on the source's model, for example
     ``lambda s: Q(account=s.user)``. ``actors`` lists the actors it applies to on its own (members get "my own
-    record"); staff roles pick scopes by key (``Role.scopes``), API clients through their token.
+    record"); staff roles pick scopes by key (``Role.scopes``), API clients through their token, from the scopes that
+    list ``Actor.API_CLIENT`` (D-0172).
     """
 
     key: str
@@ -294,8 +295,9 @@ class PermissionService:
 
         Staff: every row, unless each of their roles carries scopes on this source; then the rows any of those scopes
         allow. A role naming a scope that is no longer registered allows no rows. Members and brokers: the rows the
-        scopes registered for their actor allow, and none if there is no such scope. API clients: the scopes of their
-        token, or every row. The sync: every row.
+        scopes registered for their actor allow, and none if there is no such scope. API clients: like a role, the
+        rows any of their token's scopes on this source allow, or every row when none is on it (an empty tuple: none;
+        a scope no longer registered: none). The sync: every row.
         """
         source = self.catalogue.source(source_key)
         queryset = source.get_queryset() if queryset is None else queryset
@@ -310,7 +312,12 @@ class PermissionService:
         if actor is Actor.API_CLIENT:
             if subject.scopes is None:
                 return None
-            return self._either(subject, subject.scopes, source_key) or nothing
+            if any(key not in self.scopes for key in subject.scopes):
+                return nothing
+            relevant = [key for key in subject.scopes if self.scopes[key].source == source_key]
+            if not relevant:
+                return None if subject.scopes else nothing  # like a role: scopes limit only their own sources
+            return self._either(subject, relevant, source_key) or nothing
         if actor in (Actor.MEMBER, Actor.BROKER):
             keys = [s.key for s in self.scopes.values() if s.source == source_key and actor in s.actors]
             return self._either(subject, keys, source_key) or nothing

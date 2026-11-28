@@ -1,0 +1,8 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n %}
+
+{% block main_content %}
+    {% trans "Make the client and show its token" as submit_label %}
+    {% include "api/staff/_form.html" %}
+{% endblock %}
