@@ -112,13 +112,47 @@ def scrape(client, settings) -> str:
     return client.get("/metrics", HTTP_AUTHORIZATION="Bearer scrape-token-123").text
 
 
+def metric_names_and_labels(text: str) -> str:
+    """The metric lines without their sample values: an ID that leaked would be in a name or a label, while a value
+    (a start time such as 1.7958979939876544e+09) can hold any digits by chance."""
+    return "\n".join(line.rsplit(" ", 1)[0] for line in text.splitlines() if line and not line.startswith("#"))
+
+
+def log_strings(lines: list[dict]) -> str:
+    """Every string in the log lines, keys included; numbers (durations, IDs of the user) are left out because they
+    can hold any digits by chance."""
+
+    def walk(value):
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                yield key
+                yield from walk(item)
+        elif isinstance(value, list | tuple):
+            for item in value:
+                yield from walk(item)
+
+    return "\n".join(walk(lines))
+
+
+def test_leak_checks_skip_numbers_but_catch_names_labels_and_strings():
+    # CI failed once when a process start time, 1.7958979939876544e+09, held the request's ID by chance.
+    text = 'process_start_time_seconds 1.7958979939876544e+09\nhits{route="static"} 9876540.0\n'
+    assert "987654" not in metric_names_and_labels(text)
+    assert "987654" in metric_names_and_labels('hits{route="portal/profile/email/987654/"} 1.0\n')
+    assert "987654" not in log_strings([{"duration_ms": 12.3987654, "user_id": 987654}])
+    assert "987654" in log_strings([{"message": "Not Found: /portal/profile/email/987654/"}])
+    assert "987654" in log_strings([{"fields": {"path": ["/987654/"]}}])
+
+
 def test_request_metrics_carry_routes_not_paths(client, settings):
     user = User.objects.create_user("member@example.org", password="a long passphrase here")
     client.force_login(user)
     client.get(reverse("portal:edit_contact", args=["email", 987654]))
     text = scrape(client, settings)
     assert 'route="portal/profile/<slug:kind_key>/<int:pk>/"' in text
-    assert "987654" not in text
+    assert "987654" not in metric_names_and_labels(text)
     assert "open_ams_http_request_duration_seconds_bucket" in text
 
 
@@ -170,7 +204,7 @@ def test_the_access_line_has_route_user_and_request_id_but_no_path(client, log_l
     assert line["status"] == response.status_code
     assert isinstance(line["duration_ms"], float)
     everything = json.dumps(log_lines())
-    assert "987654" not in everything
+    assert "987654" not in log_strings(log_lines())
     assert SECRET not in everything
 
 
@@ -179,7 +213,7 @@ def test_static_files_are_counted_under_one_route_and_not_logged(client, setting
     assert not [line for line in log_lines() if line["logger"] == "open_ams.requests"]
     text = scrape(client, settings)
     assert 'route="static"' in text
-    assert "987654" not in text
+    assert "987654" not in metric_names_and_labels(text)
 
 
 def test_django_lines_lose_the_path(client, rf, log_lines):
@@ -190,7 +224,7 @@ def test_django_lines_lose_the_path(client, rf, log_lines):
     not_found = [line["message"] for line in log_lines() if line["logger"] == "django.request"]
     assert not_found == ["Not Found: portal/profile/<slug:kind_key>/<int:pk>/", "Not Found: -"]
     everything = json.dumps(log_lines())
-    assert "987654" not in everything
+    assert "987654" not in log_strings(log_lines())
     assert "secret-reset-key" not in everything
 
 
