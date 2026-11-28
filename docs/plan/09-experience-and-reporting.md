@@ -264,6 +264,10 @@ An optional extra for associations with Metabase, Power BI, Excel Power Query an
 - Fields that need a permission are left out of the views, or put in separate views granted to a second database
   role, so the database user cannot see more than a staff role would.
 
+Built in #82 (D-0176): `manage.py reporting_views enable --role ROLE` builds the views for one staff role through the
+permission service and grants them to a no-login database role; they are dropped before every `migrate` and rebuilt
+after it, nightly and when the role changes. Set-up for the Compose install: `deploy/compose/README.md`.
+
 ## Standard reports (7.4)
 
 The Appendix C list, made generic for any association, each a report definition (above):

@@ -181,6 +181,7 @@ documents in `plan/`, not here.
 | D-0173 | 2026-11-28 | JSON output layout v1 (`open-ams.report`, rows keyed by field key) for reports and saved lists; published reports in `open_ams.reports` with API routes in `open_ams.api` at `/api/v1/reports/`; executive-only `publish_report`; inline run when small, else stale result or 202; one shared run per parameters (advisory lock); feed stops on publisher problems until taken over; secret URLs only with no personal field, checked on each fetch; https webhooks signed with HMAC-SHA256, 5 retries, failures in the work queue; prune keeps the last N runs or N days, whichever keeps more | Claude (#80) | accepted (owner) |
 | D-0174 | 2026-11-28 | Standard reports: a registry in `open_ams.reports.standard` (`register_standard(StandardReport(...))`, the core's ten in that file, a layer's from its `AppConfig.ready`); written after every `migrate` as ordinary `Report` rows with `standard_key`, shared with all staff, owner none, in a "Standard reports" folder, and kept equal to the code; nobody changes or deletes them (superusers neither), staff copy one to see and change it; a standard report whose registration is gone stays and the upgrade check marks it; "members by office" waits for offices (REALTOR® layer) | Claude (#81) | accepted (owner) |
 | D-0175 | 2026-11-28 | Staff dashboard: a panel on the Wagtail admin home page; tile registry in `open_ams.reports.dashboard` (`register_tile(Tile(...))`): report tiles show a standard report's count (optionally against the same day last year, with every relative date moved back a year) or a summary's first 12 rows with drill-down, own tiles give a template and context; core tiles: needs attention, members by status and type, joins, drops and renewals this year against last year, requirements at risk, favourite reports; one layout row per user (order, hidden, added reports); tiles run with the reader's permissions, are left out when the reader cannot see their rows, and give up after 3 seconds; new standard report "renewals by date range" and catalogue field `membership_terms.created_at` | Claude (#81) | accepted (owner), operating year to follow in v0.2 (#99) |
+| D-0176 | 2026-11-28 | Reporting views for outside tools: `manage.py reporting_views enable --role ROLE` makes a `reporting` (or `reporting_*`) schema with one view per catalogue source, built for one staff role through the permission service (its fields, sensitive switches and record scopes; a scope that needs a signed-in user is refused) and granted to a no-login database role (`open_ams_<schema>`) that has no right on any table; columns `_id`, the field keys, each former key as a copy, `_<relation>_id` for links to one row; `_about` and `_columns` describe them; one row per schema in `reports.ReportingSchema`; views dropped before every `migrate` and rebuilt after it, nightly and soon after the role changes; dropped at once when the role is deleted; custom fields and links to several rows left out | Claude (#82) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2311,3 +2312,39 @@ documents in `plan/`, not here.
 - **Status:** accepted by the owner, 2026-11-28, with a caveat: "this year" meaning the calendar year is a
   stop-gap. An optional operating (fiscal) year, and whether the tiles and the reports' defaults follow it, comes in
   v0.2 under #99.
+
+## D-0176: Reporting views for outside tools
+
+- **Decision:**
+  - **Off until turned on.** `manage.py reporting_views enable --role ROLE [--schema reporting] [--db-role NAME]`
+    creates a schema of views and records it in `reports.ReportingSchema`; `refresh`, `list`, `columns` (markdown of
+    every view and column) and `disable` (drops the schema; the database role stays) manage it. A schema name is
+    `reporting` or starts with `reporting_`, so the command never touches the application's own tables.
+  - **Built for one staff role.** The views hold what a staff member holding only that role would see: the catalogue
+    fields the permission service shows them (sensitive fields only with the switch and the permission, D-0101) and
+    the rows their record scopes allow (D-0106). A source they may see no field of has no view. A role whose scope
+    needs a signed-in user (the members' "own record" scopes) is refused. For more fields, a second schema is built
+    for a second staff role and granted to a second database role; the issue's "left out or put in separate views"
+    is both.
+  - **The database role.** The views are granted to a database role without login (`open_ams_<schema>` by default),
+    which `enable` creates when the application's database user may, or names the SQL for the administrator. People's
+    logins are made members of it. The views run with the application user's rights, so the reporting role has none
+    on any table, and they are `security_barrier` views; `PUBLIC` has no right on the schema.
+  - **Columns.** `_id` (the row's key), the field keys in catalogue order, each former key as a copy of its field
+    (D-0070's deprecation rule applied to columns), and `_<relation>_id` for each link to one row, the `_id` of the
+    target view. Links to several rows are left out (the other side has the key). Values are stored values: a choice
+    column holds the code, times are UTC. Custom fields (D-0026) are not in the views yet. `_about` gives the layout
+    version (1), the staff role and when it was built; `_columns` lists every column with its label, type, whether it
+    is personal and the field it is a former name of; the same text is on the views as comments.
+  - **Kept current without a manual step (D-0098).** Before every `migrate` the views are dropped (the schema and its
+    grants stay), so no migration waits on a view using a column; after the last app's `post_migrate` they are built
+    again. They are also rebuilt every night (03:20) and, through a job queued on commit, after the role's
+    permissions or scopes change; when the role is deleted its views are dropped in the same transaction. A rebuild
+    is one transaction, so outside tools see the old views or the new ones; a failed rebuild keeps the last good
+    views, stores the error on the row (`reporting_views list`) and is logged.
+- **Reason:** #82, 2026-11-28, following D-0070, D-0073, D-0098 and D-0106. Building the views from the permission
+  service for a named staff role means there is no second set of rules for what outside tools may see. Rebuilding
+  instead of migrating views keeps every migration free to change tables. The SQL is fixed at build time, so anything
+  depending on today has to be a database expression; no catalogue field depends on today now. Open for the owner to
+  overrule.
+- **Status:** proposed.
