@@ -205,6 +205,9 @@ Three levels, all through one permission service:
   except published reports, which run with their publisher's permissions (D-0081).
 - **OAuth client credentials** (django-oauth-toolkit, already planned for SSO out, D-0079) are added when a partner
   needs them; the scopes are the same.
+- Built in #79 (D-0172): tokens `oams_<prefix>_<secret>` kept as a SHA-256 hash, access per API resource, the
+  record scopes that list API clients, a calls-per-minute limit, the call log by route; staff screens under
+  Settings, "API clients".
 
 ## Retention defaults (9.15)
 

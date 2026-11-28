@@ -10,12 +10,14 @@ memberships, prepares batches and confirms them; status changes are never edited
 hand (the lifecycle service cancels a scheduled one).
 """
 
+from dataclasses import replace
+
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from open_ams.permissions import Actor, FieldRule, Scope, Subject, grant, register_rule, register_scope
 
-STAFF, MEMBER, SYNC = Actor.STAFF, Actor.MEMBER, Actor.SYNC
+STAFF, MEMBER, SYNC, API = Actor.STAFF, Actor.MEMBER, Actor.SYNC, Actor.API_CLIENT
 _SEEN_BY_MEMBER = frozenset({STAFF, MEMBER, SYNC})
 _EDITED_BY_STAFF = frozenset({STAFF, SYNC})
 
@@ -26,7 +28,14 @@ def _member_sees(source: str, *fields: str) -> list[FieldRule]:
 
 register_rule(
     *_member_sees("membership_types", "code", "label", "description"),
-    *_member_sees("memberships", "uuid", "type", "type_code", "status", "joined_on", "ended_on", "term_end"),
+    # API clients with memberships access read what the member sees, and when the record changed (D-0172).
+    *[
+        replace(rule, see=rule.see | {API})
+        for rule in _member_sees(
+            "memberships", "uuid", "type", "type_code", "status", "joined_on", "ended_on", "term_end"
+        )
+    ],
+    *[FieldRule("memberships", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
     *_member_sees("membership_terms", "start_date", "end_date"),
     *_member_sees("membership_status_changes", "from_status", "to_status", "effective_on", "state"),
     *_member_sees("membership_applications", "type", "type_code", "status", "submitted_at", "decided_at"),
@@ -59,8 +68,35 @@ def _own_application_steps(subject: Subject) -> Q:
     return Q(application__person__account=subject.user) if _signed_in(subject) else Q(pk__in=[])
 
 
+def _current(subject: Subject) -> Q:
+    from open_ams.memberships.models import Status
+    from open_ams.people.federation import this_association
+
+    association = this_association()
+    if association is None:
+        return Q(pk__in=[])
+    return Q(status__in=(Status.ACTIVE, Status.PROVISIONAL), association=association)
+
+
+def _current_members(subject: Subject) -> Q:
+    from open_ams.memberships.models import Membership
+
+    return Q(pk__in=Membership.objects.filter(_current(subject)).values("person"))
+
+
 _MEMBER = frozenset({MEMBER})
 register_scope(
+    # For API clients (D-0172): a token limited to this association's current members and their memberships.
+    Scope(
+        "current_members", "people", _("Current members of this association"), _current_members, actors=frozenset({API})
+    ),
+    Scope(
+        "current_memberships",
+        "memberships",
+        _("Current memberships with this association"),
+        _current,
+        actors=frozenset({API}),
+    ),
     Scope("own_memberships", "memberships", _("My memberships"), _own_memberships, actors=_MEMBER),
     Scope("own_membership_terms", "membership_terms", _("My membership terms"), _own_terms, actors=_MEMBER),
     Scope(

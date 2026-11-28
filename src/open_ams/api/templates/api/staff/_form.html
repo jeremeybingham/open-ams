@@ -1,0 +1,16 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n wagtailadmin_tags %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors }}{% endhelp_block %}{% endif %}
+    {% formattedfield form.name %}
+    {% formattedfield form.description %}
+    <fieldset>
+        <legend class="w-h3">{% trans "Access" %}</legend>
+        {% for field in form.access_fields %}{% formattedfield field %}{% endfor %}
+    </fieldset>
+    {% if form.record_scopes %}{% formattedfield form.record_scopes %}{% endif %}
+    {% formattedfield form.rate_limit %}
+    {% formattedfield form.expires_on %}
+    <button type="submit" class="button">{{ submit_label }}</button>
+</form>

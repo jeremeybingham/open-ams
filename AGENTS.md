@@ -23,7 +23,9 @@ stored statuses; D-0167; reminders and sanction batches; D-0168), letters and ce
 (document kinds and good-standing checks, PDFs with check codes, portal, batches and the public check page at
 `/check/`; D-0169), saved lists in `open_ams.lists` (the filter language in `open_ams.reporting.filters`, dynamic
 and static lists, sharing, exports, tags and bulk actions; D-0170), the report builder in `open_ams.reports` (list and summary
-reports, editor with live preview, drill-down, background runs, exports; D-0171), the message records and direct email
+reports, editor with live preview, drill-down, background runs, exports; D-0171), the REST API `open_ams.api` at
+`/api/v1/` on Django Ninja (API client tokens, people and memberships read through the client's field policy and
+record scopes, rate limit, call log; D-0172), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
@@ -102,7 +104,9 @@ What it offers for reporting goes in its `catalogue.py` (`open_ams.reporting.reg
 keys are public, so a rename keeps the old key in `former_keys`; mark non-personal fields `personal=False` and
 D-0101's fields `sensitive=True`. Its permissions go in its models' `Meta.permissions`; in its `access.py` it grants
 them to the starter roles (`open_ams.permissions.grant`) and registers field rules (`FieldRule`, `sync_only`) and
-record scopes (`Scope`); `manage.py check` (`permissions.E001`) catches unknown names. A list staff may change is
+record scopes (`Scope`); `manage.py check` (`permissions.E001`) catches unknown names. API clients see a field only
+when its rule lists `Actor.API_CLIENT`, and may be limited only to scopes that list it; an API resource (what a
+client's access names) is registered with `open_ams.api.resources.register_resource` (D-0172). A list staff may change is
 a model on `open_ams.core.models.CodeList` with starter entries from a data migration; a record staff may extend
 inherits `HasCustomFields`, and a sensitive field stays hidden until a `SensitiveField` row turns it on (D-0133).
 The messages it sends are kinds registered in its `notifications.py` (`open_ams.notifications.register_kind`), with
@@ -260,6 +264,9 @@ src/open_ams/reports/    the report builder (D-0171): definitions and their chec
                          running them (engine.py), runs, exports, copies and the upgrade check (service.py,
                          check_reports command), background job (tasks.py), editor (editor.py, static/reports/),
                          staff screens (views.py, wagtail_hooks.py), PDF template
+src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token check (v1.py), API clients and calls
+                         (models.py), tokens, rate limit (service.py), resources (resources.py), call log
+                         (middleware.py), staff screens (views.py, wagtail_hooks.py)
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

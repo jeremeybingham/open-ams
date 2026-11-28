@@ -6,12 +6,14 @@ Fields with no rule here are seen and edited by staff and the sync only. Brokers
 core: which roles make someone a broker is a layer's business (the REALTOR® layer, D-0075).
 """
 
+from dataclasses import replace
+
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from open_ams.permissions import Actor, FieldRule, Scope, Subject, grant, register_rule, register_scope
 
-STAFF, MEMBER, SYNC = Actor.STAFF, Actor.MEMBER, Actor.SYNC
+STAFF, MEMBER, SYNC, API = Actor.STAFF, Actor.MEMBER, Actor.SYNC, Actor.API_CLIENT
 _SEEN_BY_MEMBER = frozenset({STAFF, MEMBER, SYNC})
 
 
@@ -25,28 +27,41 @@ def _member_edits(source: str, *fields: str) -> list[FieldRule]:
 
 _CONTACT = ("type", "type_code", "is_preferred")
 
+
+def _api_reads(rules: list[FieldRule], *fields: str) -> list[FieldRule]:
+    """The same rules, with API clients seeing ``fields`` (all when none are named). API clients see only fields
+    whose rule names them (D-0107, D-0172); their token's access gives the permissions."""
+    return [replace(r, see=r.see | {API}) if not fields or r.field in fields else r for r in rules]
+
+
 register_rule(
     # The member sees their own record; they keep their preferred name, birth date and contact points up to date.
     # Legal names and the member number are changed by staff (or the sync), who can check them.
-    *_member_sees(
-        "people", "uuid", "member_number", "name", "prefix", "given_name", "middle_name", "family_name", "suffix"
+    # API clients with people access read the person, their contact points and an organization's UUID and name.
+    *_api_reads(
+        _member_sees(
+            "people", "uuid", "member_number", "name", "prefix", "given_name", "middle_name", "family_name", "suffix"
+        )
     ),
-    *_member_edits("people", "preferred_name", "birth_date"),
+    *_api_reads(_member_edits("people", "preferred_name", "birth_date")),  # birth date: sensitive, never to a token
+    *[FieldRule("people", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
     *_member_sees("relationships", "role", "role_code", "start_date", "end_date", "is_primary"),
-    *_member_sees("organizations", "uuid", "name", "kind"),
-    *_member_edits("email_addresses", "email", *_CONTACT),
-    *_member_edits("phones", "number", "extension", "no_calls", "no_texts", *_CONTACT),
-    *_member_edits(
-        "addresses",
-        "line1",
-        "line2",
-        "line3",
-        "locality",
-        "region",
-        "postal_code",
-        "country",
-        "no_mail",
-        *_CONTACT,
+    *_api_reads(_member_sees("organizations", "uuid", "name", "kind"), "uuid", "name"),
+    *_api_reads(_member_edits("email_addresses", "email", *_CONTACT)),
+    *_api_reads(_member_edits("phones", "number", "extension", "no_calls", "no_texts", *_CONTACT)),
+    *_api_reads(
+        _member_edits(
+            "addresses",
+            "line1",
+            "line2",
+            "line3",
+            "locality",
+            "region",
+            "postal_code",
+            "country",
+            "no_mail",
+            *_CONTACT,
+        )
     ),
 )
 

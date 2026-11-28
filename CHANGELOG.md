@@ -275,3 +275,10 @@ Each release lists its changes, every migration (and any that are slow on large 
   demo reports. Permissions `reports.*_report` and `export_report` for the starter roles. New settings:
   `OPEN_AMS_REPORT_TIMEOUT`, `OPEN_AMS_REPORT_INLINE_ROWS`, `OPEN_AMS_REPORT_JOB_TIMEOUT`, `OPEN_AMS_REPORT_MAX_ROWS`,
   `OPEN_AMS_REPORT_KEEP_DAYS`. Migration: `reports.0001_initial` (new tables and history triggers; fast).
+- First API endpoints and API client tokens (#79, D-0172): `/api/v1/` on Django Ninja with its OpenAPI document at
+  `/api/v1/openapi.json`; read people (with contacts) and memberships by UUID or in pages, through the client's
+  field policy and record scopes (new scopes `current_members`, `current_memberships`); tokens shown once and
+  stored hashed, access per resource, optional expiry, revoking, a per-client rate limit (429) and a log of every
+  call by route, pruned after a year; staff screens under Settings, "API clients"; a demo client. Permissions
+  `api.*_apiclient` for the executive role. New settings: `OPEN_AMS_API_RATE_LIMIT`,
+  `OPEN_AMS_RETENTION_API_CALLS_DAYS`. Migration: `api.0001_initial` (new tables and history triggers; fast).

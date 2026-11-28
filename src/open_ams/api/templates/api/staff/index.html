@@ -1,0 +1,28 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "An API client is an outside system that reads this association's data through the API with its own token. It sees only the resources, fields and records its access allows, never as a staff user." %}{% endhelp_block %}
+    {% if can_add %}<p><a class="button" href="{% url 'open_ams_api:new' %}">{% trans "New API client" %}</a></p>{% endif %}
+    {% if clients %}
+        <table class="oams-table">
+            <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "State" %}</th><th scope="col">{% trans "Last call" %}</th><th scope="col">{% trans "Calls in the last day" %}</th></tr></thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td><a href="{% url 'open_ams_api:client' client.pk %}">{{ client.name }}</a></td>
+                        <td>{% include "api/staff/_state.html" %}</td>
+                        <td>{{ client.last_call|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+                        <td>{{ client.calls_today }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="oams-muted">{% trans "No API clients yet." %}</p>
+    {% endif %}
+    <p class="oams-muted">{% blocktrans with url="/api/v1/openapi.json" %}The API is described at <code>{{ url }}</code>.{% endblocktrans %}</p>
+{% endblock %}

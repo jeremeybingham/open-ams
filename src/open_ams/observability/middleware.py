@@ -88,6 +88,7 @@ class RequestContext:
                         "status": response.status_code,
                         "duration_ms": round(seconds * 1000, 1),
                         "user_id": context.user_id(request, evaluate=True),
+                        "api_client_id": getattr(getattr(request, "api_client", None), "pk", None),
                     }
                 },
             )

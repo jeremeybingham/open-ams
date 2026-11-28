@@ -1,0 +1,42 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        <dt>{% trans "State" %}</dt><dd>{% include "api/staff/_state.html" %}</dd>
+        <dt>{% trans "Token starts" %}</dt><dd><code>oams_{{ client.prefix }}_…</code></dd>
+        {% for label, level in access %}<dt>{{ label }}</dt><dd>{{ level|default:_("No access") }}</dd>{% endfor %}
+        <dt>{% trans "Records" %}</dt><dd>{% if scopes %}{{ scopes|join:", " }}{% else %}{% trans "Every record it may read" %}{% endif %}</dd>
+        <dt>{% trans "Calls per minute" %}</dt><dd>{{ client.rate_limit }}</dd>
+        <dt>{% trans "Expires" %}</dt><dd>{{ client.expires_at|date:"SHORT_DATETIME_FORMAT"|default:_("Never") }}</dd>
+        {% if client.revoked_at %}<dt>{% trans "Revoked" %}</dt><dd>{{ client.revoked_at|date:"SHORT_DATETIME_FORMAT" }}</dd>{% endif %}
+        <dt>{% trans "Made" %}</dt><dd>{{ client.created_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
+    </dl>
+
+    {% if can_change and not client.revoked_at %}
+        <form method="post" action="{% url 'open_ams_api:revoke' client.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-secondary no">{% trans "Revoke the token" %}</button>
+        </form>
+        <h2 class="w-h3">{% trans "Change" %}</h2>
+        {% trans "Save" as submit_label %}
+        {% include "api/staff/_form.html" %}
+    {% endif %}
+
+    <h2 class="w-h3">{% trans "Latest calls" %}</h2>
+    {% if calls %}
+        <table class="oams-table">
+            <thead><tr><th scope="col">{% trans "At" %}</th><th scope="col">{% trans "Method" %}</th><th scope="col">{% trans "Endpoint" %}</th><th scope="col">{% trans "Status" %}</th><th scope="col">{% trans "Time (ms)" %}</th></tr></thead>
+            <tbody>
+                {% for call in calls %}
+                    <tr><td>{{ call.at|date:"SHORT_DATETIME_FORMAT" }}</td><td>{{ call.method }}</td><td><code>{{ call.route }}</code></td><td>{{ call.status }}</td><td>{{ call.duration_ms }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="oams-muted">{% trans "No calls yet." %}</p>
+    {% endif %}
+{% endblock %}
