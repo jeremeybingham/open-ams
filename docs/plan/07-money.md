@@ -281,7 +281,8 @@ These decide whether the provisional decisions stand. Each has the proposal in b
    the tax report. [non-taxable dues and donations; association location by default; staff rate tables with an
    optional tax service adapter]
 10. Fiscal year and period close: should the AMS lock periods the bookkeeper has closed? [postings are locked once
-    sent; a closed-period date is a setting]
+    sent; a closed-period date is a setting; the fiscal year is the operating year setting,
+    `OPEN_AMS_OPERATING_YEAR_START` read through `open_ams.years` (D-0177), not a setting of its own]
 11. Reports the bookkeeper needs each month. [receivables aging, deposits, remittances per body, revenue by product,
     unapplied credits]
 

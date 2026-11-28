@@ -95,6 +95,7 @@ issues: the requirement line split into credentials, evidence, the engine, and r
 | 13 | #80 | JSON output and published reports | D-0062, D-0069, D-0080, D-0081, D-0107, D-0108 |
 | 14 | #81 | Standard reports and the dashboard | D-0069, D-0072, D-0074 |
 | 15 | #82 | Optional reporting schema views | D-0070, D-0073, D-0098, D-0106 |
+| 16 | #99 | Operating (fiscal) year (added after #81, D-0175's caveat) | D-0016, D-0072, D-0174, D-0177 |
 
 Memberships come first (#68, #69); the work queue (#70) comes before the modules that feed it; credentials (#72) and
 evidence (#73) come before the requirement engine (#74); API client tokens (#79) come before published reports (#80).

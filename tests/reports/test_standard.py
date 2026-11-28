@@ -135,3 +135,15 @@ def test_committee_rosters_show_who_sits_on_a_group_on_the_day(here, clerk):  # 
     assert today.count == 1
     back_then = service.run(clerk, definition, {"on": "2020-06-01"}).result
     assert back_then.count == 1 and back_then.rows[0].cells != today.rows[0].cells
+
+
+def test_this_year_in_the_standard_reports_is_the_operating_year():
+    """#99, D-0177: every standard report that counts from the start of the year counts from the operating year's."""
+    defaults = [
+        p["default"]
+        for s in standard.standard_reports()
+        for p in s.definition.get("parameters", [])
+        if p.get("default", {}).get("relative", "").endswith("year")
+    ]
+    assert len(defaults) >= 4
+    assert all(d == {"relative": "this_operating_year"} for d in defaults)

@@ -5,7 +5,9 @@ groups, relations to several rows and relative dates. Names are invented."""
 import datetime
 
 import pytest
+from django.test import override_settings
 
+from open_ams import years
 from open_ams.memberships.models import Membership, MembershipType, Status, TermRule
 from open_ams.people.models import Organization, Person
 from open_ams.reporting import filters
@@ -195,3 +197,49 @@ def test_the_current_cycle_of_a_fixed_requirement():
     assert filters.date_range({"relative": "requirement_cycle", "arg": "ce"}, TODAY) == (D(2025, 1, 1), D(2026, 12, 31))
     with pytest.raises(FilterError):
         filters.date_range({"relative": "requirement_cycle", "arg": "missing"}, TODAY)
+
+
+# --- calendar and operating years (#99, D-0177) ---
+
+
+def test_calendar_years_stay_calendar_years_when_an_operating_year_is_set():
+    with override_settings(OPERATING_YEAR_START=(7, 1)):
+        assert filters.date_range({"relative": "this_year"}, TODAY) == (D(2026, 1, 1), D(2026, 12, 31))
+        assert filters.date_range({"relative": "last_year"}, TODAY) == (D(2025, 1, 1), D(2025, 12, 31))
+
+
+def test_operating_years_follow_the_setting():
+    assert filters.date_range({"relative": "this_operating_year"}, TODAY) == (D(2026, 1, 1), D(2026, 12, 31))
+    with override_settings(OPERATING_YEAR_START=(7, 1)):
+        assert filters.date_range({"relative": "this_operating_year"}, TODAY) == (D(2025, 7, 1), D(2026, 6, 30))
+        assert filters.date_range({"relative": "last_operating_year"}, TODAY) == (D(2024, 7, 1), D(2025, 6, 30))
+    with override_settings(OPERATING_YEAR_START=(2, 29)):
+        assert filters.date_range({"relative": "this_operating_year"}, D(2028, 2, 29)) == (
+            D(2028, 2, 29),
+            D(2029, 2, 27),
+        )
+        assert filters.date_range({"relative": "last_operating_year"}, D(2028, 2, 29)) == (
+            D(2027, 2, 28),
+            D(2028, 2, 28),
+        )
+
+
+def test_year_labels_show_the_dates_they_cover(monkeypatch):
+    monkeypatch.setattr(years, "today", lambda: D(2026, 11, 28))
+    labels = {r.key: str(r.label) for r in filters.relative_dates()}
+    assert labels["this_year"].endswith("2026 (Jan. 1, 2026 to Dec. 31, 2026)")
+    with override_settings(OPERATING_YEAR_START=(7, 1)):
+        labels = {r.key: str(r.label) for r in filters.relative_dates()}
+    assert labels["this_operating_year"] == "this operating year: 2026\u201327 (July 1, 2026 to June 30, 2027)"
+    assert labels["last_operating_year"] == "last operating year: 2025\u201326 (July 1, 2025 to June 30, 2026)"
+
+
+def test_a_fixed_requirement_cycle_can_follow_an_operating_year():
+    """No "follows the operating year" option is needed: a fixed cycle of 12 months from its first day is one."""
+    RequirementRule.objects.create(
+        code="ce", label="Continuing education", rule_type="credit_hours", hours=12,
+        cycle_kind=CycleKind.FIXED, cycle_months=12, cycle_starts_on=D(2024, 2, 29),
+    )  # fmt: skip
+    with override_settings(OPERATING_YEAR_START=(2, 29)):
+        for day in (D(2026, 6, 15), D(2027, 2, 28), D(2028, 2, 28), D(2028, 2, 29)):
+            assert filters.date_range({"relative": "requirement_cycle", "arg": "ce"}, day) == years.operating_year(day)

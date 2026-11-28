@@ -181,7 +181,8 @@ documents in `plan/`, not here.
 | D-0173 | 2026-11-28 | JSON output layout v1 (`open-ams.report`, rows keyed by field key) for reports and saved lists; published reports in `open_ams.reports` with API routes in `open_ams.api` at `/api/v1/reports/`; executive-only `publish_report`; inline run when small, else stale result or 202; one shared run per parameters (advisory lock); feed stops on publisher problems until taken over; secret URLs only with no personal field, checked on each fetch; https webhooks signed with HMAC-SHA256, 5 retries, failures in the work queue; prune keeps the last N runs or N days, whichever keeps more | Claude (#80) | accepted (owner) |
 | D-0174 | 2026-11-28 | Standard reports: a registry in `open_ams.reports.standard` (`register_standard(StandardReport(...))`, the core's ten in that file, a layer's from its `AppConfig.ready`); written after every `migrate` as ordinary `Report` rows with `standard_key`, shared with all staff, owner none, in a "Standard reports" folder, and kept equal to the code; nobody changes or deletes them (superusers neither), staff copy one to see and change it; a standard report whose registration is gone stays and the upgrade check marks it; "members by office" waits for offices (REALTOR® layer) | Claude (#81) | accepted (owner) |
 | D-0175 | 2026-11-28 | Staff dashboard: a panel on the Wagtail admin home page; tile registry in `open_ams.reports.dashboard` (`register_tile(Tile(...))`): report tiles show a standard report's count (optionally against the same day last year, with every relative date moved back a year) or a summary's first 12 rows with drill-down, own tiles give a template and context; core tiles: needs attention, members by status and type, joins, drops and renewals this year against last year, requirements at risk, favourite reports; one layout row per user (order, hidden, added reports); tiles run with the reader's permissions, are left out when the reader cannot see their rows, and give up after 3 seconds; new standard report "renewals by date range" and catalogue field `membership_terms.created_at` | Claude (#81) | accepted (owner), operating year to follow in v0.2 (#99) |
-| D-0176 | 2026-11-28 | Reporting views for outside tools: `manage.py reporting_views enable --role ROLE` makes a `reporting` (or `reporting_*`) schema with one view per catalogue source, built for one staff role through the permission service (its fields, sensitive switches and record scopes; a scope that needs a signed-in user is refused) and granted to a no-login database role (`open_ams_<schema>`) that has no right on any table; columns `_id`, the field keys, each former key as a copy, `_<relation>_id` for links to one row; `_about` and `_columns` describe them; one row per schema in `reports.ReportingSchema`; views dropped before every `migrate` and rebuilt after it, nightly and soon after the role changes; dropped at once when the role is deleted; custom fields and links to several rows left out | Claude (#82) | proposed |
+| D-0176 | 2026-11-28 | Reporting views for outside tools: `manage.py reporting_views enable --role ROLE` makes a `reporting` (or `reporting_*`) schema with one view per catalogue source, built for one staff role through the permission service (its fields, sensitive switches and record scopes; a scope that needs a signed-in user is refused) and granted to a no-login database role (`open_ams_<schema>`) that has no right on any table; columns `_id`, the field keys, each former key as a copy, `_<relation>_id` for links to one row; `_about` and `_columns` describe them; one row per schema in `reports.ReportingSchema`; views dropped before every `migrate` and rebuilt after it, nightly and soon after the role changes; dropped at once when the role is deleted; custom fields and links to several rows left out | Claude (#82) | accepted (owner) |
+| D-0177 | 2026-11-28 | Operating (fiscal) year: deploy setting `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`, default `01-01`, the calendar year; 02-29 falls on 28 February in other years) read by `open_ams.years`; years named by the calendar year they start in (`2026` or `2026–27`) and shown with their dates; new relative dates `this_operating_year` and `last_operating_year` next to the unchanged calendar ones; standard reports' "from" defaults and the dashboard's joins, drops and renewals tiles follow the operating year; membership terms and requirement cycles get no new option (calendar terms already renew on a set day, fixed cycles already start on a set date); money (v0.3) uses the same setting | Claude (#99) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2347,4 +2348,35 @@ documents in `plan/`, not here.
   instead of migrating views keeps every migration free to change tables. The SQL is fixed at build time, so anything
   depending on today has to be a database expression; no catalogue field depends on today now. Open for the owner to
   overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0177: The operating (fiscal) year
+
+- **Decision:**
+  - **One setting, in the environment.** `OPEN_AMS_OPERATING_YEAR_START` gives the day the operating year starts as
+    `MM-DD` (default `01-01`, so nothing changes unless it is set); a day that no year has (`02-30`) is refused at
+    start-up. `02-29` is allowed and falls on 28 February in other years, so the years still follow each other
+    without a gap. It is a deploy setting like the time zone, not a screen: changing it moves every report that uses
+    it, past years included, so it is changed on purpose, and the settings docstring and the install guide say so.
+    `open_ams.years` reads it (`operating_year(day, back)`, `name`, `span`); D-0016's fiscal year start is this
+    setting.
+  - **Names and spans.** A year is named by the calendar year it starts in: `2026` when it is the calendar year,
+    `2026–27` otherwise. Wherever "this year" is shown it carries its dates: the relative-date choices read "this
+    operating year: 2026–27 (July 1, 2026 to June 30, 2027)", the dashboard tiles "Joins in 2026–27" with the dates
+    under the count.
+  - **Report filters: both kinds of year.** `this_year` and `last_year` stay calendar years (saved lists and reports
+    using them keep their meaning); `this_operating_year` and `last_operating_year` are added. Making `this_year`
+    follow the setting would have changed existing definitions silently.
+  - **Standard reports and tiles follow the operating year.** The joins, drops, renewals and certificates-issued
+    standard reports default "from" to `this_operating_year`; the dashboard tiles built on them follow. The "same day
+    last year" comparison moves today back a year and resolves the operating year from there, so it compares the same
+    part of the year before (29 February compares with 28 February).
+  - **Terms and cycles: no new option.** A calendar membership type already renews on a set day and month (days 1 to
+    28, D-0034), which is a fiscal-year term when set to the operating year's start; a fixed requirement cycle of 12
+    months from a start date is an operating year. Both were checked with tests; neither reads the setting, so a
+    type or rule can differ from the operating year when the association wants that.
+  - **Money (v0.3)** uses the same setting for billing and reporting periods (D-0016) instead of adding its own.
+- **Reason:** #99, 2026-11-28, following D-0016, D-0072, D-0174 and the owner's caveat on D-0175. One setting with
+  the calendar year as default changes nothing for associations that do not need it; adding operating-year dates next
+  to the calendar ones keeps every saved definition meaning what it meant. Open for the owner to overrule.
 - **Status:** proposed.

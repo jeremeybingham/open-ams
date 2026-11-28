@@ -14,7 +14,8 @@ conditions or groups again::
 
 A condition names a catalogue field path from the list's source, an operator (``OPERATORS``; which ones a field
 offers depends on its type) and a value. Date values are ISO dates (``"2026-01-31"``) or relative dates
-(``{"relative": KEY, "arg": ...}``), which resolve to a range of days on the day the filter runs: ``on`` means within
+(``{"relative": KEY, "arg": ...}``: today, the last or next N days, this or last month, calendar year or operating
+year, D-0177), which resolve to a range of days on the day the filter runs: ``on`` means within
 the range, ``before`` before its first day, ``after`` after its last day. Modules register relative dates of their
 own (``register_relative_date``): memberships adds the membership year, requirements the current cycle of a rule.
 
@@ -38,10 +39,11 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import TruncDate
-from django.utils.functional import Promise
+from django.utils.functional import Promise, lazy
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from open_ams import years
 from open_ams.reporting.catalogue import Catalogue, CatalogueError, FieldType, ResolvedField
 
 VERSION = 1
@@ -96,6 +98,15 @@ def _month(today: datetime.date, back: int) -> tuple[datetime.date, datetime.dat
     return start, _month_start(today, back - 1) - datetime.timedelta(days=1)
 
 
+def _calendar_year(today: datetime.date, back: int) -> tuple[datetime.date, datetime.date]:
+    return datetime.date(today.year - back, 1, 1), datetime.date(today.year - back, 12, 31)
+
+
+def _with_span(label: Promise, dates: Callable[[datetime.date], tuple[datetime.date, datetime.date]]) -> Promise:
+    """``label`` followed by the year it means today, worked out each time it is shown (D-0177)."""
+    return lazy(lambda: f"{label}: {years.span(*dates(years.today()))}", str)()
+
+
 register_relative_date(
     RelativeDate("today", gettext_lazy("today"), lambda t, a: (t, t)),
     RelativeDate(
@@ -116,13 +127,23 @@ register_relative_date(
     RelativeDate("last_month", gettext_lazy("last month"), lambda t, a: _month(t, 1)),
     RelativeDate(
         "this_year",
-        gettext_lazy("this calendar year"),
-        lambda t, a: (datetime.date(t.year, 1, 1), datetime.date(t.year, 12, 31)),
+        _with_span(gettext_lazy("this calendar year"), lambda t: _calendar_year(t, 0)),
+        lambda t, a: _calendar_year(t, 0),
     ),
     RelativeDate(
         "last_year",
-        gettext_lazy("last calendar year"),
-        lambda t, a: (datetime.date(t.year - 1, 1, 1), datetime.date(t.year - 1, 12, 31)),
+        _with_span(gettext_lazy("last calendar year"), lambda t: _calendar_year(t, 1)),
+        lambda t, a: _calendar_year(t, 1),
+    ),
+    RelativeDate(
+        "this_operating_year",
+        _with_span(gettext_lazy("this operating year"), lambda t: years.operating_year(t, 0)),
+        lambda t, a: years.operating_year(t, 0),
+    ),
+    RelativeDate(
+        "last_operating_year",
+        _with_span(gettext_lazy("last operating year"), lambda t: years.operating_year(t, 1)),
+        lambda t, a: years.operating_year(t, 1),
     ),
 )
 

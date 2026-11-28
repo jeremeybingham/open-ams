@@ -5,7 +5,9 @@ Each is an ordinary report definition (``definition.py``), so the builder can sh
 changed copy. After every ``migrate`` ``sync`` writes each registered one as a ``Report`` with ``standard_key`` set,
 shared with all staff, in the "Standard reports" folder, and brings its name, description and definition up to the
 code's. Nobody changes or deletes a standard report; a copy is the staff member's own. A standard report whose
-registration is gone (a layer turned off) stays, and the upgrade check marks it when it no longer fits.
+registration is gone (a layer turned off) stays, and the upgrade check marks it when it no longer fits. Reports
+counting "this year" start from the operating year (``this_operating_year``, D-0177), which is the calendar year unless
+``OPEN_AMS_OPERATING_YEAR_START`` is set.
 
 The core modules' reports are below. A layer registers its own from its ``AppConfig.ready`` with
 ``register_standard(StandardReport(...))``.
@@ -122,7 +124,8 @@ register_standard(
         order=10,
     ),
     StandardReport(
-        "joins", _("Joins by date range"), _("Memberships that started between two dates (this year unless changed)."),
+        "joins", _("Joins by date range"),
+        _("Memberships that started between two dates (the operating year so far unless changed)."),
         {
             "version": V, "source": "memberships", "shape": "list",
             "filter": {"all": [
@@ -135,7 +138,7 @@ register_standard(
             ],
             "sort": [{"by": "column", "index": 0}],
             "parameters": [
-                {"key": "from", "label": _("Joined from"), "default": {"relative": "this_year"}},
+                {"key": "from", "label": _("Joined from"), "default": {"relative": "this_operating_year"}},
                 {"key": "to", "label": _("Joined to"), "default": {"relative": "today"}},
             ],
         },
@@ -159,7 +162,7 @@ register_standard(
             ],
             "sort": [{"by": "column", "index": 0}],
             "parameters": [
-                {"key": "from", "label": _("From"), "default": {"relative": "this_year"}},
+                {"key": "from", "label": _("From"), "default": {"relative": "this_operating_year"}},
                 {"key": "to", "label": _("To"), "default": {"relative": "today"}},
             ],
         },
@@ -201,7 +204,7 @@ register_standard(
     ),
     StandardReport(
         "renewals", _("Renewals by date range"),
-        _("Terms granted as renewals and recorded between two dates (this year to today unless changed)."),
+        _("Terms granted as renewals and recorded between two dates (the operating year so far unless changed)."),
         {
             "version": V, "source": "membership_terms", "shape": "list",
             "filter": {"all": [
@@ -216,7 +219,7 @@ register_standard(
             ],
             "sort": [{"by": "column", "index": 0}],
             "parameters": [
-                {"key": "from", "label": _("Recorded from"), "default": {"relative": "this_year"}},
+                {"key": "from", "label": _("Recorded from"), "default": {"relative": "this_operating_year"}},
                 {"key": "to", "label": _("Recorded to"), "default": {"relative": "today"}},
             ],
         },
@@ -287,7 +290,7 @@ register_standard(
             ],
             "sort": [{"by": "column", "index": 0}, {"by": "column", "index": 4}],
             "parameters": [
-                {"key": "from", "label": _("Issued from"), "default": {"relative": "this_year"}},
+                {"key": "from", "label": _("Issued from"), "default": {"relative": "this_operating_year"}},
                 {"key": "to", "label": _("Issued to"), "default": {"relative": "today"}},
             ],
         },
