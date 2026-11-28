@@ -1,0 +1,18 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The staff dashboard on the admin home page (D-0074, D-0175): the user's tiles, each linked to what is behind it. #}
+{% load i18n wagtailadmin_tags %}
+{% panel id="dashboard" heading=_("Dashboard") classname="w-panel--dashboard" %}
+    <p><a href="{% url 'open_ams_reports:dashboard' %}">{% trans "Arrange your tiles" %}</a></p>
+    {% if tiles %}
+        <div class="oams-tiles">
+            {% for tile in tiles %}
+                <section class="oams-tile" aria-labelledby="tile-{{ forloop.counter }}">
+                    <h3 class="w-h4" id="tile-{{ forloop.counter }}">{% if tile.url %}<a href="{{ tile.url }}">{{ tile.label }}</a>{% else %}{{ tile.label }}{% endif %}</h3>
+                    {% include tile.template %}
+                </section>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="oams-muted">{% trans "No tiles to show. Add some from the reports you can see." %}</p>
+    {% endif %}
+{% endpanel %}

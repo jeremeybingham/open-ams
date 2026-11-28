@@ -301,3 +301,26 @@ class WebhookDelivery(models.Model):
 
     def __str__(self) -> str:
         return str(self.uuid)
+
+
+# --- the staff dashboard (D-0074, D-0175) ---
+
+
+class DashboardLayout(models.Model):
+    """One staff user's dashboard: the tiles in the order they chose and the ones they hid.
+
+    Entries are tile keys (registered tiles) or ``report:<pk>`` (a report the user added). A registered tile missing
+    from ``order`` is shown after the others, so a new tile appears for everyone until they hide it.
+    """
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    order = models.JSONField(_("order"), default=list, blank=True)
+    hidden = models.JSONField(_("hidden"), default=list, blank=True)
+    updated_at = models.DateTimeField(_("updated"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("dashboard layout")
+        verbose_name_plural = _("dashboard layouts")
+
+    def __str__(self) -> str:
+        return str(self.user_id)

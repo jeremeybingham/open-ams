@@ -1,0 +1,12 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The work queue's open counts by kind (D-0069, D-0163). #}
+{% load i18n %}
+{% if tile.counts %}
+    <ul>
+        {% for kind, label, count in tile.counts %}
+            <li><a href="{{ tile.url }}?kind={{ kind|urlencode }}">{{ label }}</a>: {{ count }}</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="oams-muted">{% trans "Nothing needs attention." %}</p>
+{% endif %}

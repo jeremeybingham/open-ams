@@ -60,7 +60,8 @@ One **"Needs attention"** view with filters by kind, assignee and age.
   D-0040), duplicate pairs (D-0030), import errors (D-0032), failed webhooks and jobs.
 - Queue counts show on the dashboard.
 
-Built in #70 (`open_ams.attention`, D-0163): the screen, the state table, the dashboard counts and the first
+Built in #70 (`open_ams.attention`, D-0163): the screen, the state table, the dashboard counts (a dashboard tile
+since #81, D-0175) and the first
 sources (batches to review, duplicates, import errors, failed message deliveries, failed and stuck jobs); the other
 sources come with their modules.
 
@@ -279,10 +280,10 @@ The Appendix C list, made generic for any association, each a report definition 
 The REALTOR® layer adds its own (session 8): COE completion and non-compliance, Fair Housing status, unreported
 licensees, RPAC contributions, M1 sync problems.
 
-Built in #81 (D-0174): a registry of standard reports (`open_ams.reports.standard`, `register_standard`) written as
+Built in #81 (D-0174, D-0175): a registry of standard reports (`open_ams.reports.standard`, `register_standard`) written as
 read-only reports shared with all staff in a "Standard reports" folder after every `migrate`; staff copy one to
-change it. The ten for v0.2: active roster, joins by date range, drops and terminations, members by status and type,
-renewal status; requirement status by rule, non-compliant list, credentials expiring, letters in batch; committee
+change it. The eleven for v0.2: active roster, joins by date range, drops and terminations, members by status and
+type, renewal status, renewals by date range (for the dashboard); requirement status by rule, non-compliant list, credentials expiring, letters in batch; committee
 rosters. Not yet: "by office" (offices come with the REALTOR® layer), attendance at group meetings (events, v0.4),
 and the financial, education and communications reports (v0.3, v0.4).
 
@@ -299,6 +300,12 @@ The staff home page, with tiles each linked to the report or list behind it:
 
 Tiles come from the same report definitions; layers add tiles through the registry; each staff user can hide,
 reorder and add tiles from reports they can see.
+
+Built in #81 (D-0175): a "Dashboard" panel on the admin home page with a tile registry
+(`open_ams.reports.dashboard`, `register_tile`). The v0.2 tiles: needs attention, members by status and type, joins,
+drops and renewals this year against the same day last year (a new standard report, "Renewals by date range"),
+requirements at risk and the user's favourite reports. Each user hides, reorders and adds tiles on "Arrange your
+tiles" or with "Add to dashboard" on a report. Not yet: money, events and own tasks (v0.3, v0.4).
 
 ## Member portal (7.7)
 

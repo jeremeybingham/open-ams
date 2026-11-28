@@ -388,6 +388,18 @@ def run(
         raise
 
 
+def count(prepared: Prepared, *, timeout: float | None) -> int:
+    """How many rows a prepared report finds (the dashboard's count tiles). Raises ``TimedOut`` at the timeout."""
+    try:
+        with transaction.atomic():
+            _timeout(timeout)
+            return prepared.queryset.count()
+    except OperationalError as error:
+        if _cancelled(error):
+            raise TimedOut from None
+        raise
+
+
 def _run_list(prepared: Prepared, max_rows: int) -> Result:
     definition = prepared.definition
     headers = [_column_header(r, label) for r, label in prepared.columns]

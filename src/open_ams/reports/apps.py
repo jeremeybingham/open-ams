@@ -10,7 +10,7 @@ class ReportsConfig(AppConfig):
     verbose_name = _("Reports")
 
     def ready(self) -> None:
-        # grants, the upgrade check, the gauge and the core standard reports
-        from open_ams.reports import access, checks, metrics, standard  # noqa: F401
+        # grants, the upgrade check, the gauge, the core standard reports and dashboard tiles
+        from open_ams.reports import access, checks, dashboard, metrics, standard  # noqa: F401
 
         post_migrate.connect(checks.on_post_migrate, sender=self, dispatch_uid="open_ams.reports.check")

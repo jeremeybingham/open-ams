@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Demo reports (D-0137, D-0171): a summary of memberships by type and status with subtotals, shared with all staff
-and starred, and a list of recent joiners with a "joined since" parameter in the Renewals folder. Each is run once,
+and starred, and a list of recent joiners with a "joined since" parameter in the Renewals folder, added to the staff
+user's dashboard (D-0175) with the drops tile hidden. Each is run once,
 so the run log has rows. The summary is published as ``memberships-by-type`` (D-0173), fetched once, with a webhook
 target and one delivered push (made as a record: nothing is sent).
 
@@ -13,8 +14,8 @@ from django.utils import timezone
 
 from open_ams.demo import Demo, register
 from open_ams.lists.models import Folder, Sharing
+from open_ams.reports import dashboard, publishing, service
 from open_ams.reports import definition as spec
-from open_ams.reports import publishing, service
 from open_ams.reports.models import DeliveryState, Favourite, Report, WebhookDelivery, WebhookTarget
 
 
@@ -22,7 +23,7 @@ from open_ams.reports.models import DeliveryState, Favourite, Report, WebhookDel
     "reports",
     fills=[  # not reports.Report: migrate writes the standard reports (D-0174)
         "reports.Favourite", "reports.ReportRun", "reports.Publication", "reports.PublishedRun",
-        "reports.WebhookTarget", "reports.WebhookDelivery",
+        "reports.WebhookTarget", "reports.WebhookDelivery", "reports.DashboardLayout",
     ],
 )  # fmt: skip
 def build(demo: Demo) -> None:
@@ -53,6 +54,8 @@ def build(demo: Demo) -> None:
         }),
     )  # fmt: skip
     Favourite.objects.create(user=user, report=summary)
+    dashboard.change(user, "add", str(joiners.pk))
+    dashboard.change(user, "hide", "drops")
     for report in (summary, joiners):
         service.run(user, report.definition, report=report, background_ok=False)
     published = publishing.publish(user, key="memberships-by-type", report=summary, max_age_minutes=60)

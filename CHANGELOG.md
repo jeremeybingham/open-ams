@@ -299,3 +299,9 @@ Each release lists its changes, every migration (and any that are slow on large 
   shared with all staff in a "Standard reports" folder; staff copy one to change it; layers add theirs with
   `register_standard`. Migration: `reports.0003_standard_key` (a new nullable column with a unique index on
   `reports_report`, and the history triggers again; fast).
+- Staff dashboard (#81, D-0175): a "Dashboard" panel on the admin home page with tiles from standard reports (members
+  by status and type; joins, drops and renewals this year against the same day last year; requirements at risk), the
+  work queue counts (moved from their own panel) and favourite reports; each user hides, reorders and adds tiles
+  ("Arrange your tiles", "Add to dashboard" on a report); layers add tiles with `register_tile`. New standard report
+  "Renewals by date range" and catalogue field `membership_terms.created_at`. Migration:
+  `reports.0004_dashboard_layout` (a new table; fast).
