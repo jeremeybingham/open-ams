@@ -23,6 +23,10 @@ file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (
 OPEN_AMS_EVIDENCE_MAX_MB, the largest evidence file accepted, in MB (default 10).
 Letters and certificates (D-0169): OPEN_AMS_PAPER_SIZE, ``letter`` (the default), ``a4`` or ``legal``; the check
 address printed on them comes from OPEN_AMS_BASE_URL when they are made by a job.
+Reports (D-0171): OPEN_AMS_REPORT_TIMEOUT (seconds, default 15) and OPEN_AMS_REPORT_INLINE_ROWS (default 5000): a
+report that takes longer or makes more rows runs as a background job instead, with OPEN_AMS_REPORT_JOB_TIMEOUT
+(seconds, default 300); OPEN_AMS_REPORT_MAX_ROWS (default 100000): the most rows one report makes;
+OPEN_AMS_REPORT_KEEP_DAYS (default 7): how long a background run's result is kept.
 Email (D-0062): OPEN_AMS_FROM_EMAIL, the address messages come from (a ``noreply@localhost`` placeholder until set;
 ``check --deploy`` warns); EMAIL_BACKEND, a Django email backend path, or a short name: ``smtp`` (the default),
 ``console`` (the default when DEBUG is on), or a django-anymail provider such as ``postmark``, ``amazon_ses``,
@@ -156,6 +160,7 @@ INSTALLED_APPS = [
     "open_ams.documents",
     "open_ams.billing",
     "open_ams.lists",
+    "open_ams.reports",
     "open_ams.attention",  # after the modules: its demo step marks their items
     *LAYERS,
 ]
@@ -466,3 +471,9 @@ EVIDENCE_MAX_UPLOAD_MB = int(os.environ.get("OPEN_AMS_EVIDENCE_MAX_MB") or 10)
 PAPER_SIZE = (os.environ.get("OPEN_AMS_PAPER_SIZE") or "letter").lower()
 if PAPER_SIZE not in ("letter", "a4", "legal"):
     raise ImproperlyConfigured("OPEN_AMS_PAPER_SIZE must be letter, a4 or legal")
+
+REPORT_TIMEOUT = env_int("OPEN_AMS_REPORT_TIMEOUT", 15)
+REPORT_JOB_TIMEOUT = env_int("OPEN_AMS_REPORT_JOB_TIMEOUT", 300)
+REPORT_INLINE_ROWS = env_int("OPEN_AMS_REPORT_INLINE_ROWS", 5000)
+REPORT_MAX_ROWS = env_int("OPEN_AMS_REPORT_MAX_ROWS", 100_000)
+REPORT_KEEP_DAYS = env_int("OPEN_AMS_REPORT_KEEP_DAYS", 7)

@@ -233,6 +233,13 @@ a data warehouse.
   with the reason, before anyone opens them.
 - Edits to a definition are kept in history (D-0021), so a changed shared report can be compared and rolled back.
 
+Built in #78 (`open_ams.reports`, D-0171): definitions (version 1) with list and summary shapes, a filter or a
+saved list to start from, columns across relations, up to three groupings, summaries with subtotals and a grand total,
+sort, limit, parameters and an as-of date; the one-page editor with its field tree and live preview; drill-down (kept
+as a static list if wanted); background runs with a "ready" message; screen, CSV, Excel and PDF; sharing, folders,
+favourites and copies; the run log and the upgrade check (`check_reports`). Not yet: column formats, cross-tabs,
+charts, scheduled reports and the JSON output and published reports (#80), standard reports (#81).
+
 ### What we do not build
 
 No free SQL in the application, no pixel-perfect page designer, no general BI tool (pivot charts of every kind,

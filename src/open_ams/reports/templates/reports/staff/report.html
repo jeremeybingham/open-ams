@@ -1,0 +1,53 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+    <p>
+        {% if can_change %}<a class="button button-secondary" href="{% url 'open_ams_reports:edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}
+        {% if can_export %}
+            <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'csv' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export CSV" %}</a>
+            <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'xlsx' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export Excel" %}</a>
+            <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'pdf' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export PDF" %}</a>
+        {% endif %}
+    </p>
+    <p>
+        <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:favourite' item.pk %}">
+            {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% if is_favourite %}{% trans "Remove from favourites" %}{% else %}{% trans "Add to favourites" %}{% endif %}</button>
+        </form>
+        {% if can_copy %}
+            <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:copy' item.pk %}">
+                {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% trans "Make a copy" %}</button>
+            </form>
+        {% endif %}
+        {% if can_delete %}
+            <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:delete' item.pk %}">
+                {% csrf_token %}<button type="submit" class="button button-small no">{% trans "Delete the report" %}</button>
+            </form>
+        {% endif %}
+    </p>
+
+    {% if param_fields %}
+        <form method="get" action="" class="oams-report-params">
+            {% for p in param_fields %}
+                <p>
+                    <label for="param-{{ p.key }}">{{ p.label }}</label>
+                    <input id="param-{{ p.key }}" type="{% if p.is_date and p.value|length == 10 %}date{% else %}text{% endif %}" name="param-{{ p.key }}" value="{{ p.value }}">
+                </p>
+            {% endfor %}
+            <button type="submit" class="button">{% trans "Run" %}</button>
+        </form>
+    {% endif %}
+
+    {% if refused %}
+        {% help_block status="critical" %}{{ refused }}{% endhelp_block %}
+    {% elif result %}
+        {% if hidden_columns %}<p class="oams-muted">{% blocktrans count counter=hidden_columns %}{{ counter }} column is left out: you may not see it.{% plural %}{{ counter }} columns are left out: you may not see them.{% endblocktrans %}</p>{% endif %}
+        {% if result.shape == "summary" %}<p class="oams-muted">{% trans "Choose a number to see the rows behind it." %}</p>{% endif %}
+        {% include "reports/staff/_result.html" %}
+        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+    {% endif %}
+{% endblock %}

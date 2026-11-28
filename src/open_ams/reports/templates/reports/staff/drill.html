@@ -1,0 +1,36 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        <dt>{% trans "Report" %}</dt><dd><a href="{% url 'open_ams_reports:report' item.pk %}">{{ item.name }}</a></dd>
+        {% for label, value in where %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+        {% if not refused %}<dt>{% trans "Found" %}</dt><dd>{{ count }}</dd>{% endif %}
+    </dl>
+    {% if refused %}
+        {% help_block status="critical" %}{{ refused }}{% endhelp_block %}
+    {% else %}
+        {% if can_save and count %}
+            <form class="oams-inline-form" method="post" action="?{{ query }}">
+                {% csrf_token %}<input type="hidden" name="d" value="{{ d }}">
+                <label for="id_name">{% trans "Keep these rows as a saved list named" %}</label>
+                <input id="id_name" type="text" name="name" maxlength="200">
+                <button type="submit" class="button button-small button-secondary">{% trans "Save as a static list" %}</button>
+            </form>
+        {% endif %}
+        {% if page.rows %}
+            <div class="oams-scroll">
+                <table class="oams-table">
+                    <thead><tr>{% for column in columns %}<th scope="col">{{ column.label }}</th>{% endfor %}</tr></thead>
+                    <tbody>{% for row in page.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+        {% else %}
+            <p class="oams-muted">{% trans "No rows." %}</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

@@ -266,3 +266,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   `register_action`); demo lists, tags and a bulk action run; catalogue source `person_tags` and the people relation
   `tags`. Permissions `lists.*_savedlist`, `export_savedlist`, `*_tag` and `*_persontag` for the starter roles.
   Migration: `lists.0001_initial` (new tables and history triggers; fast).
+- Report builder (#78, D-0171): new module `open_ams.reports` with versioned report definitions (list and summary
+  reports: filter or saved list, columns across relations, groupings, summaries, subtotals and totals, sort, limit,
+  parameters, as-of dates), the "Reports" staff screens with a one-page editor, field tree and live preview (htmx),
+  drill-down to the rows behind a number, background runs with a `reports.ready` message, CSV, Excel and PDF exports
+  (each an access record), sharing, folders, favourites and copies, a run log and an upgrade check on `migrate` and
+  `manage.py check_reports` (shown in "Needs attention"); a condition in the filter language can take a parameter;
+  demo reports. Permissions `reports.*_report` and `export_report` for the starter roles. New settings:
+  `OPEN_AMS_REPORT_TIMEOUT`, `OPEN_AMS_REPORT_INLINE_ROWS`, `OPEN_AMS_REPORT_JOB_TIMEOUT`, `OPEN_AMS_REPORT_MAX_ROWS`,
+  `OPEN_AMS_REPORT_KEEP_DAYS`. Migration: `reports.0001_initial` (new tables and history triggers; fast).

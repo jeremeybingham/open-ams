@@ -1,0 +1,7 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% blocktranslate %}The report “{{ report }}” you ran has finished.{% endblocktranslate %}
+
+{% translate "Open it here (you will be asked to log in):" %}
+{{ url }}
+
+{% translate "The result is kept for a few days; after that, run the report again." %}

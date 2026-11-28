@@ -8,7 +8,8 @@ and groups each holding their own "all" or "any".
 
 Posted names: ``match``; ``groups`` (how many); ``group-K-match``; ``conds`` (how many) and ``cond-N-group``,
 ``cond-N-field``, ``cond-N-op``, ``cond-N-value`` (several for a choice list), ``cond-N-value2``,
-``cond-N-relative``, ``cond-N-arg``, ``cond-N-remove``; ``cols`` and ``col-N``, ``col-N-remove``.
+``cond-N-relative``, ``cond-N-arg``, ``cond-N-param`` (reports only), ``cond-N-remove``; ``cols`` and ``col-N``,
+``col-N-remove``.
 """
 
 import dataclasses
@@ -31,6 +32,7 @@ class Condition:
     value2: str = ""
     relative: str = ""
     arg: str = ""
+    param: str = ""  # a report's run-time parameter instead of a value (D-0171); lists have none
     resolved: ResolvedField | None = None
 
     @property
@@ -76,6 +78,7 @@ def from_post(post: QueryDict, source: str) -> State:
             value2=post.get(f"cond-{n}-value2", ""),
             relative=post.get(f"cond-{n}-relative", ""),
             arg=post.get(f"cond-{n}-arg", ""),
+            param=post.get(f"cond-{n}-param", ""),
         )
         cond.resolved = _resolve(source, cond.field) if cond.field else None
         state.conditions.append(cond)
@@ -99,7 +102,9 @@ def from_definition(definition: dict, columns: list[str], source: str) -> State:
             return
         cond = Condition(group=group, field=item["field"], op=item["op"])
         value = item.get("value")
-        if isinstance(value, dict):
+        if isinstance(value, dict) and "param" in value:
+            cond.param = str(value["param"])
+        elif isinstance(value, dict):
             cond.relative, cond.arg = value["relative"], str(value.get("arg") or "")
         elif item["op"] == "between":
             cond.value, cond.value2 = [str(value[0])], str(value[1])
@@ -123,6 +128,8 @@ def _value(cond: Condition) -> Any:
     op = filters.OPERATORS.get(cond.op)
     if op is None or op.value == "none":
         return None
+    if cond.param and op.value in {"one", "list"}:
+        return {"param": cond.param}
     if op.value == "two":
         return [cond.first, cond.value2]
     if op.value == "list":

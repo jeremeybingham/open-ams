@@ -1,0 +1,225 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The report editor (D-0171): numbered steps on one page, the field tree beside them and a live preview below. It works without JavaScript: every button sends the form back. #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'lists/lists.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer></script><script src="{% static 'lists/editor.js' %}" defer></script><script src="{% static 'reports/editor.js' %}" defer></script>{% endblock %}
+
+{% block main_content %}
+    <form method="post" action="" novalidate class="oams-list-editor oams-report-editor">
+        {% csrf_token %}
+        {# The first button is the one Enter presses: it draws the page again and changes nothing. #}
+        <button type="submit" name="do" value="redraw" hidden>{% trans "Update" %}</button>
+        <input type="hidden" name="previous_source" value="{{ source }}">
+        {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+        {% if errors %}{% help_block status="critical" %}{{ errors|join:" " }}{% endhelp_block %}{% endif %}
+
+        <div class="oams-report-layout">
+        <div class="oams-report-steps">
+        <section>
+            <h2 class="w-h3">{% trans "1. What the report counts" %}</h2>
+            <p>
+                <label for="id_source">{% trans "Rows" %}</label>
+                <select id="id_source" name="source" data-refresh>
+                    {% for key, label in sources %}<option value="{{ key }}"{% if key == source %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </p>
+            <fieldset>
+                <legend>{% trans "Kind of report" %}</legend>
+                <label><input type="radio" name="shape" value="list" data-refresh{% if state.shape == "list" %} checked{% endif %}> {% trans "A list: one row per record, with columns" %}</label><br>
+                <label><input type="radio" name="shape" value="summary" data-refresh{% if state.shape == "summary" %} checked{% endif %}> {% trans "A summary: rows grouped, with counts and totals" %}</label>
+            </fieldset>
+            {% if saved_lists %}
+                <p>
+                    <label for="id_saved_list">{% trans "Start from a saved list" %}</label>
+                    <select id="id_saved_list" name="saved_list">
+                        <option value="">{% trans "All rows" %}</option>
+                        {% for item in saved_lists %}<option value="{{ item.pk }}"{% if state.saved_list == item.pk|stringformat:"s" %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+                    </select>
+                </p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2 class="w-h3">{% trans "2. Which rows" %}</h2>
+            <input type="hidden" name="conds" value="{{ cond_count }}">
+            <input type="hidden" name="groups" value="{{ group_count }}">
+            {% for section in sections %}
+                {% if section.k %}<fieldset class="oams-group"><legend>{% trans "Group" %} {{ section.k }}</legend>{% endif %}
+                <p>
+                    <label for="match-{{ section.k }}">{% if section.k %}{% trans "Rows in this group match" %}{% else %}{% trans "Rows match" %}{% endif %}</label>
+                    <select id="match-{{ section.k }}" name="{% if section.k %}group-{{ section.k }}-match{% else %}match{% endif %}">
+                        <option value="all"{% if section.match == "all" %} selected{% endif %}>{% trans "all of these" %}</option>
+                        <option value="any"{% if section.match == "any" %} selected{% endif %}>{% trans "any of these" %}</option>
+                    </select>
+                </p>
+                <ul class="oams-conditions">
+                    {% for row in section.rows %}{% include "lists/staff/_condition.html" %}{% endfor %}
+                </ul>
+                <button type="submit" class="button button-small button-secondary" name="do" value="add_condition:{{ section.k }}">{% trans "Add a condition" %}</button>
+                {% if section.k %}</fieldset>{% endif %}
+            {% endfor %}
+            <p><button type="submit" class="button button-small button-secondary" name="do" value="add_group">{% trans "Add a group of conditions" %}</button></p>
+        </section>
+
+        <section>
+            <h2 class="w-h3">{% if state.shape == "list" %}{% trans "3. Columns" %}{% else %}{% trans "3. Columns of the rows behind a number" %}{% endif %}</h2>
+            <input type="hidden" name="cols" value="{{ column_rows|length }}">
+            <ol class="oams-conditions">
+                {% for n, path, label in column_rows %}
+                    <li class="oams-condition">
+                        <label class="w-sr-only" for="col-{{ n }}">{% trans "Column" %}</label>
+                        <select id="col-{{ n }}" name="col-{{ n }}">{% include "lists/staff/_field_options.html" with selected=path %}</select>
+                        <label class="w-sr-only" for="col-{{ n }}-label">{% trans "Heading" %}</label>
+                        <input id="col-{{ n }}-label" type="text" name="col-{{ n }}-label" value="{{ label }}" placeholder="{% trans 'heading (optional)' %}">
+                        <button type="submit" class="button button-small button-secondary" name="col-{{ n }}-remove" value="1">{% trans "Remove" %}</button>
+                    </li>
+                {% endfor %}
+            </ol>
+            <button type="submit" class="button button-small button-secondary" name="do" value="add_column">{% trans "Add a column" %}</button>
+        </section>
+
+        {% if state.shape == "summary" %}
+        <section>
+            <h2 class="w-h3">{% trans "4. Groups and summaries" %}</h2>
+            <input type="hidden" name="grps" value="{{ group_rows|length }}">
+            <ol class="oams-conditions">
+                {% for n, group in group_rows %}
+                    <li class="oams-condition">
+                        <label for="grp-{{ n }}-field">{% trans "Group by" %}</label>
+                        <select id="grp-{{ n }}-field" name="grp-{{ n }}-field">{% include "lists/staff/_field_options.html" with selected=group.field %}</select>
+                        <label class="w-sr-only" for="grp-{{ n }}-by">{% trans "By" %}</label>
+                        <select id="grp-{{ n }}-by" name="grp-{{ n }}-by">
+                            {% for key, label in groupings %}<option value="{{ key }}"{% if key == group.by %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                        </select>
+                        <button type="submit" class="button button-small button-secondary" name="grp-{{ n }}-remove" value="1">{% trans "Remove" %}</button>
+                    </li>
+                {% endfor %}
+            </ol>
+            {% if group_rows|length < max_groups %}<button type="submit" class="button button-small button-secondary" name="do" value="add_grouping">{% trans "Add a grouping" %}</button>{% endif %}
+
+            <input type="hidden" name="sums" value="{{ summary_rows|length }}">
+            <ol class="oams-conditions">
+                {% for n, summary in summary_rows %}
+                    <li class="oams-condition">
+                        <label class="w-sr-only" for="sum-{{ n }}-fn">{% trans "Summary" %}</label>
+                        <select id="sum-{{ n }}-fn" name="sum-{{ n }}-fn" data-refresh>
+                            {% for key, label in functions %}<option value="{{ key }}"{% if key == summary.fn %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                        </select>
+                        {% if summary.fn != "count" %}
+                            <label class="w-sr-only" for="sum-{{ n }}-field">{% trans "Of" %}</label>
+                            <select id="sum-{{ n }}-field" name="sum-{{ n }}-field">{% include "lists/staff/_field_options.html" with selected=summary.field %}</select>
+                        {% endif %}
+                        <label class="w-sr-only" for="sum-{{ n }}-label">{% trans "Heading" %}</label>
+                        <input id="sum-{{ n }}-label" type="text" name="sum-{{ n }}-label" value="{{ summary.label }}" placeholder="{% trans 'heading (optional)' %}">
+                        <button type="submit" class="button button-small button-secondary" name="sum-{{ n }}-remove" value="1">{% trans "Remove" %}</button>
+                    </li>
+                {% endfor %}
+            </ol>
+            <button type="submit" class="button button-small button-secondary" name="do" value="add_summary">{% trans "Add a summary" %}</button>
+            <p>
+                <label><input type="checkbox" name="subtotals" value="1"{% if state.subtotals %} checked{% endif %}> {% trans "Subtotals for each group" %}</label>
+            </p>
+        </section>
+        {% endif %}
+
+        <section>
+            <h2 class="w-h3">{% trans "5. Order and size" %}</h2>
+            <input type="hidden" name="sorts" value="{{ sort_rows|length }}">
+            <ol class="oams-conditions">
+                {% for n, key in sort_rows %}
+                    <li class="oams-condition">
+                        <label for="sort-{{ n }}-key">{% trans "Sort by" %}</label>
+                        <select id="sort-{{ n }}-key" name="sort-{{ n }}-key">
+                            {% for value, label in sort_keys %}<option value="{{ value }}"{% if value == key.key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                        </select>
+                        <label><input type="checkbox" name="sort-{{ n }}-desc" value="1"{% if key.desc %} checked{% endif %}> {% trans "highest first" %}</label>
+                        <button type="submit" class="button button-small button-secondary" name="sort-{{ n }}-remove" value="1">{% trans "Remove" %}</button>
+                    </li>
+                {% endfor %}
+            </ol>
+            <button type="submit" class="button button-small button-secondary" name="do" value="add_sort">{% trans "Add a sort key" %}</button>
+            <p>
+                <label for="id_limit">{% trans "Show at most this many rows" %}</label>
+                <input id="id_limit" type="number" min="1" name="limit" value="{{ state.limit }}">
+            </p>
+            <p><label><input type="checkbox" name="grand_total" value="1"{% if state.grand_total %} checked{% endif %}> {% trans "A total row" %}</label></p>
+        </section>
+
+        <section>
+            <h2 class="w-h3">{% trans "6. Parameters and date" %}</h2>
+            <p class="oams-muted">{% trans "A parameter is asked for when the report runs. Use one in a condition instead of a fixed value, or as the date the report is run as of." %}</p>
+            <input type="hidden" name="params" value="{{ param_rows|length }}">
+            <ol class="oams-conditions">
+                {% for n, param in param_rows %}
+                    <li class="oams-condition">
+                        <label for="param-{{ n }}-key">{% trans "Key" %}</label>
+                        <input id="param-{{ n }}-key" type="text" name="param-{{ n }}-key" value="{{ param.key }}" size="12">
+                        <label for="param-{{ n }}-label">{% trans "Question" %}</label>
+                        <input id="param-{{ n }}-label" type="text" name="param-{{ n }}-label" value="{{ param.label }}">
+                        <label for="param-{{ n }}-default">{% trans "Default" %}</label>
+                        <input id="param-{{ n }}-default" type="text" name="param-{{ n }}-default" value="{{ param.default }}">
+                        <button type="submit" class="button button-small button-secondary" name="param-{{ n }}-remove" value="1">{% trans "Remove" %}</button>
+                    </li>
+                {% endfor %}
+            </ol>
+            <button type="submit" class="button button-small button-secondary" name="do" value="add_parameter">{% trans "Add a parameter" %}</button>
+            {% if as_of_possible %}
+                <p>
+                    <label for="id_as_of">{% trans "As of" %}</label>
+                    <select id="id_as_of_relative" name="as_of_relative" aria-label="{% trans 'As of a relative date' %}">
+                        <option value="">{% trans "today (current rows)" %}</option>
+                        {% for relative in relatives %}{% if not relative.argument %}<option value="{{ relative.key }}"{% if relative.key == state.as_of_relative %} selected{% endif %}>{{ relative.label }}</option>{% endif %}{% endfor %}
+                    </select>
+                    {% trans "or" %} <input id="id_as_of" type="date" name="as_of" value="{{ state.as_of }}">
+                    {% if params %}
+                        {% trans "or" %}
+                        <select name="as_of_param" aria-label="{% trans 'As of a parameter' %}">
+                            <option value="">{% trans "no parameter" %}</option>
+                            {% for key in params %}<option value="{{ key }}"{% if key == state.as_of_param %} selected{% endif %}>{{ key }}</option>{% endfor %}
+                        </select>
+                    {% endif %}
+                </p>
+                <p class="oams-muted">{% trans "As of a date, the report counts the rows in force on that day. Fields marked “current value only” show today's value." %}</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2 class="w-h3">{% trans "7. Name and sharing" %}</h2>
+            {% for field in form %}{% formattedfield field %}{% endfor %}
+        </section>
+        </div>
+
+        <aside class="oams-field-tree" aria-label="{% trans 'Fields' %}">
+            <h2 class="w-h3">{% trans "Fields" %}</h2>
+            <label class="w-sr-only" for="oams-field-search">{% trans "Search the fields" %}</label>
+            <input id="oams-field-search" type="search" placeholder="{% trans 'Search the fields' %}" data-field-search>
+            {% for heading, fields in tree %}
+                <details{% if not heading %} open{% endif %} data-field-group>
+                    <summary>{% if heading %}{{ heading }}{% else %}{% trans "These rows" %}{% endif %}</summary>
+                    <ul>
+                        {% for f in fields %}
+                            <li data-field-label="{{ f.label|lower }}">
+                                <span>{{ f.label }}{% if f.current_only %} <span class="oams-muted">({% trans "current value only" %})</span>{% endif %}</span>
+                                <button type="submit" class="button button-small button-secondary" name="do" value="add:column:{{ f.path }}" aria-label="{% blocktrans with field=f.label %}Add {{ field }} as a column{% endblocktrans %}">{% trans "column" %}</button>
+                                <button type="submit" class="button button-small button-secondary" name="do" value="add:condition:{{ f.path }}" aria-label="{% blocktrans with field=f.label %}Add a condition on {{ field }}{% endblocktrans %}">{% trans "filter" %}</button>
+                                {% if f.groupable %}<button type="submit" class="button button-small button-secondary" name="do" value="add:grouping:{{ f.path }}" aria-label="{% blocktrans with field=f.label %}Group by {{ field }}{% endblocktrans %}">{% trans "group" %}</button>{% endif %}
+                                {% if f.summable and state.shape == "summary" %}<button type="submit" class="button button-small button-secondary" name="do" value="add:summary:{{ f.path }}" aria-label="{% blocktrans with field=f.label %}Total {{ field }}{% endblocktrans %}">{% trans "total" %}</button>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            {% endfor %}
+        </aside>
+        </div>
+
+        <section>
+            <h2 class="w-h3">{% trans "Preview" %}</h2>
+            <p><button type="submit" class="button button-secondary" name="do" value="refresh">{% trans "Show the preview" %}</button></p>
+            {# htmx sends the form here whenever it changes; the buttons still send it to the page itself. #}
+            <div id="oams-report-preview" aria-live="polite" hx-post="{% url 'open_ams_reports:preview' %}" hx-trigger="change from:closest form delay:600ms" hx-include="closest form" hx-swap="innerHTML">{% if preview %}{% include "reports/staff/_preview.html" %}{% endif %}</div>
+        </section>
+        <button type="submit" class="button" name="do" value="save">{% trans "Save the report" %}</button>
+    </form>
+{% endblock %}

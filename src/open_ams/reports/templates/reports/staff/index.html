@@ -1,0 +1,40 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "A report lists rows with the columns you choose, or sums them up by groups with totals. Reports shared with you show the rows and fields you may see." %}{% endhelp_block %}
+    {% if can_add %}<p><a class="button" href="{% url 'open_ams_reports:new' %}">{% trans "New report" %}</a></p>{% endif %}
+
+    {% if favourites %}
+        <h2 class="w-h3">{% trans "Favourites" %}</h2>
+        {% include "reports/staff/_report_table.html" with reports=favourites %}
+    {% endif %}
+    {% for folder, reports in folders %}
+        <h2 class="w-h3">{% if folder %}{{ folder }}{% else %}{% trans "Not in a folder" %}{% endif %}</h2>
+        {% include "reports/staff/_report_table.html" %}
+    {% empty %}
+        <p class="oams-muted">{% trans "No reports yet." %}</p>
+    {% endfor %}
+
+    {% if runs %}
+        <h2 class="w-h3">{% trans "Your latest runs" %}</h2>
+        <table class="oams-table">
+            <thead><tr><th scope="col">{% trans "Report" %}</th><th scope="col">{% trans "Started" %}</th><th scope="col">{% trans "How" %}</th><th scope="col">{% trans "Output" %}</th><th scope="col">{% trans "State" %}</th><th scope="col">{% trans "Rows" %}</th></tr></thead>
+            <tbody>
+                {% for run in runs %}
+                    <tr>
+                        <td>{% if run.mode == "background" %}<a href="{% url 'open_ams_reports:run' run.pk %}">{{ run.report|default:_("A deleted report") }}</a>{% else %}{{ run.report|default:_("A deleted report") }}{% endif %}</td>
+                        <td>{{ run.started_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                        <td>{{ run.get_mode_display }}</td>
+                        <td>{{ run.get_output_display }}</td>
+                        <td>{{ run.get_state_display }}</td>
+                        <td>{{ run.rows|default_if_none:"" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

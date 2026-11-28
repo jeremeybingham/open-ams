@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Report screens and the report editor (D-0171). */
+.oams-report-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr); gap: 2rem; align-items: start; }
+@media (max-width: 60rem) { .oams-report-layout { grid-template-columns: 1fr; } }
+.oams-report-steps section { margin-bottom: 1.5rem; }
+.oams-field-tree { position: sticky; top: 1rem; max-height: 85vh; overflow-y: auto; border: 1px solid var(--w-color-border-furniture); padding: 0.5rem 1rem; }
+.oams-field-tree ul { list-style: none; padding: 0; margin: 0.25rem 0 0.75rem; }
+.oams-field-tree li { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; margin-bottom: 0.35rem; }
+.oams-field-tree li > span { flex: 1 1 100%; }
+.oams-field-tree [hidden] { display: none; }
+.oams-field-tree input[type="search"] { width: 100%; margin-bottom: 0.5rem; }
+.oams-table td.oams-number, .oams-table th.oams-number { text-align: right; font-variant-numeric: tabular-nums; }
+.oams-row-subtotal th, .oams-row-subtotal td { font-weight: 600; }
+.oams-row-total th, .oams-row-total td { font-weight: 700; border-top: 2px solid var(--w-color-border-furniture); }
+.oams-level-1 th { padding-left: 1.5rem; }
+.oams-level-2 th { padding-left: 3rem; }
+.oams-inline-form { display: inline-block; margin-right: 0.5rem; }
+.oams-report-params { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }

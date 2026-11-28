@@ -1,0 +1,8 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n wagtailadmin_tags %}
+{% if preview.problem %}
+    <p class="oams-muted">{{ preview.problem }}</p>
+{% else %}
+    <p class="oams-muted">{% trans "The first rows, with the parameters' defaults:" %}</p>
+    {% include "reports/staff/_result.html" with result=preview.result rows=preview.rows headers=preview.headers drill_url="" %}
+{% endif %}
