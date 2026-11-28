@@ -14,7 +14,7 @@ install (D-0110). These are the results on the v0.1 skeleton, run on 2026-11-27.
     20,000 logins a day). A visit is the login page, logging in, the portal home, the profile, then logging out;
     one visit in five edits the details.
   - 10 staff users, each opening a people list page, a search or a member page every 5 to 15 seconds.
-- **Not covered yet:** payments and the bill run do not exist in v0.1. They join the test in v0.3 (D-0104).
+- **Not covered yet:** payments and the bill run do not exist in v0.1. They join the test in v0.4, money (D-0104, D-0178).
 
 ## Results
 
@@ -67,9 +67,9 @@ Memory as Docker reports it (without the file cache), for the Argon2 run:
 **2 CPUs, 4 GB of memory, 40 GB of disk stays the minimum (D-0151).**
 
 - At the peak hour the install uses about a fifth of the memory and about a third of the CPU, so 4 GB leaves room
-  for PostgreSQL's cache, backups, upgrades (two images during a pull) and the bill run that v0.3 adds.
+  for PostgreSQL's cache, backups, upgrades (two images during a pull) and the bill run that v0.4 adds.
 - 2 CPUs are needed: Argon2 hashing takes both during a login.
-- The test runs again in v0.3 with payments and the bill run, and before each release that touches money (D-0104).
+- The test runs again in v0.4 with payments and the bill run, and before each release that touches money (D-0104).
 
 ## Running it
 

@@ -116,7 +116,7 @@ documents in `plan/`, not here.
 | D-0108 | 2026-11-27 | History forever; message bodies 2 years; report runs last 20 or 90 days; API, M1 and login logs 1 year; finished jobs 30 days | owner | accepted |
 | D-0109 | 2026-11-27 | Message records visible with the people view permission; bodies need the communications permission; members see their own in the portal | owner | accepted |
 | D-0110 | 2026-11-27 | Measured on the skeleton with the load test; hosted sizing follows the measurement | owner | accepted |
-| D-0111 | 2026-11-27 | Milestones in order: v0.1 skeleton, v0.2 memberships and reporting, v0.3 money (after the accountant), v0.4 events and communications, v0.5 REALTOR® layer, v1.0 | owner | accepted |
+| D-0111 | 2026-11-27 | Milestones in order: v0.1 skeleton, v0.2 memberships and reporting, v0.3 money (after the accountant), v0.4 events and communications, v0.5 REALTOR® layer, v1.0 | owner | accepted; order superseded in part by D-0178 |
 | D-0112 | 2026-11-27 | One GitHub milestone and tracker issue per release; v0.1 child issues now, later ones when each milestone starts | owner | accepted |
 | D-0113 | 2026-11-27 | Definition of done for a feature | owner | accepted |
 | D-0114 | 2026-11-27 | Look for a pilot association when v0.3 (money) starts | owner | accepted |
@@ -183,6 +183,7 @@ documents in `plan/`, not here.
 | D-0175 | 2026-11-28 | Staff dashboard: a panel on the Wagtail admin home page; tile registry in `open_ams.reports.dashboard` (`register_tile(Tile(...))`): report tiles show a standard report's count (optionally against the same day last year, with every relative date moved back a year) or a summary's first 12 rows with drill-down, own tiles give a template and context; core tiles: needs attention, members by status and type, joins, drops and renewals this year against last year, requirements at risk, favourite reports; one layout row per user (order, hidden, added reports); tiles run with the reader's permissions, are left out when the reader cannot see their rows, and give up after 3 seconds; new standard report "renewals by date range" and catalogue field `membership_terms.created_at` | Claude (#81) | accepted (owner), operating year to follow in v0.2 (#99) |
 | D-0176 | 2026-11-28 | Reporting views for outside tools: `manage.py reporting_views enable --role ROLE` makes a `reporting` (or `reporting_*`) schema with one view per catalogue source, built for one staff role through the permission service (its fields, sensitive switches and record scopes; a scope that needs a signed-in user is refused) and granted to a no-login database role (`open_ams_<schema>`) that has no right on any table; columns `_id`, the field keys, each former key as a copy, `_<relation>_id` for links to one row; `_about` and `_columns` describe them; one row per schema in `reports.ReportingSchema`; views dropped before every `migrate` and rebuilt after it, nightly and soon after the role changes; dropped at once when the role is deleted; custom fields and links to several rows left out | Claude (#82) | accepted (owner) |
 | D-0177 | 2026-11-28 | Operating (fiscal) year: deploy setting `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`, default `01-01`, the calendar year; 02-29 falls on 28 February in other years) read by `open_ams.years`; years named by the calendar year they start in (`2026` or `2026–27`) and shown with their dates; new relative dates `this_operating_year` and `last_operating_year` next to the unchanged calendar ones; standard reports' "from" defaults and the dashboard's joins, drops and renewals tiles follow the operating year; membership terms and requirement cycles get no new option (calendar terms already renew on a set day, fixed cycles already start on a set date); money (v0.3) uses the same setting | Claude (#99) | accepted (owner) |
+| D-0178 | 2026-11-28 | Website and directory is its own milestone, v0.3, next after v0.2; money becomes v0.4, events and communications v0.5, the REALTOR® layer v0.6; scope settled in #105 | owner (renumbering: Claude) | accepted (owner); renumbering proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -844,6 +845,7 @@ documents in `plan/`, not here.
 
 - **Decision:** Milestones in this order, with no calendar dates: v0.1 skeleton (scaffold, CI, permission service, reporting catalogue base, jobs, minimal notifications, change history, people, organizations, groups, merge, import, staff-shell prototype, logins with staff MFA, portal profile, security baseline, demo data, Compose deployment, backups, observability, signed image, load test and footprint); v0.2 memberships, requirements and reporting (saved lists, builder, JSON, published reports, work queue, first API); v0.3 money, started only when the accountant's review is in; v0.4 events and communications; v0.5 the REALTOR® layer; v1.0 renewal-cycle ready on Django 6.2 LTS. If the accountant is late when v0.2 ends, the layer's work that needs no money goes next.
 - **Reason:** Owner accepted the proposed answer to 10.1 and 10.2, session 10, 2026-11-27 ([`plan/12-roadmap.md`](plan/12-roadmap.md)).
+- **Status:** accepted; the order after v0.2 superseded in part by D-0178 (website and directory inserted as v0.3).
 
 ## D-0112: Issues
 
@@ -2380,3 +2382,18 @@ documents in `plan/`, not here.
   the calendar year as default changes nothing for associations that do not need it; adding operating-year dates next
   to the calendar ones keeps every saved definition meaning what it meant. Open for the owner to overrule.
 - **Status:** accepted (owner).
+
+## D-0178: Website and directory milestone
+
+- **Decision:** The optional website module and the member directory (D-0076) with theme settings (D-0077) get their
+  own milestone, **v0.3 Website and directory**, which goes next after v0.2. The milestones after it move up one
+  number: v0.4 money (still started only when the accountant's review is in), v0.5 events and communications (adds
+  event pages to the website), v0.6 the REALTOR® layer (adds Find a REALTOR® to the directory), then v1.0. If the
+  accountant is late when v0.3 ends, the layer's work that needs no money goes next, as in D-0111. The first-release
+  scope is settled in #105 before the milestone's child issues are written (D-0112). Supersedes the order in D-0111
+  after v0.2; decisions written before this one keep the old numbers (their "v0.3" is money, now v0.4).
+- **Reason:** Owner, 2026-11-28, on #105: the website was decided in session 7 but no milestone carried it, and
+  the events and REALTOR® milestones build on it; it needs no money, so it does not wait for the accountant.
+  Renumbering rather than an unnumbered milestone keeps the version order matching the build order; Claude's choice,
+  open for the owner to overrule.
+- **Status:** accepted (owner); renumbering proposed.

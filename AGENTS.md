@@ -9,7 +9,7 @@ add what one industry needs. The first layer is for REALTOR® associations (NAR 
 It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
 package, an email marketing tool or an LMS: it connects to those.
 
-**Stage: v0.2 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28; no release yet). Next is v0.3 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
+**Stage: v0.2 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28; no release yet). Next is v0.3 website and directory (D-0178, scope in #105); then v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
@@ -285,7 +285,7 @@ src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token che
                          (models.py), tokens, rate limit (service.py), resources (resources.py), call log
                          (middleware.py), published report routes (reports.py, D-0173), staff screens (views.py,
                          wagtail_hooks.py)
-src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
+src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
