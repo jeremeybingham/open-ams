@@ -22,6 +22,9 @@
         <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:favourite' item.pk %}">
             {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% if is_favourite %}{% trans "Remove from favourites" %}{% else %}{% trans "Add to favourites" %}{% endif %}</button>
         </form>
+        <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:dashboard' %}">
+            {% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="item" value="{{ item.pk }}"><input type="hidden" name="next" value="report"><button type="submit" class="button button-small button-secondary">{% trans "Add to dashboard" %}</button>
+        </form>
         {% if can_copy %}
             <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:copy' item.pk %}">
                 {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% trans "Make a copy" %}</button>

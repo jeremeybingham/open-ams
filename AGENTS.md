@@ -24,7 +24,8 @@ stored statuses; D-0167; reminders and sanction batches; D-0168), letters and ce
 `/check/`; D-0169), saved lists in `open_ams.lists` (the filter language in `open_ams.reporting.filters`, dynamic
 and static lists, sharing, exports, tags and bulk actions; D-0170), the report builder in `open_ams.reports` (list and summary
 reports, editor with live preview, drill-down, background runs, exports; D-0171; JSON output, published reports
-at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174), the REST API `open_ams.api` at
+at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174; the staff dashboard on the
+admin home page; D-0175), the REST API `open_ams.api` at
 `/api/v1/` on Django Ninja (API client tokens, people and memberships read through the client's field policy and
 record scopes, rate limit, call log; D-0172), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
@@ -141,7 +142,9 @@ A module or layer adds a relative date to the filter language with
 `open_ams.reporting.filters.register_relative_date(RelativeDate(key, label, resolve, ...))` (`resolve(today, arg)`
 returns the first and last day), a standard report with
 `open_ams.reports.standard.register_standard(StandardReport(key, name, description, definition))` (written
-read-only after every `migrate`, D-0174) and a bulk action on saved lists with
+read-only after every `migrate`, D-0174), a dashboard tile with
+`open_ams.reports.dashboard.register_tile(Tile(key, label, report=STANDARD_KEY))` (or `template`, `context`,
+`shown` for a tile of its own; D-0175) and a bulk action on saved lists with
 `open_ams.lists.actions.register_action(BulkAction(key, label, sources, permissions, form, describe, run))`; nothing
 runs before staff confirm the description and row count (D-0170).
 A layer maps its status codes onto the core states with
@@ -233,7 +236,7 @@ src/open_ams/core/       platform: code-list base, custom fields (definitions, v
 src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
 src/open_ams/attention/  platform: the "Needs attention" work queue (source registry, item states, staff screen,
-                         dashboard panel, gauge; the failed and stuck jobs sources; D-0069, D-0163)
+                         gauge; the failed and stuck jobs sources; its counts are a dashboard tile; D-0069, D-0163)
 src/open_ams/backups/    platform: backup run records, the morning missed-backup check, backup gauges (D-0146)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
                          duplicate rules and the merge service; the people importer; staff list and member page
@@ -269,7 +272,9 @@ src/open_ams/reports/    the report builder (D-0171): definitions and their chec
                          staff screens (views.py, wagtail_hooks.py), PDF template; JSON and NDJSON output
                          (output.py; the layout itself in reporting/output.py); published reports (D-0173:
                          publishing.py, webhooks.py, staff screens in publish_views.py, attention.py);
-                         standard reports (D-0174: standard.py, written by checks.py after migrate)
+                         standard reports (D-0174: standard.py, written by checks.py after migrate); the
+                         staff dashboard (D-0175: tile registry and layouts in dashboard.py, home panel and
+                         arrange screen in dashboard_views.py)
 src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token check (v1.py), API clients and calls
                          (models.py), tokens, rate limit (service.py), resources (resources.py), call log
                          (middleware.py), published report routes (reports.py, D-0173), staff screens (views.py,

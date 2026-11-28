@@ -1,0 +1,28 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# A tile showing a report: its row count (with last year's on the same day), or a summary's first rows. #}
+{% load i18n %}
+{% if tile.refused %}
+    <p class="oams-muted">{{ tile.refused }}</p>
+{% elif tile.rows is not None %}
+    {% if tile.rows %}
+        <table class="oams-table oams-report">
+            <thead><tr><th scope="col"><span class="w-sr-only">{% trans "Row" %}</span></th>{% for header in tile.headers %}{% if header.number %}<th scope="col" class="oams-number">{{ header.label }}</th>{% endif %}{% endfor %}</tr></thead>
+            <tbody>
+                {% for row in tile.rows %}
+                    <tr class="oams-row-{{ row.kind }} oams-level-{{ row.level }}">
+                        <th scope="row">{{ row.label }}</th>
+                        {% for cell in row.cells %}{% if cell.number %}<td class="oams-number">{% if row.drill_json %}<a href="{{ tile.drill_url }}?d={{ row.drill_json|urlencode:"" }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>{% endif %}{% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if tile.result.truncated %}<p class="oams-muted"><a href="{{ tile.url }}">{% trans "More in the report" %}</a></p>{% endif %}
+    {% else %}
+        <p class="oams-muted">{% trans "Nothing yet." %}</p>
+    {% endif %}
+{% else %}
+    <p class="oams-tile-count"><a href="{{ tile.url }}">{{ tile.count }}</a></p>
+    {% if tile.last_year is not None %}
+        <p class="oams-muted">{% blocktrans with count=tile.last_year %}Same day last year: {{ count }}{% endblocktrans %}{% if tile.change > 0 %} (+{{ tile.change }}){% elif tile.change < 0 %} ({{ tile.change }}){% endif %}</p>
+    {% endif %}
+{% endif %}

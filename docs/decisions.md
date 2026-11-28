@@ -179,7 +179,8 @@ documents in `plan/`, not here.
 | D-0171 | 2026-11-28 | Report builder: module `open_ams.reports` at the top of the layers (reuses the lists' folders); definition version 1 (source, shape list or summary, saved list or filter with parameters, columns, up to 3 groupings by value, day, month or year, summaries, subtotals and a grand total, sort, limit, as-of date); one relation to several rows per summary; runs with the reader's permissions (columns they may not see left out, anything else refused); totals cover every row found; inline up to settings, else a background job with a kept gzip result and a "ready" message; exports re-run or read the kept result and are access records; drill-down can keep its rows as a static list; upgrade check on `migrate` and `check_reports` | Claude (#78) | accepted (owner) |
 | D-0172 | 2026-11-28 | First API (`/api/v1/`) on Django Ninja (prototype: simpler than DRF); module `open_ams.api` at the top of the layers; API client tokens `oams_<prefix>_<secret>` stored as prefix + SHA-256 hash, shown once; access per registered API resource (read only so far); field rules opt API clients in field by field, sensitive fields never; record scopes limit only their own sources (as for roles), new scopes `current_members` and `current_memberships`; rate limit by counting the last minute's calls (429); every call logged by route, kept a year; no docs page (CSP); 301 for a merged person; published reports left to #80 | Claude (#79) | accepted (owner) |
 | D-0173 | 2026-11-28 | JSON output layout v1 (`open-ams.report`, rows keyed by field key) for reports and saved lists; published reports in `open_ams.reports` with API routes in `open_ams.api` at `/api/v1/reports/`; executive-only `publish_report`; inline run when small, else stale result or 202; one shared run per parameters (advisory lock); feed stops on publisher problems until taken over; secret URLs only with no personal field, checked on each fetch; https webhooks signed with HMAC-SHA256, 5 retries, failures in the work queue; prune keeps the last N runs or N days, whichever keeps more | Claude (#80) | accepted (owner) |
-| D-0174 | 2026-11-28 | Standard reports: a registry in `open_ams.reports.standard` (`register_standard(StandardReport(...))`, the core's ten in that file, a layer's from its `AppConfig.ready`); written after every `migrate` as ordinary `Report` rows with `standard_key`, shared with all staff, owner none, in a "Standard reports" folder, and kept equal to the code; nobody changes or deletes them (superusers neither), staff copy one to see and change it; a standard report whose registration is gone stays and the upgrade check marks it; "members by office" waits for offices (REALTOR® layer) | Claude (#81) | proposed |
+| D-0174 | 2026-11-28 | Standard reports: a registry in `open_ams.reports.standard` (`register_standard(StandardReport(...))`, the core's ten in that file, a layer's from its `AppConfig.ready`); written after every `migrate` as ordinary `Report` rows with `standard_key`, shared with all staff, owner none, in a "Standard reports" folder, and kept equal to the code; nobody changes or deletes them (superusers neither), staff copy one to see and change it; a standard report whose registration is gone stays and the upgrade check marks it; "members by office" waits for offices (REALTOR® layer) | Claude (#81) | accepted (owner) |
+| D-0175 | 2026-11-28 | Staff dashboard: a panel on the Wagtail admin home page; tile registry in `open_ams.reports.dashboard` (`register_tile(Tile(...))`): report tiles show a standard report's count (optionally against the same day last year, with every relative date moved back a year) or a summary's first 12 rows with drill-down, own tiles give a template and context; core tiles: needs attention, members by status and type, joins, drops and renewals this year against last year, requirements at risk, favourite reports; one layout row per user (order, hidden, added reports); tiles run with the reader's permissions, are left out when the reader cannot see their rows, and give up after 3 seconds; new standard report "renewals by date range" and catalogue field `membership_terms.created_at` | Claude (#81) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2275,4 +2276,36 @@ documents in `plan/`, not here.
   screen, export, favourite and publication work on them unchanged, and the builder has to express each one.
   Keeping them read-only means an upgrade can bring them up to date without losing anyone's changes. Open for the
   owner to overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0175: Staff dashboard
+
+- **Decision:**
+  - **Where:** the staff home page is the Wagtail admin home; the dashboard is one panel on it (Wagtail's own panels
+    stay below). The work queue's counts, a panel of their own until now (D-0163), become one of its tiles.
+  - **Tiles:** a registry in `open_ams.reports.dashboard`: `Tile(key, label, ...)` added with `register_tile`; a
+    layer registers its own from its `AppConfig.ready`. A report tile names a standard report (D-0174) and shows
+    either the number of rows it finds today (`show="count"`, linked to the report) or a summary report's first 12
+    rows with each number linked to the rows behind it (`show="table"`). With `compare=True` a count tile also shows
+    the count on the same day last year: the report is prepared with "today" a year back, so every relative date in
+    it ("this year", "today") moves too. A tile of its own gives a template, a `context(request)` and a
+    `shown(user)` check.
+  - **The core's tiles (v0.2):** needs attention (open counts by kind), members by status and type, joins this year,
+    drops this year and renewals this year (each against the same day last year), requirements at risk (the
+    non-compliant list's count), the user's favourite reports. "This year" is the calendar year, the reports'
+    default. Money, events and own tasks come with their modules (v0.3, v0.4).
+  - **Renewals:** a new standard report, "Renewals by date range" (terms granted as renewals, by the day they were
+    recorded), so this year's progress compares with last year's at the same date; the catalogue gains
+    `membership_terms.created_at` ("recorded") for it.
+  - **Each user's own:** one `DashboardLayout` row per user holds the order, the hidden tiles and the reports they
+    added (any report they can see, from the arrange screen or "Add to dashboard" on a report). A registered tile the
+    user has not placed shows after their own order, so a new tile reaches everyone until they hide it. "Back to the
+    standard tiles" removes the row.
+  - **Permissions and cost:** tiles run with the reader's permissions like the reports they show; a tile whose report
+    the reader may not see, or whose rows they may not see at all, is left out of their dashboard. Tiles are not
+    logged as report runs. Each tile query stops after 3 seconds (`TILE_TIMEOUT`), and the tile then links to its
+    report instead of holding up the page; tiles are computed on each visit, with no cache.
+- **Reason:** #81, 2026-11-28, following D-0069, D-0072, D-0074 and D-0174. Building tiles from report definitions
+  means a tile shows exactly what the report behind it shows, and staff reach the rows with one click. Moving
+  "today" back a year compares like with like without a second set of definitions. Open for the owner to overrule.
 - **Status:** proposed.

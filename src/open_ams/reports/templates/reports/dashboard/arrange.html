@@ -1,0 +1,44 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "Choose the tiles on your dashboard and their order. A tile shows a report with what you may see; hidden tiles stay here so you can show them again." %}{% endhelp_block %}
+    <table class="oams-table">
+        <thead><tr><th scope="col">{% trans "Tile" %}</th><th scope="col">{% trans "Shown" %}</th><th scope="col"><span class="w-sr-only">{% trans "Actions" %}</span></th></tr></thead>
+        <tbody>
+            {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.label }}{% if entry.added %} <span class="oams-muted">({% trans "added by you" %})</span>{% endif %}</td>
+                    <td>{% if entry.hidden %}{% trans "Hidden" %}{% else %}{% trans "Shown" %}{% endif %}</td>
+                    <td>
+                        <form class="oams-inline-form" method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ entry.id }}">
+                            {% if not forloop.first %}<button class="button button-small button-secondary" name="action" value="up">{% blocktrans with label=entry.label %}Move up<span class="w-sr-only"> {{ label }}</span>{% endblocktrans %}</button>{% endif %}
+                            {% if not forloop.last %}<button class="button button-small button-secondary" name="action" value="down">{% blocktrans with label=entry.label %}Move down<span class="w-sr-only"> {{ label }}</span>{% endblocktrans %}</button>{% endif %}
+                            {% if entry.hidden %}<button class="button button-small button-secondary" name="action" value="show">{% trans "Show" %}</button>{% else %}<button class="button button-small button-secondary" name="action" value="hide">{% trans "Hide" %}</button>{% endif %}
+                            {% if entry.added %}<button class="button button-small no" name="action" value="remove">{% trans "Remove" %}</button>{% endif %}
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3" class="oams-muted">{% trans "No tiles yet." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if reports %}
+        <h2 class="w-h3">{% trans "Add a tile" %}</h2>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="add">
+            <label for="add-report">{% trans "Report" %}</label>
+            <select id="add-report" name="item">{% for report in reports %}<option value="{{ report.pk }}">{{ report.name }}</option>{% endfor %}</select>
+            <button class="button" type="submit">{% trans "Add" %}</button>
+        </form>
+    {% endif %}
+
+    <form method="post" class="oams-inline-form">{% csrf_token %}<input type="hidden" name="action" value="reset"><input type="hidden" name="item" value="">
+        <p><button class="button button-secondary" type="submit">{% trans "Back to the standard tiles" %}</button></p>
+    </form>
+    <p><a href="{% url 'wagtailadmin_home' %}">{% trans "Back to the dashboard" %}</a></p>
+{% endblock %}

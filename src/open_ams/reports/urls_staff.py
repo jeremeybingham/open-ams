@@ -3,12 +3,13 @@
 
 from django.urls import path
 
-from open_ams.reports import publish_views, views
+from open_ams.reports import dashboard_views, publish_views, views
 
 app_name = "open_ams_reports"
 urlpatterns = [
     path("", views.IndexView.as_view(), name="index"),
     path("new/", views.EditView.as_view(), name="new"),
+    path("dashboard/", dashboard_views.ArrangeView.as_view(), name="dashboard"),
     path("preview/", views.preview, name="preview"),
     path("<int:pk>/", views.ReportView.as_view(), name="report"),
     path("<int:pk>/edit/", views.EditView.as_view(), name="edit"),

@@ -84,6 +84,7 @@ register(
             Field("start_date", dated=True),
             Field("end_date", dated=True),
             Field("granted", choices=tuple(MembershipTerm.Granted.choices), groupable=True),
+            Field("created_at", label=_("recorded"), personal=False),
         ),
         relations=(Relation("membership", target="memberships", label=_("membership")),),
     ),

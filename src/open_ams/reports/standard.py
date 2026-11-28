@@ -200,6 +200,29 @@ register_standard(
         order=50,
     ),
     StandardReport(
+        "renewals", _("Renewals by date range"),
+        _("Terms granted as renewals and recorded between two dates (this year to today unless changed)."),
+        {
+            "version": V, "source": "membership_terms", "shape": "list",
+            "filter": {"all": [
+                {"field": "granted", "op": "eq", "value": "renewal"},
+                {"field": "created_at", "op": "on_or_after", "value": {"param": "from"}},
+                {"field": "created_at", "op": "on_or_before", "value": {"param": "to"}},
+            ]},
+            "columns": [
+                {"field": "created_at"}, {"field": "membership.person.member_number"},
+                {"field": "membership.person.name"}, {"field": "membership.type"}, {"field": "start_date"},
+                {"field": "end_date"},
+            ],
+            "sort": [{"by": "column", "index": 0}],
+            "parameters": [
+                {"key": "from", "label": _("Recorded from"), "default": {"relative": "this_year"}},
+                {"key": "to", "label": _("Recorded to"), "default": {"relative": "today"}},
+            ],
+        },
+        order=60,
+    ),
+    StandardReport(
         "requirement-status-by-rule", _("Requirement status by rule"),
         _("How many people have met, are due, overdue or exempt for each requirement in its current cycles."),
         {

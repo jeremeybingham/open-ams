@@ -122,6 +122,7 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("list_tags:index"),
         reverse("open_ams_reports:index"),
         reverse("open_ams_reports:new"),
+        reverse("open_ams_reports:dashboard"),
         reverse("open_ams_reports:report", args=[summary.pk]),
         reverse("open_ams_reports:edit", args=[summary.pk]),
         reverse("open_ams_reports:drill", args=[summary.pk]) + "?d=%5B%22Regular%22%5D",
