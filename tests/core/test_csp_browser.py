@@ -9,6 +9,7 @@ from wagtail.models import Collection, Locale, Page
 
 from open_ams.accounts.models import User
 from open_ams.documents.models import Document, DocumentBatch
+from open_ams.lists.models import SavedList
 from open_ams.memberships.batches import prepare_batch
 from open_ams.memberships.models import Application, Membership, MembershipType, StatusReason
 from open_ams.people.models import Organization, Person
@@ -91,11 +92,18 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         kind="good_standing", person=person, name="Ada Quill", title="Letter of good standing", issued_on="2026-06-15"
     )
     documents = DocumentBatch.objects.create(kind="good_standing", title="Awards", created_by=staff)
+    saved = SavedList.objects.create(name="Everyone", source="people", columns=["name"], owner=staff)
     urls = [
         reverse("open_ams_documents:document", args=[letter.pk]),
         reverse("open_ams_documents:batches"),
         reverse("open_ams_documents:batch_new"),
         reverse("open_ams_documents:batch", args=[documents.pk]),
+        reverse("open_ams_lists:index"),
+        reverse("open_ams_lists:new"),
+        reverse("open_ams_lists:list", args=[saved.pk]),
+        reverse("open_ams_lists:edit", args=[saved.pk]),
+        reverse("open_ams_lists:action", args=[saved.pk, "add_tag"]),
+        reverse("list_tags:index"),
         reverse("open_ams_memberships:applications"),
         reverse("open_ams_memberships:application", args=[application.pk]),
         reverse("wagtailadmin_home"),

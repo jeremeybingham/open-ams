@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The list editor and list screens (D-0170). */
+.oams-conditions { list-style: none; padding: 0; margin: 0 0 0.5rem; }
+.oams-condition { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.oams-condition select, .oams-condition input { width: auto; max-width: 20rem; }
+.oams-group { border: 1px solid var(--w-color-border-furniture); padding: 0.5rem 1rem; margin: 0.5rem 0 1rem; }
+.oams-list-actions { display: flex; gap: 1rem; align-items: center; margin: 1.5rem 0; }
+.oams-scroll { overflow-x: auto; }

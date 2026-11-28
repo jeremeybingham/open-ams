@@ -102,6 +102,11 @@ The everyday tool: "who matches these conditions".
   send a small message, start a membership batch; changes staff confirm as in D-0036), small sends (D-0065) and the
   Mailchimp / Constant Contact sync (D-0065).
 
+Built in #77 (`open_ams.lists`, D-0170): the filter language in `open_ams.reporting.filters` (shared with the report
+builder), the relative dates (modules add theirs with `register_relative_date`), dynamic and static lists, sharing and
+folders, the screen with chosen columns, CSV and Excel exports, tags, and the bulk actions add to group, add or remove a
+tag and prepare a membership batch (`register_action`). Small sends and the list sync come with D-0065's issues.
+
 ## Custom reports: the report builder (7.5, owner's change)
 
 **Owner's change:** the proposal was saved lists plus CSV plus an optional outside tool on a read-only database user,

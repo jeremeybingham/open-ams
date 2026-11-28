@@ -174,7 +174,8 @@ documents in `plan/`, not here.
 | D-0166 | 2026-11-28 | Evidence lives in `open_ams.requirements`: one record with person, kind, hours, completion date, source, status (pending, approved, rejected), who entered it, an optional file and a generic link to what made it; staff, import and outside-sync entries are approved at once, a member's portal submission needs a file and counts only once staff approve it; PDF, JPEG and PNG up to `OPEN_AMS_EVIDENCE_MAX_MB` (10), checked by content, stored under a random name and served only by permission-checked views; new permission `decide_evidence`; the import run reaches the importer through `current_run()` | Claude (#73) | accepted (owner) |
 | D-0167 | 2026-11-28 | The requirement engine: four core rule types registered through `register_rule_type` (credit hours, a named course, a valid credential, a document on file); rules apply to holders of their membership types with this association in active, provisional or suspended memberships; a stored status per person, rule and cycle (met beats exempt, late evidence clears an overdue cycle); recalculated in the same transaction for a person's changes, by a job for a rule change and nightly at 00:30; due and overdue rows go when a rule stops applying, met and exempt rows stay; type exemptions on the rule, person exemptions with dates and who granted them; overdue requirements in "Needs attention" | Claude (#74) | accepted (owner) |
 | D-0168 | 2026-11-28 | Requirement consequences: reminder days per rule (default 90/60/30 before, 1 and 30 after) and per credential type (90/60/30 before, none after), sent nightly through notifications and recorded once each; suspend and terminate days after the deadline on the rule; on each day a job prepares a membership batch for staff to confirm; people who meet the requirement leave a waiting batch; reinstatement suggested in "Needs attention" once nothing is overdue | Claude (#75) | accepted (owner) |
-| D-0169 | 2026-11-28 | Letters and certificates: a core module `open_ams.documents` above requirements with registries of document kinds and good-standing checks (billing and layers add theirs); three core kinds; the PDF is stored as issued and the same document on the same day is given back; withdrawal instead of edits; 12-character check codes and a public check page at `/check/` with only name, kind, date and validity, not indexed; staff batches by membership type, run by a job within the requester's scope, with one combined PDF; `OPEN_AMS_PAPER_SIZE` (letter); no fetched resources in the templates | Claude (#76) | proposed |
+| D-0169 | 2026-11-28 | Letters and certificates: a core module `open_ams.documents` above requirements with registries of document kinds and good-standing checks (billing and layers add theirs); three core kinds; the PDF is stored as issued and the same document on the same day is given back; withdrawal instead of edits; 12-character check codes and a public check page at `/check/` with only name, kind, date and validity, not indexed; staff batches by membership type, run by a job within the requester's scope, with one combined PDF; `OPEN_AMS_PAPER_SIZE` (letter); no fetched resources in the templates | Claude (#76) | accepted (owner) |
+| D-0170 | 2026-11-28 | Saved lists: the filter language `open_ams.reporting.filters` shared with the report builder (versioned JSON, all/any groups, one related row per group, relative dates registered by modules); module `open_ams.lists` at the top of the layers; lists run with the reader's permissions and are refused when they filter on a field the reader cannot see; static lists keep row keys and show today's values; only the owner changes a list; global folders; tags in the lists module; bulk actions behind a review-and-confirm step, the membership action only prepares a batch; exports recorded as access records | Claude (#77) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2039,4 +2040,49 @@ documents in `plan/`, not here.
   page confirms is what the member received, and withdrawal keeps the record a later dispute asks for. Registries
   keep billing and layers out of the documents module. Running batches as a job keeps large runs off the web
   process. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0170: Saved lists and bulk actions
+
+- **Decision:**
+  - **Filter language:** `open_ams.reporting.filters`, used by saved lists now and by the report builder (#78). A
+    definition is `{"version": 1, "filter": {"all" | "any": [condition or group, ...]}}`; a condition is
+    `{"field", "op", "value"}` on a catalogue field path. Operators follow the field's type (text, choice, number,
+    date, yes/no; `empty` for all). Groups nest up to 4 deep, with at most 100 conditions. `normalize` checks a
+    definition and gives it canonical keys and values; `apply` compiles it to the ORM. A condition across a relation to
+    several rows holds when one related row matches, and the conditions of one group on the same relation are checked
+    against the same related row ("an active membership of type Regular", not "an active one and a Regular one").
+    Date-times compare by day in the association's time zone.
+  - **Relative dates:** `{"relative": key, "arg": ...}` resolves to a range of days on the day the filter runs: today,
+    the last or next N days, this or last month, this or last calendar year; memberships registers "this membership
+    year" (types with a fixed renewal date) and requirements "the current cycle" (rules with fixed cycles; rolling
+    cycles differ per person). Others register with `register_relative_date`.
+  - **Module:** `open_ams.lists`, a new top layer above billing, events and accounting (it reads groups and
+    memberships and prepares membership batches). Tags (`Tag`, a code list, and `PersonTag`) live here; filters reach
+    them through the people relation `tags` and the source `person_tags`.
+  - **Reading:** every list runs with the reader's permissions: `scoped` rows of its source, columns they may not see
+    left out, and a list that filters on a field they may not see is refused with a message (its rows would tell them
+    something about the field). A shared list therefore shows each reader their own view, never the owner's.
+  - **Static lists** keep the primary keys of the rows found when saved (or taken again) and show those rows with
+    today's values, within the reader's scope. A merge moves kept rows and tags to the surviving person.
+  - **Sharing:** private, chosen roles or all staff; only the owner (or a superuser) changes or deletes a list.
+    Folders are one global set of names.
+  - **Editor:** a plain form that works without JavaScript (buttons add conditions, groups and columns); a small
+    static script redraws it when a field or operator changes. It offers one level of groups; deeper groups from
+    other tools are flattened when edited.
+  - **Exports:** CSV (UTF-8 with a byte-order mark; text starting with `=`, `+`, `-` or `@` gets a leading `'`) and
+    Excel; each is an access record (`export_csv`, `export_xlsx`, target `list:<id>`) and a log line with counts.
+    Needs `lists.export_savedlist` (every starter role but read-only).
+  - **Bulk actions** (`register_action`): add to a group (people already holding that position on any of the days
+    are left out), add a tag (optionally a new one) and remove a tag, and prepare a membership batch (from a people
+    list: their memberships with this association, optionally of chosen types). Each shows its description and the
+    row count and runs only when staff confirm; the rows are found again when it runs. The membership action never
+    moves a membership: staff confirm the batch on its own screen (D-0036, D-0041). Each run is recorded
+    (`BulkActionRun`: list, action, rows, changed, who; no names).
+  - **Permissions:** every starter role makes and sees lists; executive and membership tag people; read-only staff do
+    not export.
+  - Small sends and the list sync (D-0065) are not part of this.
+- **Reason:** #77, 2026-11-28, following D-0036, D-0070, D-0071 and D-0106. One filter language keeps lists and
+  reports in step. Running with the reader's permissions keeps sharing from leaking fields or rows. A confirm step
+  with a count matches how batches already work. Open for the owner to overrule.
 - **Status:** proposed.

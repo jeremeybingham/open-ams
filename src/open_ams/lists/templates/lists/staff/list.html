@@ -1,0 +1,55 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'lists/lists.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        <dt>{% trans "Rows" %}</dt><dd>{{ source_label }}</dd>
+        <dt>{% trans "Kind" %}</dt><dd>{% if item.static %}{% trans "Static" %}{% if item.snapshot_at %} ({% blocktrans with when=item.snapshot_at|date:"SHORT_DATETIME_FORMAT" %}rows taken {{ when }}{% endblocktrans %}){% endif %}{% else %}{% trans "Dynamic" %}{% endif %}</dd>
+        <dt>{% trans "Shared with" %}</dt><dd>{{ item.get_sharing_display }}</dd>
+        {% if item.owner %}<dt>{% trans "Owner" %}</dt><dd>{{ item.owner }}</dd>{% endif %}
+        {% if not refused %}<dt>{% trans "Found" %}</dt><dd>{{ count }}</dd>{% endif %}
+    </dl>
+    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+    <p>
+        {% if can_change %}<a class="button button-secondary" href="{% url 'open_ams_lists:edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}
+        {% if can_export %}
+            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'csv' %}">{% trans "Export CSV" %}</a>
+            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'xlsx' %}">{% trans "Export Excel" %}</a>
+        {% endif %}
+        {% for action in actions %}
+            <a class="button button-secondary" href="{% url 'open_ams_lists:action' item.pk action.key %}">{{ action.label }}</a>
+        {% endfor %}
+    </p>
+    {% if can_change and item.static %}
+        <form class="oams-inline-form" method="post" action="{% url 'open_ams_lists:snapshot' item.pk %}">
+            {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% trans "Take the rows again" %}</button>
+        </form>
+    {% endif %}
+    {% if can_delete %}
+        <form class="oams-inline-form" method="post" action="{% url 'open_ams_lists:delete' item.pk %}">
+            {% csrf_token %}<button type="submit" class="button button-small no">{% trans "Delete the list" %}</button>
+        </form>
+    {% endif %}
+
+    {% if refused %}
+        {% help_block status="critical" %}{{ refused }}{% endhelp_block %}
+    {% else %}
+        {% if hidden_columns %}<p class="oams-muted">{% blocktrans count counter=hidden_columns %}{{ counter }} column is left out: you may not see it.{% plural %}{{ counter }} columns are left out: you may not see them.{% endblocktrans %}</p>{% endif %}
+        {% if page.rows %}
+            <div class="oams-scroll">
+                <table class="oams-table">
+                    <thead><tr>{% for column in columns %}<th scope="col">{{ column.label }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                        {% for row in page.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+        {% else %}
+            <p class="oams-muted">{% trans "The list finds no rows." %}</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

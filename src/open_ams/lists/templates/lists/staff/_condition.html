@@ -1,0 +1,51 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+<li class="oams-condition">
+    <input type="hidden" name="cond-{{ row.n }}-group" value="{{ row.cond.group }}">
+    <label class="w-sr-only" for="cond-{{ row.n }}-field">{% trans "Field" %}</label>
+    <select id="cond-{{ row.n }}-field" name="cond-{{ row.n }}-field" data-refresh>
+        {% include "lists/staff/_field_options.html" with selected=row.cond.field %}
+    </select>
+    {% if row.ops %}
+        <label class="w-sr-only" for="cond-{{ row.n }}-op">{% trans "Test" %}</label>
+        <select id="cond-{{ row.n }}-op" name="cond-{{ row.n }}-op" data-refresh>
+            {% for key, label in row.ops %}<option value="{{ key }}"{% if key == row.op %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        {% if row.choices and row.needs != "none" and row.needs != "two" %}
+            <label class="w-sr-only" for="cond-{{ row.n }}-value">{% trans "Value" %}</label>
+            <select id="cond-{{ row.n }}-value" name="cond-{{ row.n }}-value"{% if row.needs == "list" %} multiple{% endif %}>
+                {% for key, label in row.choices %}<option value="{{ key }}"{% if key in row.cond.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        {% elif row.needs == "one" and row.is_date %}
+            <label class="w-sr-only" for="cond-{{ row.n }}-relative">{% trans "Date" %}</label>
+            <select id="cond-{{ row.n }}-relative" name="cond-{{ row.n }}-relative" data-refresh>
+                <option value="">{% trans "a date" %}</option>
+                {% for relative in relatives %}<option value="{{ relative.key }}"{% if relative.key == row.cond.relative %} selected{% endif %}>{{ relative.label }}</option>{% endfor %}
+            </select>
+            {% if row.relative %}
+                {% if row.relative.argument == "days" %}
+                    <label for="cond-{{ row.n }}-arg">{{ row.relative.argument_label }}</label>
+                    <input id="cond-{{ row.n }}-arg" type="number" min="1" name="cond-{{ row.n }}-arg" value="{{ row.cond.arg }}">
+                {% elif row.relative.argument == "choice" %}
+                    <label class="w-sr-only" for="cond-{{ row.n }}-arg">{{ row.relative.argument_label }}</label>
+                    <select id="cond-{{ row.n }}-arg" name="cond-{{ row.n }}-arg">
+                        {% for key, label in row.arg_options %}<option value="{{ key }}"{% if key == row.cond.arg %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                {% endif %}
+            {% else %}
+                <label class="w-sr-only" for="cond-{{ row.n }}-value">{% trans "Value" %}</label>
+                <input id="cond-{{ row.n }}-value" type="date" name="cond-{{ row.n }}-value" value="{{ row.cond.first }}">
+            {% endif %}
+        {% elif row.needs == "two" %}
+            <label class="w-sr-only" for="cond-{{ row.n }}-value">{% trans "From" %}</label>
+            <input id="cond-{{ row.n }}-value" type="{% if row.is_date %}date{% else %}text{% endif %}" name="cond-{{ row.n }}-value" value="{{ row.cond.first }}">
+            {% trans "and" %}
+            <label class="w-sr-only" for="cond-{{ row.n }}-value2">{% trans "To" %}</label>
+            <input id="cond-{{ row.n }}-value2" type="{% if row.is_date %}date{% else %}text{% endif %}" name="cond-{{ row.n }}-value2" value="{{ row.cond.value2 }}">
+        {% elif row.needs != "none" %}
+            <label class="w-sr-only" for="cond-{{ row.n }}-value">{% trans "Value" %}</label>
+            <input id="cond-{{ row.n }}-value" type="text" name="cond-{{ row.n }}-value" value="{{ row.cond.value|join:', ' }}"{% if row.needs == "list" %} placeholder="{% trans 'values, separated by commas' %}"{% endif %}>
+        {% endif %}
+    {% endif %}
+    <button type="submit" class="button button-small button-secondary" name="cond-{{ row.n }}-remove" value="1">{% trans "Remove" %}</button>
+</li>
