@@ -41,7 +41,8 @@ notifications module.
 - One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents:
   #32 (v0.1), #33 (v0.2), #34 (v0.3), #35 (v0.4), #36 (v0.5), #37 (v1.0).
 - **v0.1 had its child issues from the start** (list below; done, #32 closed 2026-11-27). Later milestones keep a
-  checklist in their tracker; their child issues are written when the milestone starts (v0.2: below), from the session documents, so they match what we learned on the
+  checklist in their tracker; their child issues are written when the milestone starts (v0.2: below; done, #33
+  closed 2026-11-28), from the session documents, so they match what we learned on the
   way.
 - Every child issue names the decisions it carries out and links the session document.
 
