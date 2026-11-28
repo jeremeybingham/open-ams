@@ -148,6 +148,7 @@ INSTALLED_APPS = [
     "open_ams.people",
     "open_ams.notifications",
     "open_ams.groups",
+    "open_ams.memberships",
     "open_ams.billing",
     *LAYERS,
 ]

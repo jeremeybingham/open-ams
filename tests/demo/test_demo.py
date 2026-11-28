@@ -12,6 +12,7 @@ from django.db import transaction
 
 from open_ams import demo
 from open_ams.groups.models import Group, GroupMembership
+from open_ams.memberships.models import Membership, MembershipTerm, MembershipType, Status
 from open_ams.people.federation import federation
 from open_ams.people.merge import resolve_person
 from open_ams.people.models import DuplicatePair, Organization, Person, PersonMerge
@@ -61,6 +62,14 @@ def test_the_demo_builds_an_association_with_members_groups_and_duplicates():
     assert GroupMembership.objects.current(TODAY).filter(group__name="Board of Directors").count() == 10
     assert GroupMembership.objects.filter(group__name="Bylaws Review Task Force", end_date__isnull=True).count() == 0
     assert DuplicatePair.objects.filter(status=DuplicatePair.Status.DISMISSED).count() == 1
+    members = Person.objects.exclude(member_number=None)
+    assert members.filter(memberships__association=association).distinct().count() == members.count()
+    assert MembershipType.objects.filter(active=False).exists()
+    assert Membership.objects.exclude(association=association).exists()  # the state association's, for reference
+    assert Membership.objects.exclude(organization=None).exists()
+    assert Membership.objects.filter(status=Status.ACTIVE).count() > Membership.objects.count() // 2
+    assert Membership.objects.renewal_due(TODAY).exists()
+    assert not MembershipTerm.objects.filter(end_date__lt=TODAY.replace(year=TODAY.year - 3)).exists()
     merge = PersonMerge.objects.get()
     assert resolve_person(merge.merged_uuid) == merge.survivor
     every_email = list(Person.objects.values_list("email_addresses__email", flat=True).exclude(email_addresses=None))

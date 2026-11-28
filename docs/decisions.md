@@ -157,6 +157,11 @@ documents in `plan/`, not here.
 | D-0149 | 2026-11-27 | Load test method: `tools/load-test.sh` runs the Compose install in a Docker-in-Docker box limited to the minimum server (2 CPUs, 4 GB, no swap) with Locust outside it; peak hour 4,000 portal visits (login, home, profile, one in five saves details, logout) plus 10 staff users (list, search, member page every 5 to 15 s); 10,000 demo members; footprint sampled at rest and under load | Claude (#31) | accepted (owner) |
 | D-0150 | 2026-11-27 | Password hashes: Argon2id (`django[argon2]`, Django's settings: 100 MB, two passes) first in `PASSWORD_HASHERS`, PBKDF2 kept to check older hashes, which are rehashed at the next login | Claude (#31) | accepted (owner) |
 | D-0151 | 2026-11-27 | Minimum server stays 2 CPUs, 4 GB, 40 GB: the load test (D-0149, with Argon2, D-0150) met the D-0104 target with 95% of requests under 300 ms, at most 884 MB of memory and 1.1 CPUs; per install before PostgreSQL about 350 MB at rest; results in `docs/load-test.md` | Claude (#31) | accepted (owner) |
+| D-0152 | 2026-11-27 | Catalogue fields marked `dated` hold a row's own in-force dates (memberships, terms, relationships, group memberships); as-of reports filter on them; every other field is its current value | Claude (#68) | proposed |
+| D-0153 | 2026-11-27 | Membership types: eligibility checks are child rows (a registered check key plus generic settings: number, other type, code) edited inline on the type; benefits are registered flag keys; a layer's types are created by `migrate` when their code is missing and never changed after; requirements (#74) point at types, the type stores no link | Claude (#68) | proposed |
+| D-0154 | 2026-11-27 | Memberships: the association defaults to `OPEN_AMS_ASSOCIATION`; a status field with D-0036's states now, moves in #69; types and holders in use cannot be deleted; "holds another type" counts active or provisional, not ended, with any association | Claude (#68) | proposed |
+| D-0155 | 2026-11-27 | Term dates: anniversary terms run the length from the start; calendar terms end before the next renewal date (renewal day 1 to 28, then every term length), so a first term is short; terms of one membership never overlap; renewal due is the grace period after the latest term | Claude (#68) | proposed |
+| D-0156 | 2026-11-27 | Type screens under Settings in the Wagtail admin, checked through the permission service (`ServicePermissionPolicy`); the membership role adds and changes types, only the executive role deletes them | Claude (#68) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1646,3 +1651,67 @@ documents in `plan/`, not here.
   backups, upgrades and PostgreSQL's cache need room; Argon2 uses both CPUs during a login. Lowering the minimum
   waits for the v0.3 run. One limit: the box ran on a desktop CPU, which is faster per core than a typical cloud vCPU.
 - **Status:** accepted (owner, 2026-11-27).
+
+## D-0152: Dated catalogue fields
+
+- **Decision:** a catalogue `Field` may be marked `dated=True`: it holds the row's own in-force dates (a membership's
+  join and end dates, a term's start and end, a relationship's or group membership's start and end). As-of reports
+  (D-0072, #78) filter on those to show what held on a date. Every other field holds its current value only; a field
+  gets dated history when its own change records exist (status moves in #69).
+- **Reason:** #68, 2026-11-27. The issue asks for dated history marked for as-of reports. Marking the date fields
+  is the lightest form that tells the report builder which fields it may use for "as of"; reading values out of the
+  change history for every field would be slow and is not needed yet. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0153: Membership types, eligibility checks and benefits as data
+
+- **Decision:**
+  - **Eligibility checks** are child rows of a type: a check key from the registry (`open_ams.memberships.registry`)
+    and generic settings (a number, another membership type, a code); each check names the settings it uses, and
+    staff edit the rows inline on the type's screen. The core checks are minimum age, maximum age and holds another
+    membership type; the credential check comes with #72. A row whose check is no longer registered fails the holder
+    with a reason.
+  - **Benefits** are flag keys registered by the core (portal, directory, member prices, voting) and by layers.
+  - **A layer's types** (`register_type`) are created by `migrate` when their code is missing and never changed after,
+    so staff edits stay.
+  - **Requirements** (#74) sit above memberships and will point at the types they apply to; the type stores no link.
+- **Reason:** #68, 2026-11-27, following D-0034 and D-0025. Generic settings keep checks as data without a rule
+  language (D-0039) or one table per check. Installing layer types once lets staff rename them. Open for the owner
+  to overrule.
+- **Status:** proposed.
+
+## D-0154: Memberships
+
+- **Decision:** a membership is held by one person or one organization, as its type allows, with an association:
+  `OPEN_AMS_ASSOCIATION` unless another association is chosen. It has D-0036's statuses now (active by default);
+  moves between them come with the lifecycle service (#69). Types, persons and organizations that hold a membership
+  cannot be deleted; a people merge moves memberships to the survivor. The "holds another type" check counts
+  memberships that are active or provisional and not ended, with any association.
+- **Reason:** #68, 2026-11-27, following D-0035 and D-0036. The status column is needed now for renewal due and the
+  holds check; keeping memberships from vanishing with their holder keeps history and future invoices whole. Open
+  for the owner to overrule.
+- **Status:** proposed.
+
+## D-0155: Term dates
+
+- **Decision:** an anniversary term runs the type's length from its start (31 January plus a month ends 27 February).
+  A calendar term ends the day before the next renewal date: the type's renewal day (1 to 28, so it exists in every
+  month) and month, then every term length after it; a first term from the join date is therefore short (proration
+  is billing's, v0.3). A renewal starts the day after the latest term. Terms of one membership never overlap (a
+  database exclusion constraint). How a term was granted is one of join, renewal, reinstatement, import or staff; a
+  join or renewal runs the type's eligibility checks, the others may skip them. A membership is renewal due from the
+  day after its latest term ends until the grace period is over.
+- **Reason:** #68, 2026-11-27, following D-0037. Days 29 to 31 would need a rule for short months; a short first term
+  keeps every member of a calendar type renewing on the same day. Open for the owner to overrule.
+- **Status:** proposed.
+
+## D-0156: Membership type screens
+
+- **Decision:** staff manage membership types under Settings in the Wagtail admin (a Wagtail `ModelViewSet`), with
+  Wagtail's permission checks routed to the permission service (`open_ams.permissions.wagtail.ServicePermissionPolicy`,
+  usable by any viewset). The membership role adds and changes types; only the executive role deletes them; other
+  starter roles see them.
+- **Reason:** #68, 2026-11-27, following D-0138 and D-0106. A viewset gives list, add, edit and inspect screens with
+  inline checks at little cost. Deleting a type is rare and a type in use cannot be deleted anyway. Open for the owner
+  to overrule.
+- **Status:** proposed.

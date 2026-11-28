@@ -14,7 +14,8 @@ wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting ca
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
 sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
-federation, duplicates, merge and the people importer) and `open_ams.groups`, the message records and direct email
+federation, duplicates, merge and the people importer), `open_ams.groups` and `open_ams.memberships` (types,
+memberships with any association, terms, eligibility checks; D-0153 to D-0156), the message records and direct email
 backend `open_ams.notifications` (D-0139), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
@@ -109,6 +110,13 @@ Its staff screens are Django views inside the Wagtail admin (D-0138): URLs and a
 (`register_admin_urls`, `register_admin_menu_item`), views on Wagtail's base views, every check through the permission
 service. A panel or tab on the member page is registered from its `AppConfig.ready` with
 `open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
+A screen for a model is a Wagtail `ModelViewSet` with `permission_policy = ServicePermissionPolicy(Model)` from
+`open_ams.permissions.wagtail` (see `open_ams/memberships/wagtail_hooks.py`).
+A layer adds membership eligibility checks, benefit flags, types and validators through
+`open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`);
+`migrate` creates its types once and never overwrites them (D-0153). A catalogue field holding a row's in-force
+dates is marked `dated=True` (D-0152). A tracked model with a `ParentalKey` passes `event_fields` to
+`history.track` so its event model gets a plain foreign key instead.
 Its member portal pages are views under its own URLs on the `portal/base.html` template, registered from its
 `AppConfig.ready` with `open_ams.portal.register_page(PortalPage(...))` so they appear in the portal navigation; they
 read and write only through the permission service with the `member(user)` subject (D-0142).
@@ -182,7 +190,8 @@ src/open_ams/history/    change history (pghistory), Wagtail audit log helper, l
 src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth adapter, password breach check, staff
                          session and MFA middleware; D-0031, D-0140, D-0141)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper
-src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system check
+src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system
+                         check; Wagtail permission policy (wagtail.py)
 src/open_ams/observability/ monitoring: JSON log formatter, request IDs and access lines, /healthz, /readyz,
                          /metrics (register_gauge), Sentry set-up and scrubber (D-0099, D-0144)
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches,
@@ -198,6 +207,8 @@ src/open_ams/notifications/ message records and batches, message kinds, the dire
 src/open_ams/portal/     the member portal shell at /portal/: page registry, home and profile views, templates
                          (including the allauth layout override), portal.css (D-0075, D-0142)
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
+src/open_ams/memberships/ membership types (registry of checks, benefits and layer types), memberships, terms and
+                         their dates (terms.py), core eligibility checks; member page panel, type screens
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

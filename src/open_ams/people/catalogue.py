@@ -88,8 +88,8 @@ register(
         fields=(
             Field("role", path="role__label", label=_("role"), groupable=True, personal=False),
             Field("role_code", path="role__code", label=_("role code"), groupable=True, personal=False),
-            Field("start_date"),
-            Field("end_date"),
+            Field("start_date", dated=True),
+            Field("end_date", dated=True),
             Field("is_primary", groupable=True, personal=False),
         ),
         relations=_OWNERS,

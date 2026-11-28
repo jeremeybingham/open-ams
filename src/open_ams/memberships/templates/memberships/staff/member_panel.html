@@ -1,0 +1,47 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if panel.rows %}
+    <table class="oams-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Membership" %}</th>
+                {% if panel.show_association %}<th scope="col">{% trans "With" %}</th>{% endif %}
+                <th scope="col">{% trans "Status" %}</th>
+                <th scope="col">{% trans "Joined" %}</th>
+                {% if panel.show_terms %}<th scope="col">{% trans "Term" %}</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in panel.rows %}
+                <tr{% if row.membership.ended_on %} class="oams-muted"{% endif %}>
+                    <td>{{ row.membership.type.label }}</td>
+                    {% if panel.show_association %}<td>{{ row.association }}</td>{% endif %}
+                    <td>
+                        {{ row.membership.get_status_display }}
+                        {% if row.renewal_due %}<span class="w-status w-status--label">{% trans "Renewal due" %}</span>{% endif %}
+                    </td>
+                    <td>{{ row.membership.joined_on }}{% if row.membership.ended_on %} – {{ row.membership.ended_on }}{% endif %}</td>
+                    {% if panel.show_terms %}
+                        <td>
+                            {% if row.latest %}
+                                {{ row.latest.start_date }} – {{ row.latest.end_date }}
+                                {% if row.terms|length > 1 %}
+                                    <details>
+                                        <summary>{% blocktrans count counter=row.terms|length|add:"-1" %}{{ counter }} earlier term{% plural %}{{ counter }} earlier terms{% endblocktrans %}</summary>
+                                        <ul>
+                                            {% for term in row.terms|slice:"1:" %}
+                                                <li>{{ term.start_date }} – {{ term.end_date }} ({{ term.get_granted_display }})</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </details>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="oams-muted">{% trans "None." %}</p>
+{% endif %}
