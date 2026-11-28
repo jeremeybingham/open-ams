@@ -12,6 +12,7 @@
 | Modules, layers, extension points; people, organizations, groups, federation, merge, import | [`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md) |
 | Memberships: types, lifecycle, terms, applications; requirement rules, evidence, credentials, letters | [`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md) |
 | Money (provisional): customer ledger, bill runs, payments, postings to the accounting package, NAR eCommerce | [`plan/07-money.md`](plan/07-money.md) |
+| Money: the decisions for the accountant to approve or change, item by item (gates v0.4) | [`plan/07-money-accountant-review.md`](plan/07-money-accountant-review.md) |
 | Events, courses, registration, credits, check-in; sending email (message records, delivery backends), templates, preferences, list sync, iCal | [`plan/08-events-and-communications.md`](plan/08-events-and-communications.md) |
 | Staff member page, work queues, reporting catalogue, saved lists, report builder, JSON output and published reports, dashboards; member and broker portal, website, theming, accessibility, logins, SSO | [`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md) |
 | REALTOR® layer: M1 adapters and mock, mapping, field rights, sync, COE and Fair Housing, licences, offices and DR dues, eCommerce, MLS, RPAC, Find a REALTOR® | [`plan/10-realtor-layer.md`](plan/10-realtor-layer.md) |

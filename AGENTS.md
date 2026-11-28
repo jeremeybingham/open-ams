@@ -47,6 +47,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Modules, layers and the people/groups data model | `docs/plan/05-modules-and-data-model.md` |
 | Memberships, lifecycle and the requirement engine | `docs/plan/06-memberships-and-requirements.md` |
 | Money: ledger, billing, payments, accounting hand-off (provisional) | `docs/plan/07-money.md` |
+| Money questions for the accountant, item by item (A1 to M) | `docs/plan/07-money-accountant-review.md` |
 | Events, education, email sending and preferences | `docs/plan/08-events-and-communications.md` |
 | Staff UI, portal, website, saved lists and the report builder | `docs/plan/09-experience-and-reporting.md` |
 | REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |

@@ -210,7 +210,7 @@ None left open by the owner in this session. Carried:
 
 | Question | When | Proposed default |
 |---|---|---|
-| The accountant's review of [`07-money.md`](07-money.md) | before v0.4 | answers supersede the provisional decisions |
+| The accountant's review of [`07-money.md`](07-money.md), sent as [`07-money-accountant-review.md`](07-money-accountant-review.md) | before v0.4 | answers supersede the provisional decisions |
 | Wagtail admin or our own staff UI | v0.1, #22 | answered: Wagtail admin (D-0138) |
 | DRF or Django Ninja | v0.2, first endpoint | the simpler of the two on one endpoint |
 | Measured footprint and minimum server size | v0.1, #31 | answered: 2 CPUs, 4 GB stays ([`../load-test.md`](../load-test.md), D-0151) |

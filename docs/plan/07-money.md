@@ -260,7 +260,9 @@ which supersedes D-0054); see [`10-realtor-layer.md`](10-realtor-layer.md).
 
 ## Questions for the accountant
 
-These decide whether the provisional decisions stand. Each has the proposal in brackets.
+These decide whether the provisional decisions stand. Each has the proposal in brackets. The version to send to
+the accountant, in plain language with one numbered item per decision and an answer line for each, is
+[`07-money-accountant-review.md`](07-money-accountant-review.md) (2026-11-28).
 
 1. Which accounting packages do the associations we expect use, and which first? [file export, then QuickBooks
    Online]
