@@ -93,7 +93,7 @@ States are code (D-0033): a fixed set, with labels staff may rename.
   NRDS for an existing member ID and the license (I-17). A failed check is shown to staff; it does not reject the
   application on its own.
 - Applications show up in the staff work queue (session 7). *(Settled in session 7, D-0069.)*
-- *(Built in #71, D-0164: persons only, for a member who already has a login; payment comes with v0.3.)*
+- *(Built in #71, D-0164: persons only, for a member who already has a login; payment comes with v0.4.)*
 
 ## Requirement rules (4.5)
 
@@ -119,7 +119,7 @@ A general engine: **built-in rule types with settings, no rule language.** Layer
   deadline), overdue, exempt. It is recalculated when evidence, membership or exemptions change, and once a night.
   Reports and the staff queue read the stored status; they do not recalculate.
 - *(Built in #74, D-0167: `open_ams.requirements` (`rules.py`, `engine.py`); reminders came with #75 (D-0168),
-  "paid" comes in v0.3.)*
+  "paid" comes in v0.4.)*
 
 ## Evidence (4.6)
 
@@ -129,7 +129,7 @@ A general engine: **built-in rule types with settings, no rule language.** Layer
 - **Who can enter it:** staff with permission; the events module (session 6) creates it from attendance; imports and
   layer adapters create it with their source recorded.
 - **Members may submit** evidence of outside courses with a file; it counts only after staff approve it.
-- *(Built in #73, D-0166: `open_ams.requirements`; evidence from events comes in v0.4.)*
+- *(Built in #73, D-0166: `open_ams.requirements`; evidence from events comes in v0.6.)*
 
 ## Consequences (4.7)
 
@@ -144,7 +144,7 @@ Each rule has a **schedule**:
 - The NAR dates (suspend January 1 for the first two months, terminate March 1) are **settings in the REALTOR®
   layer**, not in the core.
 - *(Built in #75, D-0168: `open_ams.requirements.consequences`; sanction days are counted after the deadline, and a
-  calendar date for the REALTOR® layer comes in v0.5.)*
+  calendar date for the REALTOR® layer comes in v0.6.)*
 
 ## Credentials (4.8)
 
@@ -166,7 +166,7 @@ Each rule has a **schedule**:
   through the registry.
 - Each document has a **check code** and a **public check page** that confirms it is real: the name, the document
   type, the date and whether it was valid then. It shows nothing more.
-- *(Built in #76, D-0169: `open_ams.documents`; billing adds "no overdue balance" in v0.3.)*
+- *(Built in #76, D-0169: `open_ams.documents`; billing adds "no overdue balance" in v0.4.)*
 
 ## What this means for the REALTOR® layer
 

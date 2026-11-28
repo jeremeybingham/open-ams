@@ -237,7 +237,7 @@ them in the portal.
 The estimate in [`04-architecture.md`](04-architecture.md) was 0.5 to 1 GB of memory per install before PostgreSQL.
 The load test on the skeleton (#31, [`../load-test.md`](../load-test.md), D-0151) measured about 350 MB at rest and
 470 MB after the peak hour, plus about 130 MB for PostgreSQL. The hosted option's sizing (associations per server)
-comes from this measurement, re-run in v0.3 with money in it.
+comes from this measurement, re-run in v0.4 with money in it.
 
 ## Open questions
 

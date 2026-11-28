@@ -288,8 +288,8 @@ Built in #81 (D-0174, D-0175): a registry of standard reports (`open_ams.reports
 read-only reports shared with all staff in a "Standard reports" folder after every `migrate`; staff copy one to
 change it. The eleven for v0.2: active roster, joins by date range, drops and terminations, members by status and
 type, renewal status, renewals by date range (for the dashboard); requirement status by rule, non-compliant list, credentials expiring, letters in batch; committee
-rosters. Not yet: "by office" (offices come with the REALTOR® layer), attendance at group meetings (events, v0.4),
-and the financial, education and communications reports (v0.3, v0.4).
+rosters. Not yet: "by office" (offices come with the REALTOR® layer), attendance at group meetings (events, v0.5),
+and the financial, education and communications reports (v0.4, v0.5).
 
 ## Dashboard (7.6)
 
@@ -309,7 +309,7 @@ Built in #81 (D-0175): a "Dashboard" panel on the admin home page with a tile re
 (`open_ams.reports.dashboard`, `register_tile`). The v0.2 tiles: needs attention, members by status and type, joins,
 drops and renewals this year against the same day last year (a new standard report, "Renewals by date range"),
 requirements at risk and the user's favourite reports. Each user hides, reorders and adds tiles on "Arrange your
-tiles" or with "Add to dashboard" on a report. Not yet: money, events and own tasks (v0.3, v0.4).
+tiles" or with "Add to dashboard" on a report. Not yet: money, events and own tasks (v0.4, v0.5).
 
 The operating year (#99, D-0177): `OPEN_AMS_OPERATING_YEAR_START` sets the day the association's year starts (the
 calendar year by default). Filters offer "this/last operating year" next to "this/last calendar year", each labelled

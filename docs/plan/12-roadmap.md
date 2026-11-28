@@ -23,14 +23,19 @@ No calendar dates. The order is fixed; the only date target is the one-year goal
 |---|---|---|
 | **v0.1 Skeleton** | Repository scaffold and CI; the platform pieces everything else stands on: the permission service (D-0106), the reporting catalogue base (D-0070; the field policy sits on catalogue fields), `open_ams.jobs`, a minimal `open_ams.notifications` with the direct backend (login codes need email), change history; people, organizations, relationships, contact points, custom fields, groups, merge, import; the staff-shell prototype; logins with staff MFA and a portal profile page; the security baseline; the demo data generator; Compose deployment, backups, health, metrics and logs; a signed image; the load test and footprint measurement | now |
 | **v0.2 Memberships and reporting** | Membership types, the lifecycle service, terms, applications (without payment), the requirement engine, evidence, credentials, letters; saved lists, the report builder (list and summary reports), JSON output, published reports, the work queue, dashboard tiles, standard membership reports; the first API endpoints and API client tokens | after v0.1 |
-| **v0.3 Money** | Ledger service, products and prices, bill runs, Stripe, cheques and deposit batches, refunds, credits and write-offs, sales tax, the posting file export, payment at application, money reports; the load test again with payments | when the accountant's review is in |
-| **v0.4 Events and communications** | Events and courses, registration with ticket products, waitlists, credits and transcripts, check-in, attendance import; message templates, subscription topics and one-click unsubscribe, delivery webhooks and bounces, provider and hand-off backends, list sync, iCal | after v0.3 |
-| **v0.5 REALTOR® layer** | In the order of 10.10 | after v0.4, or earlier (below) |
-| **v1.0** | Renewal-cycle ready: hardening, the SAQ A check against current PCI SSC guidance, install and upgrade docs, the QuickBooks Online connection if the accountant wants it, on Django 6.2 LTS | after v0.5 |
+| **v0.3 Website and directory** | The optional `open_ams.website` module (D-0076): public pages edited in the Wagtail admin, menus, redirects, sitemap and SEO fields, forms by Wagtail's form builder, members-only pages, the member directory (portal page, embeddable snippet, API endpoint, opt-out), theme settings for the portal and the website (D-0077), page search, a demo site; scope settled in #105 (10.15) | now (D-0178) |
+| **v0.4 Money** | Ledger service, products and prices, bill runs, Stripe, cheques and deposit batches, refunds, credits and write-offs, sales tax, the posting file export, payment at application, money reports; the load test again with payments | after v0.3, when the accountant's review is in |
+| **v0.5 Events and communications** | Events and courses, registration with ticket products, waitlists, credits and transcripts, check-in, attendance import; message templates, subscription topics and one-click unsubscribe, delivery webhooks and bounces, provider and hand-off backends, list sync, iCal; event pages on the website | after v0.4 |
+| **v0.6 REALTOR® layer** | In the order of 10.10 | after v0.5, or earlier (below) |
+| **v1.0** | Renewal-cycle ready: hardening, the SAQ A check against current PCI SSC guidance, install and upgrade docs, the QuickBooks Online connection if the accountant wants it, on Django 6.2 LTS | after v0.6 |
 
-**If the accountant is late:** when v0.2 is done and the review is not in, the REALTOR® layer's work that needs no
+**Website first (D-0178):** the owner moved the website and directory in after v0.2 on 2026-11-28; the milestones
+after it moved up one number (money is v0.4, events v0.5, the REALTOR® layer v0.6). Decisions written before D-0178
+use the old numbers.
+
+**If the accountant is late:** when v0.3 is done and the review is not in, the REALTOR® layer's work that needs no
 money (mock and file adapter, mapping and import, COE and Fair Housing, offices and DR) goes next; its dues products
-wait for v0.3.
+wait for v0.4.
 
 The skeleton is bigger than "people and logins" because three of its pieces are foundations other modules must
 not build around later: the permission service, the catalogue base that carries the field policy, and the
@@ -39,7 +44,7 @@ notifications module.
 ## Issues (10.3)
 
 - One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents:
-  #32 (v0.1), #33 (v0.2), #34 (v0.3), #35 (v0.4), #36 (v0.5), #37 (v1.0).
+  #32 (v0.1), #33 (v0.2), #106 (v0.3), #34 (v0.4), #35 (v0.5), #36 (v0.6), #37 (v1.0).
 - **v0.1 had its child issues from the start** (list below; done, #32 closed 2026-11-27). Later milestones keep a
   checklist in their tracker; their child issues are written when the milestone starts (v0.2: below; done, #33
   closed 2026-11-28), from the session documents, so they match what we learned on the
@@ -100,7 +105,7 @@ issues: the requirement line split into credentials, evidence, the engine, and r
 
 Memberships come first (#68, #69); the work queue (#70) comes before the modules that feed it; credentials (#72) and
 evidence (#73) come before the requirement engine (#74); API client tokens (#79) come before published reports (#80).
-Not in v0.2: payment (v0.3), sends and list sync (v0.4), cross-tabs, charts and scheduled reports (after v1.0,
+Not in v0.2: payment (v0.4 since D-0178), sends and list sync (v0.5), cross-tabs, charts and scheduled reports (after v1.0,
 D-0121).
 
 ## Definition of done (10.4)
@@ -121,7 +126,7 @@ A feature is done when:
 
 ## Pilot (10.5)
 
-Look for a pilot association once v0.3 starts, when memberships and money are on the way to working end to end, so
+Look for a pilot association once money (v0.4) starts, when memberships and money are on the way to working end to end, so
 the pilot can run its renewal cycle on v1.0.
 
 ## Going public (10.6)
@@ -157,8 +162,8 @@ it (it stays in `mock_one`). It goes public only once it holds nothing from NAR.
 2. Mapping and import of M1 records onto core records (D-0083), with the access codes as field policy (D-0084).
 3. COE and Fair Housing rules (D-0086), after checking the NAR Policy Manual dates.
 4. Offices, the Designated REALTOR® role and DR certification (D-0088).
-5. Dues products: NAR, state and local dues and unreported-licensee lines (needs v0.3).
-6. RPAC and Find a REALTOR® (D-0091, D-0092).
+5. Dues products: NAR, state and local dues and unreported-licensee lines (needs v0.4).
+6. RPAC and Find a REALTOR® (D-0091, D-0092); the search is added to the v0.3 member directory.
 7. eCommerce (D-0089) and the real M1 API adapter: when access exists.
 
 ## Staff-shell prototype (10.11)
@@ -190,13 +195,22 @@ Built when a pilot or a layer asks for them, not in the releases above:
 
 0.x releases until v1.0; v1.0 ships on Django 6.2 LTS (D-0015).
 
+## Website and directory (10.15)
+
+Added 2026-11-28 (D-0178). The plan decided the website in session 7 (D-0076, D-0077,
+[`09-experience-and-reporting.md`](09-experience-and-reporting.md)), but no milestone carried it. #105 settles its
+first-release scope (page types, forms and what a submission can become, members-only access through the permission
+service, the directory, theme settings, whether one install serves several sites, caching and media storage, moving
+an existing site in) before the child issues are written. Event pages come with the events module (v0.5) and Find a
+REALTOR® with the layer (v0.6); both build on this milestone.
+
 ## Open questions
 
 None left open by the owner in this session. Carried:
 
 | Question | When | Proposed default |
 |---|---|---|
-| The accountant's review of [`07-money.md`](07-money.md) | before v0.3 | answers supersede the provisional decisions |
+| The accountant's review of [`07-money.md`](07-money.md) | before v0.4 | answers supersede the provisional decisions |
 | Wagtail admin or our own staff UI | v0.1, #22 | answered: Wagtail admin (D-0138) |
 | DRF or Django Ninja | v0.2, first endpoint | the simpler of the two on one endpoint |
 | Measured footprint and minimum server size | v0.1, #31 | answered: 2 CPUs, 4 GB stays ([`../load-test.md`](../load-test.md), D-0151) |
