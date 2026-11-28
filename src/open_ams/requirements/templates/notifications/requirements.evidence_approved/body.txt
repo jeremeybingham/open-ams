@@ -1,0 +1,2 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% blocktranslate trimmed %}Your evidence for “{{ title }}” was approved and now counts towards your requirements.{% endblocktranslate %}

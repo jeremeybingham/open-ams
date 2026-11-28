@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff screens for credentials (D-0042, D-0138, D-0165): add one to a person, change or remove one, and check one
-with an outside issuer through a layer's adapter.
+with an outside issuer through a layer's adapter. Staff screens for evidence (D-0040, D-0166): add it, change or
+remove it, approve or reject a member's submission, download its file.
 
 Every check goes through the permission service: actions with ``can``, people and credentials through ``scoped``,
 form fields through ``can_edit`` on the ``credentials`` catalogue source.
@@ -11,6 +12,7 @@ from typing import Any, ClassVar
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -21,8 +23,16 @@ from wagtail.admin.views.generic.base import WagtailAdminTemplateMixin
 
 from open_ams.people.models import Organization, Person
 from open_ams.permissions import Subject, can, can_edit, can_see, scoped, staff
-from open_ams.requirements import credentials
-from open_ams.requirements.models import Credential, CredentialSource, CredentialType
+from open_ams.requirements import credentials, evidence
+from open_ams.requirements.models import (
+    Credential,
+    CredentialSource,
+    CredentialType,
+    Evidence,
+    EvidenceKind,
+    EvidenceSource,
+    EvidenceStatus,
+)
 
 ADD, CHANGE, DELETE = "requirements.add_credential", "requirements.change_credential", "requirements.delete_credential"
 DATE = forms.DateInput(attrs={"type": "date"})
@@ -187,3 +197,163 @@ class CredentialEditView(_StaffView):
             can_delete=can(self.subject, DELETE),
         )
         return context
+
+
+# --- evidence (D-0040, D-0166) ---
+
+ADD_EVIDENCE, CHANGE_EVIDENCE = "requirements.add_evidence", "requirements.change_evidence"
+DELETE_EVIDENCE, DECIDE_EVIDENCE = "requirements.delete_evidence", "requirements.decide_evidence"
+EVIDENCE_FIELDS = ("kind", "title", "provider", "hours", "completed_on")
+
+
+class EvidenceForm(forms.ModelForm):
+    """Staff entry of evidence. The file is checked by ``evidence.check_file``; it may be edited only by those who
+    may edit ``file_name``."""
+
+    upload = forms.FileField(label=_("File"), required=False, help_text=_("A PDF, JPEG or PNG file."))
+    remove_file = forms.BooleanField(label=_("Remove the file"), required=False)
+
+    class Meta:
+        model = Evidence
+        fields = EVIDENCE_FIELDS
+        widgets: ClassVar = {"completed_on": DATE}
+
+    def __init__(self, *args: Any, subject: Subject, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        kinds = EvidenceKind.objects.filter(active=True)
+        if self.instance.kind_id:
+            kinds = EvidenceKind.objects.filter(pk=self.instance.kind_id) | kinds
+        self.fields["kind"].queryset = kinds
+        for name in EVIDENCE_FIELDS:
+            if not can_edit(subject, "evidence", name):
+                del self.fields[name]
+        if not can_edit(subject, "evidence", "file_name"):
+            del self.fields["upload"]
+        if "upload" not in self.fields or not self.instance.file:
+            del self.fields["remove_file"]
+
+    def clean_upload(self) -> Any:
+        upload = self.cleaned_data.get("upload")
+        if upload:
+            evidence.check_file(upload)
+        return upload
+
+
+def _scoped_evidence(subject: Subject, pk: int) -> Evidence:
+    found = scoped(subject, "evidence", Evidence.objects.select_related("person", "kind")).filter(pk=pk).first()
+    if found is None:
+        raise Http404
+    return found
+
+
+class _EvidenceView(_StaffView):
+    template_name = "requirements/staff/evidence_form.html"
+
+    def save_form(self, form: EvidenceForm) -> bool:
+        record = form.save(commit=False)
+        try:
+            with transaction.atomic():
+                if form.cleaned_data.get("upload"):
+                    evidence.replace_file(record, form.cleaned_data["upload"])
+                elif form.cleaned_data.get("remove_file"):
+                    evidence.replace_file(record, None)
+                record.full_clean()
+                record.save()
+        except ValidationError as error:
+            form.add_error(None, error)
+            return False
+        return True
+
+
+class EvidenceAddView(_EvidenceView):
+    page_title = _("Add evidence")
+
+    def setup_person(self, request: HttpRequest, person_pk: int) -> None:
+        self.subject = _require(request, ADD_EVIDENCE)
+        self.person = scoped(self.subject, "people", Person.objects.all()).filter(pk=person_pk).first()
+        if self.person is None:
+            raise Http404
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_person(request, kwargs["person_pk"])
+        self.form = EvidenceForm(subject=self.subject, instance=Evidence(person=self.person))
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_person(request, kwargs["person_pk"])
+        instance = Evidence(person=self.person, source=EvidenceSource.STAFF, entered_by=request.user)
+        self.form = EvidenceForm(request.POST, request.FILES, subject=self.subject, instance=instance)
+        if self.form.is_valid() and self.save_form(self.form):
+            messages.success(request, _("The evidence was added."))
+            return redirect(self.back)
+        return self.render_to_response(self.get_context_data(**kwargs))
+
+
+class EvidenceEditView(_EvidenceView):
+    page_title = _("Evidence")
+
+    def setup_evidence(self, request: HttpRequest, pk: int) -> None:
+        self.subject = staff(request.user)
+        if not (can(self.subject, CHANGE_EVIDENCE) or can(self.subject, DECIDE_EVIDENCE)):
+            raise PermissionDenied
+        self.evidence = _scoped_evidence(self.subject, pk)
+        self.person = self.evidence.person
+
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_evidence(request, kwargs["pk"])
+        self.form = self._form()
+        return super().get(request, *args, **kwargs)
+
+    def _form(self, *args: Any) -> EvidenceForm | None:
+        if not can(self.subject, CHANGE_EVIDENCE):
+            return None
+        return EvidenceForm(*args, subject=self.subject, instance=self.evidence)
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        self.setup_evidence(request, kwargs["pk"])
+        here = reverse("open_ams_requirements:evidence", args=[self.evidence.pk])
+        if request.POST.get("delete"):
+            _require(request, DELETE_EVIDENCE)
+            self.evidence.delete()
+            messages.success(request, _("The evidence was removed."))
+            return redirect(self.back)
+        if decision := request.POST.get("decide"):
+            _require(request, DECIDE_EVIDENCE)
+            decide = {"approve": evidence.approve, "reject": evidence.reject}.get(decision)
+            if decide is None:
+                raise Http404
+            try:
+                decide(self.evidence, by=request.user, note=request.POST.get("note", "").strip())
+            except ValidationError as error:
+                messages.error(request, " ".join(error.messages))
+            else:
+                done = _("The evidence was approved.") if decision == "approve" else _("The evidence was not approved.")
+                messages.success(request, done)
+            return redirect(here)
+        self.form = self._form(request.POST, request.FILES)
+        if self.form is None:
+            raise PermissionDenied
+        if self.form.is_valid() and self.save_form(self.form):
+            messages.success(request, _("The evidence was saved."))
+            return redirect(self.back)
+        return self.render_to_response(self.get_context_data(**kwargs))
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context.update(
+            evidence=self.evidence,
+            pending=self.evidence.status == EvidenceStatus.PENDING,
+            can_decide=can(self.subject, DECIDE_EVIDENCE),
+            can_delete=can(self.subject, DELETE_EVIDENCE),
+            show_file=bool(self.evidence.file) and can_see(self.subject, "evidence", "file_name"),
+        )
+        return context
+
+
+def evidence_file(request: HttpRequest, pk: int) -> HttpResponse:
+    """A staff member downloads the file of evidence they may see."""
+    subject = _require(request, "requirements.view_evidence")
+    found = _scoped_evidence(subject, pk)
+    if not found.file or not can_see(subject, "evidence", "file_name"):
+        raise Http404
+    return evidence.file_response(found)

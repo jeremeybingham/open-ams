@@ -18,7 +18,7 @@ federation, duplicates, merge and the people importer), `open_ams.groups` and `o
 memberships with any association, terms, eligibility checks; D-0153 to D-0156; the lifecycle service,
 scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162; online applications with checklist
 steps; D-0164), credentials in `open_ams.requirements` (records, the "holds a credential type" check,
-adapters for outside checks; D-0165), the message records and direct email
+adapters for outside checks; D-0165; evidence with member submissions and staff approval; D-0166), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142), and the staff shell in the Wagtail
@@ -109,7 +109,7 @@ counts, never names or addresses; extra values go in `extra={"fields": {...}}` (
 What needs a person (items for the "Needs attention" queue) goes in its `attention.py`
 (`open_ams.attention.register_source(QueueSource(kind, label, permission, items))`; items read through `scoped`, oldest
 first, titles without names; D-0163).
-What it can import goes in its `imports.py` (`open_ams.imports.register_importer`, `register_mapping`; D-0136).
+What it can import goes in its `imports.py` (`open_ams.imports.register_importer`, `register_mapping`; D-0136). An importer reads the run being applied with `open_ams.imports.current_run()` to link what it creates (D-0166).
 Its demo records go in its `demo.py` (`@open_ams.demo.register(key, fills=[...])`, D-0137); `tests/demo` fails when
 one of its models gets no demo rows.
 Its staff screens are Django views inside the Wagtail admin (D-0138): URLs and a menu item in its `wagtail_hooks.py`
@@ -227,7 +227,9 @@ src/open_ams/memberships/ membership types (registry of checks, benefits and lay
                          type, status, batch and application screens (views.py, wagtail_hooks.py)
 src/open_ams/requirements/ credentials (D-0165): types, records, the "holds a credential type" eligibility check
                          (checks.py), the outside-check adapter registry (credentials.py), importer, member page
-                         panel and add/edit screens (views.py, wagtail_hooks.py); requirement rules come later
+                         panel and add/edit screens (views.py, wagtail_hooks.py); evidence (D-0166: evidence.py,
+                         importer, panel and screens, portal "My learning" at /portal/requirements/, attention.py);
+                         requirement rules come later
 src/open_ams/billing/    billing (v0.3); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

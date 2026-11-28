@@ -1,0 +1,30 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if panel.rows %}
+    <p>{% blocktrans with hours=panel.approved_hours %}{{ hours }} approved hours in all.{% endblocktrans %}</p>
+    <table class="oams-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Completed" %}</th>
+                <th scope="col">{% trans "Kind" %}</th>
+                <th scope="col">{% trans "Title" %}</th>
+                <th scope="col">{% trans "Hours" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in panel.rows %}
+                <tr{% if e.status == "rejected" %} class="oams-muted"{% endif %}>
+                    <td>{{ e.completed_on }}</td>
+                    <td>{{ e.kind.label }}</td>
+                    <td>{% if panel.can_open %}<a href="{% url 'open_ams_requirements:evidence' e.pk %}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}</td>
+                    <td>{{ e.hours }}</td>
+                    <td>{{ e.get_status_display }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="oams-muted">{% trans "None." %}</p>
+{% endif %}
+{% if panel.can_add %}<p><a href="{% url 'open_ams_requirements:evidence_add' person.pk %}" class="button button-small button-secondary">{% trans "Add evidence" %}</a></p>{% endif %}

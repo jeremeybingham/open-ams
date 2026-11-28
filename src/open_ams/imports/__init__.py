@@ -15,7 +15,8 @@ the permission service for the acting ``staff(user)``: ``upload`` keeps the file
 and the key rows are matched on); ``start_test`` queues the test run, which applies every row and rolls everything
 back, recording what would be created, updated, left unchanged or refused, and the possible duplicates;
 ``start_import`` queues the import itself (after a test run of the same mapping); ``report`` writes the outcome of
-every row as CSV. Changes carry ``source="import"`` and the run's id in the change history.
+every row as CSV. Changes carry ``source="import"`` and the run's id in the change history; an importer that links
+what it creates to the import reads the run from ``current_run()``.
 """
 
 from open_ams.imports.registry import (
@@ -24,6 +25,7 @@ from open_ams.imports.registry import (
     ImportField,
     Mapping,
     Outcome,
+    current_run,
     importer,
     importers,
     mapping,
@@ -38,6 +40,7 @@ __all__ = [
     "Importer",
     "Mapping",
     "Outcome",
+    "current_run",
     "importer",
     "importers",
     "mapping",

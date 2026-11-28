@@ -170,7 +170,8 @@ documents in `plan/`, not here.
 | D-0162 | 2026-11-27 | Lifecycle screens in the Wagtail admin: a status page per membership and batch screens; the executive and membership roles move memberships and confirm batches; accounting, education and read-only roles see status changes and batches | Claude (#69) | accepted (owner) |
 | D-0163 | 2026-11-27 | Work queue: a platform app `open_ams.attention` below the domain modules; sources register in each app's `attention.py` and are shown to staff holding the source's permission, read through `scoped`; at most 500 items per source; titles carry no personal data; `ItemState` stores assignment, snooze and done by kind and key; failed and stuck jobs need `attention.view_job_problems` (executive); items without a screen yet have no link | Claude (#70) | accepted (owner) |
 | D-0164 | 2026-11-27 | Applications: a type opts in (`applications_open`) with its questions and checklist steps; the application makes the membership in `applied`; checks (the type's eligibility checks and layer `register_application_check`) run on submission and before approval and never reject; approval sets the join date to that day, moves to provisional while steps are open (else active) and grants the first term; the last step done makes it active; persons only, and only members with a login (signup stays closed); answers are shown to staff who may view applications; new permission `memberships.decide_application` | Claude (#71) | accepted (owner) |
-| D-0165 | 2026-11-27 | Credentials live in a new core module `open_ams.requirements` (above memberships), which registers the "holds a credential type" eligibility check (by type code); "expired" is worked out from the expiry date, never stored; the issuer is an organization or a name, not both; outside checks are adapters a layer registers (`register_adapter`), run by staff from the credential screen, updating status and dates only when the issuer has the credential and always recording the check; credentials are not unique, so a merge moves them | Claude (#72) | proposed |
+| D-0165 | 2026-11-27 | Credentials live in a new core module `open_ams.requirements` (above memberships), which registers the "holds a credential type" eligibility check (by type code); "expired" is worked out from the expiry date, never stored; the issuer is an organization or a name, not both; outside checks are adapters a layer registers (`register_adapter`), run by staff from the credential screen, updating status and dates only when the issuer has the credential and always recording the check; credentials are not unique, so a merge moves them | Claude (#72) | accepted (owner) |
+| D-0166 | 2026-11-28 | Evidence lives in `open_ams.requirements`: one record with person, kind, hours, completion date, source, status (pending, approved, rejected), who entered it, an optional file and a generic link to what made it; staff, import and outside-sync entries are approved at once, a member's portal submission needs a file and counts only once staff approve it; PDF, JPEG and PNG up to `OPEN_AMS_EVIDENCE_MAX_MB` (10), checked by content, stored under a random name and served only by permission-checked views; new permission `decide_evidence`; the import run reaches the importer through `current_run()` | Claude (#73) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -1884,4 +1885,35 @@ documents in `plan/`, not here.
 - **Reason:** #72, 2026-11-27, following D-0025 and D-0042. Putting credentials above memberships lets the check
   register downward without memberships knowing about credentials. Working out expiry from the date keeps one source
   of truth and needs no nightly job. Open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-28.
+
+## D-0166: Evidence
+
+- **Decision:**
+  - Evidence (D-0040) lives in `open_ams.requirements` next to credentials (D-0165). One record holds the person, a
+    **kind** (a code list under Settings; starter kinds course, continuing education, other), a title and provider,
+    **hours** (not negative), the completion date, its **source** (staff, import, outside sync, member submission;
+    event attendance is reserved for v0.4), who entered it, an optional file and a generic link to what made it
+    (`origin`: the import run now, an event registration later).
+  - A record has a **status**: pending, approved or rejected. Staff entries, imports and a layer's outside sync
+    (`evidence.record`) are **approved at once**. A member's **portal submission** (`evidence.submit`) must carry a
+    file and stays **pending** until staff with the new permission `requirements.decide_evidence` approve or reject it
+    with an optional note; only approved evidence counts (`Evidence.objects.counted()`). Rejected evidence is kept.
+    Members see their own records, the status and whether a file is attached, never the staff note.
+  - Messages `requirements.evidence_received`, `_approved` and `_rejected` go to the member. Pending submissions are
+    in "Needs attention" (source `pending_evidence`, oldest first, no names).
+  - **Files:** PDF, JPEG or PNG, checked by their first bytes as well as their name, up to `OPEN_AMS_EVIDENCE_MAX_MB`
+    (default 10). They are stored through Django's default storage under a random name (`evidence/<hex>.<suffix>`,
+    the sent name kept as a field), never served by the proxy, only by the staff and portal download views after a
+    permission check, always as an attachment with `nosniff` and `no-store`; they are removed when the record is
+    deleted or the file replaced, once the change is committed.
+  - Roles: executive and membership have everything; education adds, changes, removes and decides evidence and keeps
+    the kinds list; accounting and read-only view it.
+  - The import framework gives an importer the run being applied through `open_ams.imports.current_run()`, so the
+    `evidence` importer links each new record to its run. It finds the person by UUID, member number or email and
+    matches an existing record only on its UUID (the same course may be taken twice).
+  - **Not yet:** requirement rules and their status (#74), reminders (#75), evidence from events (v0.4), virus scans.
+- **Reason:** #73, 2026-11-28, following D-0040 and D-0113. Approving staff and system entries at once keeps data
+  entry light; a member's claim needs a person to look at the proof. Serving files only through views keeps another
+  member's certificate out of reach even with its address. Open for the owner to overrule.
 - **Status:** proposed.

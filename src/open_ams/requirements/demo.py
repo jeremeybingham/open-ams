@@ -3,11 +3,13 @@
 licensing board, most active, some expired, a few suspended or inactive, about half checked against the board's
 register), and invented designations and certifications for about one member in six. Membership types are left
 as the memberships step made them (no ``holds_credential`` check), so renewals in the demo are not refused.
+Evidence of courses comes from a second step (``build_evidence``).
 
 Reads ``members`` from the people step.
 """
 
 import datetime
+from decimal import Decimal
 
 from django.utils import timezone
 
@@ -19,6 +21,10 @@ from open_ams.requirements.models import (
     CredentialSource,
     CredentialStatus,
     CredentialType,
+    Evidence,
+    EvidenceKind,
+    EvidenceSource,
+    EvidenceStatus,
 )
 
 _TYPES = (
@@ -87,3 +93,45 @@ def _license_end(issued: datetime.date, today: datetime.date) -> datetime.date:
     except ValueError:
         end = issued.replace(year=issued.year + years, day=28)
     return end - datetime.timedelta(days=1)
+
+
+_COURSES = (
+    ("Contract Law Update", "Example Real Estate School", "continuing_education", "3"),
+    ("Fair Housing Essentials", "Example Real Estate School", "continuing_education", "4"),
+    ("Pricing Strategies", "Example Institute of Property Advisors", "course", "6"),
+    ("Property Photography", "Example Community College", "other", "2"),
+    ("Agency Relationships", "Example Real Estate School", "continuing_education", "3"),
+    ("Risk Management", "Example Institute of Property Advisors", "course", "7.5"),
+)
+
+
+@register("evidence", fills=["requirements.Evidence"])
+def build_evidence(demo: Demo) -> None:
+    """About half the members have one to four approved courses from the last three years (most imported from a
+    school's file, some entered by staff), and about one in fifty has a submission waiting for approval (with no file:
+    the demo writes no files)."""
+    kinds = {kind.code: kind for kind in EvidenceKind.objects.all()}
+    rows: list[Evidence] = []
+    for person in demo.made["members"]:
+        if demo.chance(0.5):
+            for _n in range(demo.rng.randint(1, 4)):
+                title, provider, kind, hours = demo.rng.choice(_COURSES)
+                rows.append(
+                    Evidence(
+                        person=person, kind=kinds[kind], title=title, provider=provider, hours=Decimal(hours),
+                        completed_on=demo.date_between(demo.years_ago(3), demo.today),
+                        source=EvidenceSource.IMPORT if demo.chance(0.7) else EvidenceSource.STAFF,
+                        status=EvidenceStatus.APPROVED,
+                    )
+                )  # fmt: skip
+        if demo.chance(0.02):
+            title, provider, kind, hours = demo.rng.choice(_COURSES)
+            rows.append(
+                Evidence(
+                    person=person, kind=kinds[kind], title=title, provider=provider, hours=Decimal(hours),
+                    completed_on=demo.date_between(demo.years_ago(0.2), demo.today),
+                    source=EvidenceSource.MEMBER, status=EvidenceStatus.PENDING,
+                )
+            )  # fmt: skip
+    Evidence.objects.bulk_create(rows, batch_size=2000)
+    demo.count("evidence", len(rows))

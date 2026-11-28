@@ -214,3 +214,14 @@ Each release lists its changes, every migration (and any that are slow on large 
   Permissions `requirements.*_credential` and `*_credentialtype` for the starter roles; record scope
   `own_credentials`. Migrations: `requirements.0001_initial` (new tables and history triggers; fast) and
   `requirements.0002_starter_credential_types` (three starter types).
+- Evidence (#73, D-0040, D-0166): evidence records in `open_ams.requirements` (person, kind, title, provider,
+  hours, completion date, source, status, who entered it, an optional file, a link to what made it); an "Evidence
+  kinds" code list under Settings (starter kinds course, continuing education, other); an Evidence panel on the member
+  page with add, change, approve or reject and remove screens and a file download; "My learning" in the portal, where
+  a member sends evidence with a file (pending until staff approve it); pending submissions in "Needs attention";
+  messages `requirements.evidence_received`, `_approved`, `_rejected`; the `evidence` importer, linked to its run
+  through the new `open_ams.imports.current_run()`; demo evidence; catalogue sources `evidence_kinds` and `evidence`
+  (with a relation from people). New permission `requirements.decide_evidence` and `requirements.*_evidence`,
+  `*_evidencekind` for the starter roles; record scope `own_evidence`. New setting `OPEN_AMS_EVIDENCE_MAX_MB`
+  (default 10). Migrations: `requirements.0003_evidence` (new tables and history triggers; fast) and
+  `requirements.0004_starter_evidence_kinds` (three starter kinds).

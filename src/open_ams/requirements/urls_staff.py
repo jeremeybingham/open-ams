@@ -9,4 +9,7 @@ app_name = "open_ams_requirements"
 urlpatterns = [
     path("credentials/add/<int:person_pk>/", views.CredentialAddView.as_view(), name="credential_add"),
     path("credentials/<int:pk>/", views.CredentialEditView.as_view(), name="credential"),
+    path("evidence/add/<int:person_pk>/", views.EvidenceAddView.as_view(), name="evidence_add"),
+    path("evidence/<int:pk>/", views.EvidenceEditView.as_view(), name="evidence"),
+    path("evidence/<int:pk>/file/", views.evidence_file, name="evidence_file"),
 ]
