@@ -1,0 +1,37 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "A saved list finds rows (people, memberships and more) by conditions on their fields. Lists shared with you show the rows and fields you may see." %}{% endhelp_block %}
+    {% if can_add %}<p><a class="button" href="{% url 'open_ams_lists:new' %}">{% trans "New list" %}</a></p>{% endif %}
+    {% for folder, lists in folders %}
+        <h2 class="w-h3">{% if folder %}{{ folder }}{% else %}{% trans "Not in a folder" %}{% endif %}</h2>
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "List" %}</th>
+                    <th scope="col">{% trans "Kind" %}</th>
+                    <th scope="col">{% trans "Shared with" %}</th>
+                    <th scope="col">{% trans "Owner" %}</th>
+                    <th scope="col">{% trans "Updated" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in lists %}
+                    <tr>
+                        <td><a href="{% url 'open_ams_lists:list' item.pk %}">{{ item.name }}</a>{% if item.description %}<br><span class="oams-muted">{{ item.description|truncatechars:120 }}</span>{% endif %}</td>
+                        <td>{% if item.static %}{% trans "Static" %}{% else %}{% trans "Dynamic" %}{% endif %}</td>
+                        <td>{{ item.get_sharing_display }}</td>
+                        <td>{{ item.owner|default:"" }}</td>
+                        <td>{{ item.updated_at|date:"SHORT_DATE_FORMAT" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% empty %}
+        <p class="oams-muted">{% trans "No lists yet." %}</p>
+    {% endfor %}
+{% endblock %}

@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from open_ams.memberships.models import MembershipBatch
 from open_ams.reporting import Field, FieldType, Relation, Source, extend, register
+from open_ams.reporting.filters import FilterError, RelativeDate, register_relative_date
 from open_ams.requirements.models import (
     CredentialKind,
     CredentialSource,
@@ -266,3 +267,28 @@ extend(
         Relation("sanctions", target="requirement_sanctions", label=_("requirement sanctions"), many=True),
     ),
 )
+
+
+def _requirement_cycle(today, code):
+    """The current cycle of a requirement rule with fixed cycles (D-0170); rolling cycles differ per person."""
+    from open_ams.requirements.engine import cycle_for
+    from open_ams.requirements.models import RequirementRule
+
+    rule = RequirementRule.objects.filter(code=code, cycle_kind=CycleKind.FIXED).first()
+    if rule is None:
+        raise FilterError(_("“%(code)s” is not a requirement with fixed cycles.") % {"code": code})
+    return cycle_for(rule, today, today, None)
+
+
+def _fixed_rules() -> list[tuple[str, str]]:
+    from open_ams.requirements.models import RequirementRule
+
+    return list(RequirementRule.objects.filter(cycle_kind=CycleKind.FIXED).values_list("code", "label"))
+
+
+register_relative_date(
+    RelativeDate(
+        "requirement_cycle", _("the current cycle of requirement …"), _requirement_cycle, argument="choice",
+        argument_label=_("requirement"), options=_fixed_rules,
+    )
+)  # fmt: skip

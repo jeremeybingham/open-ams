@@ -4,6 +4,8 @@ keeping the old key in ``former_keys``. Join, end and term dates are ``dated`` (
 the status is the current one; its history is the ``membership_status_changes`` source, whose effective day is
 dated. Status choices show the built-in labels; staff renames (``StatusLabel``) show on staff screens."""
 
+import datetime
+
 from django.utils.translation import gettext_lazy as _
 
 from open_ams.memberships.models import (
@@ -17,6 +19,7 @@ from open_ams.memberships.models import (
     latest_term_end,
 )
 from open_ams.reporting import Field, FieldType, Relation, Source, extend, register
+from open_ams.reporting.filters import FilterError, RelativeDate, register_relative_date
 
 register(
     Source(
@@ -191,3 +194,34 @@ extend(
         ),
     ),
 )
+
+
+def _membership_year(today, code):
+    """The term of a calendar-term type that is running on ``today`` (D-0170)."""
+    from open_ams.memberships.models import MembershipType
+    from open_ams.memberships.terms import term_end
+
+    found = MembershipType.objects.filter(code=code, term_rule=TermRule.CALENDAR).first()
+    if found is None:
+        raise FilterError(_("“%(code)s” is not a membership type with a fixed renewal date.") % {"code": code})
+    start = datetime.date(today.year, found.renewal_month, found.renewal_day)
+    if start > today:
+        start = start.replace(year=today.year - 1)
+    end = term_end(found, start)
+    while end < today:  # terms longer or shorter than a year
+        start, end = end + datetime.timedelta(days=1), term_end(found, end + datetime.timedelta(days=1))
+    return start, end
+
+
+def _calendar_types() -> list[tuple[str, str]]:
+    from open_ams.memberships.models import MembershipType
+
+    return list(MembershipType.objects.filter(term_rule=TermRule.CALENDAR).values_list("code", "label"))
+
+
+register_relative_date(
+    RelativeDate(
+        "membership_year", _("this membership year of type …"), _membership_year, argument="choice",
+        argument_label=_("membership type"), options=_calendar_types,
+    )
+)  # fmt: skip

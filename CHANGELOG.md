@@ -257,3 +257,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   `own_documents`. New setting `OPEN_AMS_PAPER_SIZE`. The image now installs Pango, HarfBuzz and DejaVu fonts.
   Migration: `documents.0001_initial` (new tables and history triggers; fast); `memberships.0001_initial` gains a
   dependency on `groups.0001_initial` (no schema change).
+- Saved lists and bulk actions (#77, D-0071, D-0170): the filter language `open_ams.reporting.filters` (versioned
+  JSON, conditions on catalogue fields and relations, all/any groups, relative dates with `register_relative_date`;
+  memberships adds "this membership year", requirements "the current cycle"); new module `open_ams.lists` with
+  dynamic and static lists, sharing (private, roles, all staff), folders, the "Saved lists" staff screens with an
+  editor that works without JavaScript, CSV and Excel exports (each recorded as an access record), tags on people, and
+  bulk actions behind a review-and-confirm step (add to a group, add or remove a tag, prepare a membership batch;
+  `register_action`); demo lists, tags and a bulk action run; catalogue source `person_tags` and the people relation
+  `tags`. Permissions `lists.*_savedlist`, `export_savedlist`, `*_tag` and `*_persontag` for the starter roles.
+  Migration: `lists.0001_initial` (new tables and history triggers; fast).

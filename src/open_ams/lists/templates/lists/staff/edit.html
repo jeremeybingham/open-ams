@@ -1,0 +1,57 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}"><link rel="stylesheet" href="{% static 'lists/lists.css' %}">{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'lists/editor.js' %}" defer></script>{% endblock %}
+
+{% block main_content %}
+    <form method="post" action="" novalidate class="oams-list-editor">
+        {% csrf_token %}
+        {# The first button is the one Enter presses: it draws the page again and changes nothing. #}
+        <button type="submit" name="do" value="redraw" hidden>{% trans "Update" %}</button>
+        <input type="hidden" name="previous_source" value="{{ source }}">
+        {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+        {% if errors %}{% help_block status="critical" %}{{ errors|join:" " }}{% endhelp_block %}{% endif %}
+        {% for field in form %}{% formattedfield field %}{% endfor %}
+
+        <h2 class="w-h3">{% trans "Conditions" %}</h2>
+        <input type="hidden" name="conds" value="{{ cond_count }}">
+        <input type="hidden" name="groups" value="{{ group_count }}">
+        {% for section in sections %}
+            {% if section.k %}<fieldset class="oams-group"><legend>{% trans "Group" %} {{ section.k }}</legend>{% endif %}
+            <p>
+                <label for="match-{{ section.k }}">{% if section.k %}{% trans "Rows in this group match" %}{% else %}{% trans "Rows match" %}{% endif %}</label>
+                <select id="match-{{ section.k }}" name="{% if section.k %}group-{{ section.k }}-match{% else %}match{% endif %}">
+                    <option value="all"{% if section.match == "all" %} selected{% endif %}>{% trans "all of these" %}</option>
+                    <option value="any"{% if section.match == "any" %} selected{% endif %}>{% trans "any of these" %}</option>
+                </select>
+            </p>
+            <ul class="oams-conditions">
+                {% for row in section.rows %}{% include "lists/staff/_condition.html" %}{% endfor %}
+            </ul>
+            <button type="submit" class="button button-small button-secondary" name="do" value="add_condition:{{ section.k }}">{% trans "Add a condition" %}</button>
+            {% if section.k %}</fieldset>{% endif %}
+        {% endfor %}
+        <p><button type="submit" class="button button-small button-secondary" name="do" value="add_group">{% trans "Add a group of conditions" %}</button></p>
+
+        <h2 class="w-h3">{% trans "Columns" %}</h2>
+        <input type="hidden" name="cols" value="{{ column_rows|length }}">
+        <ol class="oams-conditions">
+            {% for n, path in column_rows %}
+                <li class="oams-condition">
+                    <label class="w-sr-only" for="col-{{ n }}">{% trans "Column" %}</label>
+                    <select id="col-{{ n }}" name="col-{{ n }}">{% include "lists/staff/_field_options.html" with selected=path %}</select>
+                    <button type="submit" class="button button-small button-secondary" name="col-{{ n }}-remove" value="1">{% trans "Remove" %}</button>
+                </li>
+            {% endfor %}
+        </ol>
+        <button type="submit" class="button button-small button-secondary" name="do" value="add_column">{% trans "Add a column" %}</button>
+
+        <p class="oams-list-actions">
+            <button type="submit" class="button button-secondary" name="do" value="refresh">{% trans "Count the rows" %}</button>
+            {% if count is not None %}<span>{% blocktrans count counter=count %}{{ counter }} row found.{% plural %}{{ counter }} rows found.{% endblocktrans %}</span>{% endif %}
+        </p>
+        <button type="submit" class="button" name="do" value="save">{% trans "Save the list" %}</button>
+    </form>
+{% endblock %}
