@@ -127,6 +127,7 @@ A general engine: **built-in rule types with settings, no rule language.** Layer
 - **Who can enter it:** staff with permission; the events module (session 6) creates it from attendance; imports and
   layer adapters create it with their source recorded.
 - **Members may submit** evidence of outside courses with a file; it counts only after staff approve it.
+- *(Built in #73, D-0166: `open_ams.requirements`; evidence from events comes in v0.4.)*
 
 ## Consequences (4.7)
 

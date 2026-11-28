@@ -1,0 +1,16 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+<p>{% translate "Courses you took elsewhere count once our staff have checked them and approved them." %}</p>
+{% if form.errors %}<p class="error-summary" role="alert">{% translate "Please correct the errors below." %}</p>{% endif %}
+<form method="post" class="form" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <p class="form-actions">
+    <button type="submit" class="button">{% translate "Send" %}</button>
+    <a href="{% url 'requirements_portal:evidence_list' %}">{% translate "Cancel" %}</a>
+  </p>
+</form>
+{% endblock %}

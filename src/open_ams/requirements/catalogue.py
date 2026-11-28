@@ -3,10 +3,17 @@
 keeping the old key in ``former_keys``. A credential's issue and expiry dates are ``dated`` (as-of reports use them,
 D-0152); its status is the current one, and the change history keeps the earlier values."""
 
+from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.utils.translation import gettext_lazy as _
 
-from open_ams.reporting import Field, Relation, Source, extend, register
-from open_ams.requirements.models import CredentialKind, CredentialSource, CredentialStatus
+from open_ams.reporting import Field, FieldType, Relation, Source, extend, register
+from open_ams.requirements.models import (
+    CredentialKind,
+    CredentialSource,
+    CredentialStatus,
+    EvidenceSource,
+    EvidenceStatus,
+)
 
 register(
     Source(
@@ -64,3 +71,52 @@ extend(
     "organizations",
     relations=(Relation("credentials_issued", target="credentials", label=_("credentials issued"), many=True),),
 )
+
+register(
+    Source(
+        key="evidence_kinds",
+        model="requirements.EvidenceKind",
+        label=_("Evidence kinds"),
+        permission="requirements.view_evidencekind",
+        fields=(
+            Field("code", groupable=True, personal=False),
+            Field("label", groupable=True, personal=False),
+            Field("description", personal=False),
+            Field("active", groupable=True, personal=False),
+        ),
+        relations=(Relation("evidence", target="evidence", label=_("evidence"), many=True),),
+    ),
+    Source(
+        key="evidence",
+        model="requirements.Evidence",
+        label=_("Evidence"),
+        permission="requirements.view_evidence",
+        fields=(
+            Field("uuid", personal=False),
+            Field("kind", path="kind__label", label=_("kind"), groupable=True, personal=False),
+            Field("kind_code", path="kind__code", label=_("kind code"), groupable=True, personal=False),
+            Field("title", groupable=True),
+            Field("provider", groupable=True),
+            Field("hours", summable=True),
+            Field("completed_on"),
+            Field("source", choices=tuple(EvidenceSource.choices), groupable=True),
+            Field("status", choices=tuple(EvidenceStatus.choices), groupable=True),
+            Field("file_name"),
+            Field(
+                "has_file", type=FieldType.BOOLEAN, label=_("has a file"), groupable=True,
+                expression=lambda p: ExpressionWrapper(~Q(**{p + "file": ""}), output_field=BooleanField()),
+            ),
+            Field("origin", path="origin_type__model", label=_("made by"), groupable=True, personal=False),
+            Field("decided_at"),
+            Field("decision_note"),
+            Field("created_at", personal=False),
+            Field("updated_at", personal=False),
+        ),
+        relations=(
+            Relation("evidence_kind", target="evidence_kinds", path="kind", label=_("evidence kind")),
+            Relation("person", target="people", label=_("person")),
+        ),
+    ),
+)  # fmt: skip
+
+extend("people", relations=(Relation("evidence", target="evidence", label=_("evidence"), many=True),))

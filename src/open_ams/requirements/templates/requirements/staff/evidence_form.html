@@ -1,0 +1,45 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if evidence %}
+        <dl class="oams-summary">
+            <dt>{% trans "Status" %}</dt><dd>{{ evidence.get_status_display }}{% if evidence.decided_at %} ({{ evidence.decided_at|date:"SHORT_DATETIME_FORMAT" }}){% endif %}</dd>
+            {% if evidence.decision_note %}<dt>{% trans "Note" %}</dt><dd>{{ evidence.decision_note }}</dd>{% endif %}
+            <dt>{% trans "Source" %}</dt><dd>{{ evidence.get_source_display }}</dd>
+            <dt>{% trans "Entered" %}</dt><dd>{{ evidence.created_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
+            {% if show_file %}<dt>{% trans "File" %}</dt><dd><a href="{% url 'open_ams_requirements:evidence_file' evidence.pk %}">{{ evidence.file_name|default:_("Download") }}</a></dd>{% endif %}
+        </dl>
+        {% if pending and can_decide %}
+            <form method="post" action="" class="oams-decide">
+                {% csrf_token %}
+                <label for="id_note">{% trans "Note (not shown to the member)" %}</label>
+                <textarea id="id_note" name="note" rows="2"></textarea>
+                <button type="submit" name="decide" value="approve" class="button">{% trans "Approve" %}</button>
+                <button type="submit" name="decide" value="reject" class="button button-secondary">{% trans "Do not approve" %}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    {% if form %}
+        <form method="post" action="" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+            {% for field in form %}{% formattedfield field %}{% endfor %}
+            <button type="submit" class="button">{% trans "Save" %}</button>
+            <a href="{{ back }}" class="button button-secondary">{% trans "Cancel" %}</a>
+        </form>
+    {% else %}
+        <p><a href="{{ back }}" class="button button-secondary">{% trans "Back" %}</a></p>
+    {% endif %}
+
+    {% if evidence and can_delete %}
+        <form method="post" action="">
+            {% csrf_token %}
+            <button type="submit" name="delete" value="1" class="button no">{% trans "Remove this evidence" %}</button>
+        </form>
+    {% endif %}
+{% endblock %}

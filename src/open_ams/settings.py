@@ -19,7 +19,8 @@ kept after it finishes, or after the upload if it never ran; the import record a
 OPEN_AMS_BASE_URL: the address the staff shell is reached at, such as ``https://ams.example.org`` (default
 ``http://localhost:8000`` when DEBUG is on), for admin links outside a request.
 Files (D-0023, D-0094): STATIC_ROOT, where ``collectstatic`` puts static files (set in the container image; when set,
-file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree).
+file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree);
+OPEN_AMS_EVIDENCE_MAX_MB, the largest evidence file accepted, in MB (default 10).
 Email (D-0062): OPEN_AMS_FROM_EMAIL, the address messages come from (a ``noreply@localhost`` placeholder until set;
 ``check --deploy`` warns); EMAIL_BACKEND, a Django email backend path, or a short name: ``smtp`` (the default),
 ``console`` (the default when DEBUG is on), or a django-anymail provider such as ``postmark``, ``amazon_ses``,
@@ -452,3 +453,5 @@ STORAGES = {
 MEDIA_URL = "media/"
 MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or str(BASE_DIR.parent.parent / "media")
 WAGTAILDOCS_SERVE_METHOD = "serve_view"
+# Evidence files members and staff attach (D-0166): the largest accepted, in MB.
+EVIDENCE_MAX_UPLOAD_MB = int(os.environ.get("OPEN_AMS_EVIDENCE_MAX_MB") or 10)

@@ -275,6 +275,7 @@ def _apply(run: ImportRun, row: ImportRow, subject: Subject) -> tuple[str, list[
         text = str(row.values.get(column, "")).strip()
         if text:
             values[key] = text
+    token = registry._current_run.set(run)
     try:
         with transaction.atomic():
             outcome = registry.importer(run.importer).apply(values, match_on=run.match_on or None, subject=subject)
@@ -288,6 +289,8 @@ def _apply(run: ImportRun, row: ImportRow, subject: Subject) -> tuple[str, list[
             None,
             0,
         )
+    finally:
+        registry._current_run.reset(token)
     return outcome.action, outcome.notes, outcome.record, outcome.duplicates
 
 

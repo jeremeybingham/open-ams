@@ -6,6 +6,7 @@ matched on, which permissions a mapping needs, and how one row is written. The f
 rest: reading the file, the test run, the job, the counts and the report.
 """
 
+import contextvars
 from collections.abc import Iterable
 from collections.abc import Mapping as Values
 from dataclasses import dataclass, field
@@ -89,6 +90,15 @@ class Mapping:
     label: str | Promise
     columns: dict[str, str]
     match_on: str | None = None
+
+
+# The import run whose row is being written, so an importer can link what it creates to the import (D-0166).
+_current_run: contextvars.ContextVar[models.Model | None] = contextvars.ContextVar("import_run", default=None)
+
+
+def current_run() -> models.Model | None:
+    """The ``ImportRun`` whose row ``Importer.apply`` is writing (in a test run too), or ``None`` outside one."""
+    return _current_run.get()
 
 
 _importers: dict[str, Importer] = {}

@@ -1,0 +1,26 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "My learning" %}</h1>
+
+<section class="panel" aria-labelledby="evidence-heading">
+  <h2 id="evidence-heading">{% translate "Courses and hours on record" %}</h2>
+  {% if rows %}
+    <p>{% blocktranslate with hours=approved_hours %}{{ hours }} approved hours in all.{% endblocktranslate %}</p>
+    <ul class="rows">
+      {% for e in rows %}
+        <li>
+          <span class="row-text">{{ e.title }}</span>
+          <span class="tag">{{ e.get_status_display }}</span>
+          <span class="muted">{% blocktranslate with kind=e.kind.label hours=e.hours day=e.completed_on|date:"DATE_FORMAT" %}{{ kind }}, {{ hours }} hours, completed {{ day }}{% endblocktranslate %}</span>
+          {% if show_file and e.file %}<span class="row-actions"><a href="{% url 'requirements_portal:evidence_file' e.uuid %}">{% translate "File" %}<span class="visually-hidden"> {{ e.title }}</span></a></span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{% translate "Nothing is on record yet." %}</p>
+  {% endif %}
+  {% if can_submit %}<p><a class="button" href="{% url 'requirements_portal:evidence_submit' %}">{% translate "Send evidence of a course" %}</a></p>{% endif %}
+</section>
+{% endblock %}

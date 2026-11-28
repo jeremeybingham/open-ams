@@ -45,6 +45,8 @@ def test_member_and_login_pages_load_without_violations(browser, live_server, cl
         reverse("portal:home"),
         reverse("portal:profile"),
         reverse("portal:edit_details"),
+        reverse("requirements_portal:evidence_list"),
+        reverse("requirements_portal:evidence_submit"),
         reverse("account_email"),
         reverse("account_change_password"),
         reverse("mfa_index"),
