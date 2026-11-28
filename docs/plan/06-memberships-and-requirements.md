@@ -70,6 +70,7 @@ States are code (D-0033): a fixed set, with labels staff may rename.
 - Each move sends a signal (D-0025), so layers can react (the REALTOR® layer sends M1 an update).
 - Layers **map their own status codes** onto the core states through the registry (M1: A = active, I = inactive for
   several core states, P = provisional). The core never stores an industry's codes on its own tables.
+- Built in #69: `open_ams.memberships.lifecycle` and `batches`; the details are D-0157 to D-0162.
 
 ## Terms and grace (4.3)
 

@@ -8,9 +8,9 @@ from django.db.models import Prefetch
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
-from open_ams.memberships.models import Membership, MembershipTerm, association_today, in_grace
+from open_ams.memberships.models import Membership, MembershipTerm, association_today, in_grace, status_labels
 from open_ams.people.staff import MemberPanel, register_member_panel
-from open_ams.permissions import can_see, scoped, staff
+from open_ams.permissions import can, can_see, scoped, staff
 
 
 def memberships(request: HttpRequest, person: Any) -> dict[str, Any] | None:
@@ -27,6 +27,7 @@ def memberships(request: HttpRequest, person: Any) -> dict[str, Any] | None:
         .prefetch_related(Prefetch("terms", queryset=terms if show_terms else terms.none())),
     ).order_by("ended_on", "-joined_on", "pk")
     today = association_today()
+    labels = status_labels()
     show_association = can_see(subject, "memberships", "association.name")
     found = []
     for row in rows:
@@ -35,13 +36,15 @@ def memberships(request: HttpRequest, person: Any) -> dict[str, Any] | None:
         found.append(
             {
                 "membership": row,
+                "status": labels[row.status],
                 "association": row.association.name if show_association else "",
                 "terms": row_terms,
                 "latest": latest,
                 "renewal_due": latest is not None and in_grace(row, latest.end_date, today),
             }
         )
-    return {"rows": found, "show_terms": show_terms, "show_association": show_association}
+    can_move = can(subject, "memberships.move_membership")
+    return {"rows": found, "show_terms": show_terms, "show_association": show_association, "can_move": can_move}
 
 
 def register() -> None:

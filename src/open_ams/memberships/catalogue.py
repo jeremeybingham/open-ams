@@ -1,11 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """What the memberships module offers for reporting (D-0070, D-0131). Keys are public: never rename one without
 keeping the old key in ``former_keys``. Join, end and term dates are ``dated`` (as-of reports use them, D-0152);
-the status is the current one until the lifecycle's status changes (#69) give it history."""
+the status is the current one; its history is the ``membership_status_changes`` source, whose effective day is
+dated. Status choices show the built-in labels; staff renames (``StatusLabel``) show on staff screens."""
 
 from django.utils.translation import gettext_lazy as _
 
-from open_ams.memberships.models import HolderKind, MembershipTerm, Status, TermRule, latest_term_end
+from open_ams.memberships.models import (
+    HolderKind,
+    MembershipBatch,
+    MembershipTerm,
+    MoveSource,
+    Status,
+    StatusChange,
+    TermRule,
+    latest_term_end,
+)
 from open_ams.reporting import Field, FieldType, Relation, Source, extend, register
 
 register(
@@ -54,6 +64,7 @@ register(
             Relation("organization", target="organizations", label=_("organization")),
             Relation("association", target="organizations", label=_("association")),
             Relation("terms", target="membership_terms", label=_("terms"), many=True),
+            Relation("status_changes", target="membership_status_changes", label=_("status changes"), many=True),
         ),
     ),
     Source(
@@ -67,6 +78,45 @@ register(
             Field("granted", choices=tuple(MembershipTerm.Granted.choices), groupable=True),
         ),
         relations=(Relation("membership", target="memberships", label=_("membership")),),
+    ),
+    Source(
+        key="membership_status_changes",
+        model="memberships.StatusChange",
+        label=_("Membership status changes"),
+        permission="memberships.view_statuschange",
+        fields=(
+            Field("from_status", choices=tuple(Status.choices), groupable=True),
+            Field("to_status", choices=tuple(Status.choices), groupable=True),
+            Field("reason", path="reason__label", label=_("reason"), groupable=True, personal=False),
+            Field("reason_code", path="reason__code", label=_("reason code"), groupable=True, personal=False),
+            Field("note"),
+            Field("effective_on", dated=True),
+            Field("state", choices=tuple(StatusChange.State.choices), groupable=True),
+            Field("source", choices=tuple(MoveSource.choices), groupable=True),
+            Field("applied_at"),
+            Field("created_at"),
+        ),
+        relations=(
+            Relation("membership", target="memberships", label=_("membership")),
+            Relation("batch", target="membership_batches", label=_("batch")),
+        ),
+    ),
+    Source(
+        key="membership_batches",
+        model="memberships.MembershipBatch",
+        label=_("Membership batches"),
+        permission="memberships.view_membershipbatch",
+        fields=(
+            Field("title", personal=False),
+            Field("to_status", choices=tuple(Status.choices), groupable=True, personal=False),
+            Field("reason", path="reason__label", label=_("reason"), groupable=True, personal=False),
+            Field("effective_on", personal=False),
+            Field("state", choices=tuple(MembershipBatch.State.choices), groupable=True, personal=False),
+            Field("source", choices=tuple(MoveSource.choices), groupable=True, personal=False),
+            Field("created_at", personal=False),
+            Field("decided_at", personal=False),
+        ),
+        relations=(Relation("changes", target="membership_status_changes", label=_("status changes"), many=True),),
     ),
 )
 

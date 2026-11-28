@@ -7,7 +7,9 @@ from django.urls import reverse
 from wagtail.models import Collection, Locale, Page
 
 from open_ams.accounts.models import User
-from open_ams.people.models import Person
+from open_ams.memberships.batches import prepare_batch
+from open_ams.memberships.models import Membership, MembershipType, StatusReason
+from open_ams.people.models import Organization, Person
 from tests.helpers import with_mfa
 
 pytestmark = [pytest.mark.browser, pytest.mark.django_db(transaction=True)]
@@ -64,6 +66,13 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         Collection.add_root(name="Root")
     staff = with_mfa(User.objects.create_superuser("staff@example.org", password="a long passphrase here"))
     person = Person.objects.create(given_name="Ada", family_name="Quill", member_number="1001")
+    association = Organization.objects.create(name="Riverbend Area Association", kind=Organization.Kind.ASSOCIATION)
+    mtype = MembershipType.objects.create(code="regular", label="Regular")
+    membership = Membership.objects.create(type=mtype, person=person, association=association, joined_on="2026-01-01")
+    reason, _made = StatusReason.objects.get_or_create(code="sanction", defaults={"label": "Sanction"})
+    batch = prepare_batch(
+        title="Suspend", to_status="suspended", reason=reason, effective_on="2026-07-01", memberships=[membership]
+    )
     urls = [
         reverse("wagtailadmin_home"),
         reverse("open_ams_people:list"),
@@ -71,6 +80,12 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("open_ams_billing:start"),
         reverse("membership_types:index"),
         reverse("membership_types:add"),
+        reverse("membership_status_labels:index"),
+        reverse("membership_status_reasons:index"),
+        reverse("open_ams_memberships:status", args=[membership.pk]),
+        reverse("open_ams_memberships:batches"),
+        reverse("open_ams_memberships:batch_new"),
+        reverse("open_ams_memberships:batch", args=[batch.pk]),
         reverse("wagtailusers_users:index"),
         reverse("wagtailusers_users:edit", args=[staff.pk]),
         reverse("wagtailusers_groups:index"),

@@ -174,3 +174,16 @@ Each release lists its changes, every migration (and any that are slow on large 
   people and organizations; field rules, member scopes and starter-role permissions; demo memberships. Persons and
   organizations holding a membership can no longer be deleted. Migrations: `memberships.0001_initial` (new tables,
   history triggers, an exclusion constraint; new and empty, so fast).
+- Membership lifecycle (#69, D-0036, D-0041, D-0157 to D-0162): every status move goes through
+  `open_ams.memberships.lifecycle.move`, checked against a table of allowed moves and written as a status change row
+  (from, to, reason, note, who, effective date, source); moves dated ahead are applied by a daily job
+  (`open_ams.memberships.apply_status_moves`, 00:05), which also lapses memberships whose grace period is over.
+  Suspensions and terminations need a staff member's own move or a confirmed membership batch: jobs, imports and
+  layers prepare batches, staff review and confirm them. Each applied move sends `signals.status_changed`; layers
+  map their status codes onto the core states with `registry.register_status_codes`. Staff screens: a status page
+  per membership (move, cancel a scheduled move) and membership batches (list, prepare, review, confirm, cancel);
+  status labels (renamable) and status change reasons (a code list) under Settings. New permissions
+  `memberships.move_membership` and `memberships.confirm_membershipbatch` (executive and membership roles); catalogue
+  sources `membership_status_changes` and `membership_batches`; demo moves and a batch. Migrations:
+  `memberships.0002_lifecycle` (new tables, history triggers, an index; new and empty, so fast) and
+  `memberships.0003_starter_lifecycle_lists` (status labels and starter reasons).

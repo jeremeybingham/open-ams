@@ -1,0 +1,65 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        <dt>{% trans "Move to" %}</dt><dd>{{ to_label }}</dd>
+        <dt>{% trans "Reason" %}</dt><dd>{{ batch.reason.label }}</dd>
+        <dt>{% trans "Takes effect" %}</dt><dd>{{ batch.effective_on }}</dd>
+        <dt>{% trans "State" %}</dt><dd>{{ batch.get_state_display }}</dd>
+        <dt>{% trans "Included" %}</dt><dd>{{ counts.included }} / {{ counts.all }}</dd>
+    </dl>
+    {% if batch.note %}<p>{{ batch.note }}</p>{% endif %}
+    {% if batch.decided_at %}<p class="oams-muted">{% blocktrans with who=batch.decided_by when=batch.decided_at %}Decided by {{ who }} on {{ when }}.{% endblocktrans %}</p>{% endif %}
+
+    <form method="post" action="">
+        {% csrf_token %}
+        <input type="hidden" name="p" value="{{ page.number }}">
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    {% if prepared %}<th scope="col">{% trans "Include" %}</th>{% endif %}
+                    <th scope="col">{% trans "Holder" %}</th>
+                    <th scope="col">{% trans "Membership" %}</th>
+                    <th scope="col">{% trans "Status now" %}</th>
+                    {% if not prepared %}<th scope="col">{% trans "Result" %}</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr{% if not row.item.included %} class="oams-muted"{% endif %}>
+                        {% if prepared %}
+                            <td>
+                                <input type="hidden" name="on_page" value="{{ row.item.pk }}">
+                                <input type="checkbox" name="included" value="{{ row.item.pk }}" id="item-{{ row.item.pk }}" aria-label="{% trans 'Include' %} {{ row.holder }}"{% if row.item.included %} checked{% endif %}{% if not can_confirm %} disabled{% endif %}>
+                            </td>
+                        {% endif %}
+                        <td>{% if row.membership.person_id %}<a href="{% url 'open_ams_memberships:status' row.membership.pk %}">{{ row.holder }}</a>{% else %}{{ row.holder }}{% endif %}</td>
+                        <td>{{ row.membership.type.label }}</td>
+                        <td>{{ row.status }}</td>
+                        {% if not prepared %}
+                            <td>
+                                {% if row.item.change %}{{ row.item.change.get_state_display }}
+                                {% elif row.item.skipped %}{{ row.item.skipped }}
+                                {% else %}{% trans "Left out" %}{% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="oams-muted">{% trans "No memberships in this batch." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+        {% if can_confirm %}
+            <p>
+                <button type="submit" name="action" value="save" class="button button-secondary">{% trans "Save choices" %}</button>
+                <button type="submit" name="action" value="confirm" class="button">{% trans "Confirm and move" %}</button>
+                <button type="submit" name="action" value="cancel" class="button button-secondary no">{% trans "Cancel the batch" %}</button>
+            </p>
+        {% endif %}
+    </form>
+{% endblock %}

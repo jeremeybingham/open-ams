@@ -11,10 +11,12 @@ def with_mfa(user):
 
 
 def starter_code_lists():
-    """Put back the starter code lists of people.0002 (contact types, relationship roles). A ``transaction=True``
+    """Put back the starter code lists of people.0002 (contact types, relationship roles) and memberships.0003
+    (status labels and reasons). A ``transaction=True``
     test runs after a flush that removes data-migration rows, so one that needs them calls this first."""
     import importlib
 
     from django.apps import apps
 
     importlib.import_module("open_ams.people.migrations.0002_starter_code_lists").add(apps, None)
+    importlib.import_module("open_ams.memberships.migrations.0003_starter_lifecycle_lists").add(apps, None)
