@@ -321,3 +321,16 @@ def test_a_staff_session_cookie_lasts_only_the_idle_time_and_members_keep_two_we
     client.post(reverse("account_login"), {"login": member.email, "password": PASSWORD})
     assert client.session["_auth_user_id"] == str(member.pk)
     assert client.session.get_expiry_age() == 14 * 86400
+
+
+def test_passwords_are_hashed_with_argon2_and_older_hashes_upgrade_at_login(client):
+    # #31 (D-0150): PBKDF2 took 630 ms a login on the minimum server.
+    from django.contrib.auth.hashers import make_password
+
+    user = make_login()
+    assert user.password.startswith("argon2$")
+    User.objects.filter(pk=user.pk).update(password=make_password(PASSWORD, hasher="pbkdf2_sha256"))
+    client.post(reverse("account_login"), {"login": "ada@example.org", "password": PASSWORD})
+    assert "_auth_user_id" in client.session
+    user.refresh_from_db()
+    assert user.password.startswith("argon2$")

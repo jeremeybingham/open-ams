@@ -161,3 +161,5 @@ Each release lists its changes, every migration (and any that are slow on large 
 - Load test (#31, D-0149): `tools/load-test.sh` runs the Compose install on a box the size of the minimum server and
   Locust against it (`loadtest/`): portal logins and staff pages at the D-0104 peak, memory at rest and under load.
   Migrations: none.
+- Password hashes (#31, D-0150): Argon2id instead of PBKDF2, which took 630 ms a login on the minimum server.
+  Existing passwords still work and are rehashed at the next login. New dependency: argon2-cffi. Migrations: none.

@@ -7,7 +7,7 @@ readme = "README.md"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.14"
 dependencies = [
-    "django>=6.1,<6.2",
+    "django[argon2]>=6.1,<6.2",  # Argon2 password hashes (D-0150)
     "dj-database-url>=3.0",
     "psycopg[binary]>=3.2",
     "procrastinate[django]>=3.0",

@@ -238,6 +238,13 @@ WAGTAIL_EMAIL_MANAGEMENT_ENABLED = False
 PASSWORD_BREACH_CHECK = os.environ.get("OPEN_AMS_PASSWORD_BREACH_CHECK") or "online"
 if PASSWORD_BREACH_CHECK not in {"online", "local"}:
     raise ImproperlyConfigured("OPEN_AMS_PASSWORD_BREACH_CHECK must be online or local")
+# Hashes (D-0150): Argon2id, Django's settings for it (100 MB, two passes). The load test (#31) measured a member
+# login at 630 ms median and 790 ms for 95% with Django's PBKDF2 (1.5 million rounds) on the minimum server, past the
+# 500 ms page target. PBKDF2 stays to check older hashes; each is rehashed with Argon2 at its next login.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
