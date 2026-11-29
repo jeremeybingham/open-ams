@@ -353,6 +353,9 @@ A **role in the portal**, not a separate application.
   searches (the REALTOR® layer's "Find a REALTOR®").
 - **With the website module:** Wagtail pages, members-only pages (by membership type or group), event pages fed by
   the events module (D-0057), and simple forms through Wagtail's form builder.
+- **First release (v0.3, D-0185):** one site per install, switched on by `OPEN_AMS_WEBSITE` (`/` redirects to
+  `/portal/` when off); the directory is off until staff turn it on, then members-only by default. Scope and child
+  issues in [`12-roadmap.md`](12-roadmap.md) (10.15).
 
 ## Theming (7.10)
 

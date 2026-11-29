@@ -23,7 +23,7 @@ No calendar dates. The order is fixed; the only date target is the one-year goal
 |---|---|---|
 | **v0.1 Skeleton** | Repository scaffold and CI; the platform pieces everything else stands on: the permission service (D-0106), the reporting catalogue base (D-0070; the field policy sits on catalogue fields), `open_ams.jobs`, a minimal `open_ams.notifications` with the direct backend (login codes need email), change history; people, organizations, relationships, contact points, custom fields, groups, merge, import; the staff-shell prototype; logins with staff MFA and a portal profile page; the security baseline; the demo data generator; Compose deployment, backups, health, metrics and logs; a signed image; the load test and footprint measurement | now |
 | **v0.2 Memberships and reporting** | Membership types, the lifecycle service, terms, applications (without payment), the requirement engine, evidence, credentials, letters; saved lists, the report builder (list and summary reports), JSON output, published reports, the work queue, dashboard tiles, standard membership reports; the first API endpoints and API client tokens | after v0.1 |
-| **v0.3 Website and directory** | The optional `open_ams.website` module (D-0076): public pages edited in the Wagtail admin, menus, redirects, sitemap and SEO fields, forms by Wagtail's form builder, members-only pages, the member directory (portal page, embeddable snippet, API endpoint, opt-out), theme settings for the portal and the website (D-0077), page search, a demo site; scope settled in #105 (10.15) | now (D-0178) |
+| **v0.3 Website and directory** | The optional `open_ams.website` module (D-0076): public pages edited in the Wagtail admin, menus, redirects, sitemap and SEO fields, forms by Wagtail's form builder, members-only pages, the member directory (portal page, embeddable snippet, API endpoint, opt-out), theme settings for the portal and the website (D-0077), page search, a demo site; scope settled in #105 (D-0185, 10.15) | now (D-0178); tracker #106 |
 | **v0.4 Money** | Ledger service, products and prices, bill runs, Stripe, cheques and deposit batches, refunds, credits and write-offs, sales tax, the posting file export, payment at application, money reports; the load test again with payments | after v0.3, when the accountant's review is in |
 | **v0.5 Events and communications** | Events and courses, registration with ticket products, waitlists, credits and transcripts, check-in, attendance import; message templates, subscription topics and one-click unsubscribe, delivery webhooks and bounces, provider and hand-off backends, list sync, iCal; event pages on the website | after v0.4 |
 | **v0.6 Integrations** (D-0184) | The integration framework `open_ams.integrations` (connections, field mappings as data, exchange log, test connection, retries, failures in "Needs attention"); outgoing event webhooks; every core record in the API; a full data export; optional pre-built integrations that staff can change: QuickBooks Online (moved from v1.0), Mailchimp and Constant Contact list sync (moved from v0.5), then the owner's pick of Zoom/Teams attendance, Xero, Twilio SMS, address checks, LMS completions | after v0.5 |
@@ -209,11 +209,36 @@ Built when a pilot or a layer asks for them, not in the releases above:
 ## Website and directory (10.15)
 
 Added 2026-11-28 (D-0178). The plan decided the website in session 7 (D-0076, D-0077,
-[`09-experience-and-reporting.md`](09-experience-and-reporting.md)), but no milestone carried it. #105 settles its
-first-release scope (page types, forms and what a submission can become, members-only access through the permission
-service, the directory, theme settings, whether one install serves several sites, caching and media storage, moving
-an existing site in) before the child issues are written. Event pages come with the events module (v0.5) and Find a
-REALTOR® with the layer (v0.7); both build on this milestone.
+[`09-experience-and-reporting.md`](09-experience-and-reporting.md)), but no milestone carried it. #105 settled its
+first-release scope on 2026-11-29 (D-0185): one site per install; the module always installed and switched on by
+`OPEN_AMS_WEBSITE`, `/` redirecting to `/portal/` when it is off; standard page types with a published-report block;
+forms stored, emailed and queued, with a honeypot and rate limit instead of a captcha; the directory off until staff
+turn it on, then members-only; no page importer (redirects take a CSV); public-page caching and S3 storage by
+setting. Event pages come with the events module (v0.5) and Find a REALTOR® with the layer (v0.7); both build on
+this milestone.
+
+### v0.3 child issues
+
+Written when v0.3 started (2026-11-29), from #105 and D-0185; tracker #106.
+
+| # | GitHub | Issue | Decisions |
+|---|---|---|---|
+| 1 | #126 | Website module: switch, site setup and page serving | D-0017, D-0076, D-0138, D-0185 |
+| 2 | #127 | Page types, StreamField blocks, menus and footer | D-0076, D-0081, D-0106, D-0185 |
+| 3 | #128 | Theme settings for the portal and the website | D-0077, D-0143, D-0185 |
+| 4 | #129 | Redirects, sitemap, robots.txt, SEO fields and page search | D-0020, D-0076, D-0185 |
+| 5 | #130 | Members-only pages and website editor permissions | D-0076, D-0106, D-0185 |
+| 6 | #131 | Website forms: submissions, notification and spam protection | D-0062, D-0076, D-0108, D-0139, D-0163, D-0185 |
+| 7 | #132 | Media storage and caching of public pages | D-0094, D-0095, D-0143, D-0146, D-0185 |
+| 8 | #133 | Member directory: portal page, snippet, API endpoint, opt-out | D-0076, D-0092, D-0106, D-0142, D-0172, D-0185 |
+| 9 | #134 | Website accessibility: axe checks and editor guards | D-0022, D-0077, D-0113, D-0185 |
+| 10 | #135 | Demo site | D-0137, D-0185 |
+| 11 | #136 | Load test with public pages | D-0149, D-0151, D-0185 |
+
+The module and page serving come first (#126), then page types (#127) and the theme (#128) the other pages use;
+caching (#132) comes after members-only pages (#130) so that private pages are never cached; the demo site (#135)
+and the load test (#136) come last. Each page template gets its axe check in its own issue; #134 adds the editor
+guards and checks every template.
 
 ## Open questions
 

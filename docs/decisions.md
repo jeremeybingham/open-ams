@@ -192,6 +192,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0182 | 2026-11-28 | REALTOR® used wherever needed: in prose always capitals with ®; code and interface labels may leave the ® out; other mark questions wait for the REALTOR® layer work | owner | accepted |
 | D-0183 | 2026-11-29 | Mission (a free alternative to the systems associations are locked into) and six principles: staff first; use what works; customize as needed; reduce complexity; remember what works and repeat it; above all, interoperability, open to development and instrumented from the start | owner | accepted |
 | D-0184 | 2026-11-29 | A new Integrations milestone: an integration framework, outgoing event webhooks, full API coverage and a full data export, then optional pre-built integrations that staff can change (QuickBooks Online, Mailchimp, Constant Contact first); after v0.5, before the REALTOR® layer | owner (contents and place: Claude) | proposed |
+| D-0185 | 2026-11-29 | v0.3 website first-release scope (#105): one site per install; module always installed, switched on by `OPEN_AMS_WEBSITE`, `/` redirects to `/portal/` when off; standard page types and blocks with a published-report block; forms stored, emailed and queued, honeypot and rate limit, no captcha; directory off, members-only when on; no page importer, redirects with CSV import; cache headers and a page cache, S3 storage by setting; 11 child issues #126-#136 | owner (defaults for theming, editor guards and search: Claude) | accepted; Claude's defaults proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2517,3 +2518,37 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   because QuickBooks Online needs the ledger (v0.4) and list sync needs the message records and topics (v0.5).
 - **Status:** accepted by the owner, 2026-11-29 (contents and place as written). Numbered **v0.6**; the REALTOR®
   layer becomes v0.7 (numbering: Claude). Tracker #124.
+
+## D-0185: Website and directory first-release scope
+
+- **Decision:** The first-release scope of v0.3 (D-0178), from #105:
+  - **One site per install.** Tested and documented for one public site; Wagtail's Sites stay underneath, so several
+    sites (a foundation beside the association) can come later without a data change.
+  - **Switch.** `open_ams.website` is always in `INSTALLED_APPS`, so its migrations run on every install;
+    `OPEN_AMS_WEBSITE=1` routes page serving at `/`. Off: `/` redirects to `/portal/` and page editing is hidden.
+  - **Pages.** Home, content page, section (landing) page, news index and post (with a feed). Blocks: rich text,
+    image, call to action, embed, a people/committee list from a group, and a published-report block fetched on the
+    server side (D-0081). Menus and footer as snippets.
+  - **Forms** by Wagtail's form builder: submissions stored and exported, staff emailed through
+    `open_ams.notifications`, an item in "Needs attention", a retention period per form. Spam: honeypot, minimum fill
+    time and a per-IP rate limit; no captcha or other outside service (one can come as an integration, D-0184).
+    Turning a submission into a person or an application waits; joining stays on the portal application.
+  - **Members-only pages** by membership type or group through the permission service; a friendly page for those
+    without access; a starter "Website editor" role with page rights and no member data (D-0106).
+  - **Member directory:** off until staff turn it on, then members-only by default; staff choose the fields and may
+    mark some public (only those reach the embeddable snippet); per-person opt-out (D-0076); a hook for layer searches.
+  - **Moving in:** no page importer; pilots rebuild pages by hand, and redirects take a CSV of old URLs.
+  - **Operations:** `Cache-Control` and a server-side cache for anonymous public pages, purged on publish, never for
+    members-only or signed-in pages; a CDN documented, not required. Uploaded files on the volume by default or on
+    S3-compatible storage by setting; backups cover media (D-0146).
+  - **Claude's defaults (not asked):** fonts are system stacks or uploaded files, never an outside font service (CSP
+    unchanged, D-0143); contrast pairs failing WCAG 2.2 AA are refused on save; images need alt text, Wagtail's
+    accessibility checker is on for editors, and a heading-order check warns on save and blocks publishing; page
+    search on PostgreSQL full text (D-0020); a demo site in `open_ams.demo`; the load test gains public pages.
+  - **Child issues** #126 to #136, listed in [`plan/12-roadmap.md`](plan/12-roadmap.md) ("v0.3 child issues").
+    Event pages stay with v0.5 (#35) and Find a REALTOR® with v0.7 (#36).
+- **Reason:** Owner's answers on #105, 2026-11-29 (sites, switch, pages, forms, spam, directory, moving in, caching
+  and storage, each the proposed option). The rest follows the principles of D-0183 (reduce complexity: no outside
+  services by default; staff first: editors cannot publish inaccessible pages) and is Claude's, open for the owner to
+  overrule.
+- **Status:** accepted (owner's answers); Claude's defaults proposed.
