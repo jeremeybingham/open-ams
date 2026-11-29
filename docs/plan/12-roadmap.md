@@ -140,6 +140,10 @@ Release images at going public (D-0147): there is no history rewrite (D-0181); m
 (`open-ams`, `open-ams-backup`) public in their package settings and delete the `test-*` trial tags; the first `v*`
 tag then publishes, signs keyless and verifies on its own (the workflow reads the repository's visibility).
 
+**Done 2026-11-28 (#114):** the repository and both GHCR packages are public, private vulnerability reporting and
+secret scanning are on, a full-history gitleaks scan was clean, the trial tags are gone, and v0.1.0 is the first
+release.
+
 ## License headers (10.7)
 
 Every source file carries an SPDX header `SPDX-License-Identifier: AGPL-3.0-or-later`; `reuse lint` in `check.sh`

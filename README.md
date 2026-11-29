@@ -9,7 +9,7 @@ It is meant to run on a single server for a small association and on Kubernetes 
 
 **Status: v0.2 done.** The v0.1 skeleton (people, groups, logins, portal, staff shell, the one-server
 install) and v0.2 (memberships, applications, requirements, letters, saved lists, the report builder, published
-reports, the dashboard, the first API) are done; no release yet. Next is v0.3, the website and member directory; money (now v0.4) waits for the accountant's review. The plan starts at
+reports, the dashboard, the first API) are done; the first release is v0.1.0. Next is v0.3, the website and member directory; money (now v0.4) waits for the accountant's review. The plan starts at
 [`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md), the build order is in
 [`docs/plan/12-roadmap.md`](docs/plan/12-roadmap.md) and decisions are in [`docs/decisions.md`](docs/decisions.md).
 It is **pre-1.0 and not ready for real member data**: there is no money handling yet, and data formats and
