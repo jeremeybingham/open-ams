@@ -320,3 +320,7 @@ Each release lists its changes, every migration (and any that are slow on large 
   email block in `env.example`, an optional `mailpit.env` (`mailpit.env.example`) to relay chosen addresses, such as
   the owner's own, to a real SMTP server, and a "Demo install" section in the install guide. `tools/compose-smoke.sh`
   now runs the `demo` profile and checks the inbox and the relay. App code and migrations: none.
+- Development aids (#112): Mailpit in `compose.dev.yaml` (SMTP 1025, inbox on http://localhost:8025; the dev
+  database is now published on 127.0.0.1 only too), a `justfile` of everyday commands (`up`, `dev`, `reset`, `demo`,
+  `scratch-db`, `drop-db`, `check`, `test`, `mail`, `hooks`) and `tools/webhook-catcher.py` (prints published-report
+  webhook pushes and checks their signature). App code and migrations: none.
