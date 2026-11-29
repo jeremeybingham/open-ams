@@ -2515,4 +2515,5 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   QuickBooks and Mailchimp, the framework pieces and its place in the order are Claude's proposal, open for the
   owner to overrule: the framework comes first so every adapter behaves the same way, and it sits after v0.5
   because QuickBooks Online needs the ledger (v0.4) and list sync needs the message records and topics (v0.5).
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-29 (contents and place as written). Numbered **v0.6**; the REALTOR®
+  layer becomes v0.7 (numbering: Claude). Tracker #124.
