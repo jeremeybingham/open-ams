@@ -5,7 +5,9 @@ Page types: the home page, content pages, section (landing) pages that list thei
 posts (paginated, with an Atom feed at ``feed/``). Each extends ``website/base.html``. Bodies are built from the
 blocks in ``open_ams.website.blocks``; a page holding a video widens its Content Security Policy to the providers'
 frames. Menus (main and footer) are snippets; the footer's contact details are a setting. Each page type may have an
-image for sharing; what robots.txt says is a setting (#129, ``open_ams.website.seo``).
+image for sharing; what robots.txt says is a setting (#129, ``open_ams.website.seo``). A members-only rule limits a
+page and the pages below it to members holding chosen membership types or serving in chosen groups (#130,
+``open_ams.website.members_only``).
 """
 
 import datetime
@@ -13,15 +15,18 @@ from typing import ClassVar
 
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.contrib.routable_page.models import RoutablePageMixin, path
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
-from wagtail.models import Page
+from wagtail.models import Page, PageViewRestriction
 from wagtail.search import index
 
+from open_ams.history import track
 from open_ams.website import embeds
 from open_ams.website.blocks import BodyBlock, LinkBlock
 
@@ -267,3 +272,80 @@ class SearchEngineSettings(BaseGenericSetting):
 
     class Meta:
         verbose_name = _("search engines")
+
+
+@track()
+class MembersOnly(models.Model):
+    """A page (and the pages below it) limited to members (#130).
+
+    It stands on a Wagtail view restriction of its own ("any logged-in user"), made on save and removed with it, so
+    Wagtail sends visitors who are not signed in to the login page and leaves the page out of the sitemap, page
+    listings and the public cache; ``open_ams.website.members_only`` then asks the permission service whether the
+    signed-in person is admitted. Setting the page to public in the page explorer removes the rule too.
+    """
+
+    page = models.OneToOneField(
+        Page, on_delete=models.CASCADE, related_name="members_only", verbose_name=_("page"),
+        help_text=_("The pages below it are members-only too."),
+    )  # fmt: skip
+    restriction = models.OneToOneField(
+        PageViewRestriction, on_delete=models.CASCADE, related_name="members_only", editable=False
+    )
+    membership_types = models.ManyToManyField(
+        "memberships.MembershipType",
+        blank=True,
+        related_name="+",
+        verbose_name=_("membership types"),
+        help_text=_("Members holding a current membership of one of these types may see the page."),
+    )
+    groups = models.ManyToManyField(
+        "groups.Group",
+        blank=True,
+        related_name="+",
+        verbose_name=_("groups"),
+        help_text=_(
+            "People serving in one of these groups today may see the page too. With no type and no group chosen, "
+            "any current member may see it."
+        ),
+    )
+
+    panels: ClassVar = [FieldPanel("page"), FieldPanel("membership_types"), FieldPanel("groups")]
+
+    class Meta:
+        verbose_name = _("members-only page")
+        verbose_name_plural = _("members-only pages")
+        ordering = ("page__path",)
+
+    def __str__(self) -> str:
+        return self.page.title if self.page_id else ""
+
+    def save(self, *args, **kwargs) -> None:
+        with transaction.atomic():
+            if self.restriction_id is None:
+                self.restriction = PageViewRestriction.objects.create(
+                    page_id=self.page_id, restriction_type=PageViewRestriction.LOGIN
+                )
+            elif self.restriction.page_id != self.page_id:
+                self.restriction.page_id = self.page_id
+                self.restriction.save(update_fields=["page"])
+            super().save(*args, **kwargs)
+
+    def clean(self) -> None:
+        super().clean()
+        if not self.page_id:
+            return
+        if self.page.depth < 2:
+            raise ValidationError({"page": _("Choose a page of the website.")})
+        others = PageViewRestriction.objects.filter(page_id=self.page_id)
+        if self.restriction_id:
+            others = others.exclude(pk=self.restriction_id)
+        if others.exists():
+            raise ValidationError(
+                {"page": _("This page already has a privacy setting. Set it to public in the page explorer first.")}
+            )
+
+
+@receiver(post_delete, sender=MembersOnly)
+def _remove_restriction(sender, instance: MembersOnly, **kwargs) -> None:
+    """Deleting the rule (one or many) makes the page public again; a cascade from the restriction finds it gone."""
+    PageViewRestriction.objects.filter(pk=instance.restriction_id).delete()

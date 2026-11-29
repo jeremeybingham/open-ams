@@ -35,6 +35,14 @@ Each release lists its changes, every migration (and any that are slow on large 
   Template `website/base.html` gains the block `page_meta`. Migration: `website.0005_share_image_search_engines`
   (a new nullable column on each page type's table and a new table; fast); Wagtail's `wagtailredirects` tables are
   new.
+- Members-only pages and the website editor (#130, D-0189): **Settings → Members-only pages** limits a page and those
+  below it to current members holding chosen membership types or serving in chosen groups (any current member when
+  none is chosen). Visitors not signed in go to the login page and back; signed-in people without access get a page
+  saying why, with links to the portal and to applying. Members-only pages are left out of the sitemap, page
+  listings and others' search results, and every restricted page is answered `Cache-Control: private`. New starter
+  role "Website editor" (pages, images, documents, menus and website settings; no member data); the executive role
+  gets the same page and media rights. New permissions `website.*_membersonly`. Migration:
+  `website.0006_members_only` (new tables and history triggers; fast).
 
 ## 0.1.1 (2026-11-29)
 

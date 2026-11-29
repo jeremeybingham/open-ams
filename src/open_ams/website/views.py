@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Page serving and page search behind the ``OPEN_AMS_WEBSITE`` switch (D-0185, #129).
+"""Page serving and page search behind the ``OPEN_AMS_WEBSITE`` switch (D-0185, #129). A page behind a view
+restriction, members-only pages among them (#130), is answered with ``Cache-Control: private``.
 
 The switch is read on each request rather than when the URLs load, so tests and a settings change see it at once.
 """
@@ -9,6 +10,7 @@ from django.core.paginator import Paginator
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
+from django.utils.cache import patch_cache_control
 from wagtail import views as wagtail_views
 
 from open_ams.website.visibility import visible_pages
@@ -22,7 +24,10 @@ def serve(request: HttpRequest, path: str) -> HttpResponse:
         if path == "":
             return redirect("portal:home")  # temporary: turning the website on gives / to the home page
         raise Http404
-    return wagtail_views.serve(request, path)
+    response = wagtail_views.serve(request, path)
+    if getattr(request, "website_private", False):
+        patch_cache_control(response, private=True)  # a page behind any restriction never goes in a shared cache
+    return response
 
 
 def authenticate_with_password(request: HttpRequest, page_view_restriction_id: int, page_id: int) -> HttpResponse:

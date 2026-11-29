@@ -288,6 +288,7 @@ def test_migrate_installs_the_starter_roles():
         "accounting": "Accounting",
         "education": "Education",
         "read_only": "Read-only",
+        "website_editor": "Website editor",
     }
     executive = Group.objects.get(role__starter="executive")
     assert set(executive.permissions.values_list("codename", flat=True)) >= {"view_sensitive", "manage_roles"}

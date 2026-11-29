@@ -61,3 +61,34 @@ def test_website_pages_pass_axe_without_csp_violations(browser, live_server, pat
     violations = [f"{v['id']}: {node['target']}" for v in results.response["violations"] for node in v["nodes"]]
     page.close()
     assert not violations and not csp_errors, (violations, csp_errors)
+
+
+def test_the_members_only_refusal_passes_axe_without_csp_violations(browser, live_server, client):
+    """The friendly page a signed-in person without access sees (#130)."""
+    from axe_playwright_python.sync_playwright import Axe
+
+    from open_ams.accounts.models import User
+    from open_ams.groups.models import Group, GroupType
+    from open_ams.memberships.models import MembershipType
+    from open_ams.website.models import HomePage, MembersOnly, SectionPage
+
+    _site()
+    section = HomePage.objects.get().add_child(instance=SectionPage(title="Keepers", slug="keepers", intro="Rota."))
+    rule = MembersOnly.objects.create(page=section)
+    rule.membership_types.set([MembershipType.objects.create(code="regular", label="Regular")])
+    board_type, _made = GroupType.objects.get_or_create(code="board", defaults={"label": "Board"})
+    rule.groups.set([Group.objects.create(name="Lamp Board", type=board_type, visibility="members")])
+    client.force_login(User.objects.create_user("una@example.org", password="a long passphrase here"))
+    context = browser.new_context()
+    context.add_cookies([{"name": "sessionid", "value": client.cookies["sessionid"].value, "url": live_server.url}])
+    page = context.new_page()
+    csp_errors: list[str] = []
+    page.on("console", lambda m: csp_errors.append(m.text) if "Content Security Policy" in m.text else 0)
+    with override_settings(WEBSITE=True):
+        response = page.goto(live_server.url + "/keepers/")
+        assert response is not None and response.status == 403
+        page.wait_for_load_state("networkidle")
+        results = Axe().run(page, options=WCAG)
+    violations = [f"{v['id']}: {node['target']}" for v in results.response["violations"] for node in v["nodes"]]
+    context.close()
+    assert not violations and not csp_errors, (violations, csp_errors)

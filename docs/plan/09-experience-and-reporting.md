@@ -365,6 +365,10 @@ A **role in the portal**, not a separate application.
   sitemap of the pages with no restriction; `robots.txt` from a setting; a canonical address and Open Graph and
   Twitter card tags on every page, with an image for sharing per page (else the theme's logo); page search on
   PostgreSQL full text that shows members-only pages only to those who may see them.
+- **Members-only pages (D-0189):** a rule on a page (and those below it) for current members of chosen membership
+  types or people serving in chosen groups, standing on a Wagtail "logged-in users" restriction; checked through the
+  member's own scopes; a friendly page for those refused, with links to the portal and to applying; never cached for
+  others. A "Website editor" starter role edits and publishes pages with no member data.
 
 ## Theming (7.10)
 

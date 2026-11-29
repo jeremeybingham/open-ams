@@ -184,8 +184,8 @@ Three levels, all through one permission service:
 
 - **Action permissions and roles:** each module defines permissions per action (view people, edit people, issue
   invoice, void, refund, write off, close a deposit batch, merge, publish a report, see sensitive fields, and so on).
-  **Staff roles** bundle them; starter roles ship as data: executive, membership, accounting, education, read-only.
-  An association edits them or adds its own.
+  **Staff roles** bundle them; starter roles ship as data: executive, membership, accounting, education, read-only,
+  website editor (pages and website settings, no member data; D-0189). An association edits them or adds its own.
 - **Field-level rights:** a policy on catalogue fields says, per role or actor (staff, the member themself, a
   broker, an API client, the sync, a website visitor; D-0186), whether a field can be **seen, edited, or edited only by sync**. Forms, the
   member page, the portal, lists, reports, exports and the API all read the same policy. The REALTOR® layer

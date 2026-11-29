@@ -7,6 +7,8 @@ restrictions too, so they drop out of both the same way.
 
 from wagtail.models import Page, PageViewRestriction, Site
 
+from open_ams.website import members_only
+
 
 def site_pages(request):
     """The live pages of the request's site (one site per install, D-0185), the home page included."""
@@ -16,9 +18,21 @@ def site_pages(request):
     return site.root_page.get_descendants(inclusive=True).live()
 
 
+def passes(restriction: PageViewRestriction, request) -> bool:
+    """Whether the request passes one view restriction: Wagtail's own check, then a members-only rule standing on
+    it (#130)."""
+    if not restriction.accept_request(request):
+        return False
+    rule = getattr(restriction, "members_only", None)
+    return rule is None or members_only.admits(rule, request.user)
+
+
 def visible_pages(request):
     pages = site_pages(request)
-    for restriction in PageViewRestriction.objects.select_related("page"):
-        if not restriction.accept_request(request):
+    restrictions = PageViewRestriction.objects.select_related("page", "members_only").prefetch_related(
+        "members_only__membership_types", "members_only__groups"
+    )
+    for restriction in restrictions:
+        if not passes(restriction, request):
             pages = pages.not_descendant_of(restriction.page, inclusive=True)
     return pages
