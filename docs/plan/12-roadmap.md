@@ -131,12 +131,12 @@ the pilot can run its renewal cycle on v1.0.
 
 ## Going public (10.6)
 
-The repository goes public at the v0.1 release (D-0013), once the owner's trademark search for the name and NAR
-legal's answer about the marks are in. If either is still out, it stays private until they are. When it goes public,
+Superseded by D-0180 (2026-11-28, #114): the repository goes public now, before the v0.1.0 tag, with no trademark
+search first and without waiting on NAR legal (mark questions wait for the REALTOR® layer, D-0182). When it goes public,
 the owner turns on private vulnerability reporting in the repository settings, which `SECURITY.md` points reporters
 to (D-0143).
 
-Release images at going public (D-0147): after the history rewrite (D-0127), make the two GHCR packages
+Release images at going public (D-0147): there is no history rewrite (D-0181); make the two GHCR packages
 (`open-ams`, `open-ams-backup`) public in their package settings and delete the `test-*` trial tags; the first `v*`
 tag then publishes, signs keyless and verifies on its own (the workflow reads the repository's visibility).
 

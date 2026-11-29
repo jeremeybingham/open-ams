@@ -95,7 +95,7 @@ into `main` (D-0129). A fifth job builds both images and runs `tools/compose-smo
 Release images (`.github/workflows/release.yml`, D-0147): a `v*` tag, or a run by hand (`test-<commit>` images), builds the app
 and backup images, scans them with Trivy (fixable HIGH/CRITICAL fails), publishes them to GHCR with an SPDX SBOM and
 signs them with cosign; keyless once the repository is public, a per-run key and no public log while private, and
-release tags are refused while private (D-0127). A finding in the base image is fixed in the Dockerfile, not ignored. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
+release tags are refused while private (D-0181). A finding in the base image is fixed in the Dockerfile, not ignored. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
 
 Everyday commands are in the `justfile` (`just` lists them; `just` is optional, each recipe is a short command that
 works by hand): `up`/`down` (dev services), `dev` (migrate, then runserver and the worker together), `reset` (an empty
@@ -191,6 +191,8 @@ Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a 
   it. A decision is changed by a new entry that supersedes the old one, never by editing the old one.
 - Planning documents are plain markdown in `docs/`.
 - Source material (the M1 schema files, `crm_research.pdf`) stays out of this repository (D-0127); notes about it go in `docs/`.
+- Write the mark as REALTOR® (capitals and ®) in prose: docs, README, help and message text. Code (identifiers,
+  package names such as `open_ams_realtor`) and interface labels may leave the ® out (D-0182).
 - No real member data in the repo, issues or PRs; examples are invented.
 - Every bug fixed gets a regression test (once there is code).
 - Docs change in the same commit as the behavior they describe (`docs/README.md` lists what to check).
