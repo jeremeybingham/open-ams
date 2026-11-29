@@ -1,0 +1,39 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# Page search (#129): the pages the visitor may see that match, ten at a time. #}
+{% extends "website/base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block head_title %}{% if query %}{% blocktranslate %}Search: {{ query }}{% endblocktranslate %}{% else %}{% translate "Search" %}{% endif %}{% endblock %}
+{% block page_meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+  <h1>{% translate "Search" %}</h1>
+  <form class="search-form" role="search" method="get" action="{% url 'website_search' %}">
+    <label for="search-q">{% translate "Search the website" %}</label>
+    <input id="search-q" type="search" name="q" value="{{ query }}" maxlength="200">
+    <button type="submit">{% translate "Search" %}</button>
+  </form>
+  {% if results is not None %}
+    {% if results %}
+      <p>{% blocktranslate count total=results.paginator.count %}{{ total }} page found.{% plural %}{{ total }} pages found.{% endblocktranslate %}</p>
+      <ul class="search-results">
+        {% for result in results %}
+          <li>
+            <h2><a href="{% pageurl result %}">{{ result.title }}</a></h2>
+            {% firstof result.search_description result.intro result.summary as about %}
+            {% if about %}<p>{{ about }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% if results.has_other_pages %}
+        <nav class="pager" aria-label="{% translate 'Search result pages' %}">
+          <ul>
+            {% if results.has_previous %}<li><a href="?q={{ query|urlencode }}&amp;page={{ results.previous_page_number }}" rel="prev">{% translate "Previous" %}</a></li>{% endif %}
+            <li>{% blocktranslate with number=results.number count=results.paginator.num_pages %}Page {{ number }} of {{ count }}{% endblocktranslate %}</li>
+            {% if results.has_next %}<li><a href="?q={{ query|urlencode }}&amp;page={{ results.next_page_number }}" rel="next">{% translate "Next" %}</a></li>{% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% else %}
+      <p>{% blocktranslate %}No pages match “{{ query }}”.{% endblocktranslate %}</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

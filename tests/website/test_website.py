@@ -126,7 +126,7 @@ def test_page_menus_follow_the_switch(staff_client, website, shown):
     with override_settings(WEBSITE=website):
         home = staff_client.get(reverse("wagtailadmin_home")).content.decode()
     names = ("explorer", "locked-pages", "aging-pages", "workflows", "workflow-tasks", "website-menus")
-    for name in (*names, "website-footer-settings"):
+    for name in (*names, "website-footer-settings", "website-search-engine-settings", "redirects"):
         assert (f'"name": "{name}"' in home) is shown, name
     assert '"name": "collections"' in home and '"name": "site-history"' in home  # not only about pages: kept
 

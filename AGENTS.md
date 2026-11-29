@@ -159,6 +159,11 @@ through the permission service as a website visitor (`visitor(request.user)`): i
 `Actor.VISITOR` and rows of scopes registered for that actor (`public_groups`, `public_group_terms`). Video players
 come only from `WEBSITE_EMBED_FRAMES`, in our own frame (`open_ams/website/embeds.py`); a page holding one widens
 its `frame-src` to those hosts. Menus are `website.Menu` snippets (main, footer), footer contact `FooterSettings`.
+What a request may see of the page tree is `open_ams.website.visibility.visible_pages(request)` (search uses it; the
+sitemap lists only pages with no restriction); a new kind of page restriction (#130) must hold there. Absolute
+addresses for sharing and the sitemap come from `open_ams.website.seo.absolute` (`OPEN_AMS_BASE_URL`, else the
+request), never Wagtail's `get_full_url` (the Site's host name is `localhost` on an untouched install). `/search/`,
+`/sitemap.xml` and `/robots.txt` sit before the page pattern, so a page slugged `search` at the top is not reachable.
 A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
 `open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
 `register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
@@ -323,7 +328,9 @@ src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token che
                          wagtail_hooks.py)
 src/open_ams/website/    the public website (D-0185, D-0186): page types, menus and footer (models.py), body blocks
                          (blocks.py), video embeds (embeds.py), the news feed (feeds.py), menu and footer tags
-                         (templatetags/website.py), serving and the switch (views.py, urls.py), staff screens
+                         (templatetags/website.py), serving, search and the switch (views.py, urls.py), staff
+                         screens; sitemap, robots.txt and sharing tags (seo.py, D-0188), what a request may see
+                         (visibility.py), redirects only while on (middleware.py)
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

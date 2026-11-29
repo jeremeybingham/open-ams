@@ -361,6 +361,10 @@ A **role in the portal**, not a separate application.
   published report without personal data (shown from its newest run, refreshed in the background). Public pages
   read records as a website **visitor**, an actor of the permission service. Menus are snippets; the footer's
   contact details a setting.
+- **Search engines and search (D-0188):** Wagtail's redirects with a file import (old address, new address); a
+  sitemap of the pages with no restriction; `robots.txt` from a setting; a canonical address and Open Graph and
+  Twitter card tags on every page, with an image for sharing per page (else the theme's logo); page search on
+  PostgreSQL full text that shows members-only pages only to those who may see them.
 
 ## Theming (7.10)
 

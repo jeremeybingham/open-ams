@@ -1,0 +1,11 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# What a page tells search engines and the sites it is shared on (#129): from open_ams.website.seo.page_meta. #}
+{% if meta.canonical %}<link rel="canonical" href="{{ meta.canonical }}">{% endif %}
+<meta property="og:type" content="{{ meta.type }}">
+<meta property="og:site_name" content="{{ site_name }}">
+<meta property="og:title" content="{{ meta.title }}">
+{% if meta.canonical %}<meta property="og:url" content="{{ meta.canonical }}">{% endif %}
+{% if meta.description %}<meta property="og:description" content="{{ meta.description }}">{% endif %}
+{% if meta.image %}<meta property="og:image" content="{{ meta.image }}">{% if meta.image_alt %}
+<meta property="og:image:alt" content="{{ meta.image_alt }}">{% endif %}{% endif %}
+<meta name="twitter:card" content="{% if meta.large_image and meta.image %}summary_large_image{% else %}summary{% endif %}">

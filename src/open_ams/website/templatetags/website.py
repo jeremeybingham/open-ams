@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Template tags for website pages: the menus and the footer's contact details (D-0186)."""
+"""Template tags for website pages: the menus, the footer's contact details (D-0186) and the head's page tags (#129)."""
 
 from django import template
 
+from open_ams.website import seo
 from open_ams.website.models import FooterSettings, Menu
 
 register = template.Library()
@@ -32,3 +33,9 @@ def _site(context):
 @register.simple_tag
 def footer_contact() -> FooterSettings:
     return FooterSettings.load()
+
+
+@register.simple_tag(takes_context=True)
+def page_meta(context, page) -> dict:
+    """The canonical address, Open Graph and Twitter card values of a page (``open_ams.website.seo``)."""
+    return seo.page_meta(context["request"], page)

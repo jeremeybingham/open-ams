@@ -72,6 +72,15 @@ h1 { font-size: 2rem; line-height: 1.2; margin: 0.5rem 0 1rem; }
 .card h3 { margin-top: 0; }
 .news-item { border-bottom: 1px solid var(--site-border); padding-bottom: 1rem; margin-bottom: 1rem; }
 .news-item h2 { margin-bottom: 0.25rem; }
+.search-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1.5rem; }
+.search-form label { flex-basis: 100%; font-weight: 700; }
+.search-form input { flex: 1 1 15rem; min-height: 44px; padding: 0.5rem; font: inherit; color: var(--site-text);
+  background: var(--site-background); border: 1px solid var(--site-muted); border-radius: 4px; }
+.search-form button { min-height: 44px; padding: 0.5rem 1.25rem; font: inherit; font-weight: 700; cursor: pointer;
+  color: var(--site-brand-text); background: var(--site-brand); border: 0; border-radius: 4px; }
+.search-results { list-style: none; padding: 0; }
+.search-results li { border-bottom: 1px solid var(--site-border); padding-bottom: 1rem; margin-bottom: 1rem; }
+.search-results h2 { margin-bottom: 0.25rem; }
 .pager ul { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .pager a { display: inline-block; min-height: 44px; padding: 0.5rem 0; }
 .table-scroll { overflow-x: auto; }

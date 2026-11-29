@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Demo website (D-0137, D-0186): an About section with a content page listing the public board, a news index with
-posts, a page with the published membership report, the menus and the footer's contact details. #135 adds more.
+posts, a page with the published membership report, the menus, the footer's contact details, the shipped robots.txt
+and one redirect from an old address. #135 adds more.
 
 Reads ``groups`` from the groups step; the home page and the empty menus come from migrations.
 """
 
 import datetime
 
+from wagtail.contrib.redirects.models import Redirect
 from wagtail.rich_text import RichText
 
 from open_ams.demo import Demo, register
@@ -17,6 +19,7 @@ from open_ams.website.models import (
     Menu,
     NewsIndexPage,
     NewsPost,
+    SearchEngineSettings,
     SectionPage,
 )
 
@@ -41,6 +44,7 @@ def _text(*paragraphs: str) -> tuple[str, RichText]:
         "website.NewsIndexPage",
         "website.NewsPost",
         "website.FooterSettings",
+        "website.SearchEngineSettings",
     ],
 )
 def build(demo: Demo) -> None:
@@ -104,4 +108,7 @@ def build(demo: Demo) -> None:
             "note": "Office open Monday to Friday, 9 to 5.",
         }
     )
+    SearchEngineSettings.objects.get_or_create()  # the shipped robots.txt
+    # An address from the association's old site, as a CSV import of redirects would leave it (#129).
+    Redirect.objects.get_or_create(old_path="/about-us.html", defaults={"redirect_page": about})
     demo.count("website pages", 6 + len(NEWS))

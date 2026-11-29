@@ -195,6 +195,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0185 | 2026-11-29 | v0.3 website first-release scope (#105): one site per install; module always installed, switched on by `OPEN_AMS_WEBSITE`, `/` redirects to `/portal/` when off; standard page types and blocks with a published-report block; forms stored, emailed and queued, honeypot and rate limit, no captcha; directory off, members-only when on; no page importer, redirects with CSV import; cache headers and a page cache, S3 storage by setting; 11 child issues #126-#136 | owner (defaults for theming, editor guards and search: Claude) | accepted; Claude's defaults proposed |
 | D-0186 | 2026-11-29 | Website pages and blocks (#127): a `visitor` actor in the permission service for public pages (names and positions of current terms in public groups only); the people block reads through it; the report block shows only publications without personal fields, never runs while a page waits and caches the rendered rows; video only from YouTube and Vimeo by oEmbed, in our own frame, with frame-src widened on those pages only; menus as one snippet per place, footer contact as a setting | Claude (#127) | accepted (owner) |
 | D-0187 | 2026-11-29 | Theme (#128): one generic setting `portal.ThemeSettings` (logo, favicon, ten colours, text and heading fonts) in `open_ams.portal`, so the portal keeps it with the website off; served as `/theme/theme.css` (custom properties, versioned address, cached a year) after each stylesheet; fonts are five system stacks or an uploaded WOFF2/WOFF (2 MB, checked by its first bytes) served from `/theme/fonts/`; fourteen colour pairs checked for WCAG 2.2 AA on save (4.5:1 text, 3:1 focus outline), ratio rounded down; logo alt text empty beside the site name; executive role edits it; `OPEN_AMS_TEMPLATES_DIR` for overrides, safe templates listed in `docs/theming.md` | Claude (#128) | accepted (owner) |
+| D-0188 | 2026-11-29 | Search engines and search (#129): Wagtail's redirects and their CSV/TSV/XLSX import (new address in full), answering only while the website is on; sitemap of live pages with no restriction; `robots.txt` from a setting, sitemap line added; canonical address, Open Graph and Twitter card tags, an image for sharing per page, else a news post's image, else the theme's logo; absolute addresses from `OPEN_AMS_BASE_URL`, else the request; `/search/` on PostgreSQL full text over `visible_pages(request)`, not indexed; executive role edits redirects and robots.txt | Claude (#129) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2625,3 +2626,38 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   inline styles. Serving fonts through the app keeps them same-origin when S3 storage comes. Claude's choices, open
   for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-29.
+
+## D-0188: Redirects, sitemap, robots.txt, sharing tags and page search
+
+- **Decision:** How #129 carries out D-0185's "moving in" and Claude's default of page search on PostgreSQL full text:
+  - **Redirects** are Wagtail's own (`wagtail.contrib.redirects`) under **Settings → Redirects**, with its import of
+    CSV, TSV or XLSX files: one column of old addresses (a full address or a path; only the path is kept) and one of
+    new addresses. The new address is written in full (`https://…`) or chosen as a page by hand; rows that fail are
+    listed after the import. Moving a page or changing its slug leaves a redirect (Wagtail's default). Redirects
+    answer only while the website is on (`open_ams.website.middleware.Redirects`), and the screen is hidden while it
+    is off, like the other page screens. No page matching of imported addresses: a page that moves later leaves its
+    own redirect, so a chain still arrives.
+  - **Sitemap** at `/sitemap.xml`: the live pages of the site with no view restriction at all (Wagtail's `public()`),
+    so members-only pages are never listed.
+  - **robots.txt** from a website setting, **Settings → Search engines** (`website.SearchEngineSettings`); the shipped
+    text keeps search engines out of `/admin/`, `/accounts/`, `/api/`, `/portal/` and `/search/`; the sitemap's
+    address is always added at the end.
+  - **Head of every page:** the description, a canonical address (without the query string), Open Graph (type
+    `article` for news posts, `website` otherwise) and a Twitter card. The image is the page's "image for sharing"
+    (Promote tab; its alt text is the image's description), else a news post's own image (with its alt text), else
+    the theme's logo (D-0187) with a small card. No separate fields for social titles: the SEO title and search
+    description serve both.
+  - **Absolute addresses** (sitemap, canonical, sharing) come from `OPEN_AMS_BASE_URL` when set, else the request,
+    not from Wagtail's Site record, whose host name is `localhost` on an install nobody edited.
+  - **Search** at `/search/`, a plain view rather than a page type, so it exists without editing: Wagtail's database
+    backend (PostgreSQL full text, D-0020) over `open_ams.website.visibility.visible_pages(request)`: the site's live
+    pages less those behind a restriction the request does not pass (login, groups, password). Members-only pages
+    (#130) must be restrictions that hold there. Ten results a page, `noindex`, query cut to 200 characters. A
+    "Search" link sits in the header.
+  - **Rights:** the executive starter role edits redirects and the search engine setting; the "Website editor" role
+    (#130) may get them too.
+- **Reason:** D-0185 asks for redirects with a CSV import and page search on PostgreSQL; Wagtail already ships both
+  (principle "use what works", D-0183), so the work is the switch, the rights and the members-only rule. Building
+  absolute addresses from the base address keeps sitemaps and shared links right without staff editing the Site
+  record. Claude's choices, open for the owner to overrule.
+- **Status:** proposed (Claude), 2026-11-29.

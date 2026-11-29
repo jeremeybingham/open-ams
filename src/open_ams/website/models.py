@@ -4,7 +4,8 @@
 Page types: the home page, content pages, section (landing) pages that list their pages, and a news index with its
 posts (paginated, with an Atom feed at ``feed/``). Each extends ``website/base.html``. Bodies are built from the
 blocks in ``open_ams.website.blocks``; a page holding a video widens its Content Security Policy to the providers'
-frames. Menus (main and footer) are snippets; the footer's contact details are a setting.
+frames. Menus (main and footer) are snippets; the footer's contact details are a setting. Each page type may have an
+image for sharing; what robots.txt says is a setting (#129, ``open_ams.website.seo``).
 """
 
 import datetime
@@ -28,7 +29,35 @@ NEWS_PER_PAGE = 10
 FEED_ITEMS = 20
 
 
-class BodyPage(Page):
+class SharePage(Page):
+    """A page with an image of its own for sharing (Open Graph and Twitter card, #129). Abstract."""
+
+    share_image = models.ForeignKey(
+        "wagtailimages.Image",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("image for sharing"),
+        help_text=_(
+            "Shown when the page is shared on social media. Without one, the theme's logo is used. Its alt text is "
+            "the image's description."
+        ),
+    )
+
+    promote_panels: ClassVar = [*Page.promote_panels, FieldPanel("share_image")]
+
+    class Meta:
+        abstract = True
+
+    def sharing(self) -> tuple | None:
+        """The image to share the page with and its alt text, or None for the theme's logo."""
+        if self.share_image_id:
+            return self.share_image, self.share_image.description
+        return None
+
+
+class BodyPage(SharePage):
     """A page with a body of blocks. Abstract: each page type below is one."""
 
     body = StreamField(BodyBlock(), blank=True, verbose_name=_("body"))
@@ -99,7 +128,7 @@ class ContentPage(BodyPage):
         verbose_name_plural = _("content pages")
 
 
-class NewsIndexPage(RoutablePageMixin, Page):
+class NewsIndexPage(RoutablePageMixin, SharePage):
     """The news: its posts newest first, ten to a page, and an Atom feed at ``feed/``."""
 
     intro = models.TextField(_("introduction"), blank=True, max_length=500)
@@ -109,6 +138,7 @@ class NewsIndexPage(RoutablePageMixin, Page):
     template = "website/news_index_page.html"
 
     content_panels: ClassVar = [*Page.content_panels, FieldPanel("intro")]
+    search_fields: ClassVar = [*Page.search_fields, index.SearchField("intro")]
 
     class Meta:
         verbose_name = _("news index")
@@ -166,6 +196,12 @@ class NewsPost(BodyPage):
         verbose_name = _("news post")
         verbose_name_plural = _("news posts")
 
+    def sharing(self) -> tuple | None:
+        """The image for sharing, else the post's own image."""
+        if not self.share_image_id and self.image_id:
+            return self.image, self.image_alt
+        return super().sharing()
+
     def clean(self) -> None:
         super().clean()
         if self.image_id and not self.image_alt.strip():
@@ -204,3 +240,30 @@ class FooterSettings(BaseGenericSetting):
 
     class Meta:
         verbose_name = _("website footer")
+
+
+ROBOTS_TXT = """User-agent: *
+Disallow: /admin/
+Disallow: /accounts/
+Disallow: /api/
+Disallow: /portal/
+Disallow: /search/
+"""
+
+
+@register_setting(icon="search", name="website-search-engine-settings")
+class SearchEngineSettings(BaseGenericSetting):
+    """What the site tells search engines: the text of ``/robots.txt`` (#129)."""
+
+    robots_txt = models.TextField(
+        _("robots.txt"),
+        default=ROBOTS_TXT,
+        max_length=5000,
+        help_text=_(
+            "Which addresses search engines may visit. The address of the sitemap is added at the end. Members-only "
+            "pages are never in the sitemap or the search results of those who may not see them."
+        ),
+    )
+
+    class Meta:
+        verbose_name = _("search engines")

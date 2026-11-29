@@ -24,6 +24,17 @@ Each release lists its changes, every migration (and any that are slow on large 
   system stacks or uploaded WOFF2/WOFF files served from `/theme/fonts/`. New setting `OPEN_AMS_TEMPLATES_DIR`: a
   directory of the association's own templates, searched first; the templates safe to override are listed in
   `docs/theming.md`. New permission `portal.change_themesettings`. Migration: `portal.0001_initial` (new table, fast).
+- Search engines and page search (#129, D-0188): with the website on, `/sitemap.xml` (live pages with no
+  restriction), `/robots.txt` (text from **Settings → Search engines**, the sitemap's address added) and `/search/`
+  (PostgreSQL full text over the pages the visitor may see; a "Search" link in the header). Redirects (Wagtail's,
+  under **Settings → Redirects**) with an import of CSV, TSV or XLSX files of old address and new address; moving a
+  page or changing its slug leaves a redirect; redirects answer only while the website is on. Every page's head has a
+  canonical address, Open Graph and Twitter card tags; pages get an "image for sharing" (Promote tab), else a news
+  post's image, else the theme's logo. Absolute addresses use `OPEN_AMS_BASE_URL` when set, else the request's.
+  New permissions for the executive role: `website.change_searchenginesettings` and Wagtail's redirect rights.
+  Template `website/base.html` gains the block `page_meta`. Migration: `website.0005_share_image_search_engines`
+  (a new nullable column on each page type's table and a new table; fast); Wagtail's `wagtailredirects` tables are
+  new.
 
 ## 0.1.1 (2026-11-29)
 
