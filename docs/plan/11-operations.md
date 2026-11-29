@@ -223,6 +223,7 @@ All are settings; these are the defaults:
 | API call logs and M1 exchange logs | 1 year |
 | Login and access logs | 1 year |
 | Job records (finished jobs) | 30 days; failures 1 year |
+| Website form submissions (D-0190) | set per form; 365 days for a new form |
 
 Pruning runs as a nightly job; what it pruned is logged.
 

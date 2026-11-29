@@ -197,6 +197,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0187 | 2026-11-29 | Theme (#128): one generic setting `portal.ThemeSettings` (logo, favicon, ten colours, text and heading fonts) in `open_ams.portal`, so the portal keeps it with the website off; served as `/theme/theme.css` (custom properties, versioned address, cached a year) after each stylesheet; fonts are five system stacks or an uploaded WOFF2/WOFF (2 MB, checked by its first bytes) served from `/theme/fonts/`; fourteen colour pairs checked for WCAG 2.2 AA on save (4.5:1 text, 3:1 focus outline), ratio rounded down; logo alt text empty beside the site name; executive role edits it; `OPEN_AMS_TEMPLATES_DIR` for overrides, safe templates listed in `docs/theming.md` | Claude (#128) | accepted (owner) |
 | D-0188 | 2026-11-29 | Search engines and search (#129): Wagtail's redirects and their CSV/TSV/XLSX import (new address in full), answering only while the website is on; sitemap of live pages with no restriction; `robots.txt` from a setting, sitemap line added; canonical address, Open Graph and Twitter card tags, an image for sharing per page, else a news post's image, else the theme's logo; absolute addresses from `OPEN_AMS_BASE_URL`, else the request; `/search/` on PostgreSQL full text over `visible_pages(request)`, not indexed; executive role edits redirects and robots.txt | Claude (#129) | accepted (owner) |
 | D-0189 | 2026-11-29 | Members-only pages and the website editor (#130): a rule `website.MembersOnly` on a page (and those below) standing on a Wagtail "logged-in users" restriction of its own, so sign-in redirect, sitemap, page listings and caching follow Wagtail; admitted through the member's own scopes: a current (active or provisional) membership with this association of a chosen type, or a term today in a chosen group, or any current membership when none is chosen; every rule above a page must admit; no staff bypass (preview instead); a 403 friendly page naming types and the groups the member may see, with portal and apply links; restricted pages answered `Cache-Control: private`; starter role "Website editor" with page, image and document rights on the root (installed once, like grants) and the website settings, no member data; executive gets the same page rights | Claude (#130) | proposed |
+| D-0190 | 2026-11-29 | Website forms (#131): Wagtail's form builder and its `FormSubmission` table; staff emailed through `website.form_submitted` (form title and a link, never the content) at the form's addresses; each submission a "Needs attention" item until done; reading and exporting submissions needs `website.view_form_submissions` (executive) on top of page rights, so the website editor builds forms without reading them; spam: honeypot and signed fill time answered as success, per-address rate limit (10 an hour, hashed address in the cache) answered 429, counted in `open_ams_website_form_spam_total`; retention per form, default 365 days; not in the reporting catalogue | Claude (#131) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2694,4 +2695,33 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   `public()` everywhere pages are listed (principle "use what works", D-0183) while the membership check stays in
   the permission service (D-0106). No staff bypass keeps the rule one sentence long. Claude's choices, open for the
   owner to overrule.
+- **Status:** proposed (Claude), 2026-11-29.
+
+## D-0190: Website forms
+
+- **Decision:** How #131 carries out D-0185's forms:
+  - **Form pages** are Wagtail's form builder (`wagtail.contrib.forms`): a `website.FormPage` with fields editors
+    add, an introduction, a thank-you text, the addresses to tell and a retention period. Submissions are Wagtail's
+    own `FormSubmission` rows, listed, filtered, exported (CSV, XLSX) and deleted on Wagtail's **Forms** screen,
+    hidden while the website is off. Submissions have no change history: it is kept forever (D-0108) and would
+    outlive their retention.
+  - **Telling staff:** each address in "email staff at" gets a `website.form_submitted` message through
+    `open_ams.notifications` (topic `system`) naming the form and linking to its submissions. It never holds what was
+    sent, so the message record (bodies kept two years) never outlives the submission.
+  - **Needs attention:** every submission is an item (source `website_form_submissions`, permission
+    `website.view_form_submissions`) until staff mark it done; the title names the form, never the sender.
+  - **Who reads them:** a new permission `website.view_form_submissions`, held by the executive role, needed on top
+    of Wagtail's page rights. The website editor builds forms but reads no submissions (D-0189: no member data).
+  - **Spam**, no outside service: a hidden honeypot field; a signed time of when the form was shown, refused when
+    missing, forged, older than a day or under `OPEN_AMS_WEBSITE_FORM_MIN_SECONDS` (3); both answered with the
+    thank-you page so a robot learns nothing. A per-address rate limit, `OPEN_AMS_WEBSITE_FORM_RATE_LIMIT` posts an
+    hour (10), counted in the database cache under a hash of the address with the secret key, answered 429 with the
+    form. Caught posts are not stored; they are counted by reason in `open_ams_website_form_spam_total`.
+  - **Retention:** each form keeps its submissions for its own number of days (new forms take
+    `OPEN_AMS_RETENTION_FORM_SUBMISSIONS_DAYS`, 365); the nightly pruning job deletes older ones.
+  - **Reporting:** submissions are not in the reporting catalogue. Marking a form's submissions for reports, and
+    turning a submission into a person or an application, wait for a request.
+- **Reason:** D-0185 and #131. Wagtail's form builder already stores, lists and exports submissions (principle "use
+  what works", D-0183); the extra permission keeps personal data of the public away from page editors; keeping the
+  content out of the email keeps it inside its retention. Claude's choices, open for the owner to overrule.
 - **Status:** proposed (Claude), 2026-11-29.

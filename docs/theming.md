@@ -98,6 +98,8 @@ release notes. Other templates may change in any release: override them at your 
 | `website/section_page.html` | A section (landing) page | `page`, `children` (its live pages) |
 | `website/news_index_page.html` | The news list | `page`, `posts` (one page of posts, a Django `Page`) |
 | `website/news_post.html` | A news post | `page` |
+| `website/form_page.html` | A form page (#131) | `page`, `form`, `limited` (over the rate limit); keep the `honeypot` field (hidden by the `form-trap` class) and the `shown_at_name`/`shown_at` hidden field, or every post is taken for spam |
+| `website/form_page_landing.html` | After a form is sent | `page` (its `thank_you_text`) |
 | `website/includes/body.html` | A page's body of blocks | `page` |
 | `website/blocks/rich_text.html` | The rich text block | `value` |
 | `website/blocks/image.html` | The image block | `value` (`image`, `alt`, `caption`) |

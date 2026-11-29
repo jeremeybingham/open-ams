@@ -43,6 +43,16 @@ Each release lists its changes, every migration (and any that are slow on large 
   role "Website editor" (pages, images, documents, menus and website settings; no member data); the executive role
   gets the same page and media rights. New permissions `website.*_membersonly`. Migration:
   `website.0006_members_only` (new tables and history triggers; fast).
+- Website forms (#131, D-0190): a "form page" type built with Wagtail's form builder. Submissions are listed and
+  exported under **Forms** in the staff shell by holders of the new permission `website.view_form_submissions`
+  (executive role; the website editor does not get it); each form's "email staff at" addresses get a
+  `website.form_submitted` message with a link, and each submission is an item in "Needs attention" until done.
+  Spam checks: a honeypot field, a minimum fill time and a per-address rate limit; caught posts are counted in the
+  metric `open_ams_website_form_spam_total`, not stored. New settings `OPEN_AMS_WEBSITE_FORM_RATE_LIMIT` (10 an
+  hour), `OPEN_AMS_WEBSITE_FORM_MIN_SECONDS` (3) and `OPEN_AMS_RETENTION_FORM_SUBMISSIONS_DAYS` (365, a new form's
+  retention; the nightly job prunes each form's older submissions). New templates `website/form_page.html` and
+  `website/form_page_landing.html`, safe to override. Migration: `website.0007_formpage_formfield` (new tables,
+  fast); Wagtail's `wagtailforms` table is new.
 
 ## 0.1.1 (2026-11-29)
 

@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Demo website (D-0137, D-0186): an About section with a content page listing the public board, a news index with
 posts, a page with the published membership report, the menus, the footer's contact details, the shipped robots.txt
-one redirect from an old address and a members-only page for current members (#130). #135 adds more.
+one redirect from an old address, a members-only page for current members (#130) and a contact form with three
+invented submissions (#131). #135 adds more.
 
 Reads ``groups`` from the groups step; the home page and the empty menus come from migrations.
 """
 
 import datetime
 
+from django.utils import timezone
+from wagtail.contrib.forms.models import FormSubmission
 from wagtail.contrib.redirects.models import Redirect
 from wagtail.rich_text import RichText
 
@@ -15,6 +18,8 @@ from open_ams.demo import Demo, register
 from open_ams.website.models import (
     ContentPage,
     FooterSettings,
+    FormField,
+    FormPage,
     HomePage,
     MembersOnly,
     Menu,
@@ -47,6 +52,8 @@ def _text(*paragraphs: str) -> tuple[str, RichText]:
         "website.FooterSettings",
         "website.SearchEngineSettings",
         "website.MembersOnly",
+        "website.FormPage",
+        "website.FormField",
     ],
 )
 def build(demo: Demo) -> None:
@@ -107,7 +114,37 @@ def build(demo: Demo) -> None:
             )
         )
 
-    for location, pages in ((Menu.Location.MAIN, (about, numbers, news)), (Menu.Location.FOOTER, (history, leaders))):
+    contact = home.add_child(
+        instance=FormPage(
+            title="Contact us",
+            slug="contact",
+            intro=[_text("Questions about membership or events? Write to the office.")],
+            thank_you_text="Thank you. The office answers within two working days.",
+            notify="office@example.org",
+        )
+    )
+    for n, (label, field_type, required) in enumerate(
+        (("Your name", "singleline", True), ("Email", "email", True), ("Message", "multiline", True))
+    ):
+        FormField.objects.create(page=contact, sort_order=n, label=label, field_type=field_type, required=required)
+    for n, (name, message) in enumerate(
+        (
+            ("Sam Example", "When is the next education class?"),
+            ("Alex Sample", "Can I pay my dues by bank transfer?"),
+            ("Jo Placeholder", "Please update my office address."),
+        )
+    ):
+        submission = FormSubmission.objects.create(
+            page=contact,
+            form_data={"your_name": name, "email": f"person{n + 1}@example.org", "message": message},
+        )
+        submitted = timezone.now() - datetime.timedelta(days=n * 3 + 1)
+        FormSubmission.objects.filter(pk=submission.pk).update(submit_time=submitted)
+
+    for location, pages in (
+        (Menu.Location.MAIN, (about, numbers, news, contact)),
+        (Menu.Location.FOOTER, (history, leaders)),
+    ):
         menu, _ = Menu.objects.get_or_create(location=location)
         menu.items = [("link", {"label": "", "page": page, "url": ""}) for page in pages]
         menu.save()
@@ -122,4 +159,4 @@ def build(demo: Demo) -> None:
     SearchEngineSettings.objects.get_or_create()  # the shipped robots.txt
     # An address from the association's old site, as a CSV import of redirects would leave it (#129).
     Redirect.objects.get_or_create(old_path="/about-us.html", defaults={"redirect_page": about})
-    demo.count("website pages", 7 + len(NEWS))
+    demo.count("website pages", 8 + len(NEWS))

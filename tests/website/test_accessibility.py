@@ -26,7 +26,16 @@ def _site() -> None:
 def _pages() -> None:
     from wagtail.rich_text import RichText
 
-    from open_ams.website.models import ContentPage, FooterSettings, HomePage, NewsIndexPage, NewsPost, SectionPage
+    from open_ams.website.models import (
+        ContentPage,
+        FooterSettings,
+        FormField,
+        FormPage,
+        HomePage,
+        NewsIndexPage,
+        NewsPost,
+        SectionPage,
+    )
 
     home = HomePage.objects.get()
     text = ("rich_text", RichText('<h2>About</h2><p>Some text with <a href="/">a link</a>.</p>'))
@@ -40,10 +49,24 @@ def _pages() -> None:
     for n in range(12):
         news.add_child(instance=NewsPost(title=f"Item {n}", slug=f"item-{n}", summary="A short summary.", body=[text]))
     FooterSettings.objects.update_or_create(defaults={"address": "1 Main St", "phone": "+1 555 0100"})
+    contact = home.add_child(instance=FormPage(title="Contact us", slug="contact", intro=[text]))
+    fields = (
+        ("Your name", "singleline", ""),
+        ("Email", "email", "We answer here."),
+        ("Topic", "dropdown", ""),
+        ("Message", "multiline", ""),
+        ("Send me the newsletter", "checkbox", ""),
+    )
+    for n, (label, kind, help_text) in enumerate(fields):
+        FormField.objects.create(
+            page=contact, sort_order=n, label=label, field_type=kind, required=n < 2, help_text=help_text,
+            choices="Membership\nEvents" if kind == "dropdown" else "",
+        )  # fmt: skip
 
 
 @pytest.mark.parametrize(
-    "path", ["/", "/about/", "/about/history/", "/news/", "/news/?page=2", "/news/item-3/", "/search/?q=item"]
+    "path",
+    ["/", "/about/", "/about/history/", "/news/", "/news/?page=2", "/news/item-3/", "/search/?q=item", "/contact/"],
 )
 def test_website_pages_pass_axe_without_csp_violations(browser, live_server, path):
     from axe_playwright_python.sync_playwright import Axe

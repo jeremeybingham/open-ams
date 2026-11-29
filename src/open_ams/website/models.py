@@ -7,19 +7,24 @@ blocks in ``open_ams.website.blocks``; a page holding a video widens its Content
 frames. Menus (main and footer) are snippets; the footer's contact details are a setting. Each page type may have an
 image for sharing; what robots.txt says is a setting (#129, ``open_ams.website.seo``). A members-only rule limits a
 page and the pages below it to members holding chosen membership types or serving in chosen groups (#130,
-``open_ams.website.members_only``).
+``open_ams.website.members_only``). Form pages are Wagtail's form builder with spam checks, a staff email and a
+retention period of their own (#131, ``open_ams.website.forms``).
 """
 
 import datetime
 from typing import ClassVar
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from modelcluster.fields import ParentalKey
+from wagtail.admin.panels import FieldPanel, FieldRowPanel, InlinePanel, MultiFieldPanel
+from wagtail.contrib.forms.models import AbstractForm, AbstractFormField, validate_to_address
 from wagtail.contrib.routable_page.models import RoutablePageMixin, path
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
@@ -86,7 +91,12 @@ class HomePage(BodyPage):
     """The site's root page: one per site, directly under Wagtail's root."""
 
     parent_page_types: ClassVar[list[str]] = ["wagtailcore.Page"]
-    subpage_types: ClassVar[list[str]] = ["website.ContentPage", "website.SectionPage", "website.NewsIndexPage"]
+    subpage_types: ClassVar[list[str]] = [
+        "website.ContentPage",
+        "website.SectionPage",
+        "website.NewsIndexPage",
+        "website.FormPage",
+    ]
     max_count_per_parent = 1
     template = "website/home_page.html"
 
@@ -103,7 +113,12 @@ class SectionPage(BodyPage):
     intro = models.TextField(_("introduction"), blank=True, max_length=500)
 
     parent_page_types: ClassVar[list[str]] = ["website.HomePage", "website.SectionPage"]
-    subpage_types: ClassVar[list[str]] = ["website.ContentPage", "website.SectionPage", "website.NewsIndexPage"]
+    subpage_types: ClassVar[list[str]] = [
+        "website.ContentPage",
+        "website.SectionPage",
+        "website.NewsIndexPage",
+        "website.FormPage",
+    ]
     template = "website/section_page.html"
 
     content_panels: ClassVar = [*Page.content_panels, FieldPanel("intro"), FieldPanel("body")]
@@ -211,6 +226,76 @@ class NewsPost(BodyPage):
         super().clean()
         if self.image_id and not self.image_alt.strip():
             raise ValidationError({"image_alt": _("An image needs its alt text.")})
+
+
+def _default_retention_days() -> int:
+    return settings.RETENTION_FORM_SUBMISSIONS_DAYS
+
+
+class FormField(AbstractFormField):
+    """One field of a form page, as editors build it."""
+
+    page = ParentalKey("website.FormPage", on_delete=models.CASCADE, related_name="form_fields")
+
+
+class FormPage(AbstractForm, SharePage):
+    """A form built by editors (#131): a contact form, a sign-up for news, a question for the office.
+
+    A post goes through the spam checks (``open_ams.website.forms``) before it is stored; staff are emailed through
+    ``open_ams.notifications`` and the submission waits in "Needs attention" until marked done. Submissions are
+    personal data: they are deleted after the form's retention period and are not in the reporting catalogue.
+    Joining the association stays on the portal application (D-0038), which a page links to.
+    """
+
+    intro = StreamField(BodyBlock(), blank=True, verbose_name=_("introduction"))
+    thank_you_text = models.TextField(
+        _("thank-you text"), max_length=1000, blank=True, help_text=_("Shown after the form is sent.")
+    )
+    notify = models.CharField(
+        _("email staff at"),
+        max_length=500,
+        blank=True,
+        validators=[validate_to_address],
+        help_text=_(
+            "Addresses told of each submission, separated by commas. The email names the form and links to its "
+            "submissions; it does not hold what was sent."
+        ),
+    )
+    retention_days = models.PositiveIntegerField(
+        _("keep submissions for (days)"),
+        default=_default_retention_days,
+        validators=[MinValueValidator(1), MaxValueValidator(3650)],
+        help_text=_("Submissions older than this are deleted every night."),
+    )
+
+    parent_page_types: ClassVar[list[str]] = ["website.HomePage", "website.SectionPage"]
+    subpage_types: ClassVar[list[str]] = []
+    template = "website/form_page.html"
+    landing_page_template = "website/form_page_landing.html"
+
+    content_panels: ClassVar = [
+        *Page.content_panels,
+        FieldPanel("intro"),
+        InlinePanel("form_fields", label=_("Form fields")),
+        FieldPanel("thank_you_text"),
+        MultiFieldPanel(
+            [FieldRowPanel([FieldPanel("notify"), FieldPanel("retention_days")])], heading=_("Submissions")
+        ),
+    ]
+    search_fields: ClassVar = [*Page.search_fields, index.SearchField("intro")]
+
+    class Meta:
+        verbose_name = _("form page")
+        verbose_name_plural = _("form pages")
+        permissions = (("view_form_submissions", _("Can see and export website form submissions")),)
+
+    def serve(self, request, *args, **kwargs):
+        from open_ams.website import forms
+
+        return forms.serve(self, request, *args, **kwargs)
+
+    def notify_addresses(self) -> list[str]:
+        return [address.strip() for address in self.notify.split(",") if address.strip()]
 
 
 class Menu(models.Model):

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The website's staff screens: the menus (a snippet, D-0186) and the footer setting.
+"""The website's staff screens: the menus (a snippet, D-0186) and the footer setting; who may read form submissions
+(#131).
 
 With the website off (D-0185), the staff shell hides what is only about pages: the page explorer, page search,
 page reports, workflows, the menus, the footer and search engine settings, redirects and the dashboard's page
@@ -14,6 +15,7 @@ from wagtail.admin.viewsets.model import ModelViewSet
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
+from open_ams.permissions import can, staff
 from open_ams.permissions.wagtail import ServicePermissionPolicy
 from open_ams.website import members_only
 from open_ams.website.models import MembersOnly, Menu
@@ -66,6 +68,14 @@ def check_members_only(page, request, serve_args, serve_kwargs):
     return members_only.refused(page, request)
 
 
+@hooks.register("filter_form_submissions_for_user")
+def form_submissions_need_permission(user, editable_forms):
+    """Submissions are personal data (#131): page rights let an editor build a form, not read what was sent."""
+    if can(staff(user), "website.view_form_submissions"):
+        return editable_forms
+    return editable_forms.none()
+
+
 PAGE_REPORTS = {"locked-pages", "workflows", "workflow-tasks", "aging-pages", "page-types-usage"}
 PAGE_SETTINGS = {
     "workflows",
@@ -85,7 +95,7 @@ def _keep(items: list, hidden: set[str], attribute: str = "name") -> None:
 
 @hooks.register("construct_main_menu")
 def hide_explorer(request, menu_items: list) -> None:
-    _keep(menu_items, {"explorer", "website-menus", "snippets"})
+    _keep(menu_items, {"explorer", "website-menus", "snippets", "forms"})
 
 
 @hooks.register("construct_reports_menu")

@@ -10,6 +10,7 @@ class WebsiteConfig(AppConfig):
     verbose_name = _("Website")
 
     def ready(self) -> None:
+        from open_ams.website import retention  # noqa: F401 (registers the form submissions pruner)
         from open_ams.website.roles import on_post_migrate
 
         # After the starter roles' own handler (open_ams.permissions comes first in INSTALLED_APPS).

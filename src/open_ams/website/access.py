@@ -4,6 +4,8 @@ the redirects (#129) and the members-only pages (#130), and the "Website editor"
 
 The website editor edits and publishes pages, images and documents (Wagtail's page and collection rights, given in
 ``roles.py``) and the website's settings, and holds no permission on people, memberships or any other member data.
+Form submissions (#131) are personal data: reading them needs ``website.view_form_submissions`` (the executive role)
+as well as the page rights; the website editor builds forms but does not read what was sent.
 Choosing the membership types and groups of a members-only page lists their names, which are configuration.
 """
 
@@ -34,6 +36,6 @@ _SETTINGS = (
     "website.delete_membersonly",
     "website.view_membersonly",
 )
-grant("executive", *_SETTINGS)
+grant("executive", *_SETTINGS, "website.view_form_submissions")
 grant("website_editor", "wagtailadmin.access_admin", *_SETTINGS)
 grant("read_only", "website.view_menu", "website.view_membersonly")

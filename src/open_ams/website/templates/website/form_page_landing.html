@@ -1,0 +1,9 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# After a website form is sent (#131). #}
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block page_meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+  <h1>{{ page.title }}</h1>
+  <p>{% if page.thank_you_text %}{{ page.thank_you_text|linebreaksbr }}{% else %}{% translate "Thank you. Your form has been sent." %}{% endif %}</p>
+{% endblock %}
