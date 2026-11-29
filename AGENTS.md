@@ -153,6 +153,11 @@ own app) with `parent_page_types`/`subpage_types`, and a template that extends `
 D-0143). Add its page to `tests/website/test_accessibility.py` (axe and CSP). Serving goes through
 `open_ams.website.views.serve`, which checks `OPEN_AMS_WEBSITE` on every request; its URLs match every path, so new
 app URLs go before it in `open_ams/urls.py`.
+Page bodies are built from the blocks in `open_ams/website/blocks.py` (D-0186). A block that shows records reads them
+through the permission service as a website visitor (`visitor(request.user)`): it sees only fields whose rule lists
+`Actor.VISITOR` and rows of scopes registered for that actor (`public_groups`, `public_group_terms`). Video players
+come only from `WEBSITE_EMBED_FRAMES`, in our own frame (`open_ams/website/embeds.py`); a page holding one widens
+its `frame-src` to those hosts. Menus are `website.Menu` snippets (main, footer), footer contact `FooterSettings`.
 A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
 `open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
 `register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
@@ -240,7 +245,8 @@ Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a 
   same release (D-0098).
 - No personal data in log lines, metrics or error reports (D-0099).
 - No inline scripts or styles outside the Wagtail admin: the Content Security Policy blocks them (D-0143). Put code in
-  static files; a page that needs a different policy sets it with `csp_override`. Pages call no other site.
+  static files; a page that needs a different policy sets it with `csp_override`. Pages call no other site, except
+  the video players' frames on a website page holding a video (D-0186).
 - Every source file starts with `SPDX-License-Identifier: AGPL-3.0-or-later` (D-0116); after a shebang line if it has one.
   The copyright line comes from `REUSE.toml`.
 - A feature is finished only when it meets the definition of done in `docs/plan/12-roadmap.md` (D-0113).
@@ -309,6 +315,9 @@ src/open_ams/api/        the REST API (D-0172): /api/v1/ endpoints and token che
                          (models.py), tokens, rate limit (service.py), resources (resources.py), call log
                          (middleware.py), published report routes (reports.py, D-0173), staff screens (views.py,
                          wagtail_hooks.py)
+src/open_ams/website/    the public website (D-0185, D-0186): page types, menus and footer (models.py), body blocks
+                         (blocks.py), video embeds (embeds.py), the news feed (feeds.py), menu and footer tags
+                         (templatetags/website.py), serving and the switch (views.py, urls.py), staff screens
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

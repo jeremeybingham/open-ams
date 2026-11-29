@@ -193,6 +193,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0183 | 2026-11-29 | Mission (a free alternative to the systems associations are locked into) and six principles: staff first; use what works; customize as needed; reduce complexity; remember what works and repeat it; above all, interoperability, open to development and instrumented from the start | owner | accepted |
 | D-0184 | 2026-11-29 | A new Integrations milestone: an integration framework, outgoing event webhooks, full API coverage and a full data export, then optional pre-built integrations that staff can change (QuickBooks Online, Mailchimp, Constant Contact first); after v0.5, before the REALTOR® layer | owner (contents and place: Claude) | proposed |
 | D-0185 | 2026-11-29 | v0.3 website first-release scope (#105): one site per install; module always installed, switched on by `OPEN_AMS_WEBSITE`, `/` redirects to `/portal/` when off; standard page types and blocks with a published-report block; forms stored, emailed and queued, honeypot and rate limit, no captcha; directory off, members-only when on; no page importer, redirects with CSV import; cache headers and a page cache, S3 storage by setting; 11 child issues #126-#136 | owner (defaults for theming, editor guards and search: Claude) | accepted; Claude's defaults proposed |
+| D-0186 | 2026-11-29 | Website pages and blocks (#127): a `visitor` actor in the permission service for public pages (names and positions of current terms in public groups only); the people block reads through it; the report block shows only publications without personal fields, never runs while a page waits and caches the rendered rows; video only from YouTube and Vimeo by oEmbed, in our own frame, with frame-src widened on those pages only; menus as one snippet per place, footer contact as a setting | Claude | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2552,3 +2553,41 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   services by default; staff first: editors cannot publish inaccessible pages) and is Claude's, open for the owner to
   overrule.
 - **Status:** accepted (owner's answers); Claude's defaults proposed.
+
+## D-0186: Website page types, blocks, menus and the website visitor
+
+- **Decision:** How #127 builds the page types and blocks of D-0185:
+  - **A website visitor actor.** The permission service gains `Actor.VISITOR` and `visitor(user)`: anyone reading
+    the public website, signed in or not. It holds no action permissions (a signed-in staff member reads public
+    pages as a visitor too) and sees records only through scopes registered for it, like a member. Its field rules:
+    a person's `name` only; a group's name, type and description; a term's position. Its scopes: `public_groups`
+    (visibility public, not dissolved) and `public_group_terms` (current terms in those groups). Blocks that show
+    records read through it, so a group made members-only drops off every page at once. A core migration widens
+    the custom-field actor choices.
+  - **People block:** a public group chosen in the editor (the choice list is the visitor scope); the page lists
+    the names and positions of its current terms, the chair first; nothing when the group is no longer public.
+  - **Published-report block:** only publications whose fields hold no personal data can be chosen or shown, the
+    same rule as secret URLs (D-0081), with their default parameters. A page never runs a report while it waits:
+    it shows the newest finished run and, when there is none or it is older than the publication's maximum age,
+    starts a background run (`publishing.latest_for_website`). The rendered rows are kept in the cache per run for a
+    day (a run never changes). A stopped publication, or one never run, shows nothing.
+  - **Video embeds:** oEmbed providers are YouTube and Vimeo only (`WAGTAILEMBEDS_FINDERS`). The provider's HTML is
+    never put on the page: the player address is taken out of it, checked against `WEBSITE_EMBED_FRAMES` (YouTube
+    moved to its no-cookie host) and written into our own frame with a required title. A page holding a video sets
+    `frame-src` to those two hosts; every other page keeps the policy of D-0143. This relaxes "pages call no other
+    site" for pages with a video, and only for the players' frames; the staff policy allows the same frames for
+    previews.
+  - **Rich text** offers headings, bold, italic, lists, rules and links only: images and videos are blocks, so
+    alt text and the embed checks always apply. An image block and a news post's image need alt text.
+  - **Menus:** one snippet per place (main and footer, made empty by a migration), each a list of links to a page
+    or an address. An empty main menu falls back to the home page's pages marked "show in menus". The member portal
+    link is always in the header. The footer's contact details (address, phone, email, a note) are a setting.
+  - **News:** ten posts a page (`?page=`), newest first; an Atom feed of the newest twenty at `feed/`.
+  - **Rights:** the executive starter role may edit menus and the footer; read-only may view menus. Page rights
+    and the "Website editor" role stay with #130. With the website off, the menus and footer screens are hidden.
+- **Reason:** D-0185 asks for these blocks without saying how they stay inside D-0106 and D-0143. A visitor actor
+  keeps "every permission check through the one service" true for public pages instead of a special case in a
+  block. Never running a report inline keeps public pages fast and stops a busy page from becoming a load on the
+  database. Writing our own frame from a checked address keeps provider scripts and markup off the page while
+  letting associations show videos, which they asked for in #105. Claude's choices, open for the owner to overrule.
+- **Status:** proposed (Claude), 2026-11-29.

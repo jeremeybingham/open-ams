@@ -1,19 +1,206 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Page types (D-0185). Each extends ``website/base.html``; more types and their blocks come in #127."""
+"""Page types, menus and the footer (D-0185, D-0186).
 
+Page types: the home page, content pages, section (landing) pages that list their pages, and a news index with its
+posts (paginated, with an Atom feed at ``feed/``). Each extends ``website/base.html``. Bodies are built from the
+blocks in ``open_ams.website.blocks``; a page holding a video widens its Content Security Policy to the providers'
+frames. Menus (main and footer) are snippets; the footer's contact details are a setting.
+"""
+
+import datetime
 from typing import ClassVar
 
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db import models
 from django.utils.translation import gettext_lazy as _
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.contrib.routable_page.models import RoutablePageMixin, path
+from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
+from wagtail.fields import StreamField
 from wagtail.models import Page
+from wagtail.search import index
+
+from open_ams.website import embeds
+from open_ams.website.blocks import BodyBlock, LinkBlock
+
+NEWS_PER_PAGE = 10
+FEED_ITEMS = 20
 
 
-class HomePage(Page):
+class BodyPage(Page):
+    """A page with a body of blocks. Abstract: each page type below is one."""
+
+    body = StreamField(BodyBlock(), blank=True, verbose_name=_("body"))
+
+    search_fields: ClassVar = [*Page.search_fields, index.SearchField("body")]
+
+    class Meta:
+        abstract = True
+
+    def has_video(self) -> bool:
+        return any(block.block_type == "video" for block in self.body)
+
+    def serve(self, request, *args, **kwargs):
+        response = super().serve(request, *args, **kwargs)
+        if self.has_video():
+            response._csp_config = embeds.csp_with_frames()
+        return response
+
+
+class HomePage(BodyPage):
     """The site's root page: one per site, directly under Wagtail's root."""
 
     parent_page_types: ClassVar[list[str]] = ["wagtailcore.Page"]
+    subpage_types: ClassVar[list[str]] = ["website.ContentPage", "website.SectionPage", "website.NewsIndexPage"]
     max_count_per_parent = 1
     template = "website/home_page.html"
+
+    content_panels: ClassVar = [*Page.content_panels, FieldPanel("body")]
 
     class Meta:
         verbose_name = _("home page")
         verbose_name_plural = _("home pages")
+
+
+class SectionPage(BodyPage):
+    """A landing page for a part of the site: an introduction, a body, then a list of its pages."""
+
+    intro = models.TextField(_("introduction"), blank=True, max_length=500)
+
+    parent_page_types: ClassVar[list[str]] = ["website.HomePage", "website.SectionPage"]
+    subpage_types: ClassVar[list[str]] = ["website.ContentPage", "website.SectionPage", "website.NewsIndexPage"]
+    template = "website/section_page.html"
+
+    content_panels: ClassVar = [*Page.content_panels, FieldPanel("intro"), FieldPanel("body")]
+    search_fields: ClassVar = [*BodyPage.search_fields, index.SearchField("intro")]
+
+    class Meta:
+        verbose_name = _("section page")
+        verbose_name_plural = _("section pages")
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        context["children"] = self.get_children().live().public().specific()
+        return context
+
+
+class ContentPage(BodyPage):
+    """An ordinary page of text, images and other blocks."""
+
+    parent_page_types: ClassVar[list[str]] = ["website.HomePage", "website.SectionPage", "website.ContentPage"]
+    subpage_types: ClassVar[list[str]] = ["website.ContentPage"]
+    template = "website/content_page.html"
+
+    content_panels: ClassVar = [*Page.content_panels, FieldPanel("body")]
+
+    class Meta:
+        verbose_name = _("content page")
+        verbose_name_plural = _("content pages")
+
+
+class NewsIndexPage(RoutablePageMixin, Page):
+    """The news: its posts newest first, ten to a page, and an Atom feed at ``feed/``."""
+
+    intro = models.TextField(_("introduction"), blank=True, max_length=500)
+
+    parent_page_types: ClassVar[list[str]] = ["website.HomePage", "website.SectionPage"]
+    subpage_types: ClassVar[list[str]] = ["website.NewsPost"]
+    template = "website/news_index_page.html"
+
+    content_panels: ClassVar = [*Page.content_panels, FieldPanel("intro")]
+
+    class Meta:
+        verbose_name = _("news index")
+        verbose_name_plural = _("news indexes")
+
+    def posts(self):
+        return NewsPost.objects.child_of(self).live().public().order_by("-date", "-pk")
+
+    @path("")
+    def index_view(self, request):
+        page = Paginator(self.posts(), NEWS_PER_PAGE).get_page(request.GET.get("page"))
+        return self.render(request, context_overrides={"posts": page})
+
+    @path("feed/")
+    def feed_view(self, request):
+        from open_ams.website.feeds import NewsFeed
+
+        return NewsFeed(self)(request)
+
+
+class NewsPost(BodyPage):
+    """One news item: its date, a summary for the index and the feed, an optional image and a body."""
+
+    date = models.DateField(_("date"), default=datetime.date.today)
+    summary = models.TextField(_("summary"), max_length=300, help_text=_("Shown in the news list and the feed."))
+    image = models.ForeignKey(
+        "wagtailimages.Image",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("image"),
+    )
+    image_alt = models.CharField(
+        _("image alt text"),
+        max_length=250,
+        blank=True,
+        help_text=_("What the image shows, for people who cannot see it."),
+    )
+
+    parent_page_types: ClassVar[list[str]] = ["website.NewsIndexPage"]
+    subpage_types: ClassVar[list[str]] = []
+    template = "website/news_post.html"
+
+    content_panels: ClassVar = [
+        *Page.content_panels,
+        FieldPanel("date"),
+        FieldPanel("summary"),
+        MultiFieldPanel([FieldPanel("image"), FieldPanel("image_alt")], heading=_("Image")),
+        FieldPanel("body"),
+    ]
+    search_fields: ClassVar = [*BodyPage.search_fields, index.SearchField("summary")]
+
+    class Meta:
+        verbose_name = _("news post")
+        verbose_name_plural = _("news posts")
+
+    def clean(self) -> None:
+        super().clean()
+        if self.image_id and not self.image_alt.strip():
+            raise ValidationError({"image_alt": _("An image needs its alt text.")})
+
+
+class Menu(models.Model):
+    """A menu of links: the main menu in the header, the footer menu in the footer (one each)."""
+
+    class Location(models.TextChoices):
+        MAIN = "main", _("Main menu")
+        FOOTER = "footer", _("Footer menu")
+
+    location = models.CharField(_("where"), max_length=10, choices=Location.choices, unique=True)
+    items = StreamField([("link", LinkBlock())], blank=True, verbose_name=_("links"))
+
+    panels: ClassVar = [FieldPanel("location"), FieldPanel("items")]
+
+    class Meta:
+        verbose_name = _("menu")
+        verbose_name_plural = _("menus")
+        ordering = ("location",)
+
+    def __str__(self) -> str:
+        return str(self.get_location_display())
+
+
+@register_setting(icon="mail", name="website-footer-settings")
+class FooterSettings(BaseGenericSetting):
+    """The contact details at the foot of every website page."""
+
+    address = models.TextField(_("address"), blank=True, max_length=500)
+    phone = models.CharField(_("phone"), max_length=40, blank=True)
+    email = models.EmailField(_("email"), blank=True)
+    note = models.CharField(_("note"), max_length=250, blank=True, help_text=_("A line such as opening hours."))
+
+    class Meta:
+        verbose_name = _("website footer")

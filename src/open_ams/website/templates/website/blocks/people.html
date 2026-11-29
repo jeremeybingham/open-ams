@@ -1,0 +1,12 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if people %}
+<section class="people">
+  {% if value.heading %}<h2>{{ value.heading }}</h2>{% endif %}
+  <ul>
+    {% for person in people %}
+      <li><span class="person-name">{{ person.name }}</span>{% if person.position %}, <span class="person-position">{{ person.position }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

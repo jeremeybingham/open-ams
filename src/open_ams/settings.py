@@ -24,7 +24,9 @@ OPEN_AMS_BASE_URL: the address the staff shell is reached at, such as ``https://
 ``http://localhost:8000`` when DEBUG is on), for admin links outside a request.
 Website (D-0185): OPEN_AMS_WEBSITE (default off) turns on the public website: Wagtail pages served at ``/``, edited in
 the staff shell. Off, ``/`` redirects to ``/portal/``, page addresses answer 404 and the page explorer and page menus
-are hidden; the module stays installed either way, so turning it on later needs no migration.
+are hidden; the module stays installed either way, so turning it on later needs no migration. Video embeds on pages
+come only from YouTube and Vimeo by oEmbed, played in frames from WEBSITE_EMBED_FRAMES (YouTube from
+youtube-nocookie.com; D-0186).
 Files (D-0023, D-0094): STATIC_ROOT, where ``collectstatic`` puts static files (set in the container image; when set,
 file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree);
 OPEN_AMS_EVIDENCE_MAX_MB, the largest evidence file accepted, in MB (default 10).
@@ -85,6 +87,8 @@ from pathlib import Path
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.csp import CSP
+from wagtail.embeds.oembed_providers import vimeo as oembed_vimeo
+from wagtail.embeds.oembed_providers import youtube as oembed_youtube
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -148,6 +152,10 @@ INSTALLED_APPS = [
     "taggit",
     "modelcluster",
     "wagtail.users",
+    "wagtail.snippets",
+    "wagtail.embeds",
+    "wagtail.contrib.settings",
+    "wagtail.contrib.routable_page",
     "wagtail.documents",
     "wagtail.images",
     "wagtail.search",
@@ -322,9 +330,13 @@ SECURE_CSP = {
     "form-action": [CSP.SELF],
     "frame-ancestors": [CSP.SELF],
 }
+# Website pages holding a video embed allow frames from the embed providers only (open_ams.website.embeds, D-0186);
+# the staff shell allows them too, for page previews.
+WEBSITE_EMBED_FRAMES = ["https://www.youtube-nocookie.com", "https://player.vimeo.com"]
 STAFF_CSP_PATH = "/admin/"
 STAFF_CSP = {
     **SECURE_CSP,
+    "frame-src": [CSP.SELF, *WEBSITE_EMBED_FRAMES],
     "script-src": [CSP.SELF, CSP.UNSAFE_INLINE],
     "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
     "style-src-attr": None,  # inline style attributes fall back to style-src
@@ -397,6 +409,8 @@ RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
 WAGTAIL_SITE_NAME = "open-ams"
 # The public website (D-0185): off by default; open_ams.website.views reads it on each request.
 WEBSITE = env_bool("OPEN_AMS_WEBSITE")
+# Video embeds (D-0186): oEmbed only from these providers, looked up by the server when an editor saves the page.
+WAGTAILEMBEDS_FINDERS = [{"class": "wagtail.embeds.finders.oembed", "providers": [oembed_youtube, oembed_vimeo]}]
 WAGTAILADMIN_BASE_URL = os.environ.get("OPEN_AMS_BASE_URL") or ("http://localhost:8000" if DEBUG else "")
 
 # Email (D-0062): every message goes through open_ams.notifications; its direct backend sends with EMAIL_BACKEND.

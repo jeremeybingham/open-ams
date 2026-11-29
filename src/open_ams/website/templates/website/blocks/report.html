@@ -1,0 +1,20 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if table %}
+<section class="report">
+  {% if value.heading %}<h2>{{ value.heading }}</h2>{% endif %}
+  <div class="table-scroll" role="region" aria-label="{% firstof value.heading _('Report') %}" tabindex="0">
+    <table>
+      <thead><tr>{% for header in table.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in table.rows %}
+          <tr{% if row.kind != "row" %} class="report-{{ row.kind }}"{% endif %}>
+            {% for cell in row.cells %}<td{% if cell.number %} class="number"{% endif %}>{{ cell.text }}</td>{% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="report-as-of">{% blocktranslate with when=table.as_of|date:"DATETIME_FORMAT" %}As of {{ when }}.{% endblocktranslate %}{% if table.more %} {% translate "Only the first rows are shown." %}{% endif %}</p>
+</section>
+{% endif %}

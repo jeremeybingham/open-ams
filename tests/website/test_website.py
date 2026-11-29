@@ -125,7 +125,8 @@ def test_off_other_addresses_resolve_as_if_the_website_were_not_there(client):
 def test_page_menus_follow_the_switch(staff_client, website, shown):
     with override_settings(WEBSITE=website):
         home = staff_client.get(reverse("wagtailadmin_home")).content.decode()
-    for name in ("explorer", "locked-pages", "aging-pages", "workflows", "workflow-tasks"):
+    names = ("explorer", "locked-pages", "aging-pages", "workflows", "workflow-tasks", "website-menus")
+    for name in (*names, "website-footer-settings"):
         assert (f'"name": "{name}"' in home) is shown, name
     assert '"name": "collections"' in home and '"name": "site-history"' in home  # not only about pages: kept
 

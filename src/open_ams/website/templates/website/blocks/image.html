@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load wagtailimages_tags %}
+<figure class="figure">
+  {% image value.image width-1200 alt=value.alt %}
+  {% if value.caption %}<figcaption>{{ value.caption }}</figcaption>{% endif %}
+</figure>
