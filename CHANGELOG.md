@@ -10,6 +10,14 @@ Each release lists its changes, every migration (and any that are slow on large 
   the staff shell. Members-only pages send visitors to the one login page; Wagtail's own front-end login only
   redirects there. Migrations: `website.0001_initial` (new, empty table) and `website.0002_home_page` (turns
   Wagtail's placeholder page into the home page, or adds one, and makes the default Site if there is none; fast).
+- Website pages, blocks and menus (#127, D-0186): content, section and news pages (ten a page, Atom feed at
+  `feed/`); blocks for rich text, images (alt text required), calls to action, YouTube and Vimeo videos, a public
+  group's people and a published report without personal data (never run while the page waits). Main and footer
+  menus as snippets, footer contact details as a setting. New permission actor "visitor" with the scopes
+  `public_groups` and `public_group_terms`. New setting `WEBSITE_EMBED_FRAMES` (not from the environment); pages
+  with a video allow those players' frames. Migrations: `core.0002_visitor_actor` (choices only),
+  `website.0003_pages_menus_footer` (new tables), `website.0004_menus` (the two empty menus); Wagtail's
+  `wagtailembeds` tables are new. All fast.
 
 ## 0.1.1 (2026-11-29)
 

@@ -13,7 +13,7 @@ from django.utils.translation import gettext_lazy as _
 
 from open_ams.permissions import Actor, FieldRule, Scope, Subject, grant, register_rule, register_scope
 
-STAFF, MEMBER, SYNC, API = Actor.STAFF, Actor.MEMBER, Actor.SYNC, Actor.API_CLIENT
+STAFF, MEMBER, SYNC, API, VISITOR = Actor.STAFF, Actor.MEMBER, Actor.SYNC, Actor.API_CLIENT, Actor.VISITOR
 _SEEN_BY_MEMBER = frozenset({STAFF, MEMBER, SYNC})
 
 
@@ -39,10 +39,11 @@ register_rule(
     # Legal names and the member number are changed by staff (or the sync), who can check them.
     # API clients with people access read the person, their contact points and an organization's UUID and name.
     *_api_reads(
-        _member_sees(
-            "people", "uuid", "member_number", "name", "prefix", "given_name", "middle_name", "family_name", "suffix"
-        )
+        _member_sees("people", "uuid", "member_number", "prefix", "given_name", "middle_name", "family_name", "suffix")
     ),
+    # Website visitors see a person's display name, and only where a visitor scope gives them rows that lead to it
+    # (the terms of public groups, D-0186); there is no visitor scope on people itself.
+    *[replace(r, see=r.see | {VISITOR}) for r in _api_reads(_member_sees("people", "name"))],
     *_api_reads(_member_edits("people", "preferred_name", "birth_date")),  # birth date: sensitive, never to a token
     *[FieldRule("people", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
     *_member_sees("relationships", "role", "role_code", "start_date", "end_date", "is_primary"),

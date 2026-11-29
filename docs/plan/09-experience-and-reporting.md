@@ -356,6 +356,11 @@ A **role in the portal**, not a separate application.
 - **First release (v0.3, D-0185):** one site per install, switched on by `OPEN_AMS_WEBSITE` (`/` redirects to
   `/portal/` when off); the directory is off until staff turn it on, then members-only by default. Scope and child
   issues in [`12-roadmap.md`](12-roadmap.md) (10.15).
+- **Pages and blocks (D-0186):** home, content, section and news pages with an Atom feed; blocks for rich text,
+  images with alt text, calls to action, YouTube and Vimeo videos in our own frame, a public group's people and a
+  published report without personal data (shown from its newest run, refreshed in the background). Public pages
+  read records as a website **visitor**, an actor of the permission service. Menus are snippets; the footer's
+  contact details a setting.
 
 ## Theming (7.10)
 

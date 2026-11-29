@@ -187,7 +187,7 @@ Three levels, all through one permission service:
   **Staff roles** bundle them; starter roles ship as data: executive, membership, accounting, education, read-only.
   An association edits them or adds its own.
 - **Field-level rights:** a policy on catalogue fields says, per role or actor (staff, the member themself, a
-  broker, an API client, the sync), whether a field can be **seen, edited, or edited only by sync**. Forms, the
+  broker, an API client, the sync, a website visitor; D-0186), whether a field can be **seen, edited, or edited only by sync**. Forms, the
   member page, the portal, lists, reports, exports and the API all read the same policy. The REALTOR® layer
   registers its M1 access codes as policy entries (D-0084): code 2 editable by the member, code 3 by primary-
   association staff, codes 4 to 8 sync-only. Sensitive fields (9.8) are a field-level rule.

@@ -1,0 +1,20 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "website/base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block content %}
+  <h1>{{ page.title }}</h1>
+  {% if page.intro %}<p class="intro">{{ page.intro }}</p>{% endif %}
+  {% include "website/includes/body.html" %}
+  {% if children %}
+    <h2>{% blocktranslate with title=page.title %}In {{ title }}{% endblocktranslate %}</h2>
+    <ul class="cards">
+      {% for child in children %}
+        <li class="card">
+          <h3><a href="{% pageurl child %}">{{ child.title }}</a></h3>
+          {% firstof child.search_description child.intro child.summary as about %}
+          {% if about %}<p>{{ about }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

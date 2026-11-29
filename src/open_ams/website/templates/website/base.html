@@ -1,6 +1,6 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# The layout every page type extends (D-0185): fill "content"; "head_title", "extra_head" and "extra_body" are optional. #}
-{% load i18n static portal %}<!DOCTYPE html>
+{% load i18n static portal website %}<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 {% portal_site_name as site_name %}
 <html lang="{{ LANGUAGE_CODE }}"{% if LANGUAGE_BIDI %} dir="rtl"{% endif %}>
@@ -17,8 +17,12 @@
   <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
   <header class="site-header">
     <p class="site-name"><a href="/">{{ site_name }}</a></p>
-    <nav class="site-nav" aria-label="{% translate 'Site' %}">
+    {% site_menu "main" as main_links %}
+    <nav class="site-nav" aria-label="{% translate 'Main' %}">
       <ul>
+        {% for link in main_links %}
+          <li><a href="{{ link.href }}"{% if link.href == request.path %} aria-current="page"{% endif %}>{{ link.text }}</a></li>
+        {% endfor %}
         <li><a href="{% url 'portal:home' %}">{% translate "Member portal" %}</a></li>
       </ul>
     </nav>
@@ -27,7 +31,27 @@
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <p>{{ site_name }}</p>
+    {% site_menu "footer" as footer_links %}
+    {% if footer_links %}
+      <nav class="footer-nav" aria-label="{% translate 'Footer' %}">
+        <ul>
+          {% for link in footer_links %}<li><a href="{{ link.href }}">{{ link.text }}</a></li>{% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    {% footer_contact as contact %}
+    <div class="footer-contact">
+      <p class="footer-name">{{ site_name }}</p>
+      {% if contact.address %}<address>{{ contact.address|linebreaksbr }}</address>{% endif %}
+      {% if contact.phone or contact.email %}
+        <p>
+          {% if contact.phone %}<a href="tel:{{ contact.phone|cut:' ' }}">{{ contact.phone }}</a>{% endif %}
+          {% if contact.phone and contact.email %} · {% endif %}
+          {% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}
+        </p>
+      {% endif %}
+      {% if contact.note %}<p>{{ contact.note }}</p>{% endif %}
+    </div>
   </footer>
   {% block extra_body %}{% endblock %}
 </body>

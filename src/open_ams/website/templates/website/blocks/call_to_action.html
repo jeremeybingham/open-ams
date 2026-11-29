@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+<section class="cta">
+  <h2>{{ value.heading }}</h2>
+  {% if value.text %}<p>{{ value.text }}</p>{% endif %}
+  {% if value.link.href %}<p><a class="button" href="{{ value.link.href }}">{{ value.link.text }}</a></p>{% endif %}
+</section>

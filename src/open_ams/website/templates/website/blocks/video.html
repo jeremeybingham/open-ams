@@ -1,0 +1,10 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% if player %}
+<figure class="figure video">
+  <div class="video-frame">
+    <iframe src="{{ player }}" title="{{ value.title }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+            allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+  </div>
+  {% if value.caption %}<figcaption>{{ value.caption }}</figcaption>{% endif %}
+</figure>
+{% endif %}

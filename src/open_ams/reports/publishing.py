@@ -354,6 +354,19 @@ def fetch(pub: Publication, values: dict) -> Fetched:
     raise Stopped(stopped)
 
 
+def latest_for_website(pub: Publication) -> PublishedRun | None:
+    """The newest finished run with the default parameters, for a website page (D-0186): never runs the report
+    while the page waits. When there is none, or it is older than the maximum age, a background run is started (or
+    the one waiting is left to finish) and the old run, if any, is given. Raises ``Stopped`` and ``BadParameters``."""
+    if pub.stopped_at is not None:
+        raise Stopped(pub.stop_reason)
+    values = parameters_from(pub, QueryDict(""))
+    latest = _latest(pub, parameters_key(values))
+    if latest is None or not fresh(pub, latest):
+        request_run(pub, values)
+    return latest
+
+
 def request_run(pub: Publication, values: dict) -> PublishedRun:
     """``POST run``: a background run for these parameters (the one already waiting or running, if any)."""
     if pub.stopped_at is not None:
