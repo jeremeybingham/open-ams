@@ -60,8 +60,8 @@ it).
    `COMPOSE_PROFILES=db,backup` to `COMPOSE_PROFILES=db` and set `OPEN_AMS_BACKUP_CHECK=false`.
 
    `OPEN_AMS_DOMAIN`, `ALLOWED_HOSTS` and `OPEN_AMS_BASE_URL` name the same address. Set `OPEN_AMS_IMAGE` to a
-   release tag (`ghcr.io/jeremeybingham/open-ams:0.1.0`) rather than `latest`, so an upgrade happens only when you
-   change it, and `OPEN_AMS_BACKUP_IMAGE` to the same tag (`ghcr.io/jeremeybingham/open-ams-backup:0.1.0`). To check
+   release tag (`ghcr.io/jeremeybingham/open-ams:0.1.1`) rather than `latest`, so an upgrade happens only when you
+   change it, and `OPEN_AMS_BACKUP_IMAGE` to the same tag (`ghcr.io/jeremeybingham/open-ams-backup:0.1.1`). To check
    the images were built by this project, see [Checking an image](#checking-an-image). Every other setting the app reads is listed at the top of `src/open_ams/settings.py`.
 
 3. Start it:
@@ -352,7 +352,7 @@ repository's release workflow, and carries its software bill of materials (SBOM,
 (D-0147). To check an image before you run it, with cosign installed:
 
 ```sh
-cosign verify ghcr.io/jeremeybingham/open-ams:0.1.0 \
+cosign verify ghcr.io/jeremeybingham/open-ams:0.1.1 \
   --certificate-identity-regexp '^https://github\.com/jeremeybingham/open-ams/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

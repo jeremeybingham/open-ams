@@ -1,6 +1,7 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# A panel another module registered (open_ams.people.staff); its template gets the panel's own context. #}
+{# csrf_token is passed on by name: ``only`` would drop it, and a panel's forms would then get a 403 (#109). #}
 {% load wagtailadmin_tags %}
 {% panel id=item.panel.key heading=item.panel.label %}
-    {% include item.panel.template with person=person panel=item.context only %}
+    {% include item.panel.template with person=person panel=item.context csrf_token=csrf_token only %}
 {% endpanel %}
