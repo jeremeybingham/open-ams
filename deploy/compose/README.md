@@ -1,7 +1,7 @@
 # Installing open-ams on one server
 
 This folder runs open-ams on one Linux server with Docker Compose ([D-0094](../../docs/decisions.md)). It is the
-reference install for a small association. Six services, and one run by hand:
+reference install for a small association. Six services, one run by hand and one for demo installs:
 
 | Service | What it does |
 |---|---|
@@ -12,10 +12,12 @@ reference install for a small association. Six services, and one run by hand:
 | `caddy` | HTTPS with automatic certificates (Let's Encrypt), HTTP sent to HTTPS, everything passed to `web`. |
 | `backup` | Every night, an encrypted backup of the database and uploaded files, sent off the server (below). |
 | `restore` | Run by hand only: restores a backup, as a test or for real (below). |
+| `mailpit` | Demo and test installs only: a mail catcher that keeps every message instead of sending it ([Demo install](#demo-install)). |
 
 Files in this folder: `compose.yaml` (the services), `Caddyfile` (the proxy), `env.example` (the settings to copy),
-`backup.env.example` (the backup settings to copy) and `backup/` (the source of the backup service's image, which is
-published with each release; the server does not need it).
+`backup.env.example` (the backup settings to copy), `mailpit.env.example` (the mail catcher's optional settings) and
+`backup/` (the source of the backup service's image, which is published with each release; the server does not need
+it).
 
 ## What you need
 
@@ -28,7 +30,8 @@ published with each release; the server does not need it).
 - **Storage off the server for backups**: a bucket on S3-compatible storage (Amazon S3, Backblaze B2, Wasabi,
   Cloudflare R2, DigitalOcean Spaces and others) with keys that may read and write only that bucket.
 - An **email service**: an SMTP server or a provider such as Postmark, Amazon SES, SendGrid, Mailgun or Brevo. The
-  first login sends a confirmation code by email, so email has to work before anyone can log in.
+  first login sends a confirmation code by email, so email has to work before anyone can log in. A demo install
+  needs none: see [Demo install](#demo-install).
 
 ## Install
 
@@ -36,7 +39,7 @@ published with each release; the server does not need it).
 
    ```sh
    sudo mkdir -p /opt/open-ams && sudo chown "$USER" /opt/open-ams && cd /opt/open-ams
-   curl -fsSLO https://raw.githubusercontent.com/jeremeybingham/open-ams/main/deploy/compose/{compose.yaml,Caddyfile,env.example,backup.env.example}
+   curl -fsSLO https://raw.githubusercontent.com/jeremeybingham/open-ams/main/deploy/compose/{compose.yaml,Caddyfile,env.example,backup.env.example,mailpit.env.example}
    ```
 
    (Or copy the whole folder from a checkout of the release you are installing.)
@@ -83,6 +86,76 @@ published with each release; the server does not need it).
 
    Then open `https://<your domain>/admin/` and log in. You get a code by email to confirm the address, then you
    set up a second factor (an authenticator app or a passkey): every staff login needs one (D-0078).
+
+## Demo install
+
+A demo or test install runs on invented data (`demo_data`) and needs no mail provider: the `demo` profile adds
+[Mailpit](https://mailpit.axllent.org), a mail catcher that keeps every message the app sends in an inbox on the
+server and sends none of them on. Logins need an emailed code (D-0141), and the demo people and the two demo logins
+all have `example.org` addresses, so this is how you log in. Never use it for real members.
+
+1. **Profile and email settings.** In `.env`, set `COMPOSE_PROFILES=db,demo` (add `backup` if you want backups),
+   comment out the email lines and use the demo email block from `env.example` instead:
+
+   ```sh
+   OPEN_AMS_FROM_EMAIL=noreply@demo.invalid
+   EMAIL_BACKEND=smtp
+   EMAIL_HOST=mailpit
+   EMAIL_PORT=1025
+   EMAIL_USE_TLS=false
+   EMAIL_HOST_USER=
+   EMAIL_HOST_PASSWORD=
+   ```
+
+   Then `docker compose up -d --wait`. `web` and `worker` wait for Mailpit to be ready.
+
+2. **Demo data first.** `demo_data` only fills an empty database, so run it before anything else writes to it
+   (the test message below is stored as a message record):
+
+   ```sh
+   docker compose exec web django-admin demo_data --members 1000
+   ```
+
+   It prints `OPEN_AMS_ASSOCIATION=...`: add that line to `.env` and run `docker compose up -d --wait` again.
+
+3. **Test message.** `docker compose exec web django-admin send_test_message test@example.org`, then open the
+   inbox (next step): the message is there within a few seconds.
+
+4. **Open the inbox** through an SSH tunnel from your own computer, then go to `http://localhost:8025`:
+
+   ```sh
+   ssh -L 8025:localhost:8025 you@server
+   ```
+
+5. **Log in** at `https://<your domain>/admin/` as `demo-staff@example.org`, or at `/portal/` as
+   `demo-member@example.org`. Neither has a password: ask for a login code and read it in the inbox. Staff then set
+   up a second factor (an authenticator app or a passkey; D-0078). For a staff account of your own, run
+   `createsuperuser --email <any address>` as in [Install](#install) and read its code in the inbox too.
+
+**The inbox holds login codes: anyone who can open it can log in as anyone.** That is why Mailpit's web inbox is
+published only on the server's loopback address (`127.0.0.1:8025`) and not through Caddy: keep it that way, and keep
+SSH to the server limited to the people who may log in as anyone. Mailpit keeps the last 5,000 messages, across
+restarts, in the `mailpit` volume.
+
+### Sending some messages to your real address (optional)
+
+Mailpit can send messages for chosen addresses on to a real SMTP server, so your own account's codes reach your own
+mailbox, while every demo person's mail stays in the inbox. Make your account with your real address
+(`createsuperuser --email you@example.com`), then:
+
+```sh
+cp mailpit.env.example mailpit.env && chmod 600 mailpit.env
+nano mailpit.env    # MP_SMTP_RELAY_MATCHING='^you@example\.com$' and the MP_SMTP_RELAY_* lines for your SMTP server
+docker compose up -d --wait
+```
+
+`MP_SMTP_RELAY_MATCHING` is a regular expression on the recipient (`^(you@example\.com|colleague@example\.net)$` for
+two); matching messages are sent on and also kept in the inbox. Real mail servers refuse the demo sender
+`noreply@demo.invalid`, so set `MP_SMTP_RELAY_OVERRIDE_FROM` to an address your SMTP account may send as. Any SMTP
+account works: your mail provider's (Gmail and others need an app password) or Amazon SES's SMTP credentials with a
+verified sender. `mailpit.env.example` also shows the other choice, a copy of **every** message to fixed addresses
+(`MP_SMTP_FORWARD_*`); after `demo_data` that is a lot of mail. `docker compose logs mailpit` shows each relay and
+any error from the SMTP server.
 
 ## Everyday commands
 

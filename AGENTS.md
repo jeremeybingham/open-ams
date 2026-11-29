@@ -55,7 +55,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Roadmap: milestones, v0.1 and v0.2 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, `open-ams/`; research summary in `docs/plan/01-research-summary.md` |
-| Installing on one server (Docker Compose), upgrades, backups and restore | `deploy/compose/README.md` |
+| Installing on one server (Docker Compose), demo installs, upgrades, backups and restore | `deploy/compose/README.md` |
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
 | How to report a vulnerability; supported versions | `SECURITY.md` |
@@ -73,7 +73,7 @@ uv run pytest tests/test_scaffold.py -q         # one test file (needs the varia
 docker build -t open-ams:dev .                  # the container image (D-0023, D-0145)
 docker build -t open-ams-backup:local deploy/compose/backup   # the backup service's image (D-0146)
 tools/compose-smoke.sh open-ams:dev open-ams-backup:local     # deploy/compose on https://localhost, checked
-                                                # (backup and restore too), then removed
+                                                # (backup and restore, demo mail catcher too), then removed
 tools/load-test.sh open-ams:dev                 # load test and footprint on a 2-CPU, 4 GB box (D-0149): about
                                                 # 20 min, ~2 GB of Docker volume; results in /tmp/open-ams-load/
 ```
@@ -295,15 +295,15 @@ pyproject.toml, uv.lock  dependencies and tool settings (ruff, pytest, import-li
 compose.dev.yaml         local PostgreSQL 18 for development and tests (Compose project `open-ams-dev`)
 Dockerfile, .dockerignore the container image: web (gunicorn), worker and migrations (D-0023, D-0145)
 deploy/compose/          the one-server install: compose.yaml, Caddyfile, env.example, backup.env.example,
-                         install guide (D-0094)
+                         mailpit.env.example (the `demo` profile's mail catcher, D-0179), install guide (D-0094)
 deploy/compose/backup/   the backup service's image and its script, open-ams-backup (backup, list, restore; D-0146)
 REUSE.toml, LICENSES/    licence data for `reuse lint` (D-0116, D-0124)
 docs/                    plans, decisions, analysis (index: docs/README.md)
 docs/plan/               one document per planning session, numbered
 tools/check.sh           local gate
 tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
-tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it (backup and restore
-                         too), removes it
+tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it (backup and restore,
+                         the demo mail catcher and its relay too), removes it
 tools/load-test.sh       the load test: deploy/compose in a box the size of the minimum server, Locust against it
 loadtest/                the Locust file and the script that makes load-test logins on demo data (D-0149)
 .github/                 CI and release workflows, Dependabot config, PR template

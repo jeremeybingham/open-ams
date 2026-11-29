@@ -22,3 +22,4 @@ node_modules/
 /media/
 .env
 backup.env
+mailpit.env
