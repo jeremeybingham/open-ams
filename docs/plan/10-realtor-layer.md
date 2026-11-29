@@ -19,7 +19,7 @@ I-09, and the "How far to trust it" table in [`01-research-summary.md`](01-resea
 
 ### The owner's M1 repositories
 
-The owner has three private repositories from February 2026, three stages of one earlier project (checked
+The owner has three private repositories (not public) from February 2026, three stages of one earlier project (checked
 2026-11-27):
 
 | Repository | What it is | Tests |
@@ -29,8 +29,8 @@ The owner has three private repositories from February 2026, three stages of one
 | `frankenmock` (2026-02-07 to 10) | both of the above in one docker-compose, each a newer version | 21 pass, 30 fail: a missing migration for three `local_modified` fields |
 
 **`frankenmock` is the latest and holds the others.** Its `mock1_server` is `mock_one` plus member email and phone
-GET and PATCH, member search by local association, a `/health` check and a Dockerfile; the owner's unversioned
-`~/projects/mock1` is the same as it.
+GET and PATCH, member search by local association, a `/health` check and a Dockerfile; the owner's unversioned local
+copy is the same as it.
 
 - **The mock covers:** Member, Office and Association reads (`/Member/{id}`, `/Member/Full/{id}`,
   `/Member/prime/{id}`), searches (`POST /Member/Search`, `/Office/Search`), creating records (`POST /Member/Full`,
@@ -199,7 +199,7 @@ name, differences sent to the staff queue). The state is chosen when a pilot ass
   liabilities clear without a cheque. Card data never touches our servers (D-0052).
 - **What the earlier plan says about eCommerce** (`frankenmock`'s technical plan, February 2026; its NAR source
   is not in the repositories, so confirm with NAR's External Interface guide when access comes):
-  - NAR's REALTOR Electronic Commerce Network has an **External Interface** over HTTPS, with test and production
+  - NAR's REALTOR® Electronic Commerce Network has an **External Interface** over HTTPS, with test and production
     addresses. Credentials (an association user ID and password) come from NAR through **poesupport@nar.realtor**;
     production also needs a signed eCommerce agreement and bank accounts set up by NAR. Transaction IDs use a
     4-digit prefix NAR assigns.

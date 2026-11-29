@@ -216,11 +216,11 @@ state license data.
 | 8.5 | Sync design: which side wins, conflict handling, outbound queue, retries, an audit trail of every exchange. | Outbound queue with retries; inbound changes applied by field rights; every exchange logged. |
 | 8.6 | COE and Fair Housing as requirement rules: cycles, new-member window, suspension and termination dates (checked against NAR policy). | Rules with settings; dates checked against the NAR Policy Manual. |
 | 8.7 | State licenses: which states first, API or bulk file, how often? | Manual entry first; one state's public data as the pattern. |
-| 8.8 | Offices and Designated REALTORs: office hierarchy, branch offices, DR dues for unreported licensees. | In scope; detail the "unreported licensees" rule. |
+| 8.8 | Offices and Designated REALTORS®: office hierarchy, branch offices, DR dues for unreported licensees. | In scope; detail the "unreported licensees" rule. |
 | 8.9 | Dues split (NAR, state, local) and NAR eCommerce. | From session 5 findings. |
 | 8.10 | MLS and lockbox (Supra, SentriLock): what data flows, through what? | Status export or webhook first; real adapters when a pilot needs them. |
 | 8.11 | RPAC: donations, the NAR reporting rules, disclosures. | A donation type with its own reports; check the rules. |
-| 8.12 | Find a REALTOR directory, designations display, trademark use. | In the layer; check the trademark rules. |
+| 8.12 | Find a REALTOR® directory, designations display, trademark use. | In the layer; check the trademark rules. |
 | 8.13 | Ethics complaints and arbitration cases. | Later (research N-03). |
 
 ## Session 9: Deployment, security, privacy and operations

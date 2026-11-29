@@ -338,8 +338,8 @@ Trying it on your own machine, from a checkout: build the image with `docker bui
 `tools/compose-smoke.sh` starts this Compose setup on `https://localhost` (with a certificate Caddy makes for itself),
 checks it answers, makes a backup, test-restores and live-restores it, and removes it and its volumes again. CI runs the same script on every pull request.
 
-There is no published release yet: the first comes with v0.1, when the repository goes public. Until then build the
-images yourself (`docker build -t open-ams:dev .` and `docker build -t open-ams-backup:local backup` in this folder of a
+Release images are published on GHCR from v0.1.0 on. To run a commit that is not released (or before v0.1.0 is out),
+build the images yourself (`docker build -t open-ams:dev .` and `docker build -t open-ams-backup:local backup` in this folder of a
 checkout) and set `OPEN_AMS_IMAGE` and `OPEN_AMS_BACKUP_IMAGE` to the tags you built.
 
 ## Checking an image
