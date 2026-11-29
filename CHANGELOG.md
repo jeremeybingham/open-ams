@@ -2,6 +2,14 @@
 
 Each release lists its changes, every migration (and any that are slow on large tables) and changed settings (D-0098).
 
+## 0.1.1 (2026-11-29)
+
+A bug-fix release, found on the first test server (#109).
+
+- Staff could not issue a letter or certificate from a member's page: the Issue buttons got a 403 (CSRF token
+  missing), because the member page left the token out of the panels it includes. Fixed, with a test that enforces
+  CSRF checks. Migrations: none. Settings: no changes.
+
 ## 0.1.0 (2026-11-28)
 
 The first release, made when the repository went public (D-0180). It holds the v0.1 and v0.2 milestones
