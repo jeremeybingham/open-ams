@@ -7,7 +7,7 @@
 | The planning process: sessions and their questions | [`plan/00-plan-for-the-plan.md`](plan/00-plan-for-the-plan.md) |
 | Summary of the market research PDF, and which claims to check | [`plan/01-research-summary.md`](plan/01-research-summary.md) |
 | What a competitive AMS needs, and what we must plan for | [`plan/02-what-a-competitive-ams-needs.md`](plan/02-what-a-competitive-ams-needs.md) |
-| Product definition: users, size, scope, license, tenancy | [`plan/03-product.md`](plan/03-product.md) |
+| Product definition: mission and principles, users, size, scope, license, tenancy | [`plan/03-product.md`](plan/03-product.md) |
 | Architecture and stack: versions, layout, staff shell, jobs, services | [`plan/04-architecture.md`](plan/04-architecture.md) |
 | Modules, layers, extension points; people, organizations, groups, federation, merge, import | [`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md) |
 | Memberships: types, lifecycle, terms, applications; requirement rules, evidence, credentials, letters | [`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md) |
@@ -17,7 +17,7 @@
 | Staff member page, work queues, reporting catalogue, saved lists, report builder, JSON output and published reports, dashboards; member and broker portal, website, theming, accessibility, logins, SSO | [`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md) |
 | REALTOR® layer: M1 adapters and mock, mapping, field rights, sync, COE and Fair Housing, licences, offices and DR dues, eCommerce, MLS, RPAC, Find a REALTOR® | [`plan/10-realtor-layer.md`](plan/10-realtor-layer.md) |
 | Deployment (Compose, Helm, hosted kit), backups, upgrades, monitoring, security baseline, personal data, PCI, CI, load target; permissions (roles, field policy, record scopes), API clients, retention | [`plan/11-operations.md`](plan/11-operations.md) |
-| Roadmap: milestones v0.1 to v1.0 (website and directory is v0.3, D-0178), the v0.1 and v0.2 issues, definition of done, pilot, going public, M1 mock repo, later features | [`plan/12-roadmap.md`](plan/12-roadmap.md) |
+| Roadmap: milestones v0.1 to v1.0 (website and directory is v0.3, D-0178; Integrations proposed, D-0184), the v0.1 and v0.2 issues, definition of done, pilot, going public, M1 mock repo, later features | [`plan/12-roadmap.md`](plan/12-roadmap.md) |
 | Installing on one server with Docker Compose; demo installs with a mail catcher; upgrades; backups and restore | [`../deploy/compose/README.md`](../deploy/compose/README.md) |
 | Load test results: response times at the peak hour, footprint of one install, the minimum server | [`load-test.md`](load-test.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |

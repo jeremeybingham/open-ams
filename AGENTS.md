@@ -7,7 +7,9 @@ back office, a member portal and a Wagtail website. It has core modules (people,
 tracking, events and a thin accounting layer that hands off to QuickBooks or similar), plus optional **layers** that
 add what one industry needs. The first layer is for REALTOR® associations (NAR M1/NRDS data, Code of Ethics, licenses).
 It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
-package, an email marketing tool or an LMS: it connects to those.
+package, an email marketing tool or an LMS: it connects to those. It aims to be a free alternative to the systems
+associations are locked into; its principles (staff first, use what works, customize as needed, reduce complexity,
+repeat what works, above all interoperability) are in `docs/plan/03-product.md` and settle open choices (D-0183).
 
 **Stage: v0.2 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28; first release v0.1.0, 2026-11-28). Next is v0.3 website and directory (D-0178, scope in #105); then v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
@@ -42,7 +44,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | What the project is | `README.md` |
 | All documentation by topic | `docs/README.md` |
 | The planning process and the session list | `docs/plan/00-plan-for-the-plan.md` |
-| Product definition: users, size, scope, license, tenancy | `docs/plan/03-product.md` |
+| Product definition: mission and principles, users, size, scope, license, tenancy | `docs/plan/03-product.md` |
 | Architecture and stack: versions, layout, staff shell, jobs | `docs/plan/04-architecture.md` |
 | Modules, layers and the people/groups data model | `docs/plan/05-modules-and-data-model.md` |
 | Memberships, lifecycle and the requirement engine | `docs/plan/06-memberships-and-requirements.md` |
