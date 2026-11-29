@@ -2,7 +2,10 @@
 
 Each release lists its changes, every migration (and any that are slow on large tables) and changed settings (D-0098).
 
-## Unreleased (v0.1 and v0.2)
+## 0.1.0 (2026-11-28)
+
+The first release, made when the repository went public (D-0180). It holds the v0.1 and v0.2 milestones
+(`docs/plan/12-roadmap.md`). Pre-1.0: not yet for real member data, and there is no money handling yet.
 
 - Project scaffold: `open_ams` and `open_ams_realtor` packages on Python 3.14 and Django 6.0, settings from the
   environment (`DATABASE_URL`, `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `OPEN_AMS_LAYERS`, `LANGUAGE_CODE`,
