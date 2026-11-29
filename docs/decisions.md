@@ -195,7 +195,8 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0185 | 2026-11-29 | v0.3 website first-release scope (#105): one site per install; module always installed, switched on by `OPEN_AMS_WEBSITE`, `/` redirects to `/portal/` when off; standard page types and blocks with a published-report block; forms stored, emailed and queued, honeypot and rate limit, no captcha; directory off, members-only when on; no page importer, redirects with CSV import; cache headers and a page cache, S3 storage by setting; 11 child issues #126-#136 | owner (defaults for theming, editor guards and search: Claude) | accepted; Claude's defaults proposed |
 | D-0186 | 2026-11-29 | Website pages and blocks (#127): a `visitor` actor in the permission service for public pages (names and positions of current terms in public groups only); the people block reads through it; the report block shows only publications without personal fields, never runs while a page waits and caches the rendered rows; video only from YouTube and Vimeo by oEmbed, in our own frame, with frame-src widened on those pages only; menus as one snippet per place, footer contact as a setting | Claude (#127) | accepted (owner) |
 | D-0187 | 2026-11-29 | Theme (#128): one generic setting `portal.ThemeSettings` (logo, favicon, ten colours, text and heading fonts) in `open_ams.portal`, so the portal keeps it with the website off; served as `/theme/theme.css` (custom properties, versioned address, cached a year) after each stylesheet; fonts are five system stacks or an uploaded WOFF2/WOFF (2 MB, checked by its first bytes) served from `/theme/fonts/`; fourteen colour pairs checked for WCAG 2.2 AA on save (4.5:1 text, 3:1 focus outline), ratio rounded down; logo alt text empty beside the site name; executive role edits it; `OPEN_AMS_TEMPLATES_DIR` for overrides, safe templates listed in `docs/theming.md` | Claude (#128) | accepted (owner) |
-| D-0188 | 2026-11-29 | Search engines and search (#129): Wagtail's redirects and their CSV/TSV/XLSX import (new address in full), answering only while the website is on; sitemap of live pages with no restriction; `robots.txt` from a setting, sitemap line added; canonical address, Open Graph and Twitter card tags, an image for sharing per page, else a news post's image, else the theme's logo; absolute addresses from `OPEN_AMS_BASE_URL`, else the request; `/search/` on PostgreSQL full text over `visible_pages(request)`, not indexed; executive role edits redirects and robots.txt | Claude (#129) | proposed |
+| D-0188 | 2026-11-29 | Search engines and search (#129): Wagtail's redirects and their CSV/TSV/XLSX import (new address in full), answering only while the website is on; sitemap of live pages with no restriction; `robots.txt` from a setting, sitemap line added; canonical address, Open Graph and Twitter card tags, an image for sharing per page, else a news post's image, else the theme's logo; absolute addresses from `OPEN_AMS_BASE_URL`, else the request; `/search/` on PostgreSQL full text over `visible_pages(request)`, not indexed; executive role edits redirects and robots.txt | Claude (#129) | accepted (owner) |
+| D-0189 | 2026-11-29 | Members-only pages and the website editor (#130): a rule `website.MembersOnly` on a page (and those below) standing on a Wagtail "logged-in users" restriction of its own, so sign-in redirect, sitemap, page listings and caching follow Wagtail; admitted through the member's own scopes: a current (active or provisional) membership with this association of a chosen type, or a term today in a chosen group, or any current membership when none is chosen; every rule above a page must admit; no staff bypass (preview instead); a 403 friendly page naming types and the groups the member may see, with portal and apply links; restricted pages answered `Cache-Control: private`; starter role "Website editor" with page, image and document rights on the root (installed once, like grants) and the website settings, no member data; executive gets the same page rights | Claude (#130) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2660,4 +2661,37 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   (principle "use what works", D-0183), so the work is the switch, the rights and the members-only rule. Building
   absolute addresses from the base address keeps sitemaps and shared links right without staff editing the Site
   record. Claude's choices, open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-29.
+
+## D-0189: Members-only pages and the website editor
+
+- **Decision:** How #130 carries out D-0185's members-only pages and editor role:
+  - **The rule** is a record, `website.MembersOnly`: a page (the pages below it are covered too), membership types
+    and groups, edited under **Settings → Members-only pages** (hidden while the website is off, like the other
+    page screens). Saving it makes a Wagtail view restriction of its own of the kind "any logged-in user"; deleting
+    the rule removes it, and setting the page to public in the page explorer removes the rule. A page that already
+    has a privacy setting of its own is refused until it is public. So Wagtail sends visitors who are not signed
+    in to the one login page and back (D-0078), and leaves the page out of `public()`: the sitemap, section and
+    news listings (D-0188) and, later, the public page cache (#132).
+  - **Who is admitted**, asked of the permission service with the `member(user)` subject and the member's own
+    scopes (`own_memberships`, `own_group_memberships`): a current membership (active or provisional) with this
+    association of one of the chosen types, or a term in force today in one of the chosen groups. With no type and no
+    group chosen, any current membership with this association admits. Memberships held by an organization the
+    person belongs to do not count yet. A page under several rules (its own and those of pages above it) needs every
+    one. No staff role lets anyone past: editors look at members-only pages through Wagtail's preview.
+  - **Refused, signed in:** a friendly page (status 403, `noindex`, not cached) that names the membership types
+    that would admit and the chosen groups the member may see (groups shown to members and their own), says
+    "some of the association's groups" for the others, and links to the member portal and to applying.
+  - **Caching:** any page behind a view restriction is answered with `Cache-Control: private`.
+  - **Page search** (`visible_pages`) applies the rules as well as Wagtail's own check.
+  - **Website editor:** a starter role holding the staff shell, the menus, footer, search engine and members-only
+    settings, the redirects, and Wagtail's page rights (add, edit, publish, lock, unlock; not bulk delete) on the
+    root page and image and document rights (add, edit, choose) on the root collection; no permission on people,
+    memberships, groups or any member data. The executive role gets the same page, media and setting rights. Page
+    and collection rights are installed by `open_ams.website.roles` after `migrate`, once each, recorded with the
+    role's other grants, so one an association takes away is not put back. The read-only role may view the rules.
+- **Reason:** standing on Wagtail's own restriction reuses its sign-in redirect, privacy marks in the explorer and
+  `public()` everywhere pages are listed (principle "use what works", D-0183) while the membership check stays in
+  the permission service (D-0106). No staff bypass keeps the rule one sentence long. Claude's choices, open for the
+  owner to overrule.
 - **Status:** proposed (Claude), 2026-11-29.

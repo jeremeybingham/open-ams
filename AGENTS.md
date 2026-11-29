@@ -33,7 +33,7 @@ record scopes, rate limit, call log; D-0172), the message records and direct ema
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
-`OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185), and the staff shell in the Wagtail
+`OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185; members-only pages and the website editor role; D-0189), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
 image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
@@ -160,7 +160,11 @@ through the permission service as a website visitor (`visitor(request.user)`): i
 come only from `WEBSITE_EMBED_FRAMES`, in our own frame (`open_ams/website/embeds.py`); a page holding one widens
 its `frame-src` to those hosts. Menus are `website.Menu` snippets (main, footer), footer contact `FooterSettings`.
 What a request may see of the page tree is `open_ams.website.visibility.visible_pages(request)` (search uses it; the
-sitemap lists only pages with no restriction); a new kind of page restriction (#130) must hold there. Absolute
+sitemap lists only pages with no restriction); a new kind of page restriction must hold there. Members-only pages
+(D-0189) are `website.MembersOnly` rules, each on a Wagtail "logged-in users" restriction of its own; who is admitted
+is `open_ams.website.members_only.admits` (the member's own scopes), checked on serving by a `before_serve_page`
+hook and in search by `visibility.passes`. Page and collection rights of the starter roles (executive, website
+editor) are installed by `open_ams.website.roles` after `migrate`, since `grant()` carries only plain permissions. Absolute
 addresses for sharing and the sitemap come from `open_ams.website.seo.absolute` (`OPEN_AMS_BASE_URL`, else the
 request), never Wagtail's `get_full_url` (the Site's host name is `localhost` on an untouched install). `/search/`,
 `/sitemap.xml` and `/robots.txt` sit before the page pattern, so a page slugged `search` at the top is not reachable.
@@ -330,7 +334,8 @@ src/open_ams/website/    the public website (D-0185, D-0186): page types, menus 
                          (blocks.py), video embeds (embeds.py), the news feed (feeds.py), menu and footer tags
                          (templatetags/website.py), serving, search and the switch (views.py, urls.py), staff
                          screens; sitemap, robots.txt and sharing tags (seo.py, D-0188), what a request may see
-                         (visibility.py), redirects only while on (middleware.py)
+                         (visibility.py), redirects only while on (middleware.py); members-only pages
+                         (members_only.py) and the editor roles' page rights (roles.py; D-0189)
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

@@ -1,0 +1,20 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# A members-only page refused to a signed-in person (#130): why, and where to join or renew. #}
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block page_meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+  <h1>{% translate "This page is for members" %}</h1>
+  <p>{% blocktranslate with title=page.title %}You are signed in, but “{{ title }}” is open only to:{% endblocktranslate %}</p>
+  <ul>
+    {% if any_member %}<li>{% translate "current members of the association" %}</li>{% endif %}
+    {% if types %}<li>{% translate "members holding a current membership of one of these types:" %} {{ types|join:", " }}</li>{% endif %}
+    {% if groups %}<li>{% translate "people serving in:" %} {{ groups|join:", " }}</li>{% endif %}
+    {% if other_groups %}<li>{% translate "people serving in some of the association's groups" %}</li>{% endif %}
+  </ul>
+  <p>{% translate "If your membership has lapsed, renew it from the member portal. Not a member yet? You can apply to join." %}</p>
+  <ul class="members-only-links">
+    <li><a href="{{ portal_url }}">{% translate "Go to the member portal" %}</a></li>
+    <li><a href="{{ join_url }}">{% translate "Apply to join" %}</a></li>
+  </ul>
+{% endblock %}

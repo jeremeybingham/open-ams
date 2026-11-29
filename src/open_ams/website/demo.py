@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Demo website (D-0137, D-0186): an About section with a content page listing the public board, a news index with
 posts, a page with the published membership report, the menus, the footer's contact details, the shipped robots.txt
-and one redirect from an old address. #135 adds more.
+one redirect from an old address and a members-only page for current members (#130). #135 adds more.
 
 Reads ``groups`` from the groups step; the home page and the empty menus come from migrations.
 """
@@ -16,6 +16,7 @@ from open_ams.website.models import (
     ContentPage,
     FooterSettings,
     HomePage,
+    MembersOnly,
     Menu,
     NewsIndexPage,
     NewsPost,
@@ -45,6 +46,7 @@ def _text(*paragraphs: str) -> tuple[str, RichText]:
         "website.NewsPost",
         "website.FooterSettings",
         "website.SearchEngineSettings",
+        "website.MembersOnly",
     ],
 )
 def build(demo: Demo) -> None:
@@ -84,6 +86,15 @@ def build(demo: Demo) -> None:
         )
     )
 
+    meeting = about.add_child(
+        instance=ContentPage(
+            title="Board meeting notes",
+            slug="meeting-notes",
+            body=[_text("Notes from the board's meetings, for members only.")],
+        )
+    )
+    MembersOnly.objects.create(page=meeting)  # any current member (#130)
+
     news = home.add_child(instance=NewsIndexPage(title="News", slug="news", intro="What the association is doing."))
     for n, (title, summary) in enumerate(NEWS):
         news.add_child(
@@ -111,4 +122,4 @@ def build(demo: Demo) -> None:
     SearchEngineSettings.objects.get_or_create()  # the shipped robots.txt
     # An address from the association's old site, as a CSV import of redirects would leave it (#129).
     Redirect.objects.get_or_create(old_path="/about-us.html", defaults={"redirect_page": about})
-    demo.count("website pages", 6 + len(NEWS))
+    demo.count("website pages", 7 + len(NEWS))

@@ -10,11 +10,13 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.site_summary import PagesSummaryItem
+from wagtail.admin.viewsets.model import ModelViewSet
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
 from open_ams.permissions.wagtail import ServicePermissionPolicy
-from open_ams.website.models import Menu
+from open_ams.website import members_only
+from open_ams.website.models import MembersOnly, Menu
 
 
 class MenuViewSet(SnippetViewSet):
@@ -33,6 +35,37 @@ class MenuViewSet(SnippetViewSet):
 
 register_snippet(MenuViewSet)
 
+
+class MembersOnlyViewSet(ModelViewSet):
+    """Members-only pages (#130): which pages, and the membership types and groups that may see them."""
+
+    model = MembersOnly
+    icon = "lock"
+    menu_label = _("Members-only pages")
+    name = "website-members-only"
+    add_to_settings_menu = True
+    list_display = ("__str__",)
+    form_fields = ("page", "membership_types", "groups")
+
+    @property
+    def permission_policy(self):
+        return ServicePermissionPolicy(self.model)
+
+
+members_only_viewset = MembersOnlyViewSet()
+
+
+@hooks.register("register_admin_viewset")
+def register_members_only():
+    return members_only_viewset
+
+
+@hooks.register("before_serve_page")
+def check_members_only(page, request, serve_args, serve_kwargs):
+    """Refuse a members-only page to a signed-in person its rules do not admit (#130)."""
+    return members_only.refused(page, request)
+
+
 PAGE_REPORTS = {"locked-pages", "workflows", "workflow-tasks", "aging-pages", "page-types-usage"}
 PAGE_SETTINGS = {
     "workflows",
@@ -40,6 +73,7 @@ PAGE_SETTINGS = {
     "website-footer-settings",
     "website-search-engine-settings",
     "redirects",
+    "website-members-only",
 }
 PAGE_PANELS = {"workflow_objects_to_moderate", "user_objects_in_workflow_moderation", "recent_edits", "locked_pages"}
 
