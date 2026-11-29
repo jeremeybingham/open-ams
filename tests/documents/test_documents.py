@@ -298,6 +298,22 @@ def test_staff_issue_from_the_member_page_and_withdraw(client, here, regular, ad
     assert not letter.valid and letter.withdrawn_reason == "Wrong name"
 
 
+def test_the_issue_button_on_the_member_page_carries_its_csrf_token(here, regular, ada):
+    # Regression (#109): member panels were included with ``only``, which dropped the CSRF token, so every Issue
+    # button on a real server got a 403. The default test client skips CSRF checks; this one does not.
+    from django.test import Client
+
+    client = Client(enforce_csrf_checks=True)
+    join(regular, ada, here)
+    login(client, "membership")
+    page = client.get(reverse("open_ams_people:member", args=[ada.pk])).text
+    form = page[page.index(reverse("open_ams_documents:issue", args=[ada.pk])) :]
+    token = form.split('name="csrfmiddlewaretoken" value="', 1)[1].split('"', 1)[0]
+    data = {"csrfmiddlewaretoken": token, "kind": "good_standing", "offer": ""}
+    made = client.post(reverse("open_ams_documents:issue", args=[ada.pk]), data)
+    assert made.status_code == 302 and Document.objects.count() == 1
+
+
 def test_education_staff_may_issue_but_not_withdraw(client, here, regular, ada):
     join(regular, ada, here)
     letter = service.issue("good_standing", ada, on=TODAY)
