@@ -22,6 +22,9 @@ OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS (default 90): how long the rows of an import
 kept after it finishes, or after the upload if it never ran; the import record and its counts stay (D-0136),
 OPEN_AMS_BASE_URL: the address the staff shell is reached at, such as ``https://ams.example.org`` (default
 ``http://localhost:8000`` when DEBUG is on), for admin links outside a request.
+Website (D-0185): OPEN_AMS_WEBSITE (default off) turns on the public website: Wagtail pages served at ``/``, edited in
+the staff shell. Off, ``/`` redirects to ``/portal/``, page addresses answer 404 and the page explorer and page menus
+are hidden; the module stays installed either way, so turning it on later needs no migration.
 Files (D-0023, D-0094): STATIC_ROOT, where ``collectstatic`` puts static files (set in the container image; when set,
 file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree);
 OPEN_AMS_EVIDENCE_MAX_MB, the largest evidence file accepted, in MB (default 10).
@@ -173,6 +176,7 @@ INSTALLED_APPS = [
     "open_ams.lists",
     "open_ams.reports",
     "open_ams.api",
+    "open_ams.website",  # always installed; OPEN_AMS_WEBSITE switches page serving on (D-0185)
     "open_ams.attention",  # after the modules: its demo step marks their items
     *LAYERS,
 ]
@@ -259,6 +263,8 @@ WAGTAILADMIN_LOGIN_URL = "account_login"
 WAGTAIL_PASSWORD_MANAGEMENT_ENABLED = False
 WAGTAIL_PASSWORD_RESET_ENABLED = False
 WAGTAIL_EMAIL_MANAGEMENT_ENABLED = False
+# Members-only pages send visitors to the same login page, not Wagtail's own front-end login.
+WAGTAIL_FRONTEND_LOGIN_URL = "account_login"
 
 # Passwords (D-0100): at least 12 characters, not on a breach list; no forced rotation.
 PASSWORD_BREACH_CHECK = os.environ.get("OPEN_AMS_PASSWORD_BREACH_CHECK") or "online"
@@ -389,6 +395,8 @@ RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
 # The staff shell (D-0017): Wagtail admin at /admin/. OPEN_AMS_BASE_URL is the address staff reach it at, for links in
 # messages sent outside a request.
 WAGTAIL_SITE_NAME = "open-ams"
+# The public website (D-0185): off by default; open_ams.website.views reads it on each request.
+WEBSITE = env_bool("OPEN_AMS_WEBSITE")
 WAGTAILADMIN_BASE_URL = os.environ.get("OPEN_AMS_BASE_URL") or ("http://localhost:8000" if DEBUG else "")
 
 # Email (D-0062): every message goes through open_ams.notifications; its direct backend sends with EMAIL_BACKEND.

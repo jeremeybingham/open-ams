@@ -19,4 +19,7 @@ urlpatterns: list = [
     path("portal/", include("open_ams.portal.urls")),
     # The REST API for API clients (D-0018, D-0107, D-0172).
     path("api/v1/", api_v1.urls),
+    # The website (D-0185): Wagtail pages at /, or a redirect to the portal while OPEN_AMS_WEBSITE is off. It matches
+    # every remaining path, so it stays last.
+    path("", include("open_ams.website.urls")),
 ]

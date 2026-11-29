@@ -270,6 +270,20 @@ the installed release.
 both somewhere safe, apart from the key), start only the database (`docker compose up -d --wait db`), restore with
 `--live`, then `docker compose up -d --wait`.
 
+## Public website (optional)
+
+open-ams can serve the association's public website: pages edited in the staff shell under **Pages**, served at
+`/` (D-0185). It is off by default: `/` then sends visitors to the member portal at `/portal/`, and the page
+screens are hidden from the staff menus, so an association that keeps its own website links to the portal.
+
+To turn it on, add `OPEN_AMS_WEBSITE=true` to `.env` and run `docker compose up -d --wait`. Nothing else changes:
+the home page and the site exist on every install (a migration makes them), Caddy needs no change, and the portal,
+staff shell, logins, API and `/check/` keep their addresses. Staff then edit the home page under **Pages**. To turn
+it off again, remove the line and run the same command; pages are kept, just not served.
+
+One public site per install is supported. Page types beyond the home page, menus, the theme and members-only pages
+come with the rest of v0.3 (`docs/plan/12-roadmap.md`, 10.15).
+
 ## Reporting views for outside tools (optional)
 
 For Metabase, Power BI, Excel Power Query and similar (D-0073, D-0176). Off unless you turn it on.

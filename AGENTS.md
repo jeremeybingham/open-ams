@@ -32,7 +32,8 @@ admin home page; D-0175; reporting views for outside tools; D-0176), the REST AP
 record scopes, rate limit, call log; D-0172), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
-through the field policy; D-0142), and the staff shell in the Wagtail
+through the field policy; D-0142), the public website `open_ams.website` (always installed, off until
+`OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
 image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
@@ -83,7 +84,7 @@ tools/load-test.sh open-ams:dev                 # load test and footprint on a 2
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
-`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_ASSOCIATION` names this install's association
+`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_ASSOCIATION` names this install's association
 record by UUID (D-0029); `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
 through `open_ams.years` (D-0177); the rest are listed in the settings docstring.
 `tools/check.sh` sets defaults matching `compose.dev.yaml` and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
@@ -146,6 +147,12 @@ service. A panel or tab on the member page is registered from its `AppConfig.rea
 `open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
 A screen for a model is a Wagtail `ModelViewSet` with `permission_policy = ServicePermissionPolicy(Model)` from
 `open_ams.permissions.wagtail` (see `open_ams/memberships/wagtail_hooks.py`).
+Adding a page type for the website (D-0185): a Wagtail `Page` subclass in `open_ams/website/models.py` (or a layer's
+own app) with `parent_page_types`/`subpage_types`, and a template that extends `website/base.html` and fills its
+`content` block (the base sets the language, title, skip link, header and footer; no inline scripts or styles,
+D-0143). Add its page to `tests/website/test_accessibility.py` (axe and CSP). Serving goes through
+`open_ams.website.views.serve`, which checks `OPEN_AMS_WEBSITE` on every request; its URLs match every path, so new
+app URLs go before it in `open_ams/urls.py`.
 A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
 `open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
 `register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
