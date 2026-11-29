@@ -2,6 +2,15 @@
 
 Each release lists its changes, every migration (and any that are slow on large tables) and changed settings (D-0098).
 
+## Unreleased
+
+- Website module (#126, D-0185): `open_ams.website`, always installed, serves Wagtail pages at `/` when the new
+  setting `OPEN_AMS_WEBSITE` is on. Off (the default), `/` redirects to `/portal/` (it answered 404 before), page
+  addresses answer 404 and the page explorer, page reports, workflows and the dashboard's page panels are hidden in
+  the staff shell. Members-only pages send visitors to the one login page; Wagtail's own front-end login only
+  redirects there. Migrations: `website.0001_initial` (new, empty table) and `website.0002_home_page` (turns
+  Wagtail's placeholder page into the home page, or adds one, and makes the default Site if there is none; fast).
+
 ## 0.1.1 (2026-11-29)
 
 A bug-fix release, found on the first test server (#109).

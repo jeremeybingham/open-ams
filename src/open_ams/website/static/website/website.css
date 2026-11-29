@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The website's look (D-0077, D-0185): mobile first, no build step, system fonts. Theme settings (#128) will set the
+   custom properties. Colours meet WCAG 2.2 AA contrast on their backgrounds. */
+:root {
+  --site-brand: #1d4e89;
+  --site-brand-text: #ffffff;
+  --site-text: #1f2328;
+  --site-muted: #575f68;
+  --site-background: #ffffff;
+  --site-border: #c9ced6;
+  --site-focus: #b35c00;
+  --site-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--site-font); font-size: 1rem; line-height: 1.5; color: var(--site-text);
+  background: var(--site-background); display: flex; flex-direction: column; min-height: 100vh; }
+a { color: var(--site-brand); }
+:focus-visible { outline: 3px solid var(--site-focus); outline-offset: 2px; }
+
+.skip-link { position: absolute; left: 0.5rem; top: -3rem; padding: 0.5rem 1rem; background: var(--site-background);
+  z-index: 10; }
+.skip-link:focus { top: 0.5rem; }
+
+.site-header { background: var(--site-brand); color: var(--site-brand-text); padding: 0.75rem 1rem; }
+.site-header a { color: var(--site-brand-text); }
+.site-header :focus-visible { outline-color: var(--site-brand-text); }
+.site-name { margin: 0; font-weight: 700; font-size: 1.125rem; }
+.site-name a { text-decoration: none; display: inline-block; min-height: 44px; padding-block: 0.5rem; }
+.site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.site-nav a { display: inline-block; padding: 0.5rem 0; min-height: 44px; }
+
+main { display: block; flex: 1; width: 100%; max-width: 52rem; margin: 0 auto; padding: 1rem; }
+main:focus { outline: none; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0.5rem 0 1rem; }
+
+.site-footer { border-top: 1px solid var(--site-border); color: var(--site-muted); padding: 1rem; text-align: center; }
+.site-footer p { margin: 0; }
