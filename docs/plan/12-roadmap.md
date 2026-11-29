@@ -26,12 +26,17 @@ No calendar dates. The order is fixed; the only date target is the one-year goal
 | **v0.3 Website and directory** | The optional `open_ams.website` module (D-0076): public pages edited in the Wagtail admin, menus, redirects, sitemap and SEO fields, forms by Wagtail's form builder, members-only pages, the member directory (portal page, embeddable snippet, API endpoint, opt-out), theme settings for the portal and the website (D-0077), page search, a demo site; scope settled in #105 (10.15) | now (D-0178) |
 | **v0.4 Money** | Ledger service, products and prices, bill runs, Stripe, cheques and deposit batches, refunds, credits and write-offs, sales tax, the posting file export, payment at application, money reports; the load test again with payments | after v0.3, when the accountant's review is in |
 | **v0.5 Events and communications** | Events and courses, registration with ticket products, waitlists, credits and transcripts, check-in, attendance import; message templates, subscription topics and one-click unsubscribe, delivery webhooks and bounces, provider and hand-off backends, list sync, iCal; event pages on the website | after v0.4 |
+| **Integrations** (proposed, D-0184; numbered when accepted) | The integration framework `open_ams.integrations` (connections, field mappings as data, exchange log, test connection, retries, failures in "Needs attention"); outgoing event webhooks; every core record in the API; a full data export; optional pre-built integrations that staff can change: QuickBooks Online (moved from v1.0), Mailchimp and Constant Contact list sync (moved from v0.5), then the owner's pick of Zoom/Teams attendance, Xero, Twilio SMS, address checks, LMS completions | after v0.5 |
 | **v0.6 REALTOR® layer** | In the order of 10.10 | after v0.5, or earlier (below) |
 | **v1.0** | Renewal-cycle ready: hardening, the SAQ A check against current PCI SSC guidance, install and upgrade docs, the QuickBooks Online connection if the accountant wants it, on Django 6.2 LTS | after v0.6 |
 
 **Website first (D-0178):** the owner moved the website and directory in after v0.2 on 2026-11-28; the milestones
 after it moved up one number (money is v0.4, events v0.5, the REALTOR® layer v0.6). Decisions written before D-0178
 use the old numbers.
+
+**Integrations (D-0184, proposed 2026-11-29):** the owner's idea of a milestone of optional, customizable
+integrations with common providers, following the principles of D-0183. Until the owner accepts it, v0.5 keeps its
+list sync and v1.0 the QuickBooks Online connection, and the milestones keep their numbers.
 
 **If the accountant is late:** when v0.3 is done and the review is not in, the REALTOR® layer's work that needs no
 money (mock and file adapter, mapping and import, COE and Fair Housing, offices and DR) goes next; its dues products
@@ -219,4 +224,5 @@ None left open by the owner in this session. Carried:
 | DRF or Django Ninja | v0.2, first endpoint | the simpler of the two on one endpoint |
 | Measured footprint and minimum server size | v0.1, #31 | answered: 2 CPUs, 4 GB stays ([`../load-test.md`](../load-test.md), D-0151) |
 | Trademark search and NAR legal's answer | before going public | answered: neither gates going public (D-0180) |
+| Integrations milestone: accept it, its place and its pre-built list (D-0184) | before v0.5 ends | after v0.5, before the REALTOR® layer; QuickBooks Online, Mailchimp, Constant Contact first |
 | NAR Policy Manual dates for COE, Fair Housing and DR dues | before the layer's step 3 | checked then |

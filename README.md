@@ -5,6 +5,14 @@ groups and committees, memberships and dues, requirements tracking, events and e
 website, with a thin accounting layer that hands off to QuickBooks or similar. Industry needs are added by optional
 layers; the first is for REALTOR® associations (NAR M1/NRDS).
 
+It seeks to be a free alternative to the systems associations are often locked into. Its principles: **staff
+first**; **use what works** (a thin layer over QuickBooks, Mailchimp and other specialized tools, keeping their work
+tied together); **customize as needed**, with changes easy to share; **reduce complexity**, with the simplest
+solution as the default; **remember what works and repeat it**, because associations run on annual schedules; and
+on a technical level, **above all, interoperability**: the association's data is reachable and transformable through
+standard APIs, and the system is open to development and instrumented for it from the start
+([`docs/plan/03-product.md`](docs/plan/03-product.md), D-0183).
+
 It is meant to run on a single server for a small association and on Kubernetes for larger or hosted installs.
 
 **Status: v0.2 done.** The v0.1 skeleton (people, groups, logins, portal, staff shell, the one-server

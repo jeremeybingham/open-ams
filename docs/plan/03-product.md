@@ -2,7 +2,8 @@
 
 Session 1, 2026-11-27. The one-page product definition everyone builds against. Questions are from
 [`00-plan-for-the-plan.md`](00-plan-for-the-plan.md) section "Session 1"; the owner accepted every proposed answer.
-Decisions D-0008 to D-0014 in [`../decisions.md`](../decisions.md).
+Decisions D-0008 to D-0014 in [`../decisions.md`](../decisions.md). The mission and principles were added on
+2026-11-29 (D-0183).
 
 ## What open-ams is (1.1)
 
@@ -12,6 +13,29 @@ It keeps the member record, groups and committees, memberships and dues, require
 licenses, events and classes, a member portal and a website. It hands money to the association's accounting package
 instead of being one. The REALTOR® layer adds what a local or state REALTOR® association needs: NAR M1/NRDS data,
 Code of Ethics and Fair Housing cycles, licenses and the dues split.
+
+## Mission and principles (D-0183)
+
+open-ams seeks to be a **free alternative to the systems associations are often locked into**. Its principles:
+
+| Principle | What it means | Already in the plan |
+|---|---|---|
+| **Staff first** | every decision is made on the basis of what works best for the staff using the application | D-0008 |
+| **Use what works** | wherever possible, be a thin layer over more capable, specialized applications that keeps their actions tied together: accounting is done in QuickBooks, emails are sent with Mailchimp, and so on | D-0006, D-0010, D-0062, D-0065 |
+| **Customize as needed** | the system is easily adapted to the organization's needs, and useful changes are easy to share and put in place | D-0025, D-0026, D-0033, D-0077 |
+| **Reduce complexity** | use the simplest solution that works, and make it the default | D-0020 |
+| **Remember what works and repeat it** | associations run on annual schedules, and the system should too: processes are repeatable and re-runnable | D-0041, D-0051, D-0177 |
+| **Above all, interoperability** (technical) | the association's data and every important record are reachable and can be transformed through standard APIs; the system is open to development and instrumented for it from the start | D-0018, D-0080, D-0081, D-0099, D-0176 |
+
+A choice the decisions leave open is settled by these principles. Where the plan does not yet carry one out fully:
+
+| Gap | Principle | Proposed answer |
+|---|---|---|
+| Only people and memberships are in the API; no full export of the association's data | interoperability | API coverage and a full data export in the Integrations milestone (D-0184) |
+| Webhooks only for published reports, not for record changes | interoperability | outgoing event webhooks in the Integrations milestone (D-0184) |
+| Pre-built connections to common providers are spread over v0.4, v0.5 and v1.0 | use what works | gathered in the Integrations milestone, each optional and changeable (D-0184) |
+| Setup made in one install (membership types, code lists, rules, message and letter templates, report definitions) cannot be moved to another | customize as needed | open: a configuration export and import in a documented JSON layout, so associations can share setups; proposed for the Integrations milestone |
+| A year's setup (bill-run settings, events, reminder plans) is made again by hand each year | remember what works | open: a "copy from last year" action on each yearly record as it is built (v0.4 bill runs, v0.5 events), and every batch job safe to run again |
 
 ## Who uses it (1.2)
 
@@ -120,3 +144,5 @@ None left open by the owner in this session. Carried to later sessions:
 | Memory and process footprint of one install (for the one-install-per-association model) | 2 | measure on the skeleton |
 | How the DCO sign-off is checked | 10 | a CI check on pull requests |
 | Trademark search for the name | 10, before going public | owner |
+| Configuration export and import for sharing setups (D-0183) | Integrations milestone | documented JSON layout of setup records; never member data |
+| "Copy from last year" for yearly records (D-0183) | v0.4, v0.5 | an action on each yearly record type as it is built |

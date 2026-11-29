@@ -190,6 +190,8 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0180 | 2026-11-28 | Repository goes public now, before the v0.1.0 tag (#114); no trademark search first (the name can change later if needed); the NAR legal question no longer gates going public | owner | accepted |
 | D-0181 | 2026-11-28 | No history rewrite at going public: the source material stays in git history, issues and PRs stay as written | owner | accepted |
 | D-0182 | 2026-11-28 | REALTOR® used wherever needed: in prose always capitals with ®; code and interface labels may leave the ® out; other mark questions wait for the REALTOR® layer work | owner | accepted |
+| D-0183 | 2026-11-29 | Mission (a free alternative to the systems associations are locked into) and six principles: staff first; use what works; customize as needed; reduce complexity; remember what works and repeat it; above all, interoperability, open to development and instrumented from the start | owner | accepted |
+| D-0184 | 2026-11-29 | A new Integrations milestone: an integration framework, outgoing event webhooks, full API coverage and a full data export, then optional pre-built integrations that staff can change (QuickBooks Online, Mailchimp, Constant Contact first); after v0.5, before the REALTOR® layer | owner (contents and place: Claude) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2458,3 +2460,59 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   left out. The project's name and logo still do not use the mark (D-0092). Any other question about the marks (NAR's
   Membership Marks Manual, asking NAR legal) waits for the REALTOR® layer work (v0.6, D-0178).
 - **Reason:** Owner, 2026-11-28 (#114).
+
+## D-0183: Mission and principles
+
+- **Decision:** open-ams seeks to be a free alternative to the systems associations are often locked into. Its
+  principles:
+  - **Staff first.** Every decision is made on the basis of what works best for the staff using the application
+    (as D-0008 already ranks users).
+  - **Use what works.** Wherever possible open-ams is a thin layer over more capable, specialized applications and
+    keeps their actions tied together: accounting is done in QuickBooks, emails are sent with Mailchimp, and so on
+    (D-0006, D-0010, D-0062, D-0065).
+  - **Customize as needed.** The system is easily adapted to the organization's needs, and useful changes are easy
+    to share and put in place (layers and extension points D-0025, custom fields D-0026, code lists D-0033, theming
+    D-0077).
+  - **Reduce complexity.** Use the simplest solution that works, and make it the default (D-0020: PostgreSQL is the
+    only required service).
+  - **Remember what works and repeat it.** Associations run on annual schedules, and the system does too: processes
+    are repeatable and re-runnable (the operating year D-0177; batches staff confirm, D-0041, D-0051).
+  - **On a technical level, above all, interoperability.** The association's data and every important record are
+    reachable, and can be transformed, through standard APIs (D-0018, D-0080, D-0081, D-0176). The system is open to
+    development and instrumented for it from the start (D-0099, the demo data, the dev aids of #112).
+- **How they are used:** a design choice the decisions leave open is settled by these principles, and the reason in a
+  decision, issue or pull request may name the principle it follows. A later decision that goes against one says so
+  and why. Gaps they show in the plan are listed in
+  [`plan/03-product.md`](plan/03-product.md) ("Mission and principles").
+- **Reason:** Owner, 2026-11-29: the project's purpose and principles written down, to be incorporated as project
+  decisions. Most of them restate choices already made; they now apply to every later choice too.
+
+## D-0184: Integrations milestone
+
+- **Decision:** A new milestone, **Integrations**, after v0.5 and before the REALTOR® layer (its number is given when
+  the owner accepts it; until then v0.6 stays the REALTOR® layer). Contents:
+  - **Integration framework** (platform `open_ams.integrations`): a connection per provider (settings and secrets
+    from the environment, as today; an on/off switch), a field mapping kept as data that staff can change, a log of
+    every exchange, a "test connection" action, retries through `open_ams.jobs`, failures in "Needs attention"
+    (D-0163). The adapter interfaces already decided (posting connector D-0046, gateways D-0052, delivery backends
+    D-0062, list sync D-0065, credential adapters D-0165) sit on it.
+  - **Outgoing event webhooks:** signed, retried POSTs when records change (person, membership, registration,
+    payment), on the published-report webhook machinery (D-0081), so Zapier, Make or n8n need no work of ours.
+  - **API coverage:** every core record readable through `/api/v1/` under the permission service, and writes where
+    a service already owns the change (lifecycle, ledger).
+  - **Full data export:** one staff action and command that exports all the association's data and files in a
+    documented, versioned layout, so leaving open-ams is as easy as arriving.
+  - **Pre-built integrations,** each an optional app, off by default, whose mapping and steps an association can
+    change and share: QuickBooks Online (moved here from v1.0; the journal file export stays in v0.4, D-0046),
+    Mailchimp and Constant Contact list sync (moved here from v0.5; v0.5 keeps the hand-off backend and the list-sync
+    interface). Candidates for the owner to choose from, in suggested order: Zoom and Teams attendance (D-0060),
+    Xero, SMS through Twilio (D-0067), address checks (USPS or Smarty), an LMS's completions as evidence.
+  - Stays where it is: Stripe in v0.4 (money needs a gateway), email providers through django-anymail (already in
+    the direct backend, D-0139), Google and Microsoft logins (D-0078), M1 in the REALTOR® layer (which uses the
+    framework for its adapters).
+- **Reason:** Owner, 2026-11-29: a potential milestone where common providers have optional, pre-built integration
+  layers that can themselves be customized (D-0183, "use what works" and interoperability). Its contents beyond
+  QuickBooks and Mailchimp, the framework pieces and its place in the order are Claude's proposal, open for the
+  owner to overrule: the framework comes first so every adapter behaves the same way, and it sits after v0.5
+  because QuickBooks Online needs the ledger (v0.4) and list sync needs the message records and topics (v0.5).
+- **Status:** proposed.
