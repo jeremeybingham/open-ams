@@ -81,7 +81,7 @@ features also need shared **platform** pieces. Proposed split (to settle in sess
 | Platform | Integrations | REST API, webhooks, import/export framework, outside-service adapters | 11 |
 | Platform | History and audit | who changed what and when, on every record | (implied everywhere) |
 | Platform | Settings and custom fields | per-association settings, custom fields, code lists | 1 |
-| Layer | **REALTOR® associations** | M1/NRDS sync, POE rules, NRDS ID, offices and Designated REALTOR, COE and Fair Housing rules, licenses, designations, RPAC, MLS and lockbox adapters, Find a REALTOR | 3, 5, 11 |
+| Layer | **REALTOR® associations** | M1/NRDS sync, POE rules, NRDS ID, offices and Designated REALTOR®, COE and Fair Housing rules, licenses, designations, RPAC, MLS and lockbox adapters, Find a REALTOR | 3, 5, 11 |
 
 Placement questions for later sessions: are offices organizations in People or something the realtor layer adds?
 Is education part of Events or its own module? Is the dues split core (many federated associations have it) or

@@ -21,7 +21,7 @@
 | Installing on one server with Docker Compose; demo installs with a mail catcher; upgrades; backups and restore | [`../deploy/compose/README.md`](../deploy/compose/README.md) |
 | Load test results: response times at the peak hour, footprint of one install, the minimum server | [`load-test.md`](load-test.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
-| NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, folder `open-ams/` |
+| NAR M1 data reference and market research (source material) | Not in this repo and not public (D-0127, D-0181): kept in the owner's private docs repository; research summary in `plan/01-research-summary.md` |
 
 
 ## When you change something, check these

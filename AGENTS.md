@@ -54,7 +54,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
 | Roadmap: milestones, v0.1 and v0.2 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
-| NAR M1 data reference and market research (source material) | Not in this repo (D-0127): private `jeremeybingham/docs` repo, `open-ams/`; research summary in `docs/plan/01-research-summary.md` |
+| NAR M1 data reference and market research (source material) | Not in this repo and not public (D-0127, D-0181): kept in the owner's private docs repository; research summary in `docs/plan/01-research-summary.md` |
 | Installing on one server (Docker Compose), demo installs, upgrades, backups and restore | `deploy/compose/README.md` |
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |

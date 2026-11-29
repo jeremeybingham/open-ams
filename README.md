@@ -12,10 +12,29 @@ install) and v0.2 (memberships, applications, requirements, letters, saved lists
 reports, the dashboard, the first API) are done; no release yet. Next is v0.3, the website and member directory; money (now v0.4) waits for the accountant's review. The plan starts at
 [`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md), the build order is in
 [`docs/plan/12-roadmap.md`](docs/plan/12-roadmap.md) and decisions are in [`docs/decisions.md`](docs/decisions.md).
-To work on it, see "Build and test" in [`AGENTS.md`](AGENTS.md). To try it on a server with Docker Compose, see
-[`deploy/compose/README.md`](deploy/compose/README.md).
+It is **pre-1.0 and not ready for real member data**: there is no money handling yet, and data formats and
+settings may still change between releases.
+
+## Trying it
+
+- **On a server, with invented data:** the one-server Docker Compose install has a demo setup with a mail catcher
+  instead of real email; see [Demo install](deploy/compose/README.md#demo-install) in
+  [`deploy/compose/README.md`](deploy/compose/README.md).
+- **From a checkout, to work on it:** see "Build and test" in [`AGENTS.md`](AGENTS.md) (Python through `uv`, a local
+  PostgreSQL in Docker; `just demo` fills it with an invented association).
+
+## Contributing
+
+Issues and pull requests are welcome. Every commit is signed off under the
+[Developer Certificate of Origin](https://developercertificate.org/) (`git commit -s`); there is no contributor
+agreement. The rules the code follows are in [`AGENTS.md`](AGENTS.md); decisions and their reasons are in
+[`docs/decisions.md`](docs/decisions.md). Use invented data in issues and pull requests, never real member data.
+
+## Security
+
+Please report vulnerabilities privately, as described in [`SECURITY.md`](SECURITY.md); not in a public issue.
 
 ## License
 
-AGPL-3.0; see [`LICENSE`](LICENSE). Contributions are signed off under the Developer Certificate of Origin
-(`git commit -s`).
+AGPL-3.0-or-later; see [`LICENSE`](LICENSE). REALTOR® is a registered collective membership mark of the National
+Association of REALTORS®; this project is not affiliated with or endorsed by it.

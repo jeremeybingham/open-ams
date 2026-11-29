@@ -30,7 +30,7 @@ records what the research says and how far to trust it. Our own analysis is in
 | 7 | Communication | email campaigns, templates, merge fields, segments, unsubscribe | analytics, scheduling; SMS |
 | 8 | Member portal | self-service profile, online dues, event registration, CE certificates, payment history, invoices | broker portal, SSO |
 | 9 | Reporting | membership and financial reports, dashboards, CSV/Excel export, PDF | custom report builder; scheduled reports |
-| 10 | Website/CMS | member directory | Find a REALTOR search, forms builder; integrated CMS, blog |
+| 10 | Website/CMS | member directory | Find a REALTOR® search, forms builder; integrated CMS, blog |
 | 11 | Integrations | MLS, Supra and SentriLock lockboxes | public API, webhooks/Zapier; LMS |
 | 12 | Automation | automated renewals, payment reminders, license and COE reminders | auto-suspension/reinstatement; provisioning, workflow builder |
 

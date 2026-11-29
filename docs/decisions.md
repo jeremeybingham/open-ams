@@ -4,6 +4,9 @@ One entry per decision, newest last. A decision is changed by a new entry that s
 the old entry stays and gets "Superseded by D-00NN" added to its status. Questions still open live in the session
 documents in `plan/`, not here.
 
+Entries are kept as written. Some name the owner's private repositories (the `jeremeybingham/docs` repository,
+`mock_one`, `mock1_sync_mvp`, `frankenmock`, `m1-mock`): they are not public, and nothing in this repository needs them.
+
 | ID | Date | Decision | Decided by | Status |
 |---|---|---|---|---|
 | D-0001 | 2026-11-27 | Django, PostgreSQL, Wagtail | owner | accepted |
