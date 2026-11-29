@@ -39,7 +39,7 @@ it).
 
    ```sh
    sudo mkdir -p /opt/open-ams && sudo chown "$USER" /opt/open-ams && cd /opt/open-ams
-   V=v0.1.0   # the release you are installing
+   V=v0.1.1   # the release you are installing
    curl -fsSL --remote-name-all "https://raw.githubusercontent.com/jeremeybingham/open-ams/$V/deploy/compose/"{compose.yaml,Caddyfile,env.example,backup.env.example,mailpit.env.example}
    ls   # compose.yaml, Caddyfile and three .example files
    ```
