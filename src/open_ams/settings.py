@@ -28,7 +28,10 @@ are hidden; the module stays installed either way, so turning it on later needs 
 come only from YouTube and Vimeo by oEmbed, played in frames from WEBSITE_EMBED_FRAMES (YouTube from
 youtube-nocookie.com; D-0186). With it on, ``/sitemap.xml``, ``/robots.txt`` (its text a setting), ``/search/`` and
 redirects (staff screen with a CSV import) answer too; absolute addresses in them and in page links for sharing use
-OPEN_AMS_BASE_URL when set, else the request's (#129).
+OPEN_AMS_BASE_URL when set, else the request's (#129). Website forms (#131): OPEN_AMS_WEBSITE_FORM_RATE_LIMIT
+(default 10): form posts one address may make in an hour; OPEN_AMS_WEBSITE_FORM_MIN_SECONDS (default 3): a form sent
+sooner after it was shown is taken for a robot; OPEN_AMS_RETENTION_FORM_SUBMISSIONS_DAYS (default 365): how long a new
+form keeps its submissions (staff change it per form).
 Theme (D-0187): OPEN_AMS_TEMPLATES_DIR, a directory of the association's own templates, searched before the app's,
 so a file there named like one of ours (such as ``portal/includes/brand.html``) replaces it; the names that are safe
 to override are in ``docs/theming.md``. Logo, colours and fonts are set by staff in the theme setting.
@@ -163,6 +166,7 @@ INSTALLED_APPS = [
     "wagtail.contrib.settings",
     "wagtail.contrib.routable_page",
     "wagtail.contrib.redirects",  # website redirects and their CSV import (D-0185, #129)
+    "wagtail.contrib.forms",  # website forms: submissions stored, listed and exported (#131)
     "wagtail.documents",
     "wagtail.images",
     "wagtail.search",
@@ -418,6 +422,10 @@ RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
 WAGTAIL_SITE_NAME = "open-ams"
 # The public website (D-0185): off by default; open_ams.website.views reads it on each request.
 WEBSITE = env_bool("OPEN_AMS_WEBSITE")
+# Website forms (#131): spam checks with no outside service, and how long a new form keeps its submissions.
+WEBSITE_FORM_RATE_LIMIT = env_int("OPEN_AMS_WEBSITE_FORM_RATE_LIMIT", 10)
+WEBSITE_FORM_MIN_SECONDS = env_int("OPEN_AMS_WEBSITE_FORM_MIN_SECONDS", 3, minimum=0)
+RETENTION_FORM_SUBMISSIONS_DAYS = env_int("OPEN_AMS_RETENTION_FORM_SUBMISSIONS_DAYS", 365)
 # Video embeds (D-0186): oEmbed only from these providers, looked up by the server when an editor saves the page.
 WAGTAILEMBEDS_FINDERS = [{"class": "wagtail.embeds.finders.oembed", "providers": [oembed_youtube, oembed_vimeo]}]
 WAGTAILADMIN_BASE_URL = os.environ.get("OPEN_AMS_BASE_URL") or ("http://localhost:8000" if DEBUG else "")

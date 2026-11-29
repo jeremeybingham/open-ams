@@ -1,0 +1,5 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% blocktranslate trimmed %}Someone filled in the website form “{{ form }}”.{% endblocktranslate %}
+
+{% translate "Read it in the staff shell, and mark it done in “Needs attention” once it is handled:" %}
+{{ url }}

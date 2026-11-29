@@ -33,7 +33,7 @@ record scopes, rate limit, call log; D-0172), the message records and direct ema
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
-`OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185; members-only pages and the website editor role; D-0189), and the staff shell in the Wagtail
+`OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185; members-only pages and the website editor role; D-0189; form pages with spam checks; D-0190), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
 image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
@@ -168,6 +168,10 @@ editor) are installed by `open_ams.website.roles` after `migrate`, since `grant(
 addresses for sharing and the sitemap come from `open_ams.website.seo.absolute` (`OPEN_AMS_BASE_URL`, else the
 request), never Wagtail's `get_full_url` (the Site's host name is `localhost` on an untouched install). `/search/`,
 `/sitemap.xml` and `/robots.txt` sit before the page pattern, so a page slugged `search` at the top is not reachable.
+Form pages (D-0190) are `website.FormPage` on Wagtail's form builder; `open_ams.website.forms.serve` runs the spam
+checks of `open_ams.website.spam` (honeypot, signed fill time, per-address rate limit in the cache) before storing a
+`FormSubmission`; reading submissions needs `website.view_form_submissions` (a `filter_form_submissions_for_user`
+hook) besides page rights; each form prunes its own submissions (`retention.py`).
 A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
 `open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
 `register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
@@ -335,7 +339,8 @@ src/open_ams/website/    the public website (D-0185, D-0186): page types, menus 
                          (templatetags/website.py), serving, search and the switch (views.py, urls.py), staff
                          screens; sitemap, robots.txt and sharing tags (seo.py, D-0188), what a request may see
                          (visibility.py), redirects only while on (middleware.py); members-only pages
-                         (members_only.py) and the editor roles' page rights (roles.py; D-0189)
+                         (members_only.py) and the editor roles' page rights (roles.py; D-0189); form pages
+                         (forms.py, spam.py, attention.py, notifications.py, retention.py; D-0190)
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

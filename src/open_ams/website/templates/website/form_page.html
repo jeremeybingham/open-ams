@@ -1,0 +1,26 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# A website form (#131). The honeypot field is hidden from people and screen readers; robots fill it in. #}
+{% extends "website/base.html" %}
+{% load i18n wagtailcore_tags %}
+{% block content %}
+  <h1>{{ page.title }}</h1>
+  {% if page.intro %}<div class="body">{% for block in page.intro %}{% include_block block %}{% endfor %}</div>{% endif %}
+  {% if limited %}
+    <p class="form-notice" role="alert">{% translate "Too many forms have been sent from your connection in the last hour. Please try again later." %}</p>
+  {% elif form.errors %}
+    <p class="form-notice" role="alert">{% translate "Please correct the fields marked below." %}</p>
+  {% endif %}
+  <form class="site-form" method="post" action="{% pageurl page %}">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    {% for field in form %}
+      <div class="field">{{ field.as_field_group }}</div>
+    {% endfor %}
+    <div class="form-trap" aria-hidden="true">
+      <label for="id_{{ honeypot }}">{% translate "Leave this empty" %}</label>
+      <input id="id_{{ honeypot }}" type="text" name="{{ honeypot }}" value="" tabindex="-1" autocomplete="off">
+    </div>
+    <input type="hidden" name="{{ shown_at_name }}" value="{{ shown_at }}">
+    <button class="button" type="submit">{% translate "Send" %}</button>
+  </form>
+{% endblock %}

@@ -369,6 +369,11 @@ A **role in the portal**, not a separate application.
   types or people serving in chosen groups, standing on a Wagtail "logged-in users" restriction; checked through the
   member's own scopes; a friendly page for those refused, with links to the portal and to applying; never cached for
   others. A "Website editor" starter role edits and publishes pages with no member data.
+- **Forms (D-0190):** form pages built with Wagtail's form builder; submissions stored, listed and exported on the
+  **Forms** screen by staff holding the submissions permission (not the website editor); staff emailed a link
+  (never the content) and an item in "Needs attention" per submission; a honeypot, a minimum fill time and a
+  per-address rate limit against spam, no outside service; each form deletes its submissions after its own
+  retention period (365 days by default).
 
 ## Theming (7.10)
 
