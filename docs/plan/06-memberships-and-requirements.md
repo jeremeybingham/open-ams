@@ -144,7 +144,7 @@ Each rule has a **schedule**:
 - The NAR dates (suspend January 1 for the first two months, terminate March 1) are **settings in the REALTOR®
   layer**, not in the core.
 - *(Built in #75, D-0168: `open_ams.requirements.consequences`; sanction days are counted after the deadline, and a
-  calendar date for the REALTOR® layer comes in v0.6.)*
+  calendar date for the REALTOR® layer comes in v0.7.)*
 
 ## Credentials (4.8)
 
