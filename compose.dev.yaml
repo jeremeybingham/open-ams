@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Local PostgreSQL 18 for development and tests (D-0094): docker compose -f compose.dev.yaml up -d
+# Local services for development and tests (D-0094, #112): docker compose -f compose.dev.yaml up -d --wait
+# (or `just up`). Everything is published on 127.0.0.1 only.
 name: open-ams-dev  # not "open-ams", which is the deploy/compose project
 services:
   db:
@@ -9,13 +10,29 @@ services:
       POSTGRES_PASSWORD: open_ams
       POSTGRES_DB: open_ams
     ports:
-      - "${OPEN_AMS_DB_PORT:-5432}:5432"
+      - "127.0.0.1:${OPEN_AMS_DB_PORT:-5432}:5432"
     volumes:
       - dev-db:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U open_ams"]
       interval: 2s
       retries: 15
+
+  # A mail catcher (#112, the same image as the deploy demo profile, #104): the app sends to it when EMAIL_BACKEND=smtp,
+  # EMAIL_HOST=localhost and EMAIL_PORT=1025 (the justfile sets them). Inbox on http://localhost:8025, kept in memory.
+  # Move the ports with OPEN_AMS_MAILPIT_PORT / OPEN_AMS_SMTP_PORT, for example next to tools/compose-smoke.sh.
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    environment:
+      MP_MAX_MESSAGES: "5000"
+    ports:
+      - "127.0.0.1:${OPEN_AMS_MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${OPEN_AMS_SMTP_PORT:-1025}:1025"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
 volumes:
   dev-db:
     name: open-ams_dev-db

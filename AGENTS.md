@@ -67,7 +67,9 @@ Python 3.14 and Django 6.1 through `uv` (D-0015); dependencies pinned in `uv.loc
 
 ```sh
 uv sync                                         # create .venv with the app and dev tools
-docker compose -f compose.dev.yaml up -d --wait # local PostgreSQL 18 on port 5432 (OPEN_AMS_DB_PORT to change)
+docker compose -f compose.dev.yaml up -d --wait # local PostgreSQL 18 on 5432 and Mailpit (SMTP 1025, inbox
+                                                # http://localhost:8025); OPEN_AMS_DB_PORT, OPEN_AMS_MAILPIT_PORT and
+                                                # OPEN_AMS_SMTP_PORT move them; all on 127.0.0.1 only
 tools/check.sh                                  # the whole local gate; run before finishing any change
 uv run pytest tests/test_scaffold.py -q         # one test file (needs the variables below)
 docker build -t open-ams:dev .                  # the container image (D-0023, D-0145)
@@ -94,6 +96,16 @@ Release images (`.github/workflows/release.yml`, D-0147): a `v*` tag, or a run b
 and backup images, scans them with Trivy (fixable HIGH/CRITICAL fails), publishes them to GHCR with an SPDX SBOM and
 signs them with cosign; keyless once the repository is public, a per-run key and no public log while private, and
 release tags are refused while private (D-0127). A finding in the base image is fixed in the Dockerfile, not ignored. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
+
+Everyday commands are in the `justfile` (`just` lists them; `just` is optional, each recipe is a short command that
+works by hand): `up`/`down` (dev services), `dev` (migrate, then runserver and the worker together), `reset` (an empty
+dev database), `demo [MEMBERS]` (reset, then `demo_data`; the demo logins' codes arrive in Mailpit), `scratch-db NAME
+[MEMBERS]` / `drop-db NAME` (a separate database for big demo runs), `check`, `test ARGS`, `mail [TO]`
+(`send_test_message`) and `hooks` (`tools/webhook-catcher.py`). The dev recipes run `manage.py` with `DEBUG=1` and
+`EMAIL_BACKEND=smtp` to the dev Mailpit; `check` and `test` use CI's settings. To watch published-report webhooks
+(D-0173): `just hooks --secret SECRET` (the target's secret from the publication's staff screen; `--status 500` tests
+the retries), add `http://localhost:8090/` as the publication's webhook target (`http://` only while DEBUG is on),
+run it and let the worker deliver.
 
 ```sh
 tools/dco-check.sh origin/main                  # the DCO check on your branch before pushing
@@ -292,7 +304,8 @@ src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
 tests/                   pytest, mirrors src/
 manage.py                Django commands (uv run python manage.py ...)
 pyproject.toml, uv.lock  dependencies and tool settings (ruff, pytest, import-linter)
-compose.dev.yaml         local PostgreSQL 18 for development and tests (Compose project `open-ams-dev`)
+compose.dev.yaml         local PostgreSQL 18 and Mailpit for development and tests (Compose project `open-ams-dev`)
+justfile                 everyday development commands (`just`; #112)
 Dockerfile, .dockerignore the container image: web (gunicorn), worker and migrations (D-0023, D-0145)
 deploy/compose/          the one-server install: compose.yaml, Caddyfile, env.example, backup.env.example,
                          mailpit.env.example (the `demo` profile's mail catcher, D-0179), install guide (D-0094)
@@ -304,6 +317,7 @@ tools/check.sh           local gate
 tools/dco-check.sh       DCO sign-off check (CI runs it on pull requests)
 tools/compose-smoke.sh   starts deploy/compose with an image on https://localhost, checks it (backup and restore,
                          the demo mail catcher and its relay too), removes it
+tools/webhook-catcher.py a local receiver that prints published-report webhook pushes and checks their signature
 tools/load-test.sh       the load test: deploy/compose in a box the size of the minimum server, Locust against it
 loadtest/                the Locust file and the script that makes load-test logins on demo data (D-0149)
 .github/                 CI and release workflows, Dependabot config, PR template
