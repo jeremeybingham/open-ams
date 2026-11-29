@@ -1,5 +1,5 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{# The layout every page type extends (D-0185): fill "content"; "head_title", "extra_head" and "extra_body" are optional. #}
+{# The layout every page type extends (D-0185): fill "content"; "head_title", "page_meta", "extra_head" and "extra_body" are optional. #}
 {% load i18n static portal website %}<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 {% portal_site_name as site_name %}
@@ -8,7 +8,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block head_title %}{{ page.seo_title|default:page.title }}{% endblock %} · {{ site_name }}</title>
+  {% block page_meta %}{% if page %}
   {% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
+  {% page_meta page as meta %}{% include "website/includes/page_meta.html" %}
+  {% endif %}{% endblock %}
   <link rel="stylesheet" href="{% static 'website/website.css' %}">
   {% theme_head %}
   {% block extra_head %}{% endblock %}
@@ -23,6 +26,7 @@
         {% for link in main_links %}
           <li><a href="{{ link.href }}"{% if link.href == request.path %} aria-current="page"{% endif %}>{{ link.text }}</a></li>
         {% endfor %}
+        <li><a href="{% url 'website_search' %}"{% if request.resolver_match.url_name == 'website_search' %} aria-current="page"{% endif %}>{% translate "Search" %}</a></li>
         <li><a href="{% url 'portal:home' %}">{% translate "Member portal" %}</a></li>
       </ul>
     </nav>

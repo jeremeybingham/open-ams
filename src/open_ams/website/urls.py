@@ -12,7 +12,7 @@ from django.conf import settings
 from django.urls import URLPattern, path, re_path
 from django.views.generic import RedirectView
 
-from open_ams.website import views
+from open_ams.website import seo, views
 
 
 class WhenWebsiteOn(URLPattern):
@@ -43,6 +43,10 @@ urlpatterns = [
             name="wagtailcore_login",
         )
     ),
+    # Search engines and page search (#129); before the page pattern, which would take /search/ as a page's path.
+    _switched(path("sitemap.xml", seo.sitemap, name="website_sitemap")),
+    _switched(path("robots.txt", seo.robots_txt, name="website_robots_txt")),
+    _switched(path("search/", views.search, name="website_search")),
     # Wagtail's own pattern (WAGTAIL_APPEND_SLASH on): path segments each ending in a slash, or nothing for /.
     _switched(re_path(r"^((?:[\w\-]+/)*)$", views.serve, name="wagtail_serve")),
 ]

@@ -26,7 +26,9 @@ Website (D-0185): OPEN_AMS_WEBSITE (default off) turns on the public website: Wa
 the staff shell. Off, ``/`` redirects to ``/portal/``, page addresses answer 404 and the page explorer and page menus
 are hidden; the module stays installed either way, so turning it on later needs no migration. Video embeds on pages
 come only from YouTube and Vimeo by oEmbed, played in frames from WEBSITE_EMBED_FRAMES (YouTube from
-youtube-nocookie.com; D-0186).
+youtube-nocookie.com; D-0186). With it on, ``/sitemap.xml``, ``/robots.txt`` (its text a setting), ``/search/`` and
+redirects (staff screen with a CSV import) answer too; absolute addresses in them and in page links for sharing use
+OPEN_AMS_BASE_URL when set, else the request's (#129).
 Theme (D-0187): OPEN_AMS_TEMPLATES_DIR, a directory of the association's own templates, searched before the app's,
 so a file there named like one of ours (such as ``portal/includes/brand.html``) replaces it; the names that are safe
 to override are in ``docs/theming.md``. Logo, colours and fonts are set by staff in the theme setting.
@@ -149,6 +151,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.postgres",
+    "django.contrib.sitemaps",  # the sitemap.xml template (open_ams.website.seo, #129)
     "procrastinate.contrib.django",
     "pgtrigger",
     "pghistory",
@@ -159,6 +162,7 @@ INSTALLED_APPS = [
     "wagtail.embeds",
     "wagtail.contrib.settings",
     "wagtail.contrib.routable_page",
+    "wagtail.contrib.redirects",  # website redirects and their CSV import (D-0185, #129)
     "wagtail.documents",
     "wagtail.images",
     "wagtail.search",
@@ -210,6 +214,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "open_ams.api.middleware.CallLog",  # every call under /api/ (D-0107)
+    "open_ams.website.middleware.Redirects",  # a website address not found: its redirect, while the website is on
 ]
 
 ROOT_URLCONF = "open_ams.urls"

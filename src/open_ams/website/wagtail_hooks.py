@@ -2,8 +2,9 @@
 """The website's staff screens: the menus (a snippet, D-0186) and the footer setting.
 
 With the website off (D-0185), the staff shell hides what is only about pages: the page explorer, page search,
-page reports, workflows, the menus, the footer setting and the dashboard's page panels. Hidden, not locked: the
-screens still answer at their addresses, and what is edited there is not served until the website is on."""
+page reports, workflows, the menus, the footer and search engine settings, redirects and the dashboard's page
+panels. Hidden, not locked: the screens still answer at their addresses, and what is edited there is not served
+until the website is on."""
 
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
@@ -33,7 +34,13 @@ class MenuViewSet(SnippetViewSet):
 register_snippet(MenuViewSet)
 
 PAGE_REPORTS = {"locked-pages", "workflows", "workflow-tasks", "aging-pages", "page-types-usage"}
-PAGE_SETTINGS = {"workflows", "workflow-tasks", "website-footer-settings"}
+PAGE_SETTINGS = {
+    "workflows",
+    "workflow-tasks",
+    "website-footer-settings",
+    "website-search-engine-settings",
+    "redirects",
+}
 PAGE_PANELS = {"workflow_objects_to_moderate", "user_objects_in_workflow_moderation", "recent_edits", "locked_pages"}
 
 

@@ -42,7 +42,9 @@ def _pages() -> None:
     FooterSettings.objects.update_or_create(defaults={"address": "1 Main St", "phone": "+1 555 0100"})
 
 
-@pytest.mark.parametrize("path", ["/", "/about/", "/about/history/", "/news/", "/news/?page=2", "/news/item-3/"])
+@pytest.mark.parametrize(
+    "path", ["/", "/about/", "/about/history/", "/news/", "/news/?page=2", "/news/item-3/", "/search/?q=item"]
+)
 def test_website_pages_pass_axe_without_csp_violations(browser, live_server, path):
     from axe_playwright_python.sync_playwright import Axe
 
