@@ -6,14 +6,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block head_title %}{{ page_title }}{% endblock %} · {% portal_site_name %}</title>
-  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
+  {% theme_head %}
   {% block extra_head %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
   <header class="site-header">
-    <p class="site-name">{% portal_site_name %}</p>
+    <p class="site-name">{% site_brand %}</p>
     {% portal_nav %}
   </header>
   <main id="main" tabindex="-1">

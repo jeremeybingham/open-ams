@@ -32,7 +32,7 @@ admin home page; D-0175; reporting views for outside tools; D-0176), the REST AP
 record scopes, rate limit, call log; D-0172), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
-through the field policy; D-0142), the public website `open_ams.website` (always installed, off until
+through the field policy; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
 `OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
 image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
@@ -54,6 +54,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Events, education, email sending and preferences | `docs/plan/08-events-and-communications.md` |
 | Staff UI, portal, website, saved lists and the report builder | `docs/plan/09-experience-and-reporting.md` |
 | REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |
+| Theming: the theme setting, contrast checks, template overrides, templates safe to override | `docs/theming.md` |
 | Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
 | Roadmap: milestones, v0.1, v0.2 and v0.3 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
@@ -84,7 +85,7 @@ tools/load-test.sh open-ams:dev                 # load test and footprint on a 2
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
-`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_ASSOCIATION` names this install's association
+`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_TEMPLATES_DIR` holds an association's own templates, searched first (D-0187); `OPEN_AMS_ASSOCIATION` names this install's association
 record by UUID (D-0029); `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
 through `open_ams.years` (D-0177); the rest are listed in the settings docstring.
 `tools/check.sh` sets defaults matching `compose.dev.yaml` and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
@@ -180,6 +181,10 @@ A layer maps its status codes onto the core states with
 `register_status_codes` and reacts to moves through `open_ams.memberships.signals.status_changed` (D-0161). A catalogue field holding a row's in-force
 dates is marked `dated=True` (D-0152). A tracked model with a `ParentalKey` passes `event_fields` to
 `history.track` so its event model gets a plain foreign key instead.
+Colours on portal and website pages come from the custom properties (`--portal-*`, `--site-*`) the theme sets
+(D-0187); a new pair of theme colours on a page joins `open_ams.portal.theme.PAIRS` so its contrast is checked. A
+template listed in `docs/theming.md` as safe to override keeps its name, blocks and context, or the change goes in the
+release notes.
 Its member portal pages are views under its own URLs on the `portal/base.html` template, registered from its
 `AppConfig.ready` with `open_ams.portal.register_page(PortalPage(...))` so they appear in the portal navigation; they
 read and write only through the permission service with the `member(user)` subject (D-0142).
@@ -279,7 +284,8 @@ src/open_ams/people/     persons, organizations, relationships, email addresses,
 src/open_ams/notifications/ message records and batches, message kinds, the direct backend and delivery job,
                          send_test_message command (D-0062, D-0139)
 src/open_ams/portal/     the member portal shell at /portal/: page registry, home and profile views, templates
-                         (including the allauth layout override), portal.css (D-0075, D-0142)
+                         (including the allauth layout override), portal.css (D-0075, D-0142); the theme setting
+                         (models.py), contrast checks and stylesheet (theme.py), /theme/ views (D-0187)
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
 src/open_ams/memberships/ membership types (registry of checks, benefits and layer types), memberships, terms and
                          their dates (terms.py), core eligibility checks; the lifecycle service (lifecycle.py),

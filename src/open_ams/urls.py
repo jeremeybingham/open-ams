@@ -17,6 +17,8 @@ urlpatterns: list = [
     path("portal/documents/", include("open_ams.documents.urls_portal")),
     path("check/", include("open_ams.documents.urls_public")),
     path("portal/", include("open_ams.portal.urls")),
+    # The theme of the portal and the website (D-0187): its stylesheet and font files.
+    path("theme/", include("open_ams.portal.urls_theme")),
     # The REST API for API clients (D-0018, D-0107, D-0172).
     path("api/v1/", api_v1.urls),
     # The website (D-0185): Wagtail pages at /, or a redirect to the portal while OPEN_AMS_WEBSITE is off. It matches

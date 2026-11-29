@@ -37,6 +37,7 @@ NOT_FILLED = {
     "imports.importrun": "written by running the example file",
     "imports.importrow": "written by running the example file",
     "imports.importmapping": "saved by staff",
+    "portal.themesettings": "the demo keeps the default look (D-0187)",
     "reports.reportingschema": "turned on with reporting_views enable; it creates a database role and schema (D-0176)",
 }
 

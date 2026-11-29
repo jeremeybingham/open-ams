@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""``{% portal_nav %}``: the portal's navigation, also on the login pages allauth renders in the portal's look."""
+"""``{% portal_nav %}``: the portal's navigation, also on the login pages allauth renders in the portal's look.
+``{% theme_head %}`` and ``{% site_brand %}``: the theme's favicon and stylesheet, and the logo with the site name, for
+the portal and the website (D-0187)."""
 
 from typing import Any
 
@@ -7,6 +9,7 @@ from django import template
 from django.conf import settings
 from django.urls import reverse
 
+from open_ams.portal.models import ThemeSettings
 from open_ams.portal.registry import pages
 
 register = template.Library()
@@ -29,3 +32,20 @@ def portal_nav(context: dict[str, Any]) -> dict[str, Any]:
 @register.simple_tag
 def portal_site_name() -> str:
     return settings.SITE_NAME
+
+
+def _theme(context: dict[str, Any]) -> ThemeSettings:
+    request = context.get("request")
+    return ThemeSettings.load(request_or_site=request) if request is not None else ThemeSettings.load()
+
+
+@register.inclusion_tag("portal/includes/theme_head.html", takes_context=True)
+def theme_head(context: dict[str, Any]) -> dict[str, Any]:
+    """The favicon and the theme's stylesheet; put it after the page's own stylesheet so the theme wins."""
+    return {"theme": _theme(context)}
+
+
+@register.inclusion_tag("portal/includes/brand.html", takes_context=True)
+def site_brand(context: dict[str, Any], href: str = "") -> dict[str, Any]:
+    """The logo and the site name, linked to ``href`` when given."""
+    return {"theme": _theme(context), "site_name": settings.SITE_NAME, "href": href}

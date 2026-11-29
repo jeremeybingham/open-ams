@@ -27,6 +27,9 @@ the staff shell. Off, ``/`` redirects to ``/portal/``, page addresses answer 404
 are hidden; the module stays installed either way, so turning it on later needs no migration. Video embeds on pages
 come only from YouTube and Vimeo by oEmbed, played in frames from WEBSITE_EMBED_FRAMES (YouTube from
 youtube-nocookie.com; D-0186).
+Theme (D-0187): OPEN_AMS_TEMPLATES_DIR, a directory of the association's own templates, searched before the app's,
+so a file there named like one of ours (such as ``portal/includes/brand.html``) replaces it; the names that are safe
+to override are in ``docs/theming.md``. Logo, colours and fonts are set by staff in the theme setting.
 Files (D-0023, D-0094): STATIC_ROOT, where ``collectstatic`` puts static files (set in the container image; when set,
 file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree);
 OPEN_AMS_EVIDENCE_MAX_MB, the largest evidence file accepted, in MB (default 10).
@@ -216,7 +219,8 @@ ASGI_APPLICATION = "open_ams.asgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        # An association's own templates (D-0187) come before the apps', so a file of the same name replaces ours.
+        "DIRS": [os.environ["OPEN_AMS_TEMPLATES_DIR"]] if os.environ.get("OPEN_AMS_TEMPLATES_DIR") else [],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
