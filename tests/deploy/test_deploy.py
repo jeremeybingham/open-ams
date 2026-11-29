@@ -152,14 +152,14 @@ def release_steps():
 
 
 def test_release_tags_are_refused_while_the_repository_is_private():
-    """D-0127, D-0147: history is rewritten at going public, so no release tag before then."""
+    """D-0147, D-0181: a release is signed keyless, which needs a public repository, so no release tag before then."""
     guard = release_steps()[0]
     assert guard["if"] == "github.ref_type == 'tag' && github.event.repository.private"
     assert "exit 1" in guard["run"]
 
 
 def test_a_private_repository_never_signs_to_the_public_log():
-    """D-0147: Sigstore's public log would name the repository before the going-public check (D-0115)."""
+    """D-0147: Sigstore's public log would name the repository before it goes public (D-0180)."""
     steps = {step.get("name"): step for step in release_steps()}
     keyless, private = steps["Sign (keyless)"], steps["Sign (trial key, no public log)"]
     assert keyless["if"] == "env.PRIVATE != 'true'" and private["if"] == "env.PRIVATE == 'true'"

@@ -5,8 +5,8 @@
 #   tag vX.Y.Z           images X.Y.Z, X.Y and latest (a pre-release tag such as v0.1.0-rc.1 gets only its own tag)
 #   run by hand          images test-<commit>: a trial of this workflow, never latest
 #
-# While the repository is private (D-0115) a release tag fails here: history is rewritten when it goes public
-# (D-0127), so a tag made now would point at commits that no longer exist. Trials then sign with a key made for that
+# While the repository is private a release tag fails here, so every release is signed keyless and can be checked
+# by anyone (D-0181; there is no history rewrite, D-0127 superseded). Trials then sign with a key made for that
 # run and upload nothing to Sigstore's public transparency log, which would name the repository. Once public, the
 # same steps sign keyless (GitHub's OIDC identity, recorded in the public log), so anyone can check an image with
 # `cosign verify` (deploy/compose/README.md, "Checking an image").
@@ -52,7 +52,7 @@ jobs:
       - name: Release tags wait for going public
         if: github.ref_type == 'tag' && github.event.repository.private
         run: |
-          echo "::error::Release tags are refused while the repository is private (D-0127, D-0147); run this workflow by hand for a trial."
+          echo "::error::Release tags are refused while the repository is private (D-0147, D-0181); run this workflow by hand for a trial."
           exit 1
 
       - uses: actions/checkout@v7

@@ -18,7 +18,7 @@ documents in `plan/`, not here.
 | D-0010 | 2026-11-27 | Out of scope: ledger, email marketing engine, LMS, native apps, workflow builder, forums; sites work on phones | owner | accepted |
 | D-0011 | 2026-11-27 | AGPL-3.0, everything open, DCO sign-off (no CLA) | owner | accepted |
 | D-0012 | 2026-11-27 | One install per association; no tenant concept in the code | owner | accepted |
-| D-0013 | 2026-11-27 | Repository private until plan and skeleton; keep the name open-ams for now | owner | accepted |
+| D-0013 | 2026-11-27 | Repository private until plan and skeleton; keep the name open-ams for now | owner | accepted; name check before going public superseded by D-0180 |
 | D-0014 | 2026-11-27 | English only but translatable; US only without hard-coding the US | owner | accepted |
 | D-0015 | 2026-11-27 | Develop on the newest Django/Wagtail/Python; first release on Django 6.2 LTS; new LTS within six months | owner | accepted |
 | D-0016 | 2026-11-27 | One repo: `open_ams` package plus `open_ams_realtor` layer package | owner | accepted |
@@ -97,7 +97,7 @@ documents in `plan/`, not here.
 | D-0089 | 2026-11-27 | NAR eCommerce is a payment gateway adapter beside Stripe (hosted checkout only); split at source recorded as remittances; built when access exists. Supersedes D-0054 | owner | provisional (accountant review) |
 | D-0090 | 2026-11-27 | MLS and lockbox via published reports, webhooks and SSO; vendor adapters wait for a pilot | owner | accepted |
 | D-0091 | 2026-11-27 | RPAC: voluntary donation collected for others, personal funds only, solicitable types only, forwarding schedule, donor records | owner | accepted |
-| D-0092 | 2026-11-27 | Find a REALTOR® search and designations in the layer; marks used only as NAR's manual allows, never in the project name | owner | accepted |
+| D-0092 | 2026-11-27 | Find a REALTOR® search and designations in the layer; marks used only as NAR's manual allows, never in the project name | owner | accepted; "only in the layer" and the NAR legal question before going public superseded by D-0182 |
 | D-0093 | 2026-11-27 | Ethics complaints and arbitration later; a restricted note and an open-case flag until then | owner | accepted |
 | D-0094 | 2026-11-27 | Docker Compose with web, worker, PostgreSQL and Caddy; minimum 2 CPUs, 4 GB, 40 GB disk (to confirm by load test); PostgreSQL 18, then 19 when CloudNativePG supports it | owner | accepted |
 | D-0095 | 2026-11-27 | Helm chart in the repo; cloud-managed PostgreSQL or CloudNativePG, both documented; migrations as a pre-upgrade job | owner | accepted |
@@ -120,7 +120,7 @@ documents in `plan/`, not here.
 | D-0112 | 2026-11-27 | One GitHub milestone and tracker issue per release; v0.1 child issues now, later ones when each milestone starts | owner | accepted |
 | D-0113 | 2026-11-27 | Definition of done for a feature | owner | accepted |
 | D-0114 | 2026-11-27 | Look for a pilot association when v0.3 (money) starts | owner | accepted |
-| D-0115 | 2026-11-27 | Repository public at v0.1, once the trademark search and NAR legal's answer are in | owner | accepted |
+| D-0115 | 2026-11-27 | Repository public at v0.1, once the trademark search and NAR legal's answer are in | owner | accepted; superseded by D-0180 |
 | D-0116 | 2026-11-27 | SPDX `AGPL-3.0-or-later` header on every file, checked by `reuse lint`; layers in this repo AGPL | owner | accepted |
 | D-0117 | 2026-11-27 | DCO sign-off checked by a GitHub Actions job on pull requests | owner | accepted |
 | D-0118 | 2026-11-27 | The upgraded M1 mock lives in its own private repo `m1-mock`, MIT, without NAR's guide | owner | accepted |
@@ -132,7 +132,7 @@ documents in `plan/`, not here.
 | D-0124 | 2026-11-27 | Licence data in REUSE.toml: docs and config AGPL, copyright "The open-ams contributors"; source material under a LicenseRef that grants nothing | Claude (#11) | accepted (owner); source-material part superseded by D-0127 |
 | D-0125 | 2026-11-27 | Both packages ship in one distribution (`open-ams`) until a layer needs its own release; settings from environment variables only | Claude (#11) | accepted (owner) |
 | D-0126 | 2026-11-27 | CI tools: Dependabot (not Renovate), gitleaks, pip-audit on `uv.lock`, all in CI only; Dependabot PRs exempt from the DCO check; merge commits not checked | Claude (#12) | accepted (owner) |
-| D-0127 | 2026-11-27 | Source material (M1 schema files, research PDF) moved out of the repo to the private docs repo; git history cleaned at the going-public check | owner | accepted |
+| D-0127 | 2026-11-27 | Source material (M1 schema files, research PDF) moved out of the repo to the private docs repo; git history cleaned at the going-public check | owner | accepted; history clean-up superseded by D-0181 |
 | D-0128 | 2026-11-27 | Job wrapper details: `manage.py worker`, schedules in `OPEN_AMS_TIME_ZONE`, missed runs skipped, pruning at 02:30, cancelled and aborted jobs count as finished, stuck = dead worker 5 min or due 1 hour | Claude (#13) | accepted (owner) |
 | D-0129 | 2026-11-27 | The four CI checks are required to merge into `main` (branch protection); no required reviews; admins can bypass | owner | accepted |
 | D-0130 | 2026-11-27 | Change history details: `open_ams.history` wraps pghistory; staff accounts tracked through proxy models; Wagtail core installed now for its audit log; login and access records kept 1 year; history not append-only | Claude (#14) | accepted (owner) |
@@ -184,6 +184,9 @@ documents in `plan/`, not here.
 | D-0176 | 2026-11-28 | Reporting views for outside tools: `manage.py reporting_views enable --role ROLE` makes a `reporting` (or `reporting_*`) schema with one view per catalogue source, built for one staff role through the permission service (its fields, sensitive switches and record scopes; a scope that needs a signed-in user is refused) and granted to a no-login database role (`open_ams_<schema>`) that has no right on any table; columns `_id`, the field keys, each former key as a copy, `_<relation>_id` for links to one row; `_about` and `_columns` describe them; one row per schema in `reports.ReportingSchema`; views dropped before every `migrate` and rebuilt after it, nightly and soon after the role changes; dropped at once when the role is deleted; custom fields and links to several rows left out | Claude (#82) | accepted (owner) |
 | D-0177 | 2026-11-28 | Operating (fiscal) year: deploy setting `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`, default `01-01`, the calendar year; 02-29 falls on 28 February in other years) read by `open_ams.years`; years named by the calendar year they start in (`2026` or `2026–27`) and shown with their dates; new relative dates `this_operating_year` and `last_operating_year` next to the unchanged calendar ones; standard reports' "from" defaults and the dashboard's joins, drops and renewals tiles follow the operating year; membership terms and requirement cycles get no new option (calendar terms already renew on a set day, fixed cycles already start on a set date); money (v0.3) uses the same setting | Claude (#99) | accepted (owner) |
 | D-0178 | 2026-11-28 | Website and directory is its own milestone, v0.3, next after v0.2; money becomes v0.4, events and communications v0.5, the REALTOR® layer v0.6; scope settled in #105 | owner (renumbering: Claude) | accepted (owner); renumbering proposed |
+| D-0180 | 2026-11-28 | Repository goes public now, before the v0.1.0 tag (#114); no trademark search first (the name can change later if needed); the NAR legal question no longer gates going public | owner | accepted |
+| D-0181 | 2026-11-28 | No history rewrite at going public: the source material stays in git history, issues and PRs stay as written | owner | accepted |
+| D-0182 | 2026-11-28 | REALTOR® used wherever needed: in prose always capitals with ®; code and interface labels may leave the ® out; other mark questions wait for the REALTOR® layer work | owner | accepted |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2422,3 +2425,33 @@ documents in `plan/`, not here.
   address be possible for some messages. Relay by recipient (rather than forwarding everything) was Claude's choice,
   as after `demo_data` the nightly reminders alone would flood a real mailbox; open for the owner to overrule.
 - **Status:** proposed.
+
+## D-0180: Going public now
+
+- **Decision:** Supersedes D-0115 and the name check of D-0013. The repository goes public now, ahead of the v0.1.0
+  tag (#114), so the test instance of #109 can use public release images. There is no trademark search first: the
+  owner sees no trademark issue with the name open-ams, and the project can be renamed later if it has to be. NAR
+  legal's answer about the marks no longer gates going public (D-0182). On the day: turn on private vulnerability
+  reporting (D-0143), make the two GHCR packages public, delete the `test-*` trial tags, then tag v0.1.0, which signs
+  keyless (D-0147).
+- **Reason:** Owner, 2026-11-28 (#114). A public repository removes the registry token from the test server and the
+  EKS trial, lets release tags run, and makes the install guide's download line work as written.
+
+## D-0181: No history rewrite
+
+- **Decision:** Supersedes the history clean-up in D-0127. The source material (`crm_research.pdf`,
+  `M1_Schema_Complete.md`, `m1_schema.json`, `LICENSES/LicenseRef-source-material.txt`) stays in git history; the
+  files stay out of the current tree. No rewrite, no force-push, commit IDs unchanged. Issues and pull requests go
+  public as written. Release tags no longer wait on a rewrite: `release.yml` refuses them only while the repository
+  is private, because keyless signing needs a public repository (D-0147).
+- **Reason:** Owner, 2026-11-28 (#114): the material in history and the issue notes are fine to be public.
+
+## D-0182: Writing the REALTOR® mark
+
+- **Decision:** Supersedes D-0092 in part ("only in the layer" and asking NAR legal before going public). REALTOR® is
+  used wherever the project needs it, not only in the layer. In prose (documentation, the README, help text, message
+  text) it is always written in capitals with the registered mark: REALTOR®, REALTORS®, Find a REALTOR®. In code
+  (identifiers, module and package names such as `open_ams_realtor`, settings) and in interface labels the ® may be
+  left out. The project's name and logo still do not use the mark (D-0092). Any other question about the marks (NAR's
+  Membership Marks Manual, asking NAR legal) waits for the REALTOR® layer work (v0.6, D-0178).
+- **Reason:** Owner, 2026-11-28 (#114).
