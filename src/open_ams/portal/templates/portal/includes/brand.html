@@ -1,0 +1,4 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The logo and the site name in the header (D-0187). The name is always there for screen readers; the logo's alt #}
+{# text is empty so the name is not read twice. Safe to override. #}
+{% load wagtailimages_tags %}{% if href %}<a class="site-brand" href="{{ href }}">{% else %}<span class="site-brand">{% endif %}{% if theme.logo %}{% image theme.logo height-96 class="site-logo" alt="" %}{% endif %}<span{% if theme.logo and not theme.show_name %} class="visually-hidden"{% endif %}>{{ site_name }}</span>{% if href %}</a>{% else %}</span>{% endif %}

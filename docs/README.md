@@ -19,6 +19,7 @@
 | Deployment (Compose, Helm, hosted kit), backups, upgrades, monitoring, security baseline, personal data, PCI, CI, load target; permissions (roles, field policy, record scopes), API clients, retention | [`plan/11-operations.md`](plan/11-operations.md) |
 | Roadmap: milestones v0.1 to v1.0 (website and directory is v0.3, D-0178; Integrations is v0.6, D-0184), the v0.1, v0.2 and v0.3 issues (v0.3 scope D-0185), definition of done, pilot, going public, M1 mock repo, later features | [`plan/12-roadmap.md`](plan/12-roadmap.md) |
 | Installing on one server with Docker Compose; demo installs with a mail catcher; upgrades; backups and restore | [`../deploy/compose/README.md`](../deploy/compose/README.md) |
+| Theming the portal and the website: the theme setting, contrast checks, template overrides and the templates safe to override | [`theming.md`](theming.md) |
 | Load test results: response times at the peak hour, footprint of one install, the minimum server | [`load-test.md`](load-test.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
 | NAR M1 data reference and market research (source material) | Not in this repo and not public (D-0127, D-0181): kept in the owner's private docs repository; research summary in `plan/01-research-summary.md` |
@@ -36,5 +37,6 @@
 | A catalogue field or relation key | never rename or remove it silently: keep the old key in `former_keys` (D-0070, D-0131); `../CHANGELOG.md` |
 | A permission codename or a record scope key | roles hold them by name: a rename needs a data migration that moves them (D-0098, D-0132); `../CHANGELOG.md` |
 | A model (new or with new kinds of rows) | its module's `demo.py` step, or the list of models the demo leaves empty in `../tests/demo/test_demo.py` (D-0113, D-0137) |
+| A template listed as safe to override in `theming.md` (name, blocks, context) | `theming.md`; a line in `../CHANGELOG.md` (D-0187) |
 | A file that cannot carry an SPDX header | `../REUSE.toml` (D-0116, D-0124) |
 | A page added, renamed or removed | this index; `AGENTS.md` "Finding things" |

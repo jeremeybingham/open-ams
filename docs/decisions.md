@@ -193,7 +193,8 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0183 | 2026-11-29 | Mission (a free alternative to the systems associations are locked into) and six principles: staff first; use what works; customize as needed; reduce complexity; remember what works and repeat it; above all, interoperability, open to development and instrumented from the start | owner | accepted |
 | D-0184 | 2026-11-29 | A new Integrations milestone: an integration framework, outgoing event webhooks, full API coverage and a full data export, then optional pre-built integrations that staff can change (QuickBooks Online, Mailchimp, Constant Contact first); after v0.5, before the REALTOR® layer | owner (contents and place: Claude) | proposed |
 | D-0185 | 2026-11-29 | v0.3 website first-release scope (#105): one site per install; module always installed, switched on by `OPEN_AMS_WEBSITE`, `/` redirects to `/portal/` when off; standard page types and blocks with a published-report block; forms stored, emailed and queued, honeypot and rate limit, no captcha; directory off, members-only when on; no page importer, redirects with CSV import; cache headers and a page cache, S3 storage by setting; 11 child issues #126-#136 | owner (defaults for theming, editor guards and search: Claude) | accepted; Claude's defaults proposed |
-| D-0186 | 2026-11-29 | Website pages and blocks (#127): a `visitor` actor in the permission service for public pages (names and positions of current terms in public groups only); the people block reads through it; the report block shows only publications without personal fields, never runs while a page waits and caches the rendered rows; video only from YouTube and Vimeo by oEmbed, in our own frame, with frame-src widened on those pages only; menus as one snippet per place, footer contact as a setting | Claude | proposed |
+| D-0186 | 2026-11-29 | Website pages and blocks (#127): a `visitor` actor in the permission service for public pages (names and positions of current terms in public groups only); the people block reads through it; the report block shows only publications without personal fields, never runs while a page waits and caches the rendered rows; video only from YouTube and Vimeo by oEmbed, in our own frame, with frame-src widened on those pages only; menus as one snippet per place, footer contact as a setting | Claude (#127) | accepted (owner) |
+| D-0187 | 2026-11-29 | Theme (#128): one generic setting `portal.ThemeSettings` (logo, favicon, ten colours, text and heading fonts) in `open_ams.portal`, so the portal keeps it with the website off; served as `/theme/theme.css` (custom properties, versioned address, cached a year) after each stylesheet; fonts are five system stacks or an uploaded WOFF2/WOFF (2 MB, checked by its first bytes) served from `/theme/fonts/`; fourteen colour pairs checked for WCAG 2.2 AA on save (4.5:1 text, 3:1 focus outline), ratio rounded down; logo alt text empty beside the site name; executive role edits it; `OPEN_AMS_TEMPLATES_DIR` for overrides, safe templates listed in `docs/theming.md` | Claude (#128) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2590,4 +2591,37 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   block. Never running a report inline keeps public pages fast and stops a busy page from becoming a load on the
   database. Writing our own frame from a checked address keeps provider scripts and markup off the page while
   letting associations show videos, which they asked for in #105. Claude's choices, open for the owner to overrule.
+- **Status:** accepted by the owner, 2026-11-29.
+
+## D-0187: Theme settings for the portal and the website
+
+- **Decision:** How #128 carries out D-0077 within D-0143 and D-0185's defaults:
+  - **One setting, in the portal.** `portal.ThemeSettings`, a Wagtail generic setting (one per install, D-0012)
+    under **Settings → Theme**. It lives in `open_ams.portal`, below the website, so the portal keeps its theme with
+    the website off; the website's header uses the same logo tag.
+  - **What it holds:** a logo (with "show the name beside the logo"), a favicon (cut to 64 by 64 PNG), ten colours
+    (brand, text on brand, text, quieter text, portal background, panel and website background, border, focus,
+    error, success) with the shipped defaults, and a text font and a heading font.
+  - **Applied as CSS custom properties** from a stylesheet the app writes, `/theme/theme.css`, linked after
+    `portal.css` and `website.css` and setting both `--portal-*` and `--site-*`. Its address carries the theme's
+    version (the last save), so it is cached for a year and changes take effect at once. No build step, no inline
+    style, so the Content Security Policy is unchanged.
+  - **Fonts:** a choice of five stacks of fonts already on devices, or an uploaded WOFF2 or WOFF file of up to
+    2 MB, recognised by its first bytes, not its name. Uploaded fonts are served by the app from `/theme/fonts/`
+    (not by the proxy, not from the storage's own address), so `font-src 'self'` holds whatever the file storage.
+  - **Contrast:** every pair of theme colours the stylesheets put together is checked on save, 4.5:1 for text and
+    3:1 for the focus outline (WCAG 2.2 AA 1.4.3, 1.4.11); a failing pair is refused on the colour in front, with
+    the ratio (rounded down, so a failing pair never shows as the minimum) and where the pair is used. The border
+    colour is not checked: form field edges use the quieter text colour, which is.
+  - **Logo:** its alt text is empty and the site name stays in the header as text (hidden visually when "show the
+    name" is off), so screen readers read the name once and staff need not write alt text for it.
+  - **Rights:** the executive starter role changes the theme; the "Website editor" role (#130) may get it too.
+  - **Template overrides:** `OPEN_AMS_TEMPLATES_DIR` names a directory searched before the apps' templates. The
+    templates safe to override, with their context and blocks, are listed in `docs/theming.md`; changes to them go
+    in the release notes. Email and letter templates stay with their own staff screens.
+  - **Not in it:** the staff shell's look (Wagtail admin branding) and the demo (it keeps the default look).
+- **Reason:** D-0077 asks for settings applied as custom properties and a contrast check; D-0185 keeps fonts on the
+  install and the CSP unchanged. A stylesheet written by the app is the only way to set custom properties without
+  inline styles. Serving fonts through the app keeps them same-origin when S3 storage comes. Claude's choices, open
+  for the owner to overrule.
 - **Status:** proposed (Claude), 2026-11-29.

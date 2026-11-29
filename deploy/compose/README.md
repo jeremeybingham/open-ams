@@ -281,8 +281,12 @@ the home page and the site exist on every install (a migration makes them), Cadd
 staff shell, logins, API and `/check/` keep their addresses. Staff then edit the home page under **Pages**. To turn
 it off again, remove the line and run the same command; pages are kept, just not served.
 
-One public site per install is supported. Page types beyond the home page, menus, the theme and members-only pages
-come with the rest of v0.3 (`docs/plan/12-roadmap.md`, 10.15).
+One public site per install is supported. Members-only pages and the directory come with the rest of v0.3
+(`docs/plan/12-roadmap.md`, 10.15).
+
+The logo, colours and fonts of the portal and the website are set in the staff shell under **Settings → Theme**,
+with or without the website. For your own templates, see [`docs/theming.md`](../../docs/theming.md) ("Template
+overrides"): a directory mounted with a `compose.override.yaml` and `OPEN_AMS_TEMPLATES_DIR` in `.env`.
 
 ## Reporting views for outside tools (optional)
 

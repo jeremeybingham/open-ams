@@ -367,6 +367,10 @@ A **role in the portal**, not a separate application.
 - Logo, colours and fonts in settings, applied as CSS custom properties (no build step, D-0017). Colours are checked
   for contrast on save (7.11).
 - Full template overrides for associations that want them, through Django's template loading order.
+- Built in #128 (D-0187): **Settings → Theme** (logo, favicon, ten colours, text and heading fonts) for the portal and
+  the website, served as `/theme/theme.css`; failing colour pairs refused with the ratio; uploaded fonts served from
+  the install; `OPEN_AMS_TEMPLATES_DIR` for overrides. How to use it and the templates safe to override:
+  [`../theming.md`](../theming.md).
 
 ## Accessibility (7.11)
 

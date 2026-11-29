@@ -18,6 +18,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   with a video allow those players' frames. Migrations: `core.0002_visitor_actor` (choices only),
   `website.0003_pages_menus_footer` (new tables), `website.0004_menus` (the two empty menus); Wagtail's
   `wagtailembeds` tables are new. All fast.
+- Theme settings (#128, D-0187): **Settings → Theme** in the staff shell (executive role) sets a logo, favicon,
+  colours and fonts for the portal and the website, served as `/theme/theme.css` and linked from every portal,
+  login and website page. Colour pairs below WCAG 2.2 AA contrast are refused on save with the ratio shown. Fonts are
+  system stacks or uploaded WOFF2/WOFF files served from `/theme/fonts/`. New setting `OPEN_AMS_TEMPLATES_DIR`: a
+  directory of the association's own templates, searched first; the templates safe to override are listed in
+  `docs/theming.md`. New permission `portal.change_themesettings`. Migration: `portal.0001_initial` (new table, fast).
 
 ## 0.1.1 (2026-11-29)
 

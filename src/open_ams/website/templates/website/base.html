@@ -9,14 +9,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block head_title %}{{ page.seo_title|default:page.title }}{% endblock %} · {{ site_name }}</title>
   {% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
-  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'website/website.css' %}">
+  {% theme_head %}
   {% block extra_head %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
   <header class="site-header">
-    <p class="site-name"><a href="/">{{ site_name }}</a></p>
+    <p class="site-name">{% site_brand href="/" %}</p>
     {% site_menu "main" as main_links %}
     <nav class="site-nav" aria-label="{% translate 'Main' %}">
       <ul>

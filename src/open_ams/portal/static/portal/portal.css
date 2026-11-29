@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-/* The portal's look (D-0077): mobile first, no build step. Associations change the custom properties (theming
-   settings come later) or override the templates. Colours meet WCAG 2.2 AA contrast on their backgrounds. */
+/* The portal's look (D-0077): mobile first, no build step. The theme setting (D-0187) overrides the custom
+   properties from /theme/theme.css; associations may also override the templates. Colours meet WCAG 2.2 AA
+   contrast on their backgrounds. */
 :root {
   --portal-brand: #1d4e89;
   --portal-brand-text: #ffffff;
@@ -13,6 +14,7 @@
   --portal-success: #1e6b35;
   --portal-focus: #b35c00;
   --portal-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --portal-heading-font: var(--portal-font);
   --portal-radius: 6px;
 }
 
@@ -32,6 +34,9 @@ form a, .form-actions a, main > a { display: inline-block; min-height: 24px; min
 
 .site-header { background: var(--portal-brand); color: var(--portal-brand-text); padding: 0.75rem 1rem; }
 .site-name { margin: 0; font-weight: 700; font-size: 1.125rem; }
+.site-brand { display: inline-flex; align-items: center; gap: 0.75rem; }
+.site-logo { display: block; height: 3rem; width: auto; }
+h1, h2, h3, h4 { font-family: var(--portal-heading-font); }
 .site-nav ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
 .site-nav a, .site-nav .link-button { color: var(--portal-brand-text); display: inline-block; padding: 0.5rem 0;
   min-height: 44px; }
