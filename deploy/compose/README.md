@@ -39,10 +39,13 @@ it).
 
    ```sh
    sudo mkdir -p /opt/open-ams && sudo chown "$USER" /opt/open-ams && cd /opt/open-ams
-   curl -fsSLO https://raw.githubusercontent.com/jeremeybingham/open-ams/main/deploy/compose/{compose.yaml,Caddyfile,env.example,backup.env.example,mailpit.env.example}
+   V=v0.1.1   # the release you are installing
+   curl -fsSL --remote-name-all "https://raw.githubusercontent.com/jeremeybingham/open-ams/$V/deploy/compose/"{compose.yaml,Caddyfile,env.example,backup.env.example,mailpit.env.example}
+   ls   # compose.yaml, Caddyfile and three .example files
    ```
 
-   (Or copy the whole folder from a checkout of the release you are installing.)
+   Take the files from the same release as the images you run (step 2), not from `main`, which may already expect
+   a newer image. (Or copy the whole folder from a checkout of that release.)
 
 2. Make the settings file and fill in every `CHANGE_ME` and every `example.org` value:
 
