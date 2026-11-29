@@ -72,11 +72,11 @@ def test_static_names_carry_a_hash_only_when_collected():
 
 def test_compose_runs_migrations_before_web_and_worker():
     services = yaml.safe_load((COMPOSE / "compose.yaml").read_text())["services"]
-    assert set(services) == {"db", "migrate", "web", "worker", "caddy", "backup", "restore"}
+    assert set(services) == {"db", "migrate", "web", "worker", "caddy", "backup", "restore", "mailpit"}
     for name in ("web", "worker"):
         assert services[name]["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
     assert "/readyz" in " ".join(services["web"]["healthcheck"]["test"])
-    for name in ("migrate", "web", "worker", "backup", "restore"):
+    for name in ("migrate", "web", "worker", "backup", "restore", "mailpit"):
         assert services[name]["read_only"] is True
         assert services[name]["cap_drop"] == ["ALL"]
 
@@ -98,6 +98,30 @@ def test_backups_read_media_and_only_a_restore_writes_it():
     assert services["restore"]["restart"] == "no"
     for name, service in services.items():
         assert ("backup.env" in str(service.get("env_file"))) == (name in {"backup", "restore"})
+
+
+def test_the_demo_mail_catcher_is_off_by_default_and_its_inbox_never_public():
+    """D-0179: the inbox holds login codes, so it is published on the loopback only and Caddy never routes to it;
+    relay credentials are in mailpit.env, which only the mail catcher reads."""
+    services = yaml.safe_load((COMPOSE / "compose.yaml").read_text())["services"]
+    mailpit = services["mailpit"]
+    assert mailpit["profiles"] == ["demo"]
+    assert mailpit["image"].startswith("axllent/mailpit:v")  # pinned, never latest
+    assert mailpit["ports"] == ["127.0.0.1:8025:8025"]
+    assert "mailpit" not in (COMPOSE / "Caddyfile").read_text()
+    assert mailpit["env_file"] == [{"path": "mailpit.env", "required": False}]
+    for name, service in services.items():
+        assert ("mailpit.env" in str(service.get("env_file"))) == (name == "mailpit")
+    for name in ("web", "worker"):
+        assert services[name]["depends_on"]["mailpit"] == {"condition": "service_healthy", "required": False}
+
+
+def test_the_demo_email_block_points_at_the_mail_catcher():
+    text = (COMPOSE / "env.example").read_text()
+    for line in ("# EMAIL_HOST=mailpit", "# EMAIL_PORT=1025", "# EMAIL_USE_TLS=false", "# OPEN_AMS_FROM_EMAIL="):
+        assert line in text
+    relay = (COMPOSE / "mailpit.env.example").read_text()
+    assert "# MP_SMTP_RELAY_MATCHING=" in relay and "# MP_SMTP_RELAY_OVERRIDE_FROM=" in relay
 
 
 def test_the_backup_settings_example_names_every_required_value():

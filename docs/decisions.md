@@ -2397,3 +2397,28 @@ documents in `plan/`, not here.
   Renumbering rather than an unnumbered milestone keeps the version order matching the build order; Claude's choice,
   open for the owner to overrule.
 - **Status:** accepted (owner); renumbering proposed.
+
+## D-0179: A mail catcher for demo and test installs
+
+- **Decision:**
+  - **Mailpit behind a `demo` Compose profile.** `deploy/compose/` gets a `mailpit` service (`axllent/mailpit`,
+    pinned by version) that runs only with `COMPOSE_PROFILES` including `demo`. The app sends to it over plain SMTP
+    (`EMAIL_HOST=mailpit`, port 1025) with the ordinary `smtp` backend: no app code knows about it. It keeps every
+    message (the last 5,000, across restarts, in its own volume) and sends none on unless told to. It is for demo and
+    test installs on invented data only; the install guide says never to use it for real members.
+  - **The inbox is never public.** It holds login codes, so whoever opens it can log in as anyone. Its port is
+    published on the server's loopback (`127.0.0.1:8025`) and read through an SSH tunnel; Caddy does not route to
+    it; Mailpit refuses other `Host` headers (DNS rebinding). A password-protected host name through Caddy could
+    follow if wanted.
+  - **Real delivery for chosen addresses is an option, in its own file.** An optional `mailpit.env`, read only by
+    the `mailpit` service, can relay messages for addresses matching a regular expression (the owner's own) to a
+    real SMTP server, with an override sender because real servers refuse `noreply@demo.invalid`; relayed messages
+    stay in the inbox too. Forwarding a copy of everything is shown as the other choice. Relay credentials stay out
+    of `.env`, so the app containers never see them.
+  - **The smoke test runs the demo profile.** `tools/compose-smoke.sh` sends through Mailpit and checks the inbox and
+    the relay (to a second Mailpit standing in for a real server), so CI covers both on every pull request.
+- **Reason:** #104, 2026-11-28: demo logins have no password and `example.org` addresses, so a demo install needs a
+  mail catcher to be usable, and the test server of #109 uses it. The owner asked that forwarding to their real
+  address be possible for some messages. Relay by recipient (rather than forwarding everything) was Claude's choice,
+  as after `demo_data` the nightly reminders alone would flood a real mailbox; open for the owner to overrule.
+- **Status:** proposed.

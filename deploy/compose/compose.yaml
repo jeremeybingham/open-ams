@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # open-ams on one server (D-0094): web, worker, PostgreSQL and Caddy, with a one-off migration job before web and
-# worker start, and nightly backups (D-0097). Settings in .env next to this file (copy env.example); backup settings
-# in backup.env (copy backup.env.example). Install guide: README.md.
+# worker start, nightly backups (D-0097) and, for demo installs, a mail catcher. Settings in .env next to this file
+# (copy env.example); backup settings in backup.env (copy backup.env.example). Install guide: README.md.
 name: open-ams
 
 x-app: &app
@@ -54,6 +54,7 @@ services:
       retries: 3
     depends_on:
       migrate: {condition: service_completed_successfully}
+      mailpit: {condition: service_healthy, required: false}
 
   worker:
     <<: *app
@@ -62,6 +63,7 @@ services:
       - media:/data/media
     depends_on:
       migrate: {condition: service_completed_successfully}
+      mailpit: {condition: service_healthy, required: false}
 
   caddy:
     image: caddy:2
@@ -113,9 +115,34 @@ services:
       db: {condition: service_healthy, required: false}
     profiles: [restore]
 
+  # Demo and test installs only (#104): a mail catcher that keeps every message instead of sending it. On through
+  # COMPOSE_PROFILES=db,demo and the demo email block in .env. Its inbox holds login codes, so it is published on the
+  # server's loopback only and read through an SSH tunnel (README.md, "Demo install"). mailpit.env (optional; copy
+  # mailpit.env.example) can relay messages for chosen addresses, such as your own, to a real SMTP server.
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    env_file:
+      - path: mailpit.env
+        required: false
+    environment:
+      MP_DATABASE: /data/mailpit.db  # kept across restarts
+      MP_MAX_MESSAGES: "5000"        # the oldest are deleted beyond this
+      MP_ALLOWED_HOSTS: localhost:8025,127.0.0.1:8025  # the SSH tunnel's address; refuses DNS rebinding
+    ports:
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    profiles: [demo]
+
 volumes:
   db:
   media:
   backup-work:
   caddy-data:
   caddy-config:
+  mailpit:

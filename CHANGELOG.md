@@ -314,3 +314,9 @@ Each release lists its changes, every migration (and any that are slow on large 
   calendar year); relative dates `this_operating_year` and `last_operating_year` next to the calendar ones (whose
   labels now show the dates they cover); the joins, drops, renewals and certificates-issued standard reports default to
   the operating year, and the dashboard tiles read "Joins in 2026–27" with the year's dates. Migrations: none.
+- Demo mail catcher (#104, D-0179): a `mailpit` service (Mailpit 1.34) behind the Compose profile `demo` in
+  `deploy/compose/`, for demo and test installs: it keeps every message instead of sending it, its inbox published
+  on the server's loopback only (read through an SSH tunnel); `web` and `worker` wait for it when it runs. A demo
+  email block in `env.example`, an optional `mailpit.env` (`mailpit.env.example`) to relay chosen addresses, such as
+  the owner's own, to a real SMTP server, and a "Demo install" section in the install guide. `tools/compose-smoke.sh`
+  now runs the `demo` profile and checks the inbox and the relay. App code and migrations: none.
