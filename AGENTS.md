@@ -11,7 +11,7 @@ package, an email marketing tool or an LMS: it connects to those. It aims to be 
 associations are locked into; its principles (staff first, use what works, customize as needed, reduce complexity,
 repeat what works, above all interoperability) are in `docs/plan/03-product.md` and settle open choices (D-0183).
 
-**Stage: v0.2 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28; first release v0.1.0, 2026-11-28). v0.3 website and directory is under way (D-0178; scope D-0185, tracker #106, issues #126 to #136); then v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
+**Stage: v0.3 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28, v0.3 website and directory done 2026-11-30; first release v0.1.0, 2026-11-28; latest 0.2.0, 2026-11-30). Next is v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,

@@ -2,7 +2,13 @@
 
 Each release lists its changes, every migration (and any that are slow on large tables) and changed settings (D-0098).
 
-## Unreleased
+## 0.2.0 (2026-11-30)
+
+The v0.3 milestone, website and directory (`docs/plan/12-roadmap.md`, tracker #106). Pre-1.0: not yet for real
+member data. Upgrading from 0.1.x: the migrations below run on start; `deploy/compose/Caddyfile` changed (image
+renditions at `/media/images/`) and `env.example` lists the new settings; an install that added its own routes to
+the Caddyfile copies the new `/media/images/` handling into its own rather than replacing the file
+(`deploy/compose/README.md`, "Upgrade"). The website stays off until `OPEN_AMS_WEBSITE` is set.
 
 - Website module (#126, D-0185): `open_ams.website`, always installed, serves Wagtail pages at `/` when the new
   setting `OPEN_AMS_WEBSITE` is on. Off (the default), `/` redirects to `/portal/` (it answered 404 before), page

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 [project]
 name = "open-ams"
-version = "0.1.1"
+version = "0.2.0"
 description = "Open-source association management system"
 readme = "README.md"
 license = "AGPL-3.0-or-later"

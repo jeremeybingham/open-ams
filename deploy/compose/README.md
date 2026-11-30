@@ -39,7 +39,7 @@ it).
 
    ```sh
    sudo mkdir -p /opt/open-ams && sudo chown "$USER" /opt/open-ams && cd /opt/open-ams
-   V=v0.1.1   # the release you are installing
+   V=v0.2.0   # the release you are installing
    curl -fsSL --remote-name-all "https://raw.githubusercontent.com/jeremeybingham/open-ams/$V/deploy/compose/"{compose.yaml,Caddyfile,env.example,backup.env.example,mailpit.env.example}
    ls   # compose.yaml, Caddyfile and three .example files
    ```
@@ -60,8 +60,8 @@ it).
    `COMPOSE_PROFILES=db,backup` to `COMPOSE_PROFILES=db` and set `OPEN_AMS_BACKUP_CHECK=false`.
 
    `OPEN_AMS_DOMAIN`, `ALLOWED_HOSTS` and `OPEN_AMS_BASE_URL` name the same address. Set `OPEN_AMS_IMAGE` to a
-   release tag (`ghcr.io/jeremeybingham/open-ams:0.1.1`) rather than `latest`, so an upgrade happens only when you
-   change it, and `OPEN_AMS_BACKUP_IMAGE` to the same tag (`ghcr.io/jeremeybingham/open-ams-backup:0.1.1`). To check
+   release tag (`ghcr.io/jeremeybingham/open-ams:0.2.0`) rather than `latest`, so an upgrade happens only when you
+   change it, and `OPEN_AMS_BACKUP_IMAGE` to the same tag (`ghcr.io/jeremeybingham/open-ams-backup:0.2.0`). To check
    the images were built by this project, see [Checking an image](#checking-an-image). Every other setting the app reads is listed at the top of `src/open_ams/settings.py`.
 
 3. Start it:
@@ -190,6 +190,9 @@ Run these in the install folder.
    SQL step (D-0098). If `migrate` fails, `docker compose logs migrate` says why and the new `web` and `worker` do
    not start. Each migration runs in its own transaction, so a failed one leaves nothing half done; restore the backup
    only if the release notes say a migration cannot be undone.
+3. When the release notes say `Caddyfile` or `compose.yaml` changed, fetch the new file from the release tag. If you
+   added your own routes or services to it, keep a copy first and carry them over (services of your own are better
+   kept in `compose.override.yaml`, which upgrades never touch).
 
 ## Backups
 
@@ -396,7 +399,7 @@ repository's release workflow, and carries its software bill of materials (SBOM,
 (D-0147). To check an image before you run it, with cosign installed:
 
 ```sh
-cosign verify ghcr.io/jeremeybingham/open-ams:0.1.1 \
+cosign verify ghcr.io/jeremeybingham/open-ams:0.2.0 \
   --certificate-identity-regexp '^https://github\.com/jeremeybingham/open-ams/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
