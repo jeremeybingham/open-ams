@@ -7,7 +7,7 @@
     <h1>{{ page.title }}</h1>
     <p class="news-date"><time datetime="{{ page.date|date:'Y-m-d' }}">{{ page.date|date:"DATE_FORMAT" }}</time></p>
     {% if page.image %}
-      <figure class="figure">{% image page.image width-1200 alt=page.image_alt %}</figure>
+      <figure class="figure">{% if page.image_decorative %}{% image page.image width-1200 alt="" %}{% else %}{% image page.image width-1200 alt=page.image_alt %}{% endif %}</figure>
     {% endif %}
     <p class="intro">{{ page.summary }}</p>
     {% include "website/includes/body.html" %}

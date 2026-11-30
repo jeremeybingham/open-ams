@@ -63,6 +63,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
 | How to report a vulnerability; supported versions | `SECURITY.md` |
+| Accessibility statement: target, checks, known limitations, reporting a barrier | `ACCESSIBILITY.md` |
 | Current state and next step (local, git-ignored) | `SESSION.md` |
 
 ## Build and test
@@ -154,7 +155,10 @@ own app) with `parent_page_types`/`subpage_types`, and a template that extends `
 D-0143). Add its page to `tests/website/test_accessibility.py` (axe and CSP). Serving goes through
 `open_ams.website.views.serve`, which checks `OPEN_AMS_WEBSITE` on every request; its URLs match every path, so new
 app URLs go before it in `open_ams/urls.py`.
-Page bodies are built from the blocks in `open_ams/website/blocks.py` (D-0186). A block that shows records reads them
+Page bodies are built from the blocks in `open_ams/website/blocks.py` (D-0186). A page type with block fields uses
+`open_ams.website.page_forms` as its `base_form_class` (the heading-order check of `open_ams.website.headings`,
+D-0194); a block whose template writes a heading adds its level to `headings.BLOCK_HEADINGS`; an image needs alt text
+or the decorative mark. A block that shows records reads them
 through the permission service as a website visitor (`visitor(request.user)`): it sees only fields whose rule lists
 `Actor.VISITOR` and rows of scopes registered for that actor (`public_groups`, `public_group_terms`). Video players
 come only from `WEBSITE_EMBED_FRAMES`, in our own frame (`open_ams/website/embeds.py`); a page holding one widens
@@ -228,6 +232,7 @@ Browser tests (marker `browser`; the `browser` fixture is in `tests/conftest.py`
 login and staff pages (`tests/core/test_csp_browser.py`, D-0143) in Playwright's Chromium. Locally they skip when no Chromium is found; set `OPEN_AMS_CHROMIUM` to a
 Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a missing browser fails the test.
 `uv run pytest -m "not browser"` leaves them out.
+A change to what is checked, or a known accessibility limitation fixed or found, updates `ACCESSIBILITY.md`.
 
 ## Rules that must hold
 
@@ -353,7 +358,8 @@ src/open_ams/website/    the public website (D-0185, D-0186): page types, menus 
                          (visibility.py), redirects only while on (middleware.py); members-only pages
                          (members_only.py) and the editor roles' page rights (roles.py; D-0189); form pages
                          (forms.py, spam.py, attention.py, notifications.py, retention.py; D-0190); the page
-                         cache (cache.py) and image renditions at /media/images/ (media.py; D-0192)
+                         cache (cache.py) and image renditions at /media/images/ (media.py; D-0192); the
+                         heading-order check and the page editor forms (headings.py, page_forms.py; D-0194)
 src/open_ams/directory/  the member directory (D-0193): setting and opt-outs (models.py, forms.py), actor scopes
                          (access.py), search and values (service.py), layer searches (registry.py), portal page
                          and profile section (portal.py), the snippet (embed.py), the member-page panel (staff.py)
@@ -383,4 +389,5 @@ loadtest/                the Locust file and the script that makes load-test log
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
 SECURITY.md              vulnerability reporting and supported versions
+ACCESSIBILITY.md         accessibility statement (GitHub shows it on the repository page)
 ```

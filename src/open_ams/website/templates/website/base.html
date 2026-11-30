@@ -1,6 +1,6 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# The layout every page type extends (D-0185): fill "content"; "head_title", "page_meta", "extra_head" and "extra_body" are optional. #}
-{% load i18n static portal website %}<!DOCTYPE html>
+{% load i18n static portal website wagtailuserbar %}<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 {% portal_site_name as site_name %}
 <html lang="{{ LANGUAGE_CODE }}"{% if LANGUAGE_BIDI %} dir="rtl"{% endif %}>
@@ -58,5 +58,6 @@
     </div>
   </footer>
   {% block extra_body %}{% endblock %}
+  {% wagtailuserbar %}
 </body>
 </html>

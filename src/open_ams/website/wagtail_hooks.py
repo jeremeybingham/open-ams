@@ -122,3 +122,21 @@ def hide_page_panels(request, panels: list) -> None:
 def hide_page_count(request, summary_items: list) -> None:
     if not settings.WEBSITE:
         summary_items[:] = [item for item in summary_items if not isinstance(item, PagesSummaryItem)]
+
+
+def warn_about_headings(request, page):
+    """Saving a draft with headings that skip a level goes through with a warning; publishing is refused by the
+    page form (#134, ``open_ams.website.page_forms``)."""
+    from django.contrib import messages
+
+    from open_ams.website import headings
+
+    if not request.accepts("text/html"):
+        return  # an autosave answered in JSON: the editor shows the problems when the page is published
+    found = headings.problems(page)
+    if found:
+        messages.warning(request, " ".join([str(_("Check the headings before publishing:")), *found]))
+
+
+hooks.register("after_create_page", warn_about_headings)
+hooks.register("after_edit_page", warn_about_headings)

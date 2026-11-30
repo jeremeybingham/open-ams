@@ -91,7 +91,7 @@ release notes. Other templates may change in any release: override them at your 
 | `portal/includes/theme_head.html` | The favicon and the theme's stylesheet link | `theme`; keep the stylesheet link |
 | `portal/base.html` | The layout of every portal page and the login pages | blocks `head_title`, `extra_head`, `content`, `extra_body`; `request`, `messages` |
 | `portal/home.html` | The portal home page | `person`, `pages` (the portal's other pages: `label`, `description`, `url_name`) |
-| `website/base.html` | The layout of every website page | blocks `head_title`, `page_meta` (description, canonical address and sharing tags; replace to change them), `extra_head`, `content`, `extra_body`; `page`, `request` |
+| `website/base.html` | The layout of every website page | blocks `head_title`, `page_meta` (description, canonical address and sharing tags; replace to change them), `extra_head`, `content`, `extra_body`; `page`, `request`; keep `{% wagtailuserbar %}` before `</body>` (D-0194) |
 | `website/search.html` | The search page | `query`, `results` (one page of results, a Django `Page`, or `None` without a query) |
 | `website/home_page.html` | The website home page | `page` |
 | `website/content_page.html` | A content page | `page` |
