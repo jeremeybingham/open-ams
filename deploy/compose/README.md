@@ -110,6 +110,9 @@ all have `example.org` addresses, so this is how you log in. Never use it for re
    EMAIL_HOST_PASSWORD=
    ```
 
+   To show the demo's public website at `/` (pages, news, a contact form, the member directory and a theme), also
+   set `OPEN_AMS_WEBSITE=true`; without it `/` goes to the member portal.
+
    Then `docker compose up -d --wait`. `web` and `worker` wait for Mailpit to be ready.
 
 2. **Demo data first.** `demo_data` only fills an empty database, so run it before anything else writes to it
