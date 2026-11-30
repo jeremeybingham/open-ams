@@ -5,15 +5,25 @@ groups and committees, memberships and dues, requirements tracking, events and e
 website, with a thin accounting layer that hands off to QuickBooks or similar. Industry needs are added by optional
 layers; the first is for REALTOR® associations (NAR M1/NRDS).
 
-It seeks to be a free alternative to the systems associations are often locked into. Its principles: **staff
+It seeks to be a free alternative to the systems associations are often locked into: free in the open-source
+sense, with no license fee and the freedom to run, study, change and share it (AGPL-3.0). Its principles: **staff
 first**; **use what works** (a thin layer over QuickBooks, Mailchimp and other specialized tools, keeping their work
 tied together); **customize as needed**, with changes easy to share; **reduce complexity**, with the simplest
 solution as the default; **remember what works and repeat it**, because associations run on annual schedules; and
-on a technical level, **above all, interoperability**: the association's data is reachable and transformable through
-standard APIs, and the system is open to development and instrumented for it from the start
-([`docs/plan/03-product.md`](docs/plan/03-product.md), D-0183).
+on a technical level, **above all, interoperability**: every important record can be read and changed through the
+API, under the same rules as the screens, and the system is open to development and instrumented for it from the
+start ([`docs/plan/03-product.md`](docs/plan/03-product.md), D-0183, D-0196). The screens are one interface over
+that API and database, not the only one: almost all of the interface is ultimately optional, and a custom add-on can
+wrap any core function in its own interface or use only the parts it needs.
 
-It is meant to run on a single server for a small association and on Kubernetes for larger or hosted installs.
+It is built on Python, Django and Wagtail: widely used, long-lived open-source projects run by non-profit
+foundations and community teams, used by organizations such as Instagram, Mozilla, NASA and the NHS (the reasons are
+in [`docs/plan/04-architecture.md`](docs/plan/04-architecture.md)).
+
+It is meant to run on a single server for a small association and on Kubernetes for larger or hosted installs. A
+minimal install serving a website and about 5,000 members needs one small server: about $30 to $35 a month in
+hosting, email and backups, with a target of under $50 (the estimate is in
+[`docs/plan/03-product.md`](docs/plan/03-product.md), "What it costs to run").
 
 **Status: v0.3 done.** The v0.1 skeleton (people, groups, logins, portal, staff shell, the one-server
 install), v0.2 (memberships, applications, requirements, letters, saved lists, the report builder, published

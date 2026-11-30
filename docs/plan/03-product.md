@@ -16,26 +16,68 @@ Code of Ethics and Fair Housing cycles, licenses and the dues split.
 
 ## Mission and principles (D-0183)
 
-open-ams seeks to be a **free alternative to the systems associations are often locked into**. Its principles:
+open-ams seeks to be a **free alternative to the systems associations are often locked into**. Free in the
+open-source sense (D-0196): no license fee, and the freedom to run, study, change and share it under the AGPL-3.0
+(below). Running it still costs hosting, see "What it costs to run". Its principles:
 
 | Principle | What it means | Already in the plan |
 |---|---|---|
 | **Staff first** | every decision is made on the basis of what works best for the staff using the application | D-0008 |
 | **Use what works** | wherever possible, be a thin layer over more capable, specialized applications that keeps their actions tied together: accounting is done in QuickBooks, emails are sent with Mailchimp, and so on | D-0006, D-0010, D-0062, D-0065 |
 | **Customize as needed** | the system is easily adapted to the organization's needs, and useful changes are easy to share and put in place | D-0025, D-0026, D-0033, D-0077 |
-| **Reduce complexity** | use the simplest solution that works, and make it the default | D-0020 |
+| **Reduce complexity** | use the simplest solution that works, and make it the default: a renewal works out of the box with sensible settings, and staff change only what their association does differently | D-0020 |
 | **Remember what works and repeat it** | associations run on annual schedules, and the system should too: processes are repeatable and re-runnable | D-0041, D-0051, D-0177 |
-| **Above all, interoperability** (technical) | the association's data and every important record are reachable and can be transformed through standard APIs; the system is open to development and instrumented for it from the start | D-0018, D-0080, D-0081, D-0099, D-0176 |
+| **Above all, interoperability** (technical) | the association's data and every important record can be read, created and changed through the API, under the same rules and permissions as the screens; the screens are one interface on that API and database, not the only one (D-0196); the system is open to development and instrumented for it from the start | D-0018, D-0080, D-0081, D-0099, D-0176, D-0196 |
 
 A choice the decisions leave open is settled by these principles. Where the plan does not yet carry one out fully:
 
 | Gap | Principle | Proposed answer |
 |---|---|---|
-| Only people and memberships are in the API; no full export of the association's data | interoperability | API coverage and a full data export in the Integrations milestone (D-0184) |
+| Only people and memberships are in the API, read only; no full export of the association's data | interoperability | every important record readable and editable through the API, and a full data export, in the Integrations milestone (D-0184, D-0196) |
+| No AI tools can work with the system directly | interoperability | open: an MCP server on the API, issue #153 |
 | Webhooks only for published reports, not for record changes | interoperability | outgoing event webhooks in the Integrations milestone (D-0184) |
 | Pre-built connections to common providers are spread over v0.4, v0.5 and v1.0 | use what works | gathered in the Integrations milestone, each optional and changeable (D-0184) |
 | Setup made in one install (membership types, code lists, rules, message and letter templates, report definitions) cannot be moved to another | customize as needed | open: a configuration export and import in a documented JSON layout, so associations can share setups; proposed for the Integrations milestone |
 | A year's setup (bill-run settings, events, reminder plans) is made again by hand each year | remember what works | open: a "copy from last year" action on each yearly record as it is built (v0.4 bill runs, v0.5 events), and every batch job safe to run again |
+
+### The interface is optional (D-0196)
+
+Every important record (people, organizations, groups, memberships, applications, requirements and credentials,
+documents, lists, reports, and later money and events) is meant to be readable **and editable** through the API,
+through the same services, rules, permissions and change history as the staff screens. The staff shell, the portal
+and the website are then one interface over that API and database, not the only one. Almost all of the user
+interface is ultimately optional:
+
+- a custom add-on can wrap any core function in its own interface (a renewal desk for one association's way of
+  working, a kiosk for event check-in, a page in another system the staff already use) and use only the API and the
+  database;
+- an association can use the parts it wants: the records and the API without the portal, the portal without the
+  website, the website on its own;
+- AI tools and automations (Zapier, n8n, an MCP client) work through the same API under a named API client's
+  permissions (D-0172).
+
+This makes an existing rule explicit: a change goes through the service that owns it (the membership lifecycle,
+D-0036) and is checked by the permission service (D-0132), so a screen never holds logic the API cannot reach. The
+read API exists for people and memberships (D-0172); writes for every important record are planned in v0.6
+Integrations (D-0184).
+
+### What it costs to run
+
+The license costs nothing; the hosting does. A minimal install for one association serving its website, portal and
+about **5,000 members** is one server with 2 CPUs and 4 GB of memory (D-0151; the load test ran 10,000 members on that
+size, [`../load-test.md`](../load-test.md)). Estimate in US dollars, November 2026 prices:
+
+| Item | Example | Per month |
+|---|---|---|
+| Server: 2 CPUs, 4 GB, 80 GB disk, traffic included | Amazon Lightsail (DigitalOcean, Hetzner and others are similar or cheaper) | $24 |
+| Off-server backups (D-0146): a few GB in object storage, with old copies kept | Amazon S3, Backblaze B2 | $1 to $3 |
+| Transactional email: about 20,000 messages (renewal notices, receipts, sign-in codes) | Amazon SES at $0.10 per 1,000 | about $2 |
+| Domain name | any registrar | about $1 to $2 |
+| Optional: a nightly snapshot of the whole server | Lightsail snapshots | about $4 |
+| **Total** | | **about $30 to $35, under the $50 target** |
+
+Not included: card fees on payments (Stripe), bulk email marketing (Mailchimp and the like), the accounting package
+and the staff time to run updates. Those are costs the association has with any system.
 
 ## Who uses it (1.2)
 

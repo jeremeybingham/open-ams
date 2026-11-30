@@ -6,6 +6,27 @@ Session 2, 2026-11-27. The technical choices every module depends on. Questions 
 
 Builds on D-0001 (Django, PostgreSQL, Wagtail) and D-0012 (one install per association).
 
+## Why Python, Django and Wagtail
+
+D-0001 chose the stack; the reasons, for associations deciding whether to trust it (checked 2026-11-30):
+
+- **Python** is one of the most widely used programming languages, and the main language of data work and AI tools.
+  Google, Netflix, Spotify, Dropbox and NASA use it. It has been developed since 1991 and is looked after by the
+  non-profit Python Software Foundation; a new version comes out each year and each gets five years of fixes. An
+  association can find people who know it almost anywhere.
+- **Django** is a web framework in Python, started in 2005 at a newspaper and run since 2008 by the non-profit Django
+  Software Foundation. Instagram, Mozilla, Disqus and Eventbrite are built on it. It comes with logins, an admin,
+  forms and protection against the common web attacks, and has a long record of handling security problems in the
+  open. Its long-term support (LTS) versions get security fixes for about three years (6.2 LTS is due 2027-04, the
+  target for v1.0; the release plan is under "Versions and upgrades" below).
+- **Wagtail** is a content management system built on Django, started in 2014 by the agency Torchbox and now run by a
+  core team from several companies. The UK National Health Service (NHS.uk), NASA's Jet Propulsion Laboratory, Google
+  (blog.google) and the Mozilla Foundation run websites on it. Its LTS versions get about 18 months of fixes. open-ams
+  uses it for the public website and as the staff screens' frame (D-0138).
+
+All three are open source, have large communities and no single owner that could close them, so an association is
+not tied to one company: any Python developer can work on its install.
+
 ## The shape in one picture
 
 ```
