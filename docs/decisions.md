@@ -202,6 +202,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0191 | 2026-11-29 | The website switch read per request; page screens hidden, not locked; no Sites screen; one route label | Claude (#126) | accepted (owner) |
 | D-0192 | 2026-11-29 | Media and caching (#132): uploaded files on the volume or, with `OPEN_AMS_S3_BUCKET`, a private S3-compatible bucket (django-storages); file addresses stay on the install, renditions answered by Caddy from the volume or by the app; documents at `/documents/` through Wagtail's view; a page cache in its own database table for anonymous public pages (no query string, no restriction, no cookie set), emptied on any change pages show, 600 s; `Cache-Control: public, max-age=60` and `Vary: Cookie` on those, `private` on the rest; CDN documented; with a bucket, backups cover the database and the bucket's own versioning covers the files | Claude (#132) | accepted (owner) |
 | D-0193 | 2026-11-29 | Member directory (#133): new module `open_ams.directory`; a `directory` actor in the permission service whose scopes list people with a current membership with this association of a type giving the "directory" benefit and no opt-out, with their preferred email, phone and address and current organization; one setting (off by default) with the fields shown, chosen from those the field policy offers the actor, and the public ones among them (none: members-only); members with a current membership see it in the portal; public fields on a website directory page and an iframe snippet at `/directory/embed/` whose `frame-ancestors` come from the setting; an API resource `directory` reading as the directory, not the client's scopes; opt-out by the member on the profile and by staff on the member page, a staff opt-out the member cannot undo; layer searches by `register_directory_search`; directory answers never cached | Claude (#133) | accepted (owner) |
+| D-0194 | 2026-11-29 | Website accessibility guards (#134): alt text required on image blocks and news images unless marked decorative (empty `alt`); a heading-order check over what editors add below the title (rich text headings and block headings as level 2; no skipped level, none empty) that warns on saving a draft and refuses the editor's Publish, read from the blocks, not the rendered page; Wagtail's user bar with its content checker on public pages for editors; axe on every website page type, the form thank-you page and the user bar; a manual keyboard and screen reader check before each release, listed in the plan | Claude (#134) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2830,3 +2831,31 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   a benefit of the membership type reuses what staff already set; not caching avoids showing someone after they opt
   out. Claude's choices, open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-29.
+
+## D-0194: Website accessibility guards
+
+- **Decision:** How #134 carries out D-0185's editor guards and D-0077's checks for the website:
+  - **Alt text.** An image block (and a news post's image) needs its alt text, unless the editor ticks
+    "decorative"; a decorative image is written with an empty `alt` and its alt text is dropped, so screen readers
+    pass over it. The block keeps its own fields rather than Wagtail's `ImageBlock`, so stored pages keep their shape.
+  - **Heading order** (`open_ams.website.headings`). Each page template gives the title as the one `h1`; below it,
+    the headings editors add (rich text `h2` to `h4`, and the headings of call-to-action, people and report blocks,
+    which their templates write as `h2`) must not skip a level or be empty. The check reads the page's block fields
+    (`body`, a form page's `intro`), not the rendered page, so it runs on unsaved edits without a request or
+    outside calls (videos, reports). Saving a draft goes through with the problems as a warning; the editor's
+    Publish (now or scheduled) is refused with them (`open_ams.website.page_forms`). A page published another way (a
+    workflow approved from the dashboard) is not checked again: the editor is where headings are written. The
+    templates' own headings are covered by axe in the browser tests.
+  - **Wagtail's user bar** is on every website page (`{% wagtailuserbar %}` in `website/base.html`): editors who may
+    edit the page get Wagtail's content checker (axe, its default rules) on the live page, as they already do in the
+    editor's preview. It shows only to signed-in users, so the page cache (D-0192) never holds it.
+  - **Automated checks.** axe (WCAG 2.0 to 2.2 A and AA) with no Content Security Policy violation on every page
+    type, images (with alt text and decorative), the friendly no-access page, search, a form and its thank-you page,
+    the directory pages and the editor's user bar; a keyboard test that the skip link comes first and moves focus.
+  - **Manual check** before each release: a keyboard and screen reader pass over the website templates, listed in
+    [`plan/09-experience-and-reporting.md`](plan/09-experience-and-reporting.md) (7.11). Not done by Claude.
+- **Reason:** D-0077, D-0185 and #134. Checking the blocks rather than rendering the page keeps the check fast and
+  free of side effects; warning on drafts and blocking only publishing lets editors keep their work while fixing it
+  (staff first, D-0183). Claude's choices, open for the owner to overrule.
+- **Status:** proposed.
+

@@ -34,6 +34,7 @@ from wagtail.search import index
 from open_ams.history import track
 from open_ams.website import embeds
 from open_ams.website.blocks import BodyBlock, LinkBlock
+from open_ams.website.page_forms import WebsiteFormPageForm, WebsitePageForm
 
 NEWS_PER_PAGE = 10
 FEED_ITEMS = 20
@@ -72,6 +73,7 @@ class BodyPage(SharePage):
 
     body = StreamField(BodyBlock(), blank=True, verbose_name=_("body"))
 
+    base_form_class = WebsitePageForm  # the heading-order check (#134)
     search_fields: ClassVar = [*Page.search_fields, index.SearchField("body")]
 
     class Meta:
@@ -227,6 +229,11 @@ class NewsPost(BodyPage):
         blank=True,
         help_text=_("What the image shows, for people who cannot see it."),
     )
+    image_decorative = models.BooleanField(
+        _("decorative image"),
+        default=False,
+        help_text=_("Only for an image that adds nothing to the text: it gets no alt text."),
+    )
 
     parent_page_types: ClassVar[list[str]] = ["website.NewsIndexPage"]
     subpage_types: ClassVar[list[str]] = []
@@ -236,7 +243,9 @@ class NewsPost(BodyPage):
         *Page.content_panels,
         FieldPanel("date"),
         FieldPanel("summary"),
-        MultiFieldPanel([FieldPanel("image"), FieldPanel("image_alt")], heading=_("Image")),
+        MultiFieldPanel(
+            [FieldPanel("image"), FieldPanel("image_alt"), FieldPanel("image_decorative")], heading=_("Image")
+        ),
         FieldPanel("body"),
     ]
     search_fields: ClassVar = [*BodyPage.search_fields, index.SearchField("summary")]
@@ -253,8 +262,10 @@ class NewsPost(BodyPage):
 
     def clean(self) -> None:
         super().clean()
-        if self.image_id and not self.image_alt.strip():
-            raise ValidationError({"image_alt": _("An image needs its alt text.")})
+        if self.image_decorative:
+            self.image_alt = ""
+        elif self.image_id and not self.image_alt.strip():
+            raise ValidationError({"image_alt": _("Give the alt text, or mark the image decorative.")})
 
 
 def _default_retention_days() -> int:
@@ -301,6 +312,7 @@ class FormPage(AbstractForm, SharePage):
     subpage_types: ClassVar[list[str]] = []
     template = "website/form_page.html"
     landing_page_template = "website/form_page_landing.html"
+    base_form_class = WebsiteFormPageForm  # the heading-order check (#134)
 
     content_panels: ClassVar = [
         *Page.content_panels,

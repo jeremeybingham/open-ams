@@ -74,6 +74,13 @@ Each release lists its changes, every migration (and any that are slow on large 
   `people.directory_opt_out`, layer hook `register_directory_search`, portal hook `register_profile_section`; new
   template `website/directory_page.html` safe to override. Migrations: `core.0003_directory_actor` (choices only),
   `directory.0001_initial` (new tables), `website.0009_directory_page` (new table). All fast.
+- Website accessibility guards (#134, D-0194): an image block or a news post's image needs its alt text unless the
+  editor marks it decorative (then it gets an empty `alt`). The page editor checks the headings editors add below the
+  title (rich text and block headings): one that skips a level or is empty is a warning when a draft is saved and
+  stops publishing. Editors see Wagtail's user bar, with its accessibility checker, on public pages
+  (`website/base.html` now ends with `{% wagtailuserbar %}`). Every website page type, the thank-you page after a form
+  and the editor's user bar are checked with axe in the browser tests. Migration: `website.0010_image_decorative`
+  (a new column with a default, and block definitions only; fast).
 
 ## 0.1.1 (2026-11-29)
 

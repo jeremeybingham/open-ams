@@ -400,6 +400,20 @@ A **role in the portal**, not a separate application.
 - **WCAG 2.2 AA** for the portal, the website and the staff views we build (Wagtail's own admin also targets AA).
 - Automated axe checks in the Playwright tests (D-0022) on every page template; a manual keyboard and screen reader
   check before each release.
+- Built in #134 (D-0194) for the website: alt text required on images unless marked decorative; a heading-order
+  check that warns on saving a draft and refuses publishing; Wagtail's user bar with its content checker on public
+  pages for editors; axe on every page type, the form thank-you page and the user bar.
+- **The manual check before a release**, on the demo site (`just demo`, website on), in a browser with the keyboard
+  only and then with a screen reader (NVDA on Windows or VoiceOver on macOS):
+  - Tab from the top of the home page, a content page, a news post, a form page, the search page, the directory and
+    the members-only refusal page: the skip link comes first, every link and control is reached in reading order,
+    focus is always visible, and nothing traps it (the video frame lets focus out).
+  - Send a form with an error and then without: errors are announced and tied to their fields; the thank-you page
+    is announced.
+  - With the screen reader: the page title, the landmarks (header, main navigation, main, footer) and the heading
+    list read sensibly; images read their alt text and decorative ones are skipped; the current menu item is
+    announced as current.
+  - Zoom to 200% and to a 320-pixel-wide window: nothing is cut off or needs scrolling sideways.
 
 ## Logins (7.12)
 

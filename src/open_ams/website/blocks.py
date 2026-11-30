@@ -92,11 +92,20 @@ class LinkBlock(blocks.StructBlock):
 
 
 class ImageBlock(blocks.StructBlock):
+    """An image with its alt text, required unless the editor marks the image decorative (#134): a decorative
+    image gets an empty ``alt`` so screen readers pass over it."""
+
     image = ImageChooserBlock(label=_("image"))
     alt = blocks.CharBlock(
         label=_("alt text"),
+        required=False,
         max_length=250,
         help_text=_("What the image shows, for people who cannot see it."),
+    )
+    decorative = blocks.BooleanBlock(
+        label=_("decorative"),
+        required=False,
+        help_text=_("Only for an image that adds nothing to the text (a border, a mood picture): it gets no alt text."),
     )
     caption = blocks.CharBlock(label=_("caption"), required=False, max_length=250)
 
@@ -104,6 +113,16 @@ class ImageBlock(blocks.StructBlock):
         icon = "image"
         label = _("Image")
         template = "website/blocks/image.html"
+
+    def clean(self, value):
+        value = super().clean(value)
+        if value.get("decorative"):
+            value["alt"] = ""
+        elif not (value.get("alt") or "").strip():
+            raise blocks.StructBlockValidationError(
+                block_errors={"alt": ValidationError(_("Give the alt text, or mark the image decorative."))}
+            )
+        return value
 
 
 class CallToActionBlock(blocks.StructBlock):

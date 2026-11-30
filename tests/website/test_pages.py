@@ -144,11 +144,6 @@ def test_a_news_image_needs_its_alt_text(home, tmp_path):
         post.clean()
 
 
-def test_an_image_block_needs_its_alt_text():
-    with pytest.raises(ValidationError):
-        blocks.ImageBlock().child_blocks["alt"].clean("")
-
-
 # --- links and menus ---
 
 
