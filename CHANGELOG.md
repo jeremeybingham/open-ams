@@ -81,6 +81,7 @@ Each release lists its changes, every migration (and any that are slow on large 
   (`website/base.html` now ends with `{% wagtailuserbar %}`). Every website page type, the thank-you page after a form
   and the editor's user bar are checked with axe in the browser tests. Migration: `website.0010_image_decorative`
   (a new column with a default, and block definitions only; fast).
+  `ACCESSIBILITY.md`: the WCAG 2.2 AA target, what is checked, known limitations and how to report a barrier.
 
 ## 0.1.1 (2026-11-29)
 

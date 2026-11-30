@@ -42,6 +42,11 @@ agreement. The rules the code follows are in [`AGENTS.md`](AGENTS.md); decisions
 
 Please report vulnerabilities privately, as described in [`SECURITY.md`](SECURITY.md); not in a public issue.
 
+## Accessibility
+
+We aim for WCAG 2.2 AA. What we check, what we know is missing and how to report a barrier are in
+[`ACCESSIBILITY.md`](ACCESSIBILITY.md).
+
 ## License
 
 AGPL-3.0-or-later; see [`LICENSE`](LICENSE). REALTOR® is a registered collective membership mark of the National

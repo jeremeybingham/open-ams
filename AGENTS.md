@@ -63,6 +63,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
 | How to report a vulnerability; supported versions | `SECURITY.md` |
+| Accessibility statement: target, checks, known limitations, reporting a barrier | `ACCESSIBILITY.md` |
 | Current state and next step (local, git-ignored) | `SESSION.md` |
 
 ## Build and test
@@ -231,6 +232,7 @@ Browser tests (marker `browser`; the `browser` fixture is in `tests/conftest.py`
 login and staff pages (`tests/core/test_csp_browser.py`, D-0143) in Playwright's Chromium. Locally they skip when no Chromium is found; set `OPEN_AMS_CHROMIUM` to a
 Chromium binary or run `uv run playwright install chromium`. In CI (`CI` set) a missing browser fails the test.
 `uv run pytest -m "not browser"` leaves them out.
+A change to what is checked, or a known accessibility limitation fixed or found, updates `ACCESSIBILITY.md`.
 
 ## Rules that must hold
 
@@ -387,4 +389,5 @@ loadtest/                the Locust file and the script that makes load-test log
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
 SECURITY.md              vulnerability reporting and supported versions
+ACCESSIBILITY.md         accessibility statement (GitHub shows it on the repository page)
 ```

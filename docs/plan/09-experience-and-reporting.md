@@ -403,6 +403,8 @@ A **role in the portal**, not a separate application.
 - Built in #134 (D-0194) for the website: alt text required on images unless marked decorative; a heading-order
   check that warns on saving a draft and refuses publishing; Wagtail's user bar with its content checker on public
   pages for editors; axe on every page type, the form thank-you page and the user bar.
+- The accessibility statement, [`../../ACCESSIBILITY.md`](../../ACCESSIBILITY.md), says what is checked, the
+  known limitations and how to report a barrier; keep it in step with these checks.
 - **The manual check before a release**, on the demo site (`just demo`, website on), in a browser with the keyboard
   only and then with a screen reader (NVDA on Windows or VoiceOver on macOS):
   - Tab from the top of the home page, a content page, a news post, a form page, the search page, the directory and
