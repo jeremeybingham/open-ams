@@ -31,12 +31,21 @@ redirects (staff screen with a CSV import) answer too; absolute addresses in the
 OPEN_AMS_BASE_URL when set, else the request's (#129). Website forms (#131): OPEN_AMS_WEBSITE_FORM_RATE_LIMIT
 (default 10): form posts one address may make in an hour; OPEN_AMS_WEBSITE_FORM_MIN_SECONDS (default 3): a form sent
 sooner after it was shown is taken for a robot; OPEN_AMS_RETENTION_FORM_SUBMISSIONS_DAYS (default 365): how long a new
-form keeps its submissions (staff change it per form).
+form keeps its submissions (staff change it per form). Caching (#132): OPEN_AMS_WEBSITE_PAGE_CACHE_SECONDS (default
+600; 0 turns it off): how long a public page served to a visitor without a session is kept in the page cache, which
+is emptied whenever a page, menu, footer, theme, image, document or redirect changes (other changes, such as a
+committee's members or a published report's new run, show once the entry expires); OPEN_AMS_WEBSITE_MAX_AGE (default
+60): the ``Cache-Control: public, max-age`` such pages carry for browsers and a CDN.
 Theme (D-0187): OPEN_AMS_TEMPLATES_DIR, a directory of the association's own templates, searched before the app's,
 so a file there named like one of ours (such as ``portal/includes/brand.html``) replaces it; the names that are safe
 to override are in ``docs/theming.md``. Logo, colours and fonts are set by staff in the theme setting.
 Files (D-0023, D-0094): STATIC_ROOT, where ``collectstatic`` puts static files (set in the container image; when set,
 file names carry a content hash); MEDIA_ROOT, the directory for uploaded files (default ``media`` in the source tree);
+OPEN_AMS_S3_BUCKET: keep uploaded files in this private S3-compatible bucket instead (#132), with
+OPEN_AMS_S3_ENDPOINT_URL (for a provider other than AWS, such as ``https://<account>.r2.cloudflarestorage.com``),
+OPEN_AMS_S3_REGION, OPEN_AMS_S3_PREFIX (a folder in the bucket) and OPEN_AMS_S3_ADDRESSING_STYLE (``path`` or
+``virtual``); the keys come from AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or the server's role. Files keep the
+install's own addresses (nothing links to the bucket), so the bucket stays private;
 OPEN_AMS_EVIDENCE_MAX_MB, the largest evidence file accepted, in MB (default 10).
 Letters and certificates (D-0169): OPEN_AMS_PAPER_SIZE, ``letter`` (the default), ``a4`` or ``legal``; the check
 address printed on them comes from OPEN_AMS_BASE_URL when they are made by a job.
@@ -86,6 +95,7 @@ for a day, and report it in ``/metrics``; turn it on where the backup service ru
 """
 
 import datetime
+import importlib.metadata
 import os
 import re
 import uuid
@@ -361,7 +371,21 @@ WAGTAIL_ENABLE_UPDATE_CHECK = False
 
 # The cache holds the login rate limits and lockouts, so every process must share it: a table in PostgreSQL (D-0020),
 # created by a migration (accounts.0002).
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "open_ams_cache"}}
+# Public pages (#132) have a table of their own (website.0008), so emptying it or culling it never touches the login
+# limits; keys carry the release, so an upgrade never serves pages made by the old templates.
+try:
+    _RELEASE = importlib.metadata.version("open-ams")
+except importlib.metadata.PackageNotFoundError:  # pragma: no cover - running from a bare source tree
+    _RELEASE = "source"
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "open_ams_cache"},
+    "pages": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "open_ams_page_cache",
+        "KEY_PREFIX": f"pages-{_RELEASE}",
+        "OPTIONS": {"MAX_ENTRIES": 5000},
+    },
+}
 
 # Language and time (D-0014, D-0021): every string marked for translation; times stored in UTC.
 LANGUAGE_CODE = os.environ.get("LANGUAGE_CODE", "en-us")
@@ -426,6 +450,11 @@ WEBSITE = env_bool("OPEN_AMS_WEBSITE")
 WEBSITE_FORM_RATE_LIMIT = env_int("OPEN_AMS_WEBSITE_FORM_RATE_LIMIT", 10)
 WEBSITE_FORM_MIN_SECONDS = env_int("OPEN_AMS_WEBSITE_FORM_MIN_SECONDS", 3, minimum=0)
 RETENTION_FORM_SUBMISSIONS_DAYS = env_int("OPEN_AMS_RETENTION_FORM_SUBMISSIONS_DAYS", 365)
+# Caching public pages (#132): how long a page served to visitors without a session stays in the page cache (emptied
+# whenever a page, menu, footer, theme, image, document or redirect changes; 0 turns it off), and the max-age
+# browsers and a CDN are told.
+WEBSITE_PAGE_CACHE_SECONDS = env_int("OPEN_AMS_WEBSITE_PAGE_CACHE_SECONDS", 600, minimum=0)
+WEBSITE_MAX_AGE = env_int("OPEN_AMS_WEBSITE_MAX_AGE", 60, minimum=0)
 # Video embeds (D-0186): oEmbed only from these providers, looked up by the server when an editor saves the page.
 WAGTAILEMBEDS_FINDERS = [{"class": "wagtail.embeds.finders.oembed", "providers": [oembed_youtube, oembed_vimeo]}]
 WAGTAILADMIN_BASE_URL = os.environ.get("OPEN_AMS_BASE_URL") or ("http://localhost:8000" if DEBUG else "")
@@ -517,16 +546,33 @@ if os.environ.get("OPEN_AMS_SENTRY_DSN"):
 # good; without it (development, tests) files come straight from the apps.
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("STATIC_ROOT") or None
+S3_BUCKET = os.environ.get("OPEN_AMS_S3_BUCKET") or ""
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": {
+        "BACKEND": "open_ams.core.storage.PrivateS3Storage",
+        "OPTIONS": {
+            "bucket_name": S3_BUCKET,
+            "endpoint_url": os.environ.get("OPEN_AMS_S3_ENDPOINT_URL") or None,
+            "region_name": os.environ.get("OPEN_AMS_S3_REGION") or None,
+            "location": os.environ.get("OPEN_AMS_S3_PREFIX") or "",
+            "addressing_style": os.environ.get("OPEN_AMS_S3_ADDRESSING_STYLE") or None,
+            "default_acl": None,  # the bucket's own (private) policy; nothing is made public
+            "file_overwrite": False,  # a new file never replaces another of the same name, as on the volume
+            "querystring_auth": False,
+        },
+    }
+    if S3_BUCKET
+    else {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
         if STATIC_ROOT
         else "django.contrib.staticfiles.storage.StaticFilesStorage"
     },
 }
-# Uploaded files (Wagtail images and documents, D-0094): a directory on a volume. Only image renditions are served
-# from it, by the proxy (deploy/compose/Caddyfile); documents go through Wagtail's view, which checks permissions.
+# Uploaded files (Wagtail images and documents, evidence, letters, report results; D-0094): a directory on a volume, or
+# a private S3-compatible bucket when OPEN_AMS_S3_BUCKET is set (#132). Only image renditions are answered at
+# MEDIA_URL: by the proxy from the volume (deploy/compose/Caddyfile), else by the app (open_ams.website.media);
+# documents go through Wagtail's view, which checks permissions.
 MEDIA_URL = "media/"
 MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or str(BASE_DIR.parent.parent / "media")
 WAGTAILDOCS_SERVE_METHOD = "serve_view"

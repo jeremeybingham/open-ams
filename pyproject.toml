@@ -24,6 +24,7 @@ dependencies = [
     "weasyprint>=70.0",
     "pypdf>=7.2.0",
     "django-ninja>=1.8",
+    "django-storages[s3]>=1.14",
 ]
 
 [dependency-groups]
@@ -32,6 +33,7 @@ dev = [
     "coverage",
     "factory-boy",
     "import-linter",
+    "moto[s3]>=5",
     "playwright>=1.65.2",
     "pytest",
     "pytest-django",

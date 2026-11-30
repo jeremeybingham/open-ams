@@ -4,12 +4,24 @@
 {$OPEN_AMS_DOMAIN} {
 	encode zstd gzip
 
-	# Image renditions straight from the media volume; original uploads and documents are not served from here
-	# (documents go through the app, which checks permissions).
-	handle /media/images/* {
+	# Image renditions straight from the media volume; those not on it (files kept in an S3 bucket, #132) are answered
+	# by the app. Original uploads and documents are not served from here (documents go through the app, which checks
+	# permissions).
+	@rendition_on_volume {
+		path /media/images/*
+		file {
+			root /srv
+		}
+	}
+	handle @rendition_on_volume {
 		root * /srv
 		file_server
 		header Cache-Control "public, max-age=86400"
+	}
+	handle /media/images/* {
+		reverse_proxy web:8000 {
+			header_up X-Request-ID {http.request.uuid}
+		}
 	}
 	handle /media/* {
 		respond 404

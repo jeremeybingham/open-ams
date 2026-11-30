@@ -85,7 +85,7 @@ tools/load-test.sh open-ams:dev                 # load test and footprint on a 2
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
-`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_TEMPLATES_DIR` holds an association's own templates, searched first (D-0187); `OPEN_AMS_ASSOCIATION` names this install's association
+`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_S3_BUCKET` keeps uploaded files in a private bucket (D-0192); `OPEN_AMS_TEMPLATES_DIR` holds an association's own templates, searched first (D-0187); `OPEN_AMS_ASSOCIATION` names this install's association
 record by UUID (D-0029); `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
 through `open_ams.years` (D-0177); the rest are listed in the settings docstring.
 `tools/check.sh` sets defaults matching `compose.dev.yaml` and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
@@ -172,6 +172,12 @@ Form pages (D-0190) are `website.FormPage` on Wagtail's form builder; `open_ams.
 checks of `open_ams.website.spam` (honeypot, signed fill time, per-address rate limit in the cache) before storing a
 `FormSubmission`; reading submissions needs `website.view_form_submissions` (a `filter_form_submissions_for_user`
 hook) besides page rights; each form prunes its own submissions (`retention.py`).
+Public pages are kept in the page cache (`open_ams.website.cache`, D-0192) for visitors without a session: a new
+page type or block whose output depends on the visitor, the date or a query string must make its answer private
+(set `request.website_private`), and a block showing records of another model adds that model's label to
+`cache.WATCHED_LABELS` so a change empties the cache. Uploaded files go through Django's default storage (the volume,
+or a private bucket with `OPEN_AMS_S3_BUCKET`): open them with `.open()`, never `.path`, and serve them from a view
+that checks who may read them; only image renditions answer at `/media/images/` (`open_ams.website.media`).
 A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
 `open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
 `register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
@@ -285,7 +291,7 @@ src/open_ams/permissions/ the permission service: roles (groups), starter roles,
 src/open_ams/observability/ monitoring: JSON log formatter, request IDs and access lines, /healthz, /readyz,
                          /metrics (register_gauge), Sentry set-up and scrubber (D-0099, D-0144)
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches,
-                         the Content Security Policy middleware (D-0143)
+                         the Content Security Policy middleware (D-0143), the private S3 storage (storage.py, D-0192)
 src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
 src/open_ams/attention/  platform: the "Needs attention" work queue (source registry, item states, staff screen,
@@ -340,7 +346,8 @@ src/open_ams/website/    the public website (D-0185, D-0186): page types, menus 
                          screens; sitemap, robots.txt and sharing tags (seo.py, D-0188), what a request may see
                          (visibility.py), redirects only while on (middleware.py); members-only pages
                          (members_only.py) and the editor roles' page rights (roles.py; D-0189); form pages
-                         (forms.py, spam.py, attention.py, notifications.py, retention.py; D-0190)
+                         (forms.py, spam.py, attention.py, notifications.py, retention.py; D-0190); the page
+                         cache (cache.py) and image renditions at /media/images/ (media.py; D-0192)
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)
