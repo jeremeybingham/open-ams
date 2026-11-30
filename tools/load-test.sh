@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# The load test and footprint measurement (#31, D-0104, D-0110). Starts a box limited to the minimum server (a
-# Docker-in-Docker container with LOAD_CPUS and LOAD_MEMORY, no swap), runs deploy/compose in it with the image,
-# fills it with demo members, then runs Locust from outside the box (loadtest/locustfile.py) and samples memory and
-# CPU. Results go to OUT: Locust's CSV and HTML, stats samples, footprint at rest and under load, summary.txt.
+# The load test and footprint measurement (#31, D-0104, D-0110; public pages #136, D-0195). Starts a box limited to
+# the minimum server (a Docker-in-Docker container with LOAD_CPUS and LOAD_MEMORY, no swap), runs deploy/compose in it
+# with the image, fills it with demo members, waits for the background jobs the demo left, then runs Locust from
+# outside the box (loadtest/locustfile.py) and samples memory and CPU. Results go to OUT: Locust's CSV and HTML, stats samples, footprint at rest and under load, summary.txt.
 #
 # Usage: tools/load-test.sh [IMAGE]        (default open-ams:dev; build it with: docker build -t open-ams:dev .)
 # Settings (environment): LOAD_CPUS (2), LOAD_MEMORY (4g), LOAD_MEMBERS (10000 demo members), LOAD_LOGINS_PER_HOUR
-# (4000: a fifth of D-0104's 20,000 a day), LOAD_STAFF_USERS (10), LOAD_DURATION (10m, after the ramp),
+# (4000: a fifth of D-0104's 20,000 a day), LOAD_SITE_VISITS_PER_HOUR (4000 website visits, about 4 pages each;
+# 0 leaves the website off), LOAD_STAFF_USERS (10), LOAD_DURATION (10m, after the ramp),
 # LOAD_WEB_CONCURRENCY (gunicorn processes, the image's default 3), LOAD_PORT (8443), OUT
 # (/tmp/open-ams-load/<time>), LOAD_KEEP=1 keeps the box afterwards. Needs Docker that can run a privileged container.
 set -euo pipefail
@@ -17,6 +18,7 @@ cpus=${LOAD_CPUS:-2}
 memory=${LOAD_MEMORY:-4g}
 members=${LOAD_MEMBERS:-10000}
 per_hour=${LOAD_LOGINS_PER_HOUR:-4000}
+site_per_hour=${LOAD_SITE_VISITS_PER_HOUR:-4000}
 staff=${LOAD_STAFF_USERS:-10}
 duration=${LOAD_DURATION:-10m}
 port=${LOAD_PORT:-8443}
@@ -63,6 +65,7 @@ sed -e "s|^OPEN_AMS_IMAGE=.*|OPEN_AMS_IMAGE=$image|" -e 's/^COMPOSE_PROFILES=.*/
   inbox sh -c 'cat > /srv/compose/.env'
 {
   echo "OPEN_AMS_TRUSTED_PROXY_COUNT=2"  # Locust's X-Forwarded-For stands for each member's own address
+  [ "$site_per_hour" -gt 0 ] && echo "OPEN_AMS_WEBSITE=true"
   [ -n "${LOAD_WEB_CONCURRENCY:-}" ] && echo "WEB_CONCURRENCY=$LOAD_WEB_CONCURRENCY"
   true
 } | inbox sh -c 'cat >> /srv/compose/.env'
@@ -73,8 +76,19 @@ compose up -d --wait --quiet-pull > /dev/null
 
 progress 4 "demo data ($members members) and load-test logins"
 compose exec -T web django-admin demo_data --members "$members" > "$out/demo_data.txt"
+# As the install guide says: name the demo association, so current memberships count (the portal directory and
+# members-only pages admit only members of this association).
+grep '^OPEN_AMS_ASSOCIATION=' "$out/demo_data.txt" | inbox sh -c 'cat >> /srv/compose/.env'
+compose up -d --wait --quiet-pull > /dev/null
 compose exec -T -e LOADTEST_PASSWORD="$password" -e LOADTEST_STAFF="$staff" web \
   django-admin shell --no-imports < loadtest/prepare.py > "$out/data.json"
+# The demo leaves background jobs (requirement statuses, report runs) for the worker: measure only once they are done.
+due="SELECT count(*) FROM procrastinate_jobs WHERE status = 'doing' OR (status = 'todo' AND (scheduled_at IS NULL
+  OR scheduled_at <= now()))"
+for _ in $(seq 240); do  # at most 20 minutes
+  [ "$(compose exec -T db psql -U open_ams -d open_ams -Atc "$due")" = 0 ] && break
+  sleep 5
+done
 compose exec -T db psql -U open_ams -d open_ams -c "VACUUM ANALYZE" > /dev/null
 
 sample() {  # one line per container inside the box, then the box itself as the minimum server sees it
@@ -87,15 +101,17 @@ compose exec -T db psql -U open_ams -d open_ams -Atc "SELECT pg_size_pretty(pg_d
   > "$out/database-size.txt"
 
 member_users=$(( (per_hour * journey + 3599) / 3600 ))
-progress 6 "Locust: $member_users member users ($per_hour visits an hour), $staff staff users, $duration"
+visitor_users=$(( (site_per_hour * journey + 3599) / 3600 ))
+progress 6 "Locust: $member_users member users ($per_hour visits an hour), $visitor_users website visitors\
+ ($site_per_hour visits an hour), $staff staff users, $duration"
 (
   while :; do echo "## $(date -u +%T)"; sample; sleep 15; done
 ) > "$out/stats.log" 2>&1 &
 sampler=$!
 LOADTEST_DATA="$out/data.json" LOADTEST_PASSWORD="$password" LOADTEST_JOURNEY_SECONDS=$journey \
-LOADTEST_MEMBER_USERS=$member_users LOADTEST_STAFF_USERS=$staff \
+LOADTEST_MEMBER_USERS=$member_users LOADTEST_STAFF_USERS=$staff LOADTEST_VISITOR_USERS=$visitor_users \
   uv run --no-project --quiet --with "locust==$locust_version" locust -f loadtest/locustfile.py --headless \
-  --host "https://localhost:$port" -u $((member_users + staff)) -r 2 --run-time "$duration" \
+  --host "https://localhost:$port" -u $((member_users + visitor_users + staff)) -r 4 --run-time "$duration" \
   --csv "$out/locust" --html "$out/report.html" --only-summary > "$out/locust.txt" 2>&1 || true
 kill "$sampler" 2> /dev/null || true
 
@@ -103,7 +119,8 @@ progress 7 "footprint after the run, summary"
 sample > "$out/footprint-after.txt"
 {
   echo "open-ams load test, $(date -u +%F) image $image: box $cpus CPUs $memory; $members members;"
-  echo "$member_users member users ($per_hour visits an hour), $staff staff users, $duration"
+  echo "$member_users member users ($per_hour visits an hour), $visitor_users website visitors ($site_per_hour"
+  echo "visits an hour), $staff staff users, $duration"
   echo
   echo "== Requests (ms; the target: 95% of pages under 500 ms)"
   column -s, -t < <(cut -d, -f2,3,4,10,12,17,19,22 "$out/locust_stats.csv")

@@ -203,6 +203,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0192 | 2026-11-29 | Media and caching (#132): uploaded files on the volume or, with `OPEN_AMS_S3_BUCKET`, a private S3-compatible bucket (django-storages); file addresses stay on the install, renditions answered by Caddy from the volume or by the app; documents at `/documents/` through Wagtail's view; a page cache in its own database table for anonymous public pages (no query string, no restriction, no cookie set), emptied on any change pages show, 600 s; `Cache-Control: public, max-age=60` and `Vary: Cookie` on those, `private` on the rest; CDN documented; with a bucket, backups cover the database and the bucket's own versioning covers the files | Claude (#132) | accepted (owner) |
 | D-0193 | 2026-11-29 | Member directory (#133): new module `open_ams.directory`; a `directory` actor in the permission service whose scopes list people with a current membership with this association of a type giving the "directory" benefit and no opt-out, with their preferred email, phone and address and current organization; one setting (off by default) with the fields shown, chosen from those the field policy offers the actor, and the public ones among them (none: members-only); members with a current membership see it in the portal; public fields on a website directory page and an iframe snippet at `/directory/embed/` whose `frame-ancestors` come from the setting; an API resource `directory` reading as the directory, not the client's scopes; opt-out by the member on the profile and by staff on the member page, a staff opt-out the member cannot undo; layer searches by `register_directory_search`; directory answers never cached | Claude (#133) | accepted (owner) |
 | D-0194 | 2026-11-29 | Website accessibility guards (#134): alt text required on image blocks and news images unless marked decorative (empty `alt`); a heading-order check over what editors add below the title (rich text headings and block headings as level 2; no skipped level, none empty) that warns on saving a draft and refuses the editor's Publish, read from the blocks, not the rendered page; Wagtail's user bar with its content checker on public pages for editors; axe on every website page type, the form thank-you page and the user bar; a manual keyboard and screen reader check before each release, listed in the plan; `ACCESSIBILITY.md` (AA as a target, not a claim; barriers as `accessibility` issues, acknowledged within 7 days) | Claude (#134) | accepted (owner) |
+| D-0195 | 2026-11-30 | Load test with public pages (#136): 4,000 signed-out website visits an hour next to D-0149's portal and staff mix (home plus three pages with images, one page view in four with a query string so it is built, one visit in five a site search, one in five a directory search, one in twenty the contact form); members also open the members-only page and the portal directory; users paced from their own random start, not Locust's `constant_pacing`; the test waits for the demo's background jobs and names the demo association; result: 95% of all requests under 200 ms, every page under 500 ms, at most 1.14 GB, so the minimum server (D-0151) holds | Claude (#136) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2864,3 +2865,28 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   (staff first, D-0183). Claude's choices, open for the owner to overrule.
 - **Status:** accepted by the owner, 2026-11-30.
 
+## D-0195: Load test with public pages
+
+- **Decision:** #136 adds the website to the load test (D-0149) and changes how the test runs:
+  - **Website visitors:** 4,000 visits an hour at the peak (`LOAD_SITE_VISITS_PER_HOUR`), as many as the portal
+    visits, signed out, each from its own invented address. A visit is the home page and three random public pages,
+    with the images on them. One page view in four carries a campaign query string, which the page cache (D-0192)
+    never answers, so cached and built pages are both measured. One visit in five searches the site, one in five
+    searches the website directory page, one in twenty sends the contact form after a pause longer than the
+    form's minimum fill time.
+  - **Members** are drawn from people with a current membership of this association; one portal visit in three
+    also opens the members-only page and searches the portal directory.
+  - **Steady arrivals:** each Locust user starts at a random point of the first minute and paces its visits from its
+    own start. Locust's `constant_pacing` counts from when the user was made, which kept users in step: a burst each
+    minute, then a lull.
+  - **A quiet start:** after `demo_data` the test names the demo association in `.env` (as the install guide does)
+    and waits until no background job is due before measuring.
+  - **Result** (2026-11-30, [`load-test.md`](load-test.md)): 95% of all requests under 200 ms, every page under
+    500 ms for 95% (the slowest, the portal directory search, 440 ms), no failures, at most 1.14 GB of the 4 GB and
+    0.85 of the 2 CPUs on average. The minimum server of D-0151 stays: 2 CPUs, 4 GB, 40 GB.
+- **Reason:** #136, D-0185. D-0104 set no target for the website; as many website visits as portal visits at the
+  peak is a guess on the high side for an association's public site, and the per-page numbers show how far it can
+  go. The v0.1 figures were taken in lockstep and with the worker busy at the start, which made them harsher than
+  a real peak; they are kept as they were and the change is noted beside them. Claude's choices, open for the owner
+  to overrule.
+- **Status:** proposed.
