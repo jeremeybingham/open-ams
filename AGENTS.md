@@ -106,8 +106,8 @@ Everyday commands are in the `justfile` (`just` lists them; `just` is optional, 
 works by hand): `up`/`down` (dev services), `dev` (migrate, then runserver and the worker together), `reset` (an empty
 dev database), `demo [MEMBERS]` (reset, then `demo_data`; the demo logins' codes arrive in Mailpit), `scratch-db NAME
 [MEMBERS]` / `drop-db NAME` (a separate database for big demo runs), `check`, `test ARGS`, `mail [TO]`
-(`send_test_message`) and `hooks` (`tools/webhook-catcher.py`). The dev recipes run `manage.py` with `DEBUG=1` and
-`EMAIL_BACKEND=smtp` to the dev Mailpit; `check` and `test` use CI's settings. To watch published-report webhooks
+(`send_test_message`) and `hooks` (`tools/webhook-catcher.py`). The dev recipes run `manage.py` with `DEBUG=1`,
+`OPEN_AMS_WEBSITE=1` (the demo site at `/`) and `EMAIL_BACKEND=smtp` to the dev Mailpit; `check` and `test` use CI's settings. To watch published-report webhooks
 (D-0173): `just hooks --secret SECRET` (the target's secret from the publication's staff screen; `--status 500` tests
 the retries), add `http://localhost:8090/` as the publication's webhook target (`http://` only while DEBUG is on),
 run it and let the worker deliver.

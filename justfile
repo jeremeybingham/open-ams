@@ -8,8 +8,8 @@ db_port := env("OPEN_AMS_DB_PORT", "5432")
 dev_db_url := "postgres://open_ams:open_ams@localhost:" + db_port + "/"
 
 db_url := env("DATABASE_URL", dev_db_url + "open_ams")
-# The dev recipes run manage.py with DEBUG on and mail to Mailpit; `check` and `test` use the same settings as CI.
-dev_env := "DATABASE_URL=" + db_url + " DEBUG=" + env("DEBUG", "1") + " OPEN_AMS_LAYERS=" + env("OPEN_AMS_LAYERS", "open_ams_realtor") + " EMAIL_BACKEND=" + env("EMAIL_BACKEND", "smtp") + " EMAIL_HOST=" + env("EMAIL_HOST", "localhost") + " EMAIL_PORT=" + env("EMAIL_PORT", env("OPEN_AMS_SMTP_PORT", "1025"))
+# The dev recipes run manage.py with DEBUG and the website on and mail to Mailpit; `check` and `test` use the same settings as CI.
+dev_env := "DATABASE_URL=" + db_url + " DEBUG=" + env("DEBUG", "1") + " OPEN_AMS_WEBSITE=" + env("OPEN_AMS_WEBSITE", "1") + " OPEN_AMS_LAYERS=" + env("OPEN_AMS_LAYERS", "open_ams_realtor") + " EMAIL_BACKEND=" + env("EMAIL_BACKEND", "smtp") + " EMAIL_HOST=" + env("EMAIL_HOST", "localhost") + " EMAIL_PORT=" + env("EMAIL_PORT", env("OPEN_AMS_SMTP_PORT", "1025"))
 manage := dev_env + " uv run python manage.py"
 
 compose := "docker compose -f compose.dev.yaml"

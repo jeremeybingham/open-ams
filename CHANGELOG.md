@@ -82,6 +82,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   and the editor's user bar are checked with axe in the browser tests. Migration: `website.0010_image_decorative`
   (a new column with a default, and block definitions only; fast).
   `ACCESSIBILITY.md`: the WCAG 2.2 AA target, what is checked, known limitations and how to report a barrier.
+- Demo site (#135, D-0137): `demo_data` now also sets a theme (green colours, an invented round logo that is also the
+  favicon, fonts already on people's devices), a "Join us" page with section headings and a link to the portal's
+  applications, and invented pictures (a decorative one on the home page, one with alt text and a caption on the
+  history page, three on news posts, the newest also the home page's image for sharing). Every demo page passes the
+  heading check. `just dev` and `just demo` now turn the website on (`OPEN_AMS_WEBSITE=1`), and the Compose demo
+  install steps set it. No new settings or migrations.
 
 ## 0.1.1 (2026-11-29)
 
