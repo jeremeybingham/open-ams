@@ -2410,7 +2410,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   the events and REALTOR® milestones build on it; it needs no money, so it does not wait for the accountant.
   Renumbering rather than an unnumbered milestone keeps the version order matching the build order; Claude's choice,
   open for the owner to overrule.
-- **Status:** accepted (owner); renumbering proposed.
+- **Status:** accepted (owner); renumbering accepted by the owner, 2026-11-29 (since D-0184 the REALTOR® layer is v0.7).
 
 ## D-0179: A mail catcher for demo and test installs
 
@@ -2435,7 +2435,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   mail catcher to be usable, and the test server of #109 uses it. The owner asked that forwarding to their real
   address be possible for some messages. Relay by recipient (rather than forwarding everything) was Claude's choice,
   as after `demo_data` the nightly reminders alone would flood a real mailbox; open for the owner to overrule.
-- **Status:** proposed.
+- **Status:** accepted by the owner, 2026-11-29.
 
 ## D-0180: Going public now
 
@@ -2556,7 +2556,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   and storage, each the proposed option). The rest follows the principles of D-0183 (reduce complexity: no outside
   services by default; staff first: editors cannot publish inaccessible pages) and is Claude's, open for the owner to
   overrule.
-- **Status:** accepted (owner's answers); Claude's defaults proposed.
+- **Status:** accepted (owner's answers); Claude's defaults accepted by the owner, 2026-11-29.
 
 ## D-0186: Website page types, blocks, menus and the website visitor
 
@@ -2726,4 +2726,20 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0185 and #131. Wagtail's form builder already stores, lists and exports submissions (principle "use
   what works", D-0183); the extra permission keeps personal data of the public away from page editors; keeping the
   content out of the email keeps it inside its retention. Claude's choices, open for the owner to overrule.
-- **Status:** proposed (Claude), 2026-11-29.
+- **Status:** accepted by the owner, 2026-11-29.
+
+## D-0191: The website switch and site name
+
+- **Decision:** How #126 (PR #138) carries out D-0185's switch:
+  - **Read per request.** `OPEN_AMS_WEBSITE` is checked on every request (a URL pattern subclass and checks in the
+    views), not when the URLs are loaded.
+  - **Hidden, not locked.** With the website off, the page screens are left out of the staff menus and dashboard,
+    but their addresses (such as `/admin/pages/`) still answer for staff with page rights.
+  - **No Sites screen.** `wagtail.sites` is not installed; the site name comes from `OPEN_AMS_SITE_NAME`, as in the
+    portal. Wagtail's Site record stays underneath (D-0185: one site per install).
+  - **One route label.** With the website on, 404 log lines and request metrics show the page pattern as the route,
+    one bounded label rather than one per address (D-0099, D-0144).
+- **Reason:** Made while building #126 and written in PR #138; recorded here so they are not only in a pull
+  request. Reading the switch per request lets tests and installs turn it without reloading URLs; locking the screens
+  too would add checks for no gain, since they hold no member data. Claude's choices.
+- **Status:** accepted by the owner, 2026-11-29.
