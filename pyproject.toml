@@ -82,6 +82,7 @@ containers = ["open_ams"]
 layers = [
     "(api)",
     "(website)",
+    "(directory)",
     "(reports)",
     "(lists)",
     "(accounting) | (billing) | (events)",

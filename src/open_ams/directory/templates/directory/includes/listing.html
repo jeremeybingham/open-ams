@@ -1,0 +1,54 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The directory's search form, table and pager (D-0193). Needs the context of directory.portal.page_context. #}
+{% load i18n %}
+<form method="get" class="directory-search" role="search" aria-label="{% translate 'Search the directory' %}">
+  <div>
+    <label for="directory-q">{% translate "Name" %}</label>
+    <input type="search" id="directory-q" name="q" value="{{ q }}" maxlength="100">
+  </div>
+  {% if types %}
+  <div>
+    <label for="directory-type">{% translate "Membership type" %}</label>
+    <select id="directory-type" name="type">
+      <option value="">{% translate "Any" %}</option>
+      {% for code, label in types %}<option value="{{ code }}"{% if code == type %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  {% for item in searches %}
+  <div>
+    <label for="directory-{{ item.search.key }}">{{ item.search.label }}</label>
+    {% if item.choices is not None %}
+      <select id="directory-{{ item.search.key }}" name="{{ item.search.key }}">
+        <option value="">{% translate "Any" %}</option>
+        {% for value, label in item.choices %}<option value="{{ value }}"{% if value == item.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input type="search" id="directory-{{ item.search.key }}" name="{{ item.search.key }}" value="{{ item.value }}" maxlength="100">
+    {% endif %}
+  </div>
+  {% endfor %}
+  <p class="form-actions"><button type="submit" class="button">{% translate "Search" %}</button>{% if searched %} <a href="?">{% translate "Clear" %}</a>{% endif %}</p>
+</form>
+
+<p role="status">{% blocktranslate count counter=results_page.paginator.count %}{{ counter }} person found.{% plural %}{{ counter }} people found.{% endblocktranslate %}</p>
+
+{% if rows %}
+<div class="directory-scroll">
+  <table class="directory-table">
+    <caption class="visually-hidden">{% translate "Member directory" %}</caption>
+    <thead><tr>{% for column in columns %}<th scope="col">{{ column.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}<tr>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if results_page.has_other_pages %}
+<nav class="directory-pager" aria-label="{% translate 'Pages' %}">
+  {% if results_page.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ results_page.previous_page_number }}">{% translate "Previous page" %}</a>{% endif %}
+  <span>{% blocktranslate with number=results_page.number total=results_page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+  {% if results_page.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ results_page.next_page_number }}">{% translate "Next page" %}</a>{% endif %}
+</nav>
+{% endif %}

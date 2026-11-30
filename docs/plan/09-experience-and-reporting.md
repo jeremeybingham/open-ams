@@ -379,6 +379,11 @@ A **role in the portal**, not a separate application.
   `/documents/`. Public pages shown to visitors without a session are kept in a page cache emptied on every change
   that pages show, and sent with `Cache-Control: public` and a short max-age; everything else says `private`. A CDN
   is documented, not required.
+- **Member directory (D-0193):** module `open_ams.directory`, off by default. Listed: people whose current membership
+  type gives the "directory" benefit, unless they or staff opted them out. Staff choose the fields from those the
+  permission service's `directory` actor may see, and which are public. Members see it in the portal; public fields
+  appear on a website page and in an iframe snippet for the sites the setting names; API clients read it at
+  `/api/v1/directory/`. Layers add searches with `register_directory_search`.
 
 ## Theming (7.10)
 

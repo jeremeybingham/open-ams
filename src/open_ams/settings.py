@@ -205,6 +205,7 @@ INSTALLED_APPS = [
     "open_ams.lists",
     "open_ams.reports",
     "open_ams.api",
+    "open_ams.directory",  # the member directory (D-0193)
     "open_ams.website",  # always installed; OPEN_AMS_WEBSITE switches page serving on (D-0185)
     "open_ams.attention",  # after the modules: its demo step marks their items
     *LAYERS,

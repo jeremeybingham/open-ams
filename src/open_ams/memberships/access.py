@@ -28,9 +28,10 @@ def _member_sees(source: str, *fields: str) -> list[FieldRule]:
 
 register_rule(
     *_member_sees("membership_types", "code", "label", "description"),
-    # API clients with memberships access read what the member sees, and when the record changed (D-0172).
+    # API clients with memberships access read what the member sees, and when the record changed (D-0172). The member
+    # directory may offer the type of a listed membership (D-0193).
     *[
-        replace(rule, see=rule.see | {API})
+        replace(rule, see=rule.see | {API} | ({Actor.DIRECTORY} if rule.field == "type" else set()))
         for rule in _member_sees(
             "memberships", "uuid", "type", "type_code", "status", "joined_on", "ended_on", "term_end"
         )

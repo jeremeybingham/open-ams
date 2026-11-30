@@ -50,6 +50,8 @@
 </section>
 {% endif %}
 
+{% for section in extra_sections %}{% include section.template with section=section.context %}{% endfor %}
+
 <section class="panel" aria-labelledby="login-heading">
   <h2 id="login-heading">{% translate "Login and security" %}</h2>
   <dl class="fields"><div><dt>{% translate "Login email address" %}</dt><dd>{{ user.email }}</dd></div></dl>

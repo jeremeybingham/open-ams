@@ -17,7 +17,7 @@ records its own way. Each app declares its part in an ``access.py`` module, impo
     grant("membership", "people.view_person", "people.change_person")
 
 Checks, given a subject (``staff(user)``, ``member(user)``, ``broker(user)``, ``api_client(...)``, ``visitor(user)``,
-``SYNC_SUBJECT``):
+``directory_reader(user)``, ``SYNC_SUBJECT``):
 ``can(subject, "people.merge_person")``, ``can_see`` / ``can_edit`` / ``field_access(subject, "people", "email")``,
 ``visible_paths(...)`` and ``scoped(subject, "people")`` for the rows. Sensitive fields (D-0101) are off until the
 module storing the association's choice registers a switch (``register_sensitive_switch``), and then need the
@@ -39,6 +39,7 @@ from open_ams.permissions.core import (
     Subject,
     api_client,
     broker,
+    directory_reader,
     member,
     staff,
     sync_only,
@@ -76,6 +77,7 @@ __all__ = [
     "can",
     "can_edit",
     "can_see",
+    "directory_reader",
     "field_access",
     "grant",
     "member",

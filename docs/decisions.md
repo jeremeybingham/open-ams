@@ -201,6 +201,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0190 | 2026-11-29 | Website forms (#131): Wagtail's form builder and its `FormSubmission` table; staff emailed through `website.form_submitted` (form title and a link, never the content) at the form's addresses; each submission a "Needs attention" item until done; reading and exporting submissions needs `website.view_form_submissions` (executive) on top of page rights, so the website editor builds forms without reading them; spam: honeypot and signed fill time answered as success, per-address rate limit (10 an hour, hashed address in the cache) answered 429, counted in `open_ams_website_form_spam_total`; retention per form, default 365 days; not in the reporting catalogue | Claude (#131) | accepted (owner) |
 | D-0191 | 2026-11-29 | The website switch read per request; page screens hidden, not locked; no Sites screen; one route label | Claude (#126) | accepted (owner) |
 | D-0192 | 2026-11-29 | Media and caching (#132): uploaded files on the volume or, with `OPEN_AMS_S3_BUCKET`, a private S3-compatible bucket (django-storages); file addresses stay on the install, renditions answered by Caddy from the volume or by the app; documents at `/documents/` through Wagtail's view; a page cache in its own database table for anonymous public pages (no query string, no restriction, no cookie set), emptied on any change pages show, 600 s; `Cache-Control: public, max-age=60` and `Vary: Cookie` on those, `private` on the rest; CDN documented; with a bucket, backups cover the database and the bucket's own versioning covers the files | Claude (#132) | accepted (owner) |
+| D-0193 | 2026-11-29 | Member directory (#133): new module `open_ams.directory`; a `directory` actor in the permission service whose scopes list people with a current membership with this association of a type giving the "directory" benefit and no opt-out, with their preferred email, phone and address and current organization; one setting (off by default) with the fields shown, chosen from those the field policy offers the actor, and the public ones among them (none: members-only); members with a current membership see it in the portal; public fields on a website directory page and an iframe snippet at `/directory/embed/` whose `frame-ancestors` come from the setting; an API resource `directory` reading as the directory, not the client's scopes; opt-out by the member on the profile and by staff on the member page, a staff opt-out the member cannot undo; layer searches by `register_directory_search`; directory answers never cached | Claude (#133) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2786,3 +2787,46 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   simpler than tracking which pages show what, and changes are rare next to page views. Claude's choices, open for the
   owner to overrule.
 - **Status:** accepted by the owner, 2026-11-29.
+
+## D-0193: The member directory
+
+- **Decision:** How #133 builds the directory D-0185 scoped (off until staff turn it on, members-only by default):
+  - **Module.** `open_ams.directory`, in the layers contract between `website` and `reports`. It holds the setting,
+    the opt-outs, the portal page, the snippet, the staff panel and the search hook; the website page type lives in
+    `open_ams.website` and the API endpoint in `open_ams.api`.
+  - **Who is listed.** A person with a current membership (the statuses that hold) with this association whose type
+    gives the existing benefit "Listed in the member directory", who has not opted out. Organizations are not listed
+    in their own right; a person's current organization is a field. Staff choose who is listed by choosing the types
+    that give the benefit, so there is no separate "listed types" list in the setting.
+  - **Reading through the permission service.** A new actor `directory` (`directory_reader()`), like `visitor`
+    (D-0186): the field policy says which fields it may ever see (names, preferred email, phone and extension, town,
+    region, postal code, country, current role and organization, membership type; never street lines, dates of birth
+    or sensitive fields) and its rows come only from its scopes, which return nothing while the directory is off.
+    Many-row fields show the preferred row (email, phone, address) or the current ones (organization, role, type),
+    joined with commas.
+  - **The setting.** **Settings → Member directory** (executive role): on or off, the fields shown (from those the
+    actor may see), the public fields among them, and the sites allowed to embed the snippet (`https://host` origins,
+    one a line). A public field that is not shown, or an embedding line that is not an origin, is refused on save.
+  - **Members.** A person with a current membership with this association sees the directory in the portal (a portal
+    page, 25 a page): search by up to five words over names (and the organization when shown), a filter by
+    membership type when it is shown, and the layer searches. The profile page shows whether they are listed with a
+    button to leave or rejoin.
+  - **The public.** Only with at least one public field: the website's "member directory" page type (one per site)
+    and a snippet at `/directory/embed/` for other sites' iframes, both showing public fields only. The snippet
+    answers 404 otherwise, is exempt from `X-Frame-Options` and sets `frame-ancestors 'self'` plus the setting's
+    origins. Directory answers are never cached (`private, no-store`; the website page is kept out of the page cache
+    of D-0192), since who is listed changes with memberships and opt-outs.
+  - **API.** `GET /api/v1/directory/` for clients whose access names the new resource `directory`: what members see
+    in the portal, paged by `limit`/`offset`. It reads as the directory actor, so the client's own record scopes do
+    not apply; off, it answers 404.
+  - **Opt-out.** A row `directory.OptOut` (with change history) per person, marked when staff made it. The member
+    opts out or back in on the profile; staff do it on the member page (executive and membership roles). A staff
+    opt-out cannot be undone by the member. The reporting catalogue gains `people.directory_opt_out`.
+  - **Layers.** `open_ams.directory.registry.register_directory_search(DirectorySearch(key, label, apply, choices,
+    public))` adds a filter (the REALTOR® layer's "Find a REALTOR®"); the portal's profile page gains
+    `open_ams.portal.registry.register_profile_section` for sections like the directory's.
+- **Reason:** D-0018, D-0185 and #133. Reading through an actor of its own keeps the directory inside the field
+  policy and record scopes (D-0106) without exposing the member's or the API client's view; choosing listed people by
+  a benefit of the membership type reuses what staff already set; not caching avoids showing someone after they opt
+  out. Claude's choices, open for the owner to overrule.
+- **Status:** proposed.

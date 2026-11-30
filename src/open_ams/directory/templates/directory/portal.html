@@ -1,0 +1,9 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'directory/directory.css' %}">{% endblock %}
+{% block content %}
+<h1>{% translate "Member directory" %}</h1>
+{% if listing %}{% include "directory/includes/listed.html" with section=listing next="directory" %}{% endif %}
+{% include "directory/includes/listing.html" %}
+{% endblock %}

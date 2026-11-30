@@ -9,6 +9,7 @@ from wagtail.models import Collection, Locale, Page
 
 from open_ams.accounts.models import User
 from open_ams.api import service as api_service
+from open_ams.directory.models import DirectorySettings
 from open_ams.documents.models import Document, DocumentBatch
 from open_ams.lists.models import SavedList
 from open_ams.memberships.batches import prepare_batch
@@ -155,5 +156,6 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("wagtailimages:add_multiple"),
         reverse("wagtaildocs:index"),
         reverse("wagtailadmin_account"),
+        reverse("wagtailsettings:edit", args=["directory", "directorysettings", DirectorySettings.load().pk]),
     ]
     assert not (found := _visit(browser, live_server, client, staff, urls)), found

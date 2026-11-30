@@ -288,3 +288,9 @@ def get_membership(request: HttpRequest, membership: UUID) -> dict:
 from open_ams.api.reports import router as reports_router  # noqa: E402 (after the API object it is added to)
 
 api.add_router("/reports/", reports_router)
+
+# --- the member directory (D-0193) ---
+
+from open_ams.api.directory import router as directory_router  # noqa: E402 (after the API object it is added to)
+
+api.add_router("/directory/", directory_router)

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Demo website (D-0137, D-0186): an About section with a content page listing the public board, a news index with
-posts, a page with the published membership report, the menus, the footer's contact details, the shipped robots.txt
-one redirect from an old address, a members-only page for current members (#130) and a contact form with three
-invented submissions (#131). #135 adds more.
+posts, a page with the published membership report, the menus, the footer's contact details, the shipped robots.txt,
+one redirect from an old address, the member directory page (#133), a members-only page for current members (#130)
+and a contact form with three invented submissions (#131). #135 adds more.
 
 Reads ``groups`` from the groups step; the home page and the empty menus come from migrations.
 """
@@ -17,6 +17,7 @@ from wagtail.rich_text import RichText
 from open_ams.demo import Demo, register
 from open_ams.website.models import (
     ContentPage,
+    DirectoryPage,
     FooterSettings,
     FormField,
     FormPage,
@@ -54,6 +55,7 @@ def _text(*paragraphs: str) -> tuple[str, RichText]:
         "website.MembersOnly",
         "website.FormPage",
         "website.FormField",
+        "website.DirectoryPage",
     ],
 )
 def build(demo: Demo) -> None:
@@ -141,8 +143,17 @@ def build(demo: Demo) -> None:
         submitted = timezone.now() - datetime.timedelta(days=n * 3 + 1)
         FormSubmission.objects.filter(pk=submission.pk).update(submit_time=submitted)
 
+    directory = about.add_child(
+        instance=DirectoryPage(
+            title="Member directory",
+            slug="directory",
+            body=[_text("Find a member by name, firm or town. Members see more in the member portal.")],
+        )
+    )
+    directory.save_revision(user=demo.staff.user).publish()
+
     for location, pages in (
-        (Menu.Location.MAIN, (about, numbers, news, contact)),
+        (Menu.Location.MAIN, (about, numbers, directory, news, contact)),
         (Menu.Location.FOOTER, (history, leaders)),
     ):
         menu, _ = Menu.objects.get_or_create(location=location)

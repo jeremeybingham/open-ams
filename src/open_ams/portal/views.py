@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _
 from open_ams.people.models import Person, Relationship
 from open_ams.permissions import Subject, can_see, member, scoped
 from open_ams.portal import profile
-from open_ams.portal.registry import pages
+from open_ams.portal.registry import pages, profile_sections
 
 
 def _own(request: HttpRequest) -> tuple[Subject, Person | None]:
@@ -89,6 +89,11 @@ def profile_page(request: HttpRequest) -> HttpResponse:
         "can_edit_details": profile.details_form(subject, person) is not None,
         "sections": sections,
         "organizations": _organizations(subject, person),
+        "extra_sections": [
+            {"template": section.template, "context": found}
+            for section in profile_sections()
+            if (found := section.context(request, person)) is not None
+        ],
     }
     return render(request, "portal/profile.html", context)
 

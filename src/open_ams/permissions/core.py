@@ -41,6 +41,7 @@ class Actor(StrEnum):
     API_CLIENT = "api_client"  # a named API client (D-0107), never a staff user
     SYNC = "sync"  # a sync process, such as the M1 sync (D-0084)
     VISITOR = "visitor"  # anyone reading the public website, signed in or not (D-0186)
+    DIRECTORY = "directory"  # anyone reading the member directory: members, the public, API clients (D-0193)
 
 
 class Access(IntEnum):
@@ -71,8 +72,8 @@ class Subject:
             return True
         if self.actor is Actor.SYNC:
             return True  # the sync is our own code; the field policy decides what it may change
-        if self.actor is Actor.VISITOR:
-            return False  # a website visitor holds no permissions, even when a staff user is signed in
+        if self.actor in (Actor.VISITOR, Actor.DIRECTORY):
+            return False  # a website or directory reader holds no permissions, even when staff are signed in
         if self.user is not None:
             return bool(self.user.has_perm(permission))
         return permission in self.permissions
@@ -102,6 +103,12 @@ def api_client(client: Any, *, permissions: Iterable[str] = (), scopes: Iterable
 def visitor(user: Any = None) -> Subject:
     """A website visitor: what the public website shows anyone, whoever is signed in (D-0186)."""
     return Subject(Actor.VISITOR, user=user)
+
+
+def directory_reader(user: Any = None) -> Subject:
+    """Someone reading the member directory (D-0193): what any reader of it may see, whoever they are. The
+    directory's settings narrow the fields further (public ones only for readers who are not members)."""
+    return Subject(Actor.DIRECTORY, user=user)
 
 
 SYNC_SUBJECT = Subject(Actor.SYNC)
@@ -305,7 +312,8 @@ class PermissionService:
         allow. A role naming a scope that is no longer registered allows no rows. Members and brokers: the rows the
         scopes registered for their actor allow, and none if there is no such scope. API clients: like a role, the
         rows any of their token's scopes on this source allow, or every row when none is on it (an empty tuple: none;
-        a scope no longer registered: none). Website visitors: like members, the rows their actor's scopes allow.
+        a scope no longer registered: none). Website visitors and directory readers: like members, the rows their
+        actor's scopes allow.
         The sync: every row.
         """
         source = self.catalogue.source(source_key)
@@ -327,7 +335,7 @@ class PermissionService:
             if not relevant:
                 return None if subject.scopes else nothing  # like a role: scopes limit only their own sources
             return self._either(subject, relevant, source_key) or nothing
-        if actor in (Actor.MEMBER, Actor.BROKER, Actor.VISITOR):
+        if actor in (Actor.MEMBER, Actor.BROKER, Actor.VISITOR, Actor.DIRECTORY):
             keys = [s.key for s in self.scopes.values() if s.source == source_key and actor in s.actors]
             return self._either(subject, keys, source_key) or nothing
         user = subject.user
