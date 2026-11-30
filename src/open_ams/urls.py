@@ -4,6 +4,7 @@ from django.views.generic import RedirectView
 from wagtail.admin import urls as wagtailadmin_urls
 
 from open_ams.api.v1 import api as api_v1
+from open_ams.website import media
 
 urlpatterns: list = [
     # One login page for everyone (D-0078): Wagtail's own would skip the second factor.
@@ -19,6 +20,9 @@ urlpatterns: list = [
     path("portal/", include("open_ams.portal.urls")),
     # The theme of the portal and the website (D-0187): its stylesheet and font files.
     path("theme/", include("open_ams.portal.urls_theme")),
+    # Image renditions from the file storage, the volume or a private bucket (#132); the Compose proxy answers those
+    # on the volume itself.
+    path("media/images/<path:name>", media.rendition, name="media_rendition"),
     # The REST API for API clients (D-0018, D-0107, D-0172).
     path("api/v1/", api_v1.urls),
     # The website (D-0185): Wagtail pages at /, or a redirect to the portal while OPEN_AMS_WEBSITE is off. It matches

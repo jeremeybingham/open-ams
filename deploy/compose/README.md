@@ -284,6 +284,20 @@ it off again, remove the line and run the same command; pages are kept, just not
 One public site per install is supported. Members-only pages and the directory come with the rest of v0.3
 (`docs/plan/12-roadmap.md`, 10.15).
 
+**Caching (#132).** A public page shown to a visitor who is not signed in is kept in a page cache (a table in the
+database) for up to `OPEN_AMS_WEBSITE_PAGE_CACHE_SECONDS` (600; `0` turns it off) and sent with
+`Cache-Control: public, max-age=60` (`OPEN_AMS_WEBSITE_MAX_AGE`) and `Vary: Cookie`. The cache is emptied whenever
+staff publish, unpublish or move a page, change a menu, the footer, the theme, an image, a document or a redirect, or
+change what a page's blocks show (groups, people, published reports). Members-only pages, form pages, pages with a
+query string and everything shown to someone signed in are never kept and say `Cache-Control: private`.
+
+**A CDN in front (optional).** Nothing needs one; a small association is served well by Caddy alone. To put one in
+front (Cloudflare, Bunny, CloudFront), point it at this server and set `OPEN_AMS_TRUSTED_PROXY_COUNT` to count it
+too. Let it cache `/static/` (names carry a content hash; cache for good) and `/media/images/` (a day). For pages,
+either let it follow `Cache-Control` and bypass its cache whenever the request carries the `sessionid` cookie, or
+do not cache pages at all; never cache `/portal/`, `/accounts/`, `/admin/`, `/api/` or `/documents/`. It cannot be
+told when a page changes, so a published change shows there after up to `OPEN_AMS_WEBSITE_MAX_AGE` seconds.
+
 The logo, colours and fonts of the portal and the website are set in the staff shell under **Settings → Theme**,
 with or without the website. For your own templates, see [`docs/theming.md`](../../docs/theming.md) ("Template
 overrides"): a directory mounted with a `compose.override.yaml` and `OPEN_AMS_TEMPLATES_DIR` in `.env`.
@@ -343,9 +357,18 @@ service starts as soon as you run `docker compose up`.
 - **One image** for `migrate`, `web` and `worker` (D-0023, D-0145): slim Debian with Python 3.14, the app and its
   locked dependencies, static files collected at build time with content-hashed names. It runs as a non-root user
   (uid 10001); the services run with a read-only file system, no Linux capabilities and a temporary `/tmp`.
-- **Files:** uploads (Wagtail images and documents) are in the `media` volume, shared by `web` and `worker`. Caddy
-  serves image renditions (`/media/images/`) straight from the volume; original uploads are not served, and documents
-  go through the app, which checks who may read them.
+- **Files:** uploads (Wagtail images and documents, evidence, letters, report results) are in the `media` volume,
+  shared by `web` and `worker`. Caddy serves image renditions (`/media/images/`) straight from the volume; original
+  uploads are not served, and documents go through the app, which checks who may read them.
+- **Files in a bucket instead (optional, #132):** set `OPEN_AMS_S3_BUCKET` and the lines under it in `env.example`
+  (Amazon S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO). Keep the bucket **private**: nothing links to it; the app
+  reads files from it and answers image renditions at its own `/media/images/` (Caddy passes on those it does not
+  find on the volume), so pages and the Content Security Policy do not change. Give the key rights on that bucket
+  only. Switching an install that already has files: copy the volume's contents into the bucket first (for example
+  `rclone copy`), then set the variables and run `docker compose up -d --wait`. **Backups:** the nightly backup holds
+  the database and the volume only, so with a bucket the files need the bucket's own protection: turn on versioning
+  (or object lock) with a lifecycle rule keeping old versions 30 days, or copy it nightly to a second bucket
+  (`rclone sync`). A restore then needs the database from the backup and the bucket as it was at that time.
 - **Health checks:** Compose checks `web` with `/readyz`. `/healthz` answers as long as the process runs, for checks
   that should not restart `web` while the database is down. Both are answered before the host check, over plain HTTP
   inside the Compose network (D-0144).

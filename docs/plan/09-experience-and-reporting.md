@@ -374,6 +374,11 @@ A **role in the portal**, not a separate application.
   (never the content) and an item in "Needs attention" per submission; a honeypot, a minimum fill time and a
   per-address rate limit against spam, no outside service; each form deletes its submissions after its own
   retention period (365 days by default).
+- **Media and caching (D-0192):** uploaded files on the volume or in a private S3-compatible bucket, with image
+  renditions always at the install's own `/media/images/`; documents linked from pages through Wagtail's view at
+  `/documents/`. Public pages shown to visitors without a session are kept in a page cache emptied on every change
+  that pages show, and sent with `Cache-Control: public` and a short max-age; everything else says `private`. A CDN
+  is documented, not required.
 
 ## Theming (7.10)
 

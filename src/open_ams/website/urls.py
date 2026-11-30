@@ -11,6 +11,7 @@ every path, so they come last in ``open_ams.urls``.
 from django.conf import settings
 from django.urls import URLPattern, path, re_path
 from django.views.generic import RedirectView
+from wagtail.documents.views import serve as documents
 
 from open_ams.website import seo, views
 
@@ -41,6 +42,16 @@ urlpatterns = [
             "_util/login/",
             RedirectView.as_view(pattern_name="account_login", query_string=True),
             name="wagtailcore_login",
+        )
+    ),
+    # Documents linked from pages, through Wagtail's view (collection restrictions, whichever storage holds them;
+    # #132). Before the page pattern, like search.
+    _switched(re_path(r"^documents/(\d+)/(.*)$", documents.serve, name="wagtaildocs_serve")),
+    _switched(
+        path(
+            "documents/authenticate_with_password/<int:restriction_id>/",
+            documents.authenticate_with_password,
+            name="wagtaildocs_authenticate_with_password",
         )
     ),
     # Search engines and page search (#129); before the page pattern, which would take /search/ as a page's path.

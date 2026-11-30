@@ -198,6 +198,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0188 | 2026-11-29 | Search engines and search (#129): Wagtail's redirects and their CSV/TSV/XLSX import (new address in full), answering only while the website is on; sitemap of live pages with no restriction; `robots.txt` from a setting, sitemap line added; canonical address, Open Graph and Twitter card tags, an image for sharing per page, else a news post's image, else the theme's logo; absolute addresses from `OPEN_AMS_BASE_URL`, else the request; `/search/` on PostgreSQL full text over `visible_pages(request)`, not indexed; executive role edits redirects and robots.txt | Claude (#129) | accepted (owner) |
 | D-0189 | 2026-11-29 | Members-only pages and the website editor (#130): a rule `website.MembersOnly` on a page (and those below) standing on a Wagtail "logged-in users" restriction of its own, so sign-in redirect, sitemap, page listings and caching follow Wagtail; admitted through the member's own scopes: a current (active or provisional) membership with this association of a chosen type, or a term today in a chosen group, or any current membership when none is chosen; every rule above a page must admit; no staff bypass (preview instead); a 403 friendly page naming types and the groups the member may see, with portal and apply links; restricted pages answered `Cache-Control: private`; starter role "Website editor" with page, image and document rights on the root (installed once, like grants) and the website settings, no member data; executive gets the same page rights | Claude (#130) | accepted (owner, with a caveat) |
 | D-0190 | 2026-11-29 | Website forms (#131): Wagtail's form builder and its `FormSubmission` table; staff emailed through `website.form_submitted` (form title and a link, never the content) at the form's addresses; each submission a "Needs attention" item until done; reading and exporting submissions needs `website.view_form_submissions` (executive) on top of page rights, so the website editor builds forms without reading them; spam: honeypot and signed fill time answered as success, per-address rate limit (10 an hour, hashed address in the cache) answered 429, counted in `open_ams_website_form_spam_total`; retention per form, default 365 days; not in the reporting catalogue | Claude (#131) | proposed |
+| D-0192 | 2026-11-29 | Media and caching (#132): uploaded files on the volume or, with `OPEN_AMS_S3_BUCKET`, a private S3-compatible bucket (django-storages); file addresses stay on the install, renditions answered by Caddy from the volume or by the app; documents at `/documents/` through Wagtail's view; a page cache in its own database table for anonymous public pages (no query string, no restriction, no cookie set), emptied on any change pages show, 600 s; `Cache-Control: public, max-age=60` and `Vary: Cookie` on those, `private` on the rest; CDN documented; with a bucket, backups cover the database and the bucket's own versioning covers the files | Claude (#132) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2743,3 +2744,43 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   request. Reading the switch per request lets tests and installs turn it without reloading URLs; locking the screens
   too would add checks for no gain, since they hold no member data. Claude's choices.
 - **Status:** accepted by the owner, 2026-11-29.
+
+## D-0192: Media storage and caching of public pages
+
+- **Decision:** How #132 carries out D-0185's operations items:
+  - **Storage.** Uploaded files (images, documents, evidence, letters, report results) stay on the `media` volume by
+    default. `OPEN_AMS_S3_BUCKET` moves them to an S3-compatible bucket through django-storages (with boto3, about
+    30 MB in the image), with endpoint, region, prefix and addressing-style settings; the keys come from the standard
+    `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` or the server's role. The bucket stays **private**: no public ACL, no
+    signed links. A file's address is the install's own `MEDIA_URL` path either way
+    (`open_ams.core.storage.PrivateS3Storage`), so pages, the page cache and the Content Security Policy
+    (`img-src 'self'`, D-0143) are the same whichever storage holds the files.
+  - **Renditions** (and only renditions: JPEG, PNG, GIF, WebP, AVIF) are answered at `/media/images/`: by Caddy from
+    the volume, else by the app (`open_ams.website.media`), a day's `Cache-Control: public`. Originals and every other
+    file never answer there. With a bucket every rendition passes through a web process; a CDN in front takes that
+    load where it matters.
+  - **Documents** linked from pages are served by Wagtail's view (its collection restrictions) at `/documents/`,
+    behind the website switch. Its URLs were not mounted before, so a page linking a document failed to render.
+  - **Page cache.** A page's answer is kept, in a database table of its own (`open_ams_page_cache`, so emptying or
+    culling it never touches login limits; at most 5,000 entries; keys carry the release) only when it is the same
+    for everyone who could get it: GET or HEAD without a query string, no session cookie sent, status 200, a page
+    with no view restriction, and rendering it set no cookie (CSRF token on a form, session, messages). Only such
+    requests are answered from it; `OPEN_AMS_WEBSITE_PAGE_CACHE_SECONDS` (600, `0` off). It is emptied, at once and
+    again on commit, when a page is saved, published, unpublished, moved or deleted, a view restriction or
+    members-only rule changes, a menu, a site setting (footer, theme, search engines), the Site, an image, a
+    document or a redirect changes, and when what blocks show changes (groups, group terms, positions, people,
+    publications and their runs). What changes with the date alone shows when the entry expires.
+  - **Headers.** Kept pages carry `Cache-Control: public, max-age=OPEN_AMS_WEBSITE_MAX_AGE` (60) and `Vary: Cookie`;
+    every other page answer `private`. A CDN is documented (what to cache, bypassing on the session cookie), not
+    required; no purge call to a CDN.
+  - **Backups.** The backup and its restore check (D-0146) already cover the volume. With a bucket the install
+    guide asks for the bucket's own versioning or a nightly copy to a second bucket; the backup service does not copy
+    the bucket.
+  - **Not here:** a shared Redis or Valkey cache for several web pods (D-0095) and public bucket or CDN addresses for
+    files wait for the Helm chart or a request.
+- **Reason:** D-0185 and #132. Keeping file addresses on the install keeps the bucket private and the CSP unchanged
+  at the cost of passing renditions through the app; a cache keyed on "no session cookie" rather than on the user
+  needs no session lookup and cannot hand a member's page to anyone else; emptying the whole cache on any change is
+  simpler than tracking which pages show what, and changes are rare next to page views. Claude's choices, open for the
+  owner to overrule.
+- **Status:** proposed.

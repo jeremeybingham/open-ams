@@ -53,6 +53,17 @@ Each release lists its changes, every migration (and any that are slow on large 
   retention; the nightly job prunes each form's older submissions). New templates `website/form_page.html` and
   `website/form_page_landing.html`, safe to override. Migration: `website.0007_formpage_formfield` (new tables,
   fast); Wagtail's `wagtailforms` table is new.
+- Media storage and page caching (#132, D-0192): uploaded files may live in a private S3-compatible bucket instead
+  of the `media` volume: new settings `OPEN_AMS_S3_BUCKET`, `OPEN_AMS_S3_ENDPOINT_URL`, `OPEN_AMS_S3_REGION`,
+  `OPEN_AMS_S3_PREFIX` and `OPEN_AMS_S3_ADDRESSING_STYLE`, keys from `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
+  (new dependency django-storages with boto3). File addresses stay on the install; image renditions are answered at
+  `/media/images/` by Caddy from the volume or else by the app (the Caddyfile changed: re-download it on upgrade).
+  With a bucket the nightly backup holds the database only; see the install guide for the bucket's own backup.
+  Public pages for visitors without a session are kept in a page cache, emptied on every change pages show, and sent
+  with `Cache-Control: public, max-age=60` and `Vary: Cookie`; every other page says `private`. New settings
+  `OPEN_AMS_WEBSITE_PAGE_CACHE_SECONDS` (600; 0 off) and `OPEN_AMS_WEBSITE_MAX_AGE` (60). A CDN in front is
+  documented. Fixed: documents linked from pages are served at `/documents/` (Wagtail's document URLs were not
+  mounted, so such a page failed to render). Migration: `website.0008_page_cache_table` (a new cache table, fast).
 
 ## 0.1.1 (2026-11-29)
 
