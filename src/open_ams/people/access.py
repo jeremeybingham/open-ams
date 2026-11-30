@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from open_ams.permissions import Actor, FieldRule, Scope, Subject, grant, register_rule, register_scope
 
 STAFF, MEMBER, SYNC, API, VISITOR = Actor.STAFF, Actor.MEMBER, Actor.SYNC, Actor.API_CLIENT, Actor.VISITOR
+DIRECTORY = Actor.DIRECTORY
 _SEEN_BY_MEMBER = frozenset({STAFF, MEMBER, SYNC})
 
 
@@ -34,7 +35,7 @@ def _api_reads(rules: list[FieldRule], *fields: str) -> list[FieldRule]:
     return [replace(r, see=r.see | {API}) if not fields or r.field in fields else r for r in rules]
 
 
-register_rule(
+_RULES = (
     # The member sees their own record; they keep their preferred name, birth date and contact points up to date.
     # Legal names and the member number are changed by staff (or the sync), who can check them.
     # API clients with people access read the person, their contact points and an organization's UUID and name.
@@ -64,6 +65,21 @@ register_rule(
             *_CONTACT,
         )
     ),
+)
+
+# What the member directory may offer (D-0193): staff pick among these, and the directory's scopes give the rows
+# (listed members, their preferred contact points, their current relationships). Street lines, birth dates and
+# member numbers are never offered.
+_DIRECTORY_OFFERS = {
+    "people": ("name", "prefix", "given_name", "family_name", "suffix", "preferred_name"),
+    "email_addresses": ("email",),
+    "phones": ("number", "extension"),
+    "addresses": ("locality", "region", "postal_code", "country"),
+    "relationships": ("role",),
+    "organizations": ("name",),
+}
+register_rule(
+    *[replace(r, see=r.see | {DIRECTORY}) if r.field in _DIRECTORY_OFFERS.get(r.source, ()) else r for r in _RULES]
 )
 
 

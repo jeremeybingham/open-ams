@@ -96,6 +96,7 @@ class HomePage(BodyPage):
         "website.SectionPage",
         "website.NewsIndexPage",
         "website.FormPage",
+        "website.DirectoryPage",
     ]
     max_count_per_parent = 1
     template = "website/home_page.html"
@@ -118,6 +119,7 @@ class SectionPage(BodyPage):
         "website.SectionPage",
         "website.NewsIndexPage",
         "website.FormPage",
+        "website.DirectoryPage",
     ]
     template = "website/section_page.html"
 
@@ -146,6 +148,33 @@ class ContentPage(BodyPage):
     class Meta:
         verbose_name = _("content page")
         verbose_name_plural = _("content pages")
+
+
+class DirectoryPage(BodyPage):
+    """The member directory on the website (D-0193): its public fields, searchable, and a link to the members' view
+    in the portal. Never cached: who is listed changes with memberships and opt-outs."""
+
+    parent_page_types: ClassVar[list[str]] = ["website.HomePage", "website.SectionPage"]
+    subpage_types: ClassVar[list[str]] = []
+    max_count = 1
+    template = "website/directory_page.html"
+
+    content_panels: ClassVar = [*Page.content_panels, FieldPanel("body")]
+
+    class Meta:
+        verbose_name = _("member directory page")
+        verbose_name_plural = _("member directory pages")
+
+    def get_context(self, request, *args, **kwargs):
+        from open_ams.directory import service
+        from open_ams.directory.portal import page_context
+
+        request.website_private = True
+        context = super().get_context(request, *args, **kwargs)
+        context["directory_public"] = service.is_public()
+        if context["directory_public"]:
+            context.update(page_context(request, public=True))
+        return context
 
 
 class NewsIndexPage(RoutablePageMixin, SharePage):

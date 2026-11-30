@@ -64,6 +64,16 @@ Each release lists its changes, every migration (and any that are slow on large 
   `OPEN_AMS_WEBSITE_PAGE_CACHE_SECONDS` (600; 0 off) and `OPEN_AMS_WEBSITE_MAX_AGE` (60). A CDN in front is
   documented. Fixed: documents linked from pages are served at `/documents/` (Wagtail's document URLs were not
   mounted, so such a page failed to render). Migration: `website.0008_page_cache_table` (a new cache table, fast).
+- Member directory (#133, D-0193): new module `open_ams.directory`, off until staff turn it on under **Settings →
+  Member directory** (executive role; new permission `directory.change_directorysettings`). Lists people whose current
+  membership type gives the benefit "Listed in the member directory", with the fields staff choose; members with a
+  current membership search it in the portal (`/portal/directory/`) and leave or rejoin it from their profile; staff
+  opt a person out on the member page. Fields marked public appear on the new website page type "member directory"
+  and in a snippet at `/directory/embed/` that only the sites named in the setting may frame. API clients with the new
+  resource `directory` read it at `/api/v1/directory/`. New permission actor "directory", catalogue field
+  `people.directory_opt_out`, layer hook `register_directory_search`, portal hook `register_profile_section`; new
+  template `website/directory_page.html` safe to override. Migrations: `core.0003_directory_actor` (choices only),
+  `directory.0001_initial` (new tables), `website.0009_directory_page` (new table). All fast.
 
 ## 0.1.1 (2026-11-29)
 

@@ -33,7 +33,7 @@ record scopes, rate limit, call log; D-0172), the message records and direct ema
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
-`OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185; members-only pages and the website editor role; D-0189; form pages with spam checks; D-0190), and the staff shell in the Wagtail
+`OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185; members-only pages and the website editor role; D-0189; form pages with spam checks; D-0190), the member directory `open_ams.directory` (off until staff turn it on; portal page, website page, embeddable snippet at `/directory/embed/`, API endpoint, opt-outs; D-0193), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
 image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
 `docs/plan/12-roadmap.md`.
@@ -178,6 +178,12 @@ page type or block whose output depends on the visitor, the date or a query stri
 `cache.WATCHED_LABELS` so a change empties the cache. Uploaded files go through Django's default storage (the volume,
 or a private bucket with `OPEN_AMS_S3_BUCKET`): open them with `.open()`, never `.path`, and serve them from a view
 that checks who may read them; only image renditions answer at `/media/images/` (`open_ams.website.media`).
+The member directory (D-0193) reads as its own actor (`directory_reader()`): a field appears among those staff may
+choose only when its rule lists `Actor.DIRECTORY`, and people come only from the `directory_*` scopes in
+`open_ams/directory/access.py`. A layer adds a directory filter with
+`open_ams.directory.registry.register_directory_search(DirectorySearch(key, label, apply, choices, public))` from its
+`AppConfig.ready` (keys `q`, `type`, `page`, `limit`, `offset` are taken). A module adds a section to the portal's
+profile page with `open_ams.portal.registry.register_profile_section` (see `open_ams/directory/portal.py`).
 A layer adds membership eligibility checks, benefit flags, types, validators and application checks through
 `open_ams.memberships.registry` (`register_check`, `register_benefit`, `register_type`, `register_validator`,
 `register_application_check`: runs on submission and before approval, returns a reason or `None`, never rejects);
@@ -348,6 +354,9 @@ src/open_ams/website/    the public website (D-0185, D-0186): page types, menus 
                          (members_only.py) and the editor roles' page rights (roles.py; D-0189); form pages
                          (forms.py, spam.py, attention.py, notifications.py, retention.py; D-0190); the page
                          cache (cache.py) and image renditions at /media/images/ (media.py; D-0192)
+src/open_ams/directory/  the member directory (D-0193): setting and opt-outs (models.py, forms.py), actor scopes
+                         (access.py), search and values (service.py), layer searches (registry.py), portal page
+                         and profile section (portal.py), the snippet (embed.py), the member-page panel (staff.py)
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

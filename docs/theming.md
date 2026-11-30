@@ -100,6 +100,7 @@ release notes. Other templates may change in any release: override them at your 
 | `website/news_post.html` | A news post | `page` |
 | `website/form_page.html` | A form page (#131) | `page`, `form`, `limited` (over the rate limit); keep the `honeypot` field (hidden by the `form-trap` class) and the `shown_at_name`/`shown_at` hidden field, or every post is taken for spam |
 | `website/form_page_landing.html` | After a form is sent | `page` (its `thank_you_text`) |
+| `website/directory_page.html` | The member directory page (#133) | `page`, `directory_public` (false: no public fields, nothing listed), `columns`, `rows`, `results_page` (a Django `Page`), `q`, `type`, `types`, `searches`, `query`, `searched`; keep `{% include "directory/includes/listing.html" %}` for the search form and table |
 | `website/includes/body.html` | A page's body of blocks | `page` |
 | `website/blocks/rich_text.html` | The rich text block | `value` |
 | `website/blocks/image.html` | The image block | `value` (`image`, `alt`, `caption`) |

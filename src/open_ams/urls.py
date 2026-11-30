@@ -16,6 +16,9 @@ urlpatterns: list = [
     path("portal/memberships/", include("open_ams.memberships.urls_portal")),
     path("portal/requirements/", include("open_ams.requirements.urls_portal")),
     path("portal/documents/", include("open_ams.documents.urls_portal")),
+    path("portal/directory/", include("open_ams.directory.urls_portal")),
+    # The member directory's snippet for other sites (D-0193).
+    path("directory/", include("open_ams.directory.urls_public")),
     path("check/", include("open_ams.documents.urls_public")),
     path("portal/", include("open_ams.portal.urls")),
     # The theme of the portal and the website (D-0187): its stylesheet and font files.

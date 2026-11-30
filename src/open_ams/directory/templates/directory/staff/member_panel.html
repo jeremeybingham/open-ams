@@ -1,0 +1,22 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+<p>
+  {% if not panel.on %}{% translate "The member directory is off." %}
+  {% elif panel.listed %}{% translate "Listed in the member directory." %}
+  {% else %}{% translate "Not listed in the member directory." %}{% endif %}
+  {% if panel.opted_out %}
+    {% if panel.opted_out.by_staff %}{% translate "Staff took this person out." %}{% else %}{% translate "The member opted out." %}{% endif %}
+  {% endif %}
+</p>
+{% if panel.can_add or panel.can_remove %}
+<form method="post" action="{% url 'open_ams_directory:change' person.pk %}" class="oams-inline-form">
+  {% csrf_token %}
+  {% if panel.can_remove %}
+    <input type="hidden" name="listed" value="yes">
+    <button type="submit" class="button button-small button-secondary">{% translate "Remove the opt-out" %}</button>
+  {% else %}
+    <input type="hidden" name="listed" value="no">
+    <button type="submit" class="button button-small button-secondary">{% translate "Take out of the directory" %}</button>
+  {% endif %}
+</form>
+{% endif %}

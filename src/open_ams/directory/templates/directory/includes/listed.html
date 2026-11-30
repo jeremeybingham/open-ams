@@ -1,0 +1,26 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# Whether the member is listed, with the button that changes it (D-0193). #}
+{% load i18n %}
+<section class="panel" aria-labelledby="directory-listing-heading">
+  <h2 id="directory-listing-heading">{% translate "Member directory" %}</h2>
+  {% if section.listed %}
+    <p>{% translate "You are listed in the member directory, which other members see." %}</p>
+  {% elif section.by_staff %}
+    <p>{% translate "Staff took you out of the member directory. Ask them if you want to be listed again." %}</p>
+  {% else %}
+    <p>{% translate "You chose not to be listed in the member directory." %}</p>
+  {% endif %}
+  {% if section.listed or not section.by_staff %}
+  <form method="post" action="{% url 'directory_portal:listing' %}">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% if section.listed %}
+      <input type="hidden" name="listed" value="no">
+      <button type="submit" class="button">{% translate "Take me out of the directory" %}</button>
+    {% else %}
+      <input type="hidden" name="listed" value="yes">
+      <button type="submit" class="button">{% translate "List me in the directory" %}</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>

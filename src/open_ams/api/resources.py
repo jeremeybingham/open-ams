@@ -96,4 +96,6 @@ register_resource(
     ApiResource(
         "memberships", _("Memberships"), read=("memberships.view_membership", "memberships.view_membershiptype")
     ),
+    # The member directory (D-0193): what members see in it, through its own reader; no staff permission needed.
+    ApiResource("directory", _("Member directory"), read=()),
 )

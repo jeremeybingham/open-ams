@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The member directory (D-0193): its search form, table and pager, in the portal, on the website and in the snippet. */
+.directory-search { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: end; }
+.directory-search .form-actions { margin-bottom: 1rem; }
+.directory-scroll { overflow-x: auto; }
+.directory-table { border-collapse: collapse; width: 100%; }
+.directory-table th, .directory-table td { text-align: start; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--portal-border, var(--site-border, #d0d0d0)); overflow-wrap: anywhere; }
+.directory-pager { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1rem; }
+.directory-embed { margin: 0; padding: 1rem; }
