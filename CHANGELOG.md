@@ -88,6 +88,12 @@ Each release lists its changes, every migration (and any that are slow on large 
   history page, three on news posts, the newest also the home page's image for sharing). Every demo page passes the
   heading check. `just dev` and `just demo` now turn the website on (`OPEN_AMS_WEBSITE=1`), and the Compose demo
   install steps set it. No new settings or migrations.
+- Load test with public pages (#136, D-0195): `tools/load-test.sh` turns the website on and adds 4,000 website
+  visits an hour (`LOAD_SITE_VISITS_PER_HOUR`; cached and built pages, search, the directory, the contact form) and
+  the members-only page and portal directory to member visits. Users now visit at a steady rate (Locust's
+  `constant_pacing` kept them in step), the test waits for the demo's background jobs and names the demo
+  association. Results in `docs/load-test.md`: 95% of all requests under 200 ms, at most 1.14 GB; the minimum
+  server stays 2 CPUs, 4 GB.
 
 ## 0.1.1 (2026-11-29)
 
