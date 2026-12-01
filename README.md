@@ -1,5 +1,14 @@
 # open-ams
 
+[![CI](https://github.com/jeremeybingham/open-ams/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jeremeybingham/open-ams/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/jeremeybingham/open-ams?sort=semver&label=release)](https://github.com/jeremeybingham/open-ams/tags)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+[![Python 3.14](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Django 6.1](https://img.shields.io/badge/django-6.1-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![Wagtail 7.4](https://img.shields.io/badge/wagtail-7.4-43B1B0?logo=wagtail&logoColor=white)](https://wagtail.org/)
+[![Container images: GHCR](https://img.shields.io/badge/images-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/jeremeybingham?tab=packages&repo_name=open-ams)
+[![Status: pre-1.0](https://img.shields.io/badge/status-pre--1.0-orange)](#trying-it)
+
 An open-source association management system (AMS) built with Django, PostgreSQL and Wagtail: member records,
 groups and committees, memberships and dues, requirements tracking, events and education, a member portal and a
 website, with a thin accounting layer that hands off to QuickBooks or similar. Industry needs are added by optional
