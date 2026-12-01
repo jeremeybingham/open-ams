@@ -7,8 +7,8 @@
 | The planning process: sessions and their questions | [`plan/00-plan-for-the-plan.md`](plan/00-plan-for-the-plan.md) |
 | Summary of the market research PDF, and which claims to check | [`plan/01-research-summary.md`](plan/01-research-summary.md) |
 | What a competitive AMS needs, and what we must plan for | [`plan/02-what-a-competitive-ams-needs.md`](plan/02-what-a-competitive-ams-needs.md) |
-| Product definition: mission and principles, users, size, scope, license, tenancy | [`plan/03-product.md`](plan/03-product.md) |
-| Architecture and stack: versions, layout, staff shell, jobs, services | [`plan/04-architecture.md`](plan/04-architecture.md) |
+| Product definition: mission and principles, the API as the interface, what it costs to run, users, size, scope, license, tenancy | [`plan/03-product.md`](plan/03-product.md) |
+| Architecture and stack: why Python, Django and Wagtail, versions, layout, staff shell, jobs, services | [`plan/04-architecture.md`](plan/04-architecture.md) |
 | Modules, layers, extension points; people, organizations, groups, federation, merge, import | [`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md) |
 | Memberships: types, lifecycle, terms, applications; requirement rules, evidence, credentials, letters | [`plan/06-memberships-and-requirements.md`](plan/06-memberships-and-requirements.md) |
 | Money (provisional): customer ledger, bill runs, payments, postings to the accounting package, NAR eCommerce | [`plan/07-money.md`](plan/07-money.md) |

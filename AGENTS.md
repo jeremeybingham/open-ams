@@ -7,7 +7,7 @@ back office, a member portal and a Wagtail website. It has core modules (people,
 tracking, events and a thin accounting layer that hands off to QuickBooks or similar), plus optional **layers** that
 add what one industry needs. The first layer is for REALTOR® associations (NAR M1/NRDS data, Code of Ethics, licenses).
 It runs on one server for a small association, or on Kubernetes when it needs to be bigger. It is not an accounting
-package, an email marketing tool or an LMS: it connects to those. It aims to be a free alternative to the systems
+package, an email marketing tool or an LMS: it connects to those. It aims to be a free (open-source, no license fee) alternative to the systems
 associations are locked into; its principles (staff first, use what works, customize as needed, reduce complexity,
 repeat what works, above all interoperability) are in `docs/plan/03-product.md` and settle open choices (D-0183).
 
@@ -45,8 +45,8 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | What the project is | `README.md` |
 | All documentation by topic | `docs/README.md` |
 | The planning process and the session list | `docs/plan/00-plan-for-the-plan.md` |
-| Product definition: mission and principles, users, size, scope, license, tenancy | `docs/plan/03-product.md` |
-| Architecture and stack: versions, layout, staff shell, jobs | `docs/plan/04-architecture.md` |
+| Product definition: mission and principles, the API as the interface (D-0196), what it costs to run, users, size, scope, license, tenancy | `docs/plan/03-product.md` |
+| Architecture and stack: why Python, Django and Wagtail, versions, layout, staff shell, jobs | `docs/plan/04-architecture.md` |
 | Modules, layers and the people/groups data model | `docs/plan/05-modules-and-data-model.md` |
 | Memberships, lifecycle and the requirement engine | `docs/plan/06-memberships-and-requirements.md` |
 | Money: ledger, billing, payments, accounting hand-off (provisional) | `docs/plan/07-money.md` |
@@ -248,6 +248,9 @@ A change to what is checked, or a known accessibility limitation fixed or found,
 - The code is AGPL-3.0 (`LICENSE`). Every commit is signed off under the Developer Certificate of Origin
   (`git commit -s`); there is no contributor agreement (D-0011).
 - One install serves one association: no tenant column or schema switching in the code (D-0012).
+- A change to a record goes through the service that owns it, never through logic held only in a screen, so the API
+  can make the same change under the same rules; every important record is meant to be editable through the API and
+  the screens are optional (D-0196).
 - Every user-facing string is marked for translation; nothing hard-codes the US where a setting would do (D-0014).
 - The core package `open_ams` never imports a layer package such as `open_ams_realtor` (D-0016).
 - Background jobs go through `open_ams.jobs`, never Procrastinate directly (D-0019); import-linter checks it.

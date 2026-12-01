@@ -2890,3 +2890,24 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   a real peak; they are kept as they were and the change is noted beside them. Claude's choices, open for the owner
   to overrule.
 - **Status:** accepted by the owner, 2026-11-30.
+
+## D-0196: The API is the interface; free in the open-source sense
+
+- **Decision:** The owner's additions to the mission and principles (D-0183):
+  - **Every important record editable through the API.** People, organizations, groups, memberships, applications,
+    requirements and credentials, documents, lists, reports, and later money and events can be read, created and
+    changed through `/api/v1/`, through the same services, rules, permissions and change history as the screens.
+    This widens D-0184's "API coverage" (reads for every core record, writes only where a service already owns the
+    change) to writes for every important record, still in v0.6 Integrations.
+  - **The interface is optional.** The staff shell, portal and website are one interface over the API and the
+    database. A custom add-on can wrap any core function in its own interface using only the API and database, and an
+    association can use the parts it wants. A screen never holds logic the API cannot reach.
+  - **Free** means free in the open-source sense: no license fee, and the freedom to run, study, change and share it
+    under the AGPL-3.0 (D-0011). Hosting still costs money; the estimate for a minimal install serving a website and
+    about 5,000 members is about $30 to $35 a month, with a target of under $50
+    ([`plan/03-product.md`](plan/03-product.md), "What it costs to run").
+  - The "reduce complexity" principle's public example is a non-technical one (a renewal works out of the box; staff
+    change only what is different), and the reasons for Python, Django and Wagtail are written down
+    ([`plan/04-architecture.md`](plan/04-architecture.md)).
+- **Reason:** Owner request, 2026-11-30. AI instrumentation (an MCP server on the API) is issue #153.
+- **Status:** accepted by the owner, 2026-11-30.
