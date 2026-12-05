@@ -24,6 +24,7 @@ No calendar dates. The order is fixed; the only date target is the one-year goal
 | **v0.1 Skeleton** | Repository scaffold and CI; the platform pieces everything else stands on: the permission service (D-0106), the reporting catalogue base (D-0070; the field policy sits on catalogue fields), `open_ams.jobs`, a minimal `open_ams.notifications` with the direct backend (login codes need email), change history; people, organizations, relationships, contact points, custom fields, groups, merge, import; the staff-shell prototype; logins with staff MFA and a portal profile page; the security baseline; the demo data generator; Compose deployment, backups, health, metrics and logs; a signed image; the load test and footprint measurement | now |
 | **v0.2 Memberships and reporting** | Membership types, the lifecycle service, terms, applications (without payment), the requirement engine, evidence, credentials, letters; saved lists, the report builder (list and summary reports), JSON output, published reports, the work queue, dashboard tiles, standard membership reports; the first API endpoints and API client tokens | after v0.1 |
 | **v0.3 Website and directory** | The optional `open_ams.website` module (D-0076): public pages edited in the Wagtail admin, menus, redirects, sitemap and SEO fields, forms by Wagtail's form builder, members-only pages, the member directory (portal page, embeddable snippet, API endpoint, opt-out), theme settings for the portal and the website (D-0077), page search, a demo site; scope settled in #105 (D-0185, 10.15) | done 2026-11-30 (D-0178); tracker #106, release 0.2.0 |
+| **v0.3.1 Staff admin polish** | The staff admin fixes from the #121 visual pass: the `/admin/pages/` 500, branding (colours and logo), shared spacing, summary lines, tables and forms, a grouped sidebar, report and saved-list pages, dashboard tiles, the needs-attention and person pages; plus the staff login landing in the portal (#120). On Wagtail 7.4 LTS (D-0015) | after v0.3, while the accountant's review is out; tracker #162 |
 | **v0.4 Money** | Ledger service, products and prices, bill runs, Stripe, cheques and deposit batches, refunds, credits and write-offs, sales tax, the posting file export, payment at application, money reports; the load test again with payments | after v0.3, when the accountant's review is in |
 | **v0.5 Events and communications** | Events and courses, registration with ticket products, waitlists, credits and transcripts, check-in, attendance import; message templates, subscription topics and one-click unsubscribe, delivery webhooks and bounces, provider and hand-off backends, list sync, iCal; event pages on the website | after v0.4 |
 | **v0.6 Integrations** (D-0184) | The integration framework `open_ams.integrations` (connections, field mappings as data, exchange log, test connection, retries, failures in "Needs attention"); outgoing event webhooks; every core record in the API, and every important record editable through it (D-0196); a full data export; optional pre-built integrations that staff can change: QuickBooks Online (moved from v1.0), Mailchimp and Constant Contact list sync (moved from v0.5), then the owner's pick of Zoom/Teams attendance, Xero, Twilio SMS, address checks, LMS completions | after v0.5 |
@@ -40,7 +41,7 @@ moved to v0.7. v0.5 keeps the hand-off backend and the list-sync interface; the 
 adapters and the QuickBooks Online connection are v0.6. Decisions written before D-0184 call the REALTOR® layer
 v0.6.
 
-**If the accountant is late:** when v0.3 is done and the review is not in, the REALTOR® layer's work that needs no
+**If the accountant is late:** v0.3.1 goes first. When it is done and the review is still not in, the REALTOR® layer's work that needs no
 money (mock and file adapter, mapping and import, COE and Fair Housing, offices and DR) goes next; its dues products
 wait for v0.4.
 
@@ -51,7 +52,7 @@ notifications module.
 ## Issues (10.3)
 
 - One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents:
-  #32 (v0.1), #33 (v0.2), #106 (v0.3), #34 (v0.4), #35 (v0.5), #124 (v0.6), #36 (v0.7), #37 (v1.0).
+  #32 (v0.1), #33 (v0.2), #106 (v0.3), #162 (v0.3.1), #34 (v0.4), #35 (v0.5), #124 (v0.6), #36 (v0.7), #37 (v1.0).
 - **v0.1 had its child issues from the start** (list below; done, #32 closed 2026-11-27). Later milestones keep a
   checklist in their tracker; their child issues are written when the milestone starts (v0.2: below; done, #33
   closed 2026-11-28), from the session documents, so they match what we learned on the
