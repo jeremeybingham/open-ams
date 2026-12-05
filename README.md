@@ -37,7 +37,7 @@ hosting, email and backups, with a target of under $50 (the estimate is in
 **Status: v0.3 done.** The v0.1 skeleton (people, groups, logins, portal, staff shell, the one-server
 install), v0.2 (memberships, applications, requirements, letters, saved lists, the report builder, published
 reports, the dashboard, the first API) and v0.3 (the public website, theme settings, the member directory) are
-done; the latest release is 0.2.0. Next is v0.4, money, once the accountant's review is in. The plan starts at
+done; the latest release is 0.2.0. Next is v0.3.1, a polish of the staff admin, then v0.4, money, once the accountant's review is in. The plan starts at
 [`docs/plan/00-plan-for-the-plan.md`](docs/plan/00-plan-for-the-plan.md), the build order is in
 [`docs/plan/12-roadmap.md`](docs/plan/12-roadmap.md) and decisions are in [`docs/decisions.md`](docs/decisions.md).
 It is **pre-1.0 and not ready for real member data**: there is no money handling yet, and data formats and
