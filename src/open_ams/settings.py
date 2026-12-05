@@ -171,6 +171,7 @@ INSTALLED_APPS = [
     "taggit",
     "modelcluster",
     "wagtail.users",
+    "wagtail.sites",  # the page explorer root and page usage views link to it (#155)
     "wagtail.snippets",
     "wagtail.embeds",
     "wagtail.contrib.settings",

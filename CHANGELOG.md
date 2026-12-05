@@ -2,6 +2,14 @@
 
 Each release lists its changes, every migration (and any that are slow on large tables) and changed settings (D-0098).
 
+## Unreleased
+
+No migrations or setting changes.
+
+- Fixed (#155): the page explorer root (`/admin/pages/`) and the page type usage views answered 500. Wagtail's
+  Sites screens (`wagtail.sites`) are now installed; **Settings → Sites** shows to those with rights on sites
+  (superusers, unless a role is given them) and only while the website is on.
+
 ## 0.2.0 (2026-11-30)
 
 The v0.3 milestone, website and directory (`docs/plan/12-roadmap.md`, tracker #106). Pre-1.0: not yet for real
