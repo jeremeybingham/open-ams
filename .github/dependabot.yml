@@ -6,6 +6,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Stay on the Wagtail LTS until the one that supports Django 6.2 LTS (D-0015); patches still come.
+      - dependency-name: wagtail
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       python-minor-and-patch:
         update-types: [minor, patch]
