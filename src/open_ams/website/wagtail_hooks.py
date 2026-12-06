@@ -84,6 +84,7 @@ PAGE_SETTINGS = {
     "website-search-engine-settings",
     "redirects",
     "website-members-only",
+    "sites",
 }
 PAGE_PANELS = {"workflow_objects_to_moderate", "user_objects_in_workflow_moderation", "recent_edits", "locked_pages"}
 

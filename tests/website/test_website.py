@@ -126,9 +126,18 @@ def test_page_menus_follow_the_switch(staff_client, website, shown):
     with override_settings(WEBSITE=website):
         home = staff_client.get(reverse("wagtailadmin_home")).content.decode()
     names = ("explorer", "locked-pages", "aging-pages", "workflows", "workflow-tasks", "website-menus")
-    for name in (*names, "website-footer-settings", "website-search-engine-settings", "redirects"):
+    for name in (*names, "website-footer-settings", "website-search-engine-settings", "redirects", "sites"):
         assert (f'"name": "{name}"' in home) is shown, name
     assert '"name": "collections"' in home and '"name": "site-history"' in home  # not only about pages: kept
+
+
+@pytest.mark.parametrize("website", [False, True])
+def test_the_page_explorer_root_and_page_usage_load(staff_client, website):
+    # Both link to the Sites screens, which need wagtail.sites installed (#155).
+    usage = reverse("wagtailadmin_pages:type_use", args=("website", "homepage"))
+    with override_settings(WEBSITE=website):
+        for url in (reverse("wagtailadmin_explore_root"), usage):
+            assert staff_client.get(url).status_code == 200, url
 
 
 @pytest.mark.parametrize(("website", "kept"), [(False, ["dashboard"]), (True, ["recent_edits", "dashboard"])])
