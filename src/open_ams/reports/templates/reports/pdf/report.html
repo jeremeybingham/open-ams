@@ -28,10 +28,10 @@
   <p class="meta">{% blocktranslate with when=made_at|date:"SHORT_DATETIME_FORMAT" %}Made {{ when }}{% endblocktranslate %}{% if truncated %} · {% blocktranslate %}Only the first rows: the report found {{ count }}.{% endblocktranslate %}{% endif %}</p>
   {% if description %}<p>{{ description }}</p>{% endif %}
   <table>
-    <thead><tr>{% if summary %}<th></th>{% endif %}{% for header in headers %}<th{% if header.number %} class="number"{% endif %}>{{ header.label }}</th>{% endfor %}</tr></thead>
+    <thead><tr>{% for header in headers %}<th{% if header.number %} class="number"{% endif %}>{{ header.label|capfirst }}</th>{% endfor %}</tr></thead>
     <tbody>
       {% for row in rows %}
-        <tr class="{{ row.kind }}">{% if summary %}<th>{{ row.label }}</th>{% endif %}{% for cell in row.cells %}<td{% if cell.number %} class="number"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
+        <tr class="{{ row.kind }}">{% for cell in row.cells %}<td{% if cell.number %} class="number"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr>
       {% endfor %}
     </tbody>
   </table>

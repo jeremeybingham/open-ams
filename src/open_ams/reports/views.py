@@ -36,6 +36,7 @@ from open_ams.reports.models import Output, Report, ReportRun, RunState
 from open_ams.reports.service import ADD, CHANGE, DELETE, EXPORT, VIEW, ReportRefused
 
 EXPORTS = (Output.CSV, Output.XLSX, Output.PDF, Output.JSON, Output.NDJSON)
+EXPORT_LABELS = [(kind.value, kind.label) for kind in EXPORTS]  # the Export menu (#159)
 PREVIEW_ROWS = 20
 TREE_DEPTH = 2
 
@@ -394,6 +395,8 @@ class ReportView(_StaffView):
             can_delete=service.may_change(user, item) and can(self.subject, DELETE),
             can_export=can(self.subject, EXPORT) and not context.get("refused"),
             can_publish=can(self.subject, "reports.publish_report") and not context.get("refused"),
+            exports=EXPORT_LABELS,
+            copy_first=item.is_standard and can(self.subject, ADD) and not service.may_change(user, item),
             drill_url=reverse("open_ams_reports:drill", args=[item.pk]),
         )
         return context
@@ -547,7 +550,10 @@ class RunView(_StaffView):
         item = self.object
         result = service.stored_result(item)
         context.update(
-            item=item, gone=item.state == RunState.DONE and result is None, can_export=can(self.subject, EXPORT)
+            item=item,
+            gone=item.state == RunState.DONE and result is None,
+            can_export=can(self.subject, EXPORT),
+            exports=EXPORT_LABELS,
         )
         if result is not None:
             context.update(result_context(self.request, result, item))

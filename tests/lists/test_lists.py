@@ -182,13 +182,26 @@ def test_excel_export(client, folk, clerk):
     assert len(values) == 4 and AccessRecord.objects.filter(action="export_xlsx").count() == 1
 
 
+def test_the_list_screen_has_one_action_bar_with_export_and_more_menus(client, folk, clerk):
+    found = make_list(clerk, kind=Kind.STATIC)
+    service.take_snapshot(staff(clerk), found)
+    client.force_login(with_mfa(clerk))
+    page = client.get(reverse("open_ams_lists:list", args=[found.pk])).content.decode()
+    bar = page.split('class="oams-actions"', 1)[1]
+    for kind in ("csv", "xlsx", "json", "ndjson"):
+        assert reverse("open_ams_lists:export", args=[found.pk, kind]) in bar
+    assert 'form="oams-snapshot"' in bar and 'form="oams-delete"' in bar and "More" in bar
+    assert ">Given name<" in page  # headings in sentence case (#159)
+
+
 def test_read_only_staff_may_not_export(client, folk):
     reader = make_user("reader", "read_only")
     found = make_list(reader)
     client.force_login(with_mfa(reader))
     client.get(reverse("open_ams_lists:export", args=[found.pk, "csv"]))
     assert not AccessRecord.objects.filter(action="export_csv").exists()
-    assert b"Export CSV" not in client.get(reverse("open_ams_lists:list", args=[found.pk])).content
+    page = client.get(reverse("open_ams_lists:list", args=[found.pk])).content
+    assert reverse("open_ams_lists:export", args=[found.pk, "csv"]).encode() not in page
 
 
 # --- the editor ---

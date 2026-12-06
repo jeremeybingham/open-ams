@@ -24,3 +24,7 @@
 .oams-decide { margin-bottom: 1rem; }
 .oams-decide textarea { display: block; width: 100%; max-width: 40rem; margin: 0.25rem 0 0.75rem; }
 .oams-danger-zone { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--w-color-border-furniture); }
+/* An action bar: one primary button, then secondary buttons and Wagtail dropdowns, all one size (#159). */
+.oams-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0 0 1.5rem; }
+.oams-actions > .w-dropdown { display: inline-flex; }
+.oams-actions > .button { margin: 0; } /* the gap spaces them; Wagtail adds a margin between neighbouring buttons */

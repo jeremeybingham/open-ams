@@ -5,11 +5,10 @@
 {% if rows %}
     <div class="oams-scroll">
         <table class="oams-table oams-report">
-            <thead><tr>{% if result.shape == "summary" %}<th scope="col"><span class="w-sr-only">{% trans "Row" %}</span></th>{% endif %}{% for header in headers %}<th scope="col"{% if header.number %} class="oams-number"{% endif %}>{{ header.label }}</th>{% endfor %}</tr></thead>
+            <thead><tr>{% for header in headers %}<th scope="col"{% if header.number %} class="oams-number"{% endif %}>{{ header.label|capfirst }}</th>{% endfor %}</tr></thead>
             <tbody>
                 {% for row in rows %}
                     <tr class="oams-row-{{ row.kind }} oams-level-{{ row.level }}">
-                        {% if result.shape == "summary" %}<th scope="row">{{ row.label }}</th>{% endif %}
                         {% for cell in row.cells %}
                             <td{% if cell.number %} class="oams-number"{% endif %}>{% if drill_url and cell.number and row.drill_json %}<a href="{{ drill_url }}?{{ query }}{% if query %}&amp;{% endif %}d={{ row.drill_json|urlencode:"" }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>
                         {% endfor %}

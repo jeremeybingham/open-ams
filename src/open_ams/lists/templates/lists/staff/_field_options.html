@@ -1,5 +1,5 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {% load i18n %}<option value="">{% trans "Choose a field" %}</option>
-{% for heading, options in field_groups %}{% if heading %}<optgroup label="{{ heading }}">{% endif %}
-{% for path, label in options %}<option value="{{ path }}"{% if path == selected %} selected{% endif %}>{{ label }}</option>{% endfor %}
+{% for heading, options in field_groups %}{% if heading %}<optgroup label="{{ heading|capfirst }}">{% endif %}
+{% for path, label in options %}<option value="{{ path }}"{% if path == selected %} selected{% endif %}>{{ label|capfirst }}</option>{% endfor %}
 {% if heading %}</optgroup>{% endif %}{% endfor %}

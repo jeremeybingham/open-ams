@@ -7,35 +7,29 @@
 {% block main_content %}
     {% if item.description %}<p>{{ item.description }}</p>{% endif %}
     {% if item.is_standard %}<p class="oams-muted">{% trans "A standard report, shipped with open-ams: nobody changes it. Make a copy to see how it is built and change it as your own." %}</p>{% endif %}
-    <p>
-        {% if can_change %}<a class="button button-secondary" href="{% url 'open_ams_reports:edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}
-        {% if can_publish %}<a class="button button-secondary" href="{% url 'open_ams_reports:publish' %}?report={{ item.pk }}">{% trans "Publish" %}</a>{% endif %}
+    {# One primary action, exports in one menu, the rarer actions in "More" (#159). The forms sit outside the menus: their buttons name them with form=. #}
+    <form id="oams-favourite" method="post" action="{% url 'open_ams_reports:favourite' item.pk %}" hidden>{% csrf_token %}</form>
+    <form id="oams-dashboard" method="post" action="{% url 'open_ams_reports:dashboard' %}" hidden>{% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="item" value="{{ item.pk }}"><input type="hidden" name="next" value="report"></form>
+    {% if can_copy %}<form id="oams-copy" method="post" action="{% url 'open_ams_reports:copy' item.pk %}" hidden>{% csrf_token %}</form>{% endif %}
+    {% if can_delete %}<form id="oams-delete" method="post" action="{% url 'open_ams_reports:delete' item.pk %}" hidden>{% csrf_token %}</form>{% endif %}
+    <div class="oams-actions">
+        {% if can_change %}<a class="button" href="{% url 'open_ams_reports:edit' item.pk %}">{% trans "Edit" %}</a>
+        {% elif copy_first %}<button type="submit" form="oams-copy" class="button">{% trans "Make a copy" %}</button>{% endif %}
         {% if can_export %}
-            <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'csv' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export CSV" %}</a>
-            <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'xlsx' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export Excel" %}</a>
-            <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'pdf' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export PDF" %}</a>
-                <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'json' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export JSON" %}</a>
-                <a class="button button-secondary" href="{% url 'open_ams_reports:export' item.pk 'ndjson' %}{% if query %}?{{ query }}{% endif %}">{% trans "Export NDJSON" %}</a>
+            {% dropdown toggle_label=_("Export") toggle_classname="button button-secondary" toggle_icon="arrow-down" %}
+                {% for kind, label in exports %}<a href="{% url 'open_ams_reports:export' item.pk kind %}{% if query %}?{{ query }}{% endif %}">{{ label }}</a>{% endfor %}
+            {% enddropdown %}
         {% endif %}
-    </p>
-    <p>
-        <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:favourite' item.pk %}">
-            {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% if is_favourite %}{% trans "Remove from favourites" %}{% else %}{% trans "Add to favourites" %}{% endif %}</button>
-        </form>
-        <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:dashboard' %}">
-            {% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="item" value="{{ item.pk }}"><input type="hidden" name="next" value="report"><button type="submit" class="button button-small button-secondary">{% trans "Add to dashboard" %}</button>
-        </form>
-        {% if can_copy %}
-            <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:copy' item.pk %}">
-                {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% trans "Make a copy" %}</button>
-            </form>
+        <button type="submit" form="oams-favourite" class="button button-secondary">{% if is_favourite %}{% trans "Remove from favourites" %}{% else %}{% trans "Add to favourites" %}{% endif %}</button>
+        <button type="submit" form="oams-dashboard" class="button button-secondary">{% trans "Add to dashboard" %}</button>
+        {% if can_publish or can_copy and not copy_first or can_delete %}
+            {% dropdown toggle_label=_("More") toggle_classname="button button-secondary" toggle_icon="arrow-down" %}
+                {% if can_publish %}<a href="{% url 'open_ams_reports:publish' %}?report={{ item.pk }}">{% trans "Publish" %}</a>{% endif %}
+                {% if can_copy and not copy_first %}<button type="submit" form="oams-copy">{% trans "Make a copy" %}</button>{% endif %}
+                {% if can_delete %}<button type="submit" form="oams-delete">{% trans "Delete the report" %}</button>{% endif %}
+            {% enddropdown %}
         {% endif %}
-        {% if can_delete %}
-            <form class="oams-inline-form" method="post" action="{% url 'open_ams_reports:delete' item.pk %}">
-                {% csrf_token %}<button type="submit" class="button button-small no">{% trans "Delete the report" %}</button>
-            </form>
-        {% endif %}
-    </p>
+    </div>
 
     {% if param_fields %}
         <form method="get" action="" class="oams-report-params">

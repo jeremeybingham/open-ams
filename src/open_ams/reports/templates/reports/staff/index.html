@@ -24,7 +24,8 @@
 
     {% if runs %}
         <h2 class="w-h3">{% trans "Your latest runs" %}</h2>
-        <table class="oams-table">
+        <table class="oams-table oams-report-index">
+            <colgroup><col class="oams-col-name"><col class="oams-col-started"><col class="oams-col-kind"><col class="oams-col-kind"><col class="oams-col-kind"><col class="oams-col-kind"></colgroup>
             <thead><tr><th scope="col">{% trans "Report" %}</th><th scope="col">{% trans "Started" %}</th><th scope="col">{% trans "How" %}</th><th scope="col">{% trans "Output" %}</th><th scope="col">{% trans "State" %}</th><th scope="col">{% trans "Rows" %}</th></tr></thead>
             <tbody>
                 {% for run in runs %}

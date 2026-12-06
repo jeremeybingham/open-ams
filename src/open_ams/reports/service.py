@@ -305,19 +305,26 @@ def _xlsx(result: Result, name: str) -> bytes:
 
 
 def table(result: Result, rows: list[engine.Row] | None = None) -> list[dict]:
-    """Rows as the screen and the PDF show them."""
-    return [
-        {
+    """Rows as the screen and the PDF show them. A summary's subtotal or total row says so in the first grouping
+    column it leaves empty (#159), so the table needs no column of its own for that word."""
+    shown = []
+    for row in result.rows if rows is None else rows:
+        cells = [
+            {"text": engine.show(h, v), "number": h.number} for h, v in zip(result.headers, row.cells, strict=True)
+        ]
+        label = row_label(result, row)
+        if result.shape == "summary" and label:
+            empty = next((i for i in range(result.group_count) if row.cells[i] is None), None)
+            if empty is not None:
+                cells[empty] = {"text": label, "number": False, "label": True}
+        shown.append({
             "kind": row.kind,
-            "label": row_label(result, row),
+            "label": label,
             "level": row.level,
             "drill_json": json.dumps(row.drill) if row.drill is not None else "",
-            "cells": [
-                {"text": engine.show(h, v), "number": h.number} for h, v in zip(result.headers, row.cells, strict=True)
-            ],
-        }
-        for row in (result.rows if rows is None else rows)
-    ]
+            "cells": cells,
+        })  # fmt: skip
+    return shown
 
 
 def _pdf(result: Result, title: str, description: str, made_at: datetime.datetime | None) -> bytes:
@@ -332,7 +339,6 @@ def _pdf(result: Result, title: str, description: str, made_at: datetime.datetim
             "made_at": made_at or timezone.now(),
             "headers": result.headers,
             "rows": table(result),
-            "summary": result.shape == "summary",
             "count": result.count,
             "truncated": result.truncated,
         },

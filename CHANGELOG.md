@@ -18,6 +18,13 @@ No migrations. One setting default changed.
   sidebar too (their screens still answer; the theme setting's logo chooser can still upload an image). Who sees an
   item is unchanged; a group with nothing to show is left out.
 
+- Reports and saved lists tidied (#159): each list and report screen has one action bar, with the main action
+  first, the exports in an **Export** menu and the rarer actions (publish, copy, delete, the bulk actions) in a
+  **More** menu (both menus need JavaScript, like Wagtail's own). A summary table has no empty first column: a
+  subtotal names itself in the group column it closes. Column headings start with a capital on screen and in the
+  PDF. The reports index uses the same column widths in every section. The report editor numbers only the steps it
+  shows, keeps the fields panel in view with its own scroll and keeps each field's buttons on its line.
+
 - Fixed (#155): the page explorer root (`/admin/pages/`) and the page type usage views answered 500. Wagtail's
   Sites screens (`wagtail.sites`) are now installed; **Settings → Sites** shows to those with rights on sites
   (superusers, unless a role is given them) and only while the website is on.

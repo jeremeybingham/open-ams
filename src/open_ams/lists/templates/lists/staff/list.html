@@ -13,29 +13,25 @@
         {% if not refused %}<div><dt>{% trans "Found" %}</dt><dd>{{ count }}</dd></div>{% endif %}
     </dl>
     {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-    <p>
-        {% if can_change %}<a class="button button-secondary" href="{% url 'open_ams_lists:edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}
+    {# One primary action, exports in one menu, the rarer actions in "More" (#159). The forms sit outside the menus: their buttons name them with form=. #}
+    {% if can_change and item.static %}<form id="oams-snapshot" method="post" action="{% url 'open_ams_lists:snapshot' item.pk %}" hidden>{% csrf_token %}</form>{% endif %}
+    {% if can_delete %}<form id="oams-delete" method="post" action="{% url 'open_ams_lists:delete' item.pk %}" hidden>{% csrf_token %}</form>{% endif %}
+    <div class="oams-actions">
+        {% if can_change %}<a class="button" href="{% url 'open_ams_lists:edit' item.pk %}">{% trans "Edit" %}</a>{% endif %}
         {% if can_export %}
-            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'csv' %}">{% trans "Export CSV" %}</a>
-            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'xlsx' %}">{% trans "Export Excel" %}</a>
-            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'json' %}">{% trans "Export JSON" %}</a>
-            <a class="button button-secondary" href="{% url 'open_ams_lists:export' item.pk 'ndjson' %}">{% trans "Export NDJSON" %}</a>
+            {% dropdown toggle_label=_("Export") toggle_classname="button button-secondary" toggle_icon="arrow-down" %}
+                {% for kind, label in exports %}<a href="{% url 'open_ams_lists:export' item.pk kind %}">{{ label }}</a>{% endfor %}
+            {% enddropdown %}
         {% endif %}
-        {% if can_publish %}<a class="button button-secondary" href="{% url 'open_ams_reports:publish' %}?list={{ item.pk }}">{% trans "Publish" %}</a>{% endif %}
-        {% for action in actions %}
-            <a class="button button-secondary" href="{% url 'open_ams_lists:action' item.pk action.key %}">{{ action.label }}</a>
-        {% endfor %}
-    </p>
-    {% if can_change and item.static %}
-        <form class="oams-inline-form" method="post" action="{% url 'open_ams_lists:snapshot' item.pk %}">
-            {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% trans "Take the rows again" %}</button>
-        </form>
-    {% endif %}
-    {% if can_delete %}
-        <form class="oams-inline-form" method="post" action="{% url 'open_ams_lists:delete' item.pk %}">
-            {% csrf_token %}<button type="submit" class="button button-small no">{% trans "Delete the list" %}</button>
-        </form>
-    {% endif %}
+        {% if can_change and item.static %}<button type="submit" form="oams-snapshot" class="button button-secondary">{% trans "Take the rows again" %}</button>{% endif %}
+        {% if can_publish or actions or can_delete %}
+            {% dropdown toggle_label=_("More") toggle_classname="button button-secondary" toggle_icon="arrow-down" %}
+                {% if can_publish %}<a href="{% url 'open_ams_reports:publish' %}?list={{ item.pk }}">{% trans "Publish" %}</a>{% endif %}
+                {% for action in actions %}<a href="{% url 'open_ams_lists:action' item.pk action.key %}">{{ action.label }}</a>{% endfor %}
+                {% if can_delete %}<button type="submit" form="oams-delete">{% trans "Delete the list" %}</button>{% endif %}
+            {% enddropdown %}
+        {% endif %}
+    </div>
 
     {% if refused %}
         {% help_block status="critical" %}{{ refused }}{% endhelp_block %}
@@ -44,7 +40,7 @@
         {% if page.rows %}
             <div class="oams-scroll">
                 <table class="oams-table">
-                    <thead><tr>{% for column in columns %}<th scope="col">{{ column.label }}</th>{% endfor %}</tr></thead>
+                    <thead><tr>{% for column in columns %}<th scope="col">{{ column.label|capfirst }}</th>{% endfor %}</tr></thead>
                     <tbody>
                         {% for row in page.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
                     </tbody>
