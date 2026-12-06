@@ -23,6 +23,7 @@ from django.utils.translation import gettext_lazy
 
 from open_ams.people.models import Person
 from open_ams.permissions import Subject, can_edit, can_see, member, scoped
+from open_ams.portal.shortcuts import no_record
 from open_ams.requirements import engine, evidence
 from open_ams.requirements.models import Evidence, EvidenceKind, EvidenceStatus, RequirementStatus
 
@@ -58,15 +59,11 @@ def _own(request: HttpRequest) -> tuple[Subject, Person | None]:
     return subject, scoped(subject, "people", Person.objects.all()).first()
 
 
-def _no_record(request: HttpRequest) -> HttpResponse:
-    return render(request, "portal/no_record.html", {"page_title": _("No member record")})
-
-
 @login_required
 def evidence_list(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     visible = all(can_see(subject, "evidence", f) for f in ("kind", "title", "hours", "completed_on", "status"))
     rows = scoped(subject, "evidence", Evidence.objects.select_related("kind")) if visible else Evidence.objects.none()
     rows = rows.order_by("-completed_on", "-pk")
@@ -85,7 +82,7 @@ def evidence_list(request: HttpRequest) -> HttpResponse:
 def evidence_submit(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     data = (request.POST, request.FILES) if request.method == "POST" else ()
     form = SubmitForm(*data, subject=subject)
     if not form.allowed:
@@ -118,7 +115,7 @@ def evidence_file(request: HttpRequest, uuid: str) -> HttpResponse:
 def requirement_list(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     visible = all(can_see(subject, "requirement_statuses", f) for f in ("rule", "deadline", "state"))
     rows = scoped(subject, "requirement_statuses", RequirementStatus.objects.all()) if visible else None
     context = {

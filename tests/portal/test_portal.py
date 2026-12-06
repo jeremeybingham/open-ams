@@ -12,6 +12,7 @@ from open_ams.history import events_for
 from open_ams.people.models import ContactType, EmailAddress, Person, Phone
 from open_ams.permissions import Actor, FieldRule, service
 from open_ams.portal import PortalPage, pages, register_page
+from tests.helpers import with_mfa
 
 pytestmark = pytest.mark.django_db
 PASSWORD = "a long passphrase here"
@@ -221,3 +222,22 @@ def test_modules_add_portal_pages():
         from open_ams.portal import registry
 
         registry._PAGES.pop("test_page")
+
+
+def test_staff_with_a_member_record_get_a_staff_link_and_members_do_not(member_client, ada):
+    """#120: staff who are members too use the portal, and reach the staff shell from its navigation."""
+    admin = reverse("wagtailadmin_home").encode()
+    assert admin not in member_client.get(reverse("portal:home")).content
+    ada.account.is_staff = True
+    ada.account.save()
+    with_mfa(ada.account)
+    page = member_client.get(reverse("portal:home"))
+    assert page.status_code == 200
+    assert b"Staff admin" in page.content and admin in page.content
+
+
+def test_a_member_without_a_record_still_sees_the_no_record_page(client):
+    client.force_login(User.objects.create_user("cleo@example.org", password=PASSWORD))
+    page = client.get(reverse("portal:home"))
+    assert page.status_code == 200
+    assert b"No member record" in page.content

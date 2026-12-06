@@ -25,6 +25,7 @@ from open_ams.memberships.models import Application, ApplicationQuestion, Member
 from open_ams.people.models import Person
 from open_ams.permissions import Access, Subject, can_see, member, scoped
 from open_ams.portal import profile
+from open_ams.portal.shortcuts import no_record
 
 PREFIX = "application"
 
@@ -32,10 +33,6 @@ PREFIX = "application"
 def _own(request: HttpRequest) -> tuple[Subject, Person | None]:
     subject = member(request.user)
     return subject, scoped(subject, "people", Person.objects.all()).first()
-
-
-def _no_record(request: HttpRequest) -> HttpResponse:
-    return render(request, "portal/no_record.html", {"page_title": _("No member record")})
 
 
 def _question_field(question: ApplicationQuestion) -> forms.Field:
@@ -85,7 +82,7 @@ class ApplicationForm(forms.Form):
 def apply_list(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     labels = status_labels()
     sees_steps = can_see(subject, "membership_application_steps", "step")
     rows = []
@@ -110,7 +107,7 @@ def apply_list(request: HttpRequest) -> HttpResponse:
 def apply(request: HttpRequest, code: str) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     membership_type = applications.open_types().filter(code=code).first()
     if membership_type is None:
         raise Http404

@@ -8,7 +8,9 @@ from typing import Any
 from django import template
 from django.conf import settings
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
+from open_ams.accounts.middleware import is_staff_login
 from open_ams.portal.models import ThemeSettings
 from open_ams.portal.registry import pages
 
@@ -26,6 +28,8 @@ def portal_nav(context: dict[str, Any]) -> dict[str, Any]:
         url = reverse(page.url_name)
         current = request.path == url or (url != reverse("portal:home") and request.path.startswith(url))
         items.append({"label": page.label, "url": url, "current": current})
+    if is_staff_login(user):  # staff with a member record of their own reach the staff shell from here (#120)
+        items.append({"label": _("Staff admin"), "url": reverse("wagtailadmin_home"), "current": False})
     return {"items": items, "signed_in": True, "csrf_token": context.get("csrf_token")}
 
 

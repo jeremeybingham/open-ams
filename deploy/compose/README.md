@@ -134,8 +134,11 @@ all have `example.org` addresses, so this is how you log in. Never use it for re
    ```
 
 5. **Log in** at `https://<your domain>/admin/` as `demo-staff@example.org`, or at `/portal/` as
-   `demo-member@example.org`. Neither has a password: ask for a login code and read it in the inbox. Staff then set
-   up a second factor (an authenticator app or a passkey; D-0078). For a staff account of your own, run
+   `demo-member@example.org`. Neither has a password, so the password form fails: use the **Send me a sign-in code**
+   link and read the code in the inbox (same browser). Staff then set up a second factor (an authenticator app or a
+   passkey; D-0078) and land in the staff shell; a staff login with a member record of its own also has a **Staff
+   admin** link in the portal. Without `OPEN_AMS_WEBSITE`, `/` goes to the portal, so start at `/admin/` or
+   `/portal/`. For a staff account of your own, run
    `createsuperuser --email <any address>` as in [Install](#install) and read its code in the inbox too.
 
 **The inbox holds login codes: anyone who can open it can log in as anyone.** That is why Mailpit's web inbox is

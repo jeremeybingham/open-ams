@@ -20,6 +20,7 @@ from open_ams.documents.models import Document
 from open_ams.memberships.models import association_today
 from open_ams.people.models import Person
 from open_ams.permissions import Subject, can_edit, can_see, member, scoped
+from open_ams.portal.shortcuts import no_record
 
 SEEN = ("kind", "title", "issued_on", "check_code", "withdrawn_at")
 
@@ -33,7 +34,7 @@ def _own(request: HttpRequest) -> tuple[Subject, Person | None]:
 def document_list(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return render(request, "portal/no_record.html", {"page_title": _("No member record")})
+        return no_record(request)
     visible = all(can_see(subject, "documents", f) for f in SEEN)
     rows = scoped(subject, "documents", Document.objects.all()) if visible else Document.objects.none()
     available = []
