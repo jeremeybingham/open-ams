@@ -100,7 +100,7 @@ def test_the_stylesheet_answers_with_the_website_off_and_needs_no_login(client):
 def test_portal_and_website_pages_link_the_theme_after_their_own_stylesheet(client):
     html = client.get(reverse("account_login")).content.decode()
     assert html.index("portal/portal.css") < html.index("/theme/theme.css?v=")
-    assert '<link rel="icon" href="data:,">' in html
+    assert '<link rel="icon" type="image/svg+xml" href="/static/branding/mark.svg">' in html
     with override_settings(WEBSITE=True):
         html = client.get("/").content.decode()
     assert html.index("website/website.css") < html.index("/theme/theme.css?v=")
@@ -161,7 +161,7 @@ def test_the_logo_and_favicon_show_on_portal_and_website(client, media):
     with override_settings(WEBSITE=True):
         html = client.get("/").content.decode()
     header = html.split("</header>")[0]
-    assert '<a class="site-brand" href="/">' in header and '<span class="visually-hidden">open-ams</span>' in header
+    assert '<a class="site-brand" href="/">' in header and '<span class="visually-hidden">Open AMS</span>' in header
 
 
 # --- the staff screen ---

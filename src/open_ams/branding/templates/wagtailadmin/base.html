@@ -1,0 +1,5 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/base.html" %}
+{% load static portal %}
+{# The sidebar's mark and name; Wagtail puts them in a link labelled "Dashboard". #}
+{% block branding_logo %}<img class="oams-mark" src="{% static 'branding/mark.svg' %}" alt="" width="40" height="40"><span class="oams-mark-name">{% portal_site_name %}</span>{% endblock %}

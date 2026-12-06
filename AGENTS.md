@@ -316,6 +316,8 @@ src/open_ams/people/     persons, organizations, relationships, email addresses,
                          (views.py, staff.py panel registry, wagtail_hooks.py)
 src/open_ams/notifications/ message records and batches, message kinds, the direct backend and delivery job,
                          send_test_message command (D-0062, D-0139)
+src/open_ams/branding/   the staff shell's look: colours (static/branding/staff-colours.css), mark, favicon and name
+                         over Wagtail's admin templates; no models (#156)
 src/open_ams/portal/     the member portal shell at /portal/: page registry, home and profile views, templates
                          (including the allauth layout override), portal.css (D-0075, D-0142); the theme setting
                          (models.py), contrast checks and stylesheet (theme.py), /theme/ views (D-0187)

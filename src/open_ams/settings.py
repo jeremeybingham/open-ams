@@ -73,7 +73,7 @@ range API, falling back to a local list when it cannot be reached) or ``local`` 
 without outside access); OPEN_AMS_STAFF_SESSION_HOURS (default 8) and OPEN_AMS_STAFF_IDLE_MINUTES (default 30): how
 long a staff session lasts and how long it may sit idle; OPEN_AMS_MEMBER_SESSION_DAYS (default 14): how long other
 sessions last; OPEN_AMS_SITE_NAME: the name the portal and the login pages show, and authenticator apps
-show (default ``open-ams``).
+show, and the staff shell shows in its sidebar, headings and page titles (default ``Open AMS``).
 HTTPS and headers (D-0100, D-0143): OPEN_AMS_HSTS_SECONDS (default one year, 31536000, outside DEBUG; 0 turns HSTS
 off), OPEN_AMS_HSTS_INCLUDE_SUBDOMAINS and OPEN_AMS_HSTS_PRELOAD (default off: they bind every subdomain of the
 address, and preloading is hard to undo); OPEN_AMS_TRUST_FORWARDED_PROTO (default off): set it when a proxy that ends
@@ -181,6 +181,7 @@ INSTALLED_APPS = [
     "wagtail.documents",
     "wagtail.images",
     "wagtail.search",
+    "open_ams.branding",  # before wagtail.admin: its templates extend Wagtail's (#156)
     "wagtail.admin",
     "wagtail",
     "open_ams.jobs",
@@ -289,7 +290,7 @@ ALLAUTH_TRUSTED_PROXY_COUNT = env_int("OPEN_AMS_TRUSTED_PROXY_COUNT", 0, minimum
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
 MFA_PASSKEY_LOGIN_ENABLED = True
 MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = DEBUG  # passkeys on http://localhost while developing
-SITE_NAME = os.environ.get("OPEN_AMS_SITE_NAME") or "open-ams"
+SITE_NAME = os.environ.get("OPEN_AMS_SITE_NAME") or "Open AMS"
 MFA_TOTP_ISSUER = SITE_NAME
 # The staff shell uses the same login; Wagtail's own password and email screens are off.
 WAGTAILADMIN_LOGIN_URL = "account_login"
@@ -445,7 +446,7 @@ RETENTION_IMPORT_ROWS_DAYS = env_int("OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS", 90)
 
 # The staff shell (D-0017): Wagtail admin at /admin/. OPEN_AMS_BASE_URL is the address staff reach it at, for links in
 # messages sent outside a request.
-WAGTAIL_SITE_NAME = "open-ams"
+WAGTAIL_SITE_NAME = SITE_NAME
 # The public website (D-0185): off by default; open_ams.website.views reads it on each request.
 WEBSITE = env_bool("OPEN_AMS_WEBSITE")
 # Website forms (#131): spam checks with no outside service, and how long a new form keeps its submissions.
