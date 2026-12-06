@@ -33,3 +33,8 @@
 .oams-row-form { display: flex; gap: 0.5rem; align-items: center; margin: 0; }
 .oams-row-form select { width: 12rem; max-width: 100%; }
 .oams-row-form .button { margin: 0; }
+/* A search box above a form, and small edit/remove links in table rows (#181). */
+.oams-search { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 1.5rem; }
+.oams-search .help { flex-basis: 100%; margin: 0; }
+.oams-row-actions { white-space: nowrap; text-align: end; }
+.oams-row-actions a { margin-inline-start: 0.75rem; }

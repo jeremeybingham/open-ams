@@ -10,21 +10,25 @@ scripts the Content Security Policy blocks).
 
 import datetime
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from typing import Any
 from uuid import UUID
 
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models
 from django.http import HttpRequest, HttpResponse
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from ninja import NinjaAPI, Query, Schema
+from ninja import Field, NinjaAPI, Query, Schema
+from ninja import Status as NinjaStatus
 from ninja.errors import HttpError
 from ninja.security import HttpBearer
 
 from open_ams.api import resources, service
 from open_ams.api.models import ApiClient
 from open_ams.memberships.models import Status
-from open_ams.people.models import PersonMerge
+from open_ams.people import edit
+from open_ams.people.models import Address, EmailAddress, Organization, Person, PersonMerge, Phone
 from open_ams.permissions import Subject, can_see, scoped
 from open_ams.reporting import catalogue
 
@@ -49,7 +53,12 @@ class TokenAuth(HttpBearer):
 api = NinjaAPI(
     title="open-ams",
     version="1",
-    description=str(_("Read people and memberships. Fields the client may not see are left out of each record.")),
+    description=str(
+        _(
+            "Read people, organizations and memberships; add and change people, organizations and their contact "
+            "points. Fields the client may not see are left out of each record."
+        )
+    ),
     auth=TokenAuth(),
     urls_namespace="api-v1",
     docs_url=None,
@@ -105,12 +114,14 @@ class Paging(Schema):
 
 
 class EmailOut(Schema):
+    uuid: UUID | None = None
     email: str | None = None
     type: str | None = None
     is_preferred: bool | None = None
 
 
 class PhoneOut(Schema):
+    uuid: UUID | None = None
     number: str | None = None
     extension: str | None = None
     type: str | None = None
@@ -120,6 +131,7 @@ class PhoneOut(Schema):
 
 
 class AddressOut(Schema):
+    uuid: UUID | None = None
     line1: str | None = None
     line2: str | None = None
     line3: str | None = None
@@ -162,29 +174,33 @@ PERSON_FIELDS = {
         "preferred_name", "birth_date", "created_at", "updated_at",
     )
 }  # fmt: skip
-_CONTACT = {"type": "type_code", "is_preferred": "is_preferred"}
+_CONTACT = {"uuid": "uuid", "type": "type_code", "is_preferred": "is_preferred"}
 CONTACT_FIELDS = {
-    "email_addresses": {"email": "email", **_CONTACT},
+    "email_addresses": {"email": "email"} | _CONTACT,
     "phones": {f: f for f in ("number", "extension", "no_calls", "no_texts")} | _CONTACT,
     "addresses": {f: f for f in ("line1", "line2", "line3", "locality", "region", "postal_code", "country")}
     | {"no_mail": "no_mail", **_CONTACT},
 }
 
 
-def _people(subject: Subject, queryset: models.QuerySet, window: slice | None = None) -> list[dict]:
-    rows = _read(subject, "people", queryset, PERSON_FIELDS, window)
+def _with_contacts(subject: Subject, rows: list[dict], owner: str) -> list[dict]:
+    """Add each row's contact points by kind (``owner`` is "person" or "organization"), as the subject may see them."""
     ids = [row["_pk"] for row in rows]
     for source, fields in CONTACT_FIELDS.items():
         if not any(can_see(subject, source, path) for path in fields.values()):
             continue
-        found = scoped(subject, source).filter(person_id__in=ids).order_by("-is_preferred", "pk")
-        owners = dict(found.values_list("pk", "person_id"))
+        found = scoped(subject, source).filter(**{f"{owner}_id__in": ids}).order_by("-is_preferred", "pk")
+        owners = dict(found.values_list("pk", f"{owner}_id"))
         grouped: dict[int, list[dict]] = defaultdict(list)
         for item in _read(subject, source, found, fields):
             grouped[owners[item["_pk"]]].append(item)
         for row in rows:
             row[source] = _strip(grouped.get(row["_pk"], []))
     return _strip(rows)
+
+
+def _people(subject: Subject, queryset: models.QuerySet, window: slice | None = None) -> list[dict]:
+    return _with_contacts(subject, _read(subject, "people", queryset, PERSON_FIELDS, window), "person")
 
 
 @api.get("/people/", response=PeoplePage, exclude_unset=True, summary="List people", tags=["people"])
@@ -212,6 +228,315 @@ def get_person(request: HttpRequest, person: UUID) -> dict | HttpResponse:
         response["Location"] = reverse("api-v1:get_person", kwargs={"person": merge.survivor.uuid})
         return response
     raise HttpError(404, "Not found.")
+
+
+# --- organizations ---
+
+
+class OrganizationOut(Schema):
+    uuid: UUID | None = None
+    name: str | None = None
+    kind: str | None = None
+    parent: UUID | None = None
+    created_at: datetime.datetime | None = None
+    updated_at: datetime.datetime | None = None
+    email_addresses: list[EmailOut] | None = None
+    phones: list[PhoneOut] | None = None
+    addresses: list[AddressOut] | None = None
+
+
+class OrganizationPage(Schema):
+    count: int
+    results: list[OrganizationOut]
+
+
+ORGANIZATION_FIELDS = {
+    **{f: f for f in ("uuid", "name", "kind")},
+    "parent": "parent.uuid",
+    "created_at": "created_at",
+    "updated_at": "updated_at",
+}
+
+
+def _organizations(subject: Subject, queryset: models.QuerySet, window: slice | None = None) -> list[dict]:
+    rows = _read(subject, "organizations", queryset, ORGANIZATION_FIELDS, window)
+    return _with_contacts(subject, rows, "organization")
+
+
+@api.get(
+    "/organizations/",
+    response=OrganizationPage,
+    exclude_unset=True,
+    summary="List organizations",
+    tags=["organizations"],
+)
+def list_organizations(request: HttpRequest, paging: Query[Paging]) -> dict:
+    """Organizations, oldest record first. ``updated_since`` finds those whose own record changed since then."""
+    window = paging.window()
+    subject = _subject(request, "people")
+    queryset = scoped(subject, "organizations")
+    if paging.updated_since is not None:
+        queryset = queryset.filter(updated_at__gte=paging.updated_since)
+    return {"count": queryset.count(), "results": _organizations(subject, queryset, window)}
+
+
+@api.get(
+    "/organizations/{uuid:organization}/",
+    response={200: OrganizationOut},
+    exclude_unset=True,
+    summary="One organization",
+    tags=["organizations"],
+)
+def get_organization(request: HttpRequest, organization: UUID) -> dict:
+    subject = _subject(request, "people")
+    rows = _organizations(subject, scoped(subject, "organizations").filter(uuid=organization))
+    if not rows:
+        raise HttpError(404, "Not found.")
+    return rows[0]
+
+
+# --- writing people, organizations and contact points (#181, D-0172) ---
+#
+# Writes need the "people" resource at the write level. They go through ``open_ams.people.edit`` as the client: its
+# permissions, record scopes and the field policy (D-0106). PATCH changes only the fields sent; a field the client may
+# not change is refused with 403 and its name. Custom fields and relationships are not written through the API yet.
+
+
+class Refused(Schema):
+    detail: str
+    fields: list[str] | None = None
+
+
+class Invalid(Schema):
+    detail: dict[str, list[str]]
+
+
+WRITE_ERRORS = {403: Refused, 404: Refused, 422: Invalid}
+
+
+class PersonIn(Schema):
+    member_number: str | None = None
+    prefix: str | None = None
+    given_name: str | None = None
+    middle_name: str | None = None
+    family_name: str | None = None
+    suffix: str | None = None
+    preferred_name: str | None = None
+    birth_date: datetime.date | None = None
+
+
+class OrganizationIn(Schema):
+    name: str | None = None
+    kind: str | None = None
+    parent: UUID | None = Field(None, description="The UUID of the organization this one is part of.")
+
+
+class EmailIn(Schema):
+    email: str | None = None
+    type: str | None = Field(None, description="A contact type code for email addresses.")
+    is_preferred: bool | None = None
+
+
+class PhoneIn(Schema):
+    number: str | None = None
+    extension: str | None = None
+    type: str | None = Field(None, description="A contact type code for phones.")
+    is_preferred: bool | None = None
+    no_calls: bool | None = None
+    no_texts: bool | None = None
+
+
+class AddressIn(Schema):
+    line1: str | None = None
+    line2: str | None = None
+    line3: str | None = None
+    locality: str | None = None
+    region: str | None = None
+    postal_code: str | None = None
+    country: str | None = None
+    type: str | None = Field(None, description="A contact type code for addresses.")
+    is_preferred: bool | None = None
+    no_mail: bool | None = None
+
+
+CONTACT_MODELS = {"email_addresses": EmailAddress, "phones": Phone, "addresses": Address}
+CONTACT_INPUTS = {"email_addresses": EmailIn, "phones": PhoneIn, "addresses": AddressIn}
+CONTACT_OUTPUTS = {"email_addresses": EmailOut, "phones": PhoneOut, "addresses": AddressOut}
+
+
+def _writer(request: HttpRequest) -> Subject:
+    client: ApiClient = request.auth
+    if not resources.allows(client.access, "people", resources.WRITE):
+        raise HttpError(403, "This client may not write to this resource.")
+    return service.subject(client)
+
+
+def _write(change: Callable[[], Any]) -> Any:
+    """Run a change through the edit service; its refusals become 403 or 422 answers."""
+    try:
+        return change()
+    except edit.FieldNotEditable as error:
+        raise _Answer(
+            403, {"detail": "These fields may not be changed by this client.", "fields": error.fields}
+        ) from None
+    except PermissionDenied:
+        raise _Answer(403, {"detail": "This client may not make this change."}) from None
+    except ValidationError as error:
+        detail = error.message_dict if hasattr(error, "error_dict") else {"__all__": error.messages}
+        raise _Answer(422, {"detail": detail}) from None
+
+
+class _Answer(Exception):
+    def __init__(self, status: int, body: dict) -> None:
+        self.status, self.body = status, body
+
+
+@api.exception_handler(_Answer)
+def answer(request: HttpRequest, exc: _Answer) -> HttpResponse:
+    return api.create_response(request, exc.body, status=exc.status)
+
+
+def _find(subject: Subject, source: str, model: type[models.Model], uuid: UUID) -> Any:
+    found = scoped(subject, source, model.objects.all()).filter(uuid=uuid).first()
+    if found is None:
+        raise HttpError(404, "Not found.")
+    return found
+
+
+def _organization_values(subject: Subject, payload: OrganizationIn) -> dict:
+    values = payload.dict(exclude_unset=True)
+    if values.get("parent") is not None:
+        parent = scoped(subject, "organizations", Organization.objects.all()).filter(uuid=values["parent"]).first()
+        if parent is None:
+            raise _Answer(422, {"detail": {"parent": ["There is no organization with this UUID."]}})
+        values["parent"] = parent
+    return values
+
+
+@api.post(
+    "/people/", response={201: PersonOut, **WRITE_ERRORS}, exclude_unset=True, summary="Add a person", tags=["people"]
+)
+def create_person(request: HttpRequest, payload: PersonIn) -> tuple[int, dict]:
+    """Add a person. A likely duplicate of someone already there is flagged for staff, never refused (D-0030)."""
+    subject = _writer(request)
+    person = _write(lambda: edit.create_person(by=subject, values=payload.dict(exclude_unset=True)))
+    return NinjaStatus(201, _people(subject, Person.objects.filter(pk=person.pk))[0])
+
+
+@api.patch(
+    "/people/{uuid:person}/",
+    response={200: PersonOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Change a person",
+    tags=["people"],
+)
+def update_person(request: HttpRequest, person: UUID, payload: PersonIn) -> dict:
+    subject = _writer(request)
+    record = _find(subject, "people", Person, person)
+    _write(lambda: edit.update_person(record, by=subject, values=payload.dict(exclude_unset=True)))
+    return _people(subject, Person.objects.filter(pk=record.pk))[0]
+
+
+@api.post(
+    "/organizations/",
+    response={201: OrganizationOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Add an organization",
+    tags=["organizations"],
+)
+def create_organization(request: HttpRequest, payload: OrganizationIn) -> tuple[int, dict]:
+    subject = _writer(request)
+    values = _organization_values(subject, payload)
+    organization = _write(lambda: edit.create_organization(by=subject, values=values))
+    return NinjaStatus(201, _organizations(subject, Organization.objects.filter(pk=organization.pk))[0])
+
+
+@api.patch(
+    "/organizations/{uuid:organization}/",
+    response={200: OrganizationOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Change an organization",
+    tags=["organizations"],
+)
+def update_organization(request: HttpRequest, organization: UUID, payload: OrganizationIn) -> dict:
+    subject = _writer(request)
+    record = _find(subject, "organizations", Organization, organization)
+    values = _organization_values(subject, payload)
+    _write(lambda: edit.update_organization(record, by=subject, values=values))
+    return _organizations(subject, Organization.objects.filter(pk=record.pk))[0]
+
+
+def _contact_out(subject: Subject, kind: str, row: Any) -> dict:
+    found = scoped(subject, kind, CONTACT_MODELS[kind].objects.filter(pk=row.pk))
+    rows = _strip(_read(subject, kind, found, CONTACT_FIELDS[kind]))
+    return rows[0] if rows else {}
+
+
+def _contact_routes(owners: str, owner_model: type[models.Model], tag: str) -> None:
+    """POST, PATCH and DELETE of each kind of contact point under ``/<owners>/{uuid}/<kind>/``."""
+    for kind, schema in CONTACT_INPUTS.items():
+        _contact_kind_routes(owners, owner_model, tag, kind, schema)
+
+
+def _contact_kind_routes(owners: str, owner_model: type[models.Model], tag: str, kind: str, schema: type) -> None:
+    model = CONTACT_MODELS[kind]
+    label = str(model._meta.verbose_name)
+    name = f"{owners}_{kind}"
+
+    @api.post(
+        f"/{owners}/{{uuid:owner}}/{kind}/",
+        response={201: CONTACT_OUTPUTS[kind], **WRITE_ERRORS},
+        exclude_unset=True,
+        summary=f"Add an {label}" if label[0] in "aeiou" else f"Add a {label}",
+        tags=[tag],
+        url_name=f"add_{name}",
+        operation_id=f"add_{name}",
+    )
+    def add(request: HttpRequest, owner: UUID, payload: schema) -> tuple[int, dict]:  # type: ignore[valid-type]
+        subject = _writer(request)
+        record = _find(subject, owners, owner_model, owner)
+        row = _write(lambda: edit.add_contact(record, model, by=subject, values=payload.dict(exclude_unset=True)))
+        return NinjaStatus(201, _contact_out(subject, kind, row))
+
+    def _row(subject: Subject, owner: UUID, uuid: UUID) -> Any:
+        record = _find(subject, owners, owner_model, owner)
+        found = scoped(subject, kind, model.objects.filter(**{owner_model._meta.model_name: record}, uuid=uuid)).first()
+        if found is None:
+            raise HttpError(404, "Not found.")
+        return found
+
+    @api.patch(
+        f"/{owners}/{{uuid:owner}}/{kind}/{{uuid:row}}/",
+        response={200: CONTACT_OUTPUTS[kind], **WRITE_ERRORS},
+        exclude_unset=True,
+        summary=f"Change {label}",
+        tags=[tag],
+        url_name=f"change_{name}",
+        operation_id=f"change_{name}",
+    )
+    def change(request: HttpRequest, owner: UUID, row: UUID, payload: schema) -> dict:  # type: ignore[valid-type]
+        subject = _writer(request)
+        found = _row(subject, owner, row)
+        _write(lambda: edit.update_contact(found, by=subject, values=payload.dict(exclude_unset=True)))
+        return _contact_out(subject, kind, found)
+
+    @api.delete(
+        f"/{owners}/{{uuid:owner}}/{kind}/{{uuid:row}}/",
+        response={204: None, **WRITE_ERRORS},
+        summary=f"Remove {label}",
+        tags=[tag],
+        url_name=f"remove_{name}",
+        operation_id=f"remove_{name}",
+    )
+    def remove(request: HttpRequest, owner: UUID, row: UUID) -> tuple[int, None]:
+        subject = _writer(request)
+        found = _row(subject, owner, row)
+        _write(lambda: edit.remove_contact(found, by=subject))
+        return NinjaStatus(204, None)
+
+
+_contact_routes("people", Person, "people")
+_contact_routes("organizations", Organization, "organizations")
 
 
 # --- memberships ---

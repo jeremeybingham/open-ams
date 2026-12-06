@@ -4,7 +4,8 @@ Each release lists its changes, every migration (and any that are slow on large 
 
 ## Unreleased
 
-No migrations. One setting default changed.
+One migration (`people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
+fills existing rows, so it takes a moment on large tables). One setting default changed.
 
 - Staff admin branding (#156): navy and slate colours, our own mark, favicon and name in place of Wagtail's, in the
   light and dark themes. The staff shell now shows `OPEN_AMS_SITE_NAME`, whose default changed from `open-ams` to
@@ -32,6 +33,15 @@ No migrations. One setting default changed.
 - Fixed (#155): the page explorer root (`/admin/pages/`) and the page type usage views answered 500. Wagtail's
   Sites screens (`wagtail.sites`) are now installed; **Settings → Sites** shows to those with rights on sites
   (superusers, unless a role is given them) and only while the website is on.
+
+- Staff can add and edit people and organizations (#181, D-0199): **Add a person** and **Add an organization** on
+  the people list, **Edit details** on the member page (details and custom fields, only the fields the user may
+  change), add, edit and remove email addresses, phones and addresses (one preferred per kind), and add and end
+  relationships. A new **Organizations** menu item lists organizations with an organization page (details, contact
+  points, branches, current and past people, history). A person added who looks like someone already there is
+  flagged for the Duplicates queue, never refused. The API can now write: `POST`/`PATCH` people and organizations,
+  `POST`/`PATCH`/`DELETE` their contact points, for clients with write access to people; organizations can be read
+  at `/api/v1/organizations/`. Contact points in API answers now carry a `uuid`.
 
 ## 0.2.0 (2026-11-30)
 

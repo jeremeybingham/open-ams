@@ -2953,3 +2953,34 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   renumbering the later milestones again (as D-0178 and D-0184 did). The owner accepted every proposal,
   including the numbering and the API writes moved forward, and set #183's rule, 2026-12-06.
 - **Status:** accepted by the owner, 2026-12-06.
+
+## D-0199: Adding and editing people and organizations (#181)
+
+- **Decision:** How #181 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One edit service.** `open_ams.people.edit` creates and updates people and organizations, adds, changes and
+    removes contact points and adds and ends relationships. Staff screens, the portal and the API all call it; it
+    checks the action permission, the record scope and the field policy (D-0106), runs the model checks and records
+    history. The form helpers the portal used (`portal/profile.py`) moved to `open_ams.people.forms`, so the staff
+    screens and the portal build the same forms.
+  - **Members** change only their own record and their own contact points through the portal, without an action
+    permission (as before, D-0142); they never add organization contact points.
+  - **Duplicates** are checked when a person is added and when a person's email or phone is added; a likely match is
+    flagged for the Duplicates queue and the staff screen says so, never refused (D-0030).
+  - **One preferred per kind:** a contact point saved as preferred takes it over from the owner's other one of that
+    kind; a new primary relationship takes over from the current primary one.
+  - **An organization's parent** follows the field rule of its kind: whoever may edit the kind may edit the parent,
+    and only to an organization in their scope.
+  - **Contact points get a UUID** (migration `people.0004`) so API clients can name them; API answers include it.
+  - **API writes** (D-0172): the people resource gains a **write** level (add and change people and organizations,
+    add, change and delete their contact points). `POST /people/`, `PATCH /people/{uuid}/`, the same for
+    `/organizations/`, and `POST`, `PATCH`, `DELETE` under `/{people|organizations}/{uuid}/{email_addresses|phones|
+    addresses}/`. A field closed to the client answers 403 with the field names; an invalid value 422 with the
+    reasons per field; a row outside the client's scope 404. History records the client's id (`api_client`), never a
+    name. Organizations are read at `GET /organizations/` and `GET /organizations/{uuid}/` under the people resource.
+    Custom fields and relationships are not written through the API yet.
+  - **Screens:** Organizations is a top-level sidebar item (after People) with its list and page; the relationship
+    form offers up to 100 organizations at a time with a name search.
+- **Reason:** D-0196 and D-0198: a change goes through the service that owns it, and a staff user and an API client
+  can both make it. Moving the forms avoids two copies of the field-policy form logic; UUIDs avoid exposing database
+  ids in the API.
+- **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.

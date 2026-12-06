@@ -234,6 +234,8 @@ class ContactPoint(models.Model):
     # (``person.email_addresses``).
     person: models.ForeignKey
     organization: models.ForeignKey
+    # API clients name a contact point by its UUID to change or remove it (#181).
+    uuid = models.UUIDField(_("UUID"), default=uuid.uuid4, unique=True, editable=False)
     type = models.ForeignKey(ContactType, on_delete=models.PROTECT, related_name="+", verbose_name=_("type"))
     is_preferred = models.BooleanField(_("preferred"), default=False)
     created_at = models.DateTimeField(_("created"), auto_now_add=True)

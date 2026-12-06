@@ -1,0 +1,127 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Writing through the API (#181, D-0172): people, organizations and their contact points, through the client's
+access level, record scopes and the field policy; organizations read. Names and addresses are invented."""
+
+import pytest
+
+from open_ams.history import events_for
+from open_ams.people.models import EmailAddress, Organization, Person, Phone
+from tests.api.test_api import make
+from tests.memberships.test_memberships import make_user
+
+pytestmark = pytest.mark.django_db
+
+WRITE = {"people": "write"}
+
+
+@pytest.fixture
+def owner():
+    return make_user("clerk", "executive")
+
+
+@pytest.fixture
+def ada() -> Person:
+    return Person.objects.create(given_name="Ada", family_name="Quill")
+
+
+def send(client, method: str, url: str, body: dict | None = None, **auth):
+    return getattr(client, method)(url, body, content_type="application/json", **auth)
+
+
+def test_a_read_only_client_may_not_write(client, owner, ada):
+    _record, auth = make(owner, access={"people": "read"})
+    answer = send(client, "post", "/api/v1/people/", {"given_name": "Cora", "family_name": "Vance"}, **auth)
+    assert answer.status_code == 403
+    answer = send(client, "patch", f"/api/v1/people/{ada.uuid}/", {"given_name": "Ida"}, **auth)
+    assert answer.status_code == 403
+    assert Person.objects.count() == 1 and Person.objects.get().given_name == "Ada"
+
+
+def test_add_and_change_a_person(client, owner, ada):
+    record, auth = make(owner, access=WRITE)
+    answer = send(client, "post", "/api/v1/people/", {"given_name": "Cora", "family_name": "Vance"}, **auth)
+    assert answer.status_code == 201, answer.content
+    body = answer.json()
+    assert body["given_name"] == "Cora" and body["uuid"]
+    person = Person.objects.get(uuid=body["uuid"])
+    assert events_for(person).first().pgh_context["api_client"] == record.pk
+    answer = send(client, "patch", f"/api/v1/people/{person.uuid}/", {"preferred_name": "Cor"}, **auth)
+    assert answer.status_code == 200 and answer.json()["preferred_name"] == "Cor"
+    assert Person.objects.get(pk=person.pk).family_name == "Vance"  # untouched
+
+
+def test_fields_closed_to_tokens_are_refused_by_name(client, owner, ada):
+    _record, auth = make(owner, access=WRITE)
+    answer = send(client, "patch", f"/api/v1/people/{ada.uuid}/", {"birth_date": "1990-01-01"}, **auth)
+    assert answer.status_code == 403
+    assert answer.json()["fields"] == ["birth_date"]
+    assert Person.objects.get(pk=ada.pk).birth_date is None
+
+
+def test_invalid_values_are_422(client, owner, ada):
+    _record, auth = make(owner, access=WRITE)
+    answer = send(client, "patch", f"/api/v1/people/{ada.uuid}/", {"given_name": "", "family_name": ""}, **auth)
+    assert answer.status_code == 422 and answer.json()["detail"]
+
+
+def test_a_scoped_client_writes_only_within_its_scope(client, owner, ada):
+    _record, auth = make(owner, access=WRITE, record_scopes=["no_such_scope"])
+    answer = send(client, "patch", f"/api/v1/people/{ada.uuid}/", {"given_name": "Ida"}, **auth)
+    assert answer.status_code == 404
+
+
+def test_contact_points_add_change_and_remove(client, owner, ada):
+    _record, auth = make(owner, access=WRITE)
+    url = f"/api/v1/people/{ada.uuid}/email_addresses/"
+    answer = send(client, "post", url, {"email": "ada@example.org", "type": "home", "is_preferred": True}, **auth)
+    assert answer.status_code == 201, answer.content
+    row = answer.json()
+    assert row["email"] == "ada@example.org" and row["type"] == "home" and row["uuid"]
+    person = client.get(f"/api/v1/people/{ada.uuid}/", **auth).json()
+    assert person["email_addresses"][0]["uuid"] == row["uuid"]
+    answer = send(client, "patch", f"{url}{row['uuid']}/", {"email": "ada@example.net"}, **auth)
+    assert answer.status_code == 200 and EmailAddress.objects.get().email == "ada@example.net"
+    answer = send(client, "post", url, {"email": "x@example.org", "type": "no_such_type"}, **auth)
+    assert answer.status_code == 422
+    answer = client.delete(f"{url}{row['uuid']}/", **auth)
+    assert answer.status_code == 204 and not EmailAddress.objects.exists()
+
+
+def test_a_contact_point_is_found_only_under_its_owner(client, owner, ada):
+    _record, auth = make(owner, access=WRITE)
+    other = Person.objects.create(given_name="Ben", family_name="Rook")
+    url = f"/api/v1/people/{ada.uuid}/phones/"
+    row = send(client, "post", url, {"number": "555-0100", "type": "mobile"}, **auth).json()
+    answer = send(client, "patch", f"/api/v1/people/{other.uuid}/phones/{row['uuid']}/", {"number": "1"}, **auth)
+    assert answer.status_code == 404 and Phone.objects.get().number == "555-0100"
+
+
+def test_organizations_read_add_and_change(client, owner):
+    _record, auth = make(owner, access=WRITE)
+    answer = send(client, "post", "/api/v1/organizations/", {"name": "Quill Realty", "kind": "company"}, **auth)
+    assert answer.status_code == 201, answer.content
+    firm = answer.json()["uuid"]
+    body = {"name": "Quill North", "kind": "office", "parent": firm}
+    answer = send(client, "post", "/api/v1/organizations/", body, **auth)
+    assert answer.status_code == 201 and answer.json()["parent"] == firm
+    branch = answer.json()["uuid"]
+    answer = send(client, "patch", f"/api/v1/organizations/{branch}/", {"name": "Quill Uptown"}, **auth)
+    assert answer.status_code == 200 and Organization.objects.get(uuid=branch).name == "Quill Uptown"
+    answer = send(client, "patch", f"/api/v1/organizations/{branch}/", {"parent": str(Person().uuid)}, **auth)
+    assert answer.status_code == 422
+    listed = client.get("/api/v1/organizations/", **auth).json()
+    assert listed["count"] == 2
+    one = client.get(f"/api/v1/organizations/{firm}/", **auth).json()
+    assert one["name"] == "Quill Realty" and one["kind"] == "company"
+    url = f"/api/v1/organizations/{firm}/addresses/"
+    answer = send(client, "post", url, {"line1": "1 Main St", "locality": "Springfield", "type": "business"}, **auth)
+    assert answer.status_code == 201, answer.content
+    assert client.get(f"/api/v1/organizations/{firm}/", **auth).json()["addresses"][0]["line1"] == "1 Main St"
+
+
+def test_a_read_client_reads_organizations(client, owner):
+    Organization.objects.create(name="Quill Realty")
+    _record, auth = make(owner, access={"people": "read"})
+    assert client.get("/api/v1/organizations/", **auth).json()["count"] == 1
+    _record, auth = make(owner, name="Other", access={"memberships": "read"})
+    assert client.get("/api/v1/organizations/", **auth).status_code == 403
