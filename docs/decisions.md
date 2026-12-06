@@ -205,6 +205,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0194 | 2026-11-29 | Website accessibility guards (#134): alt text required on image blocks and news images unless marked decorative (empty `alt`); a heading-order check over what editors add below the title (rich text headings and block headings as level 2; no skipped level, none empty) that warns on saving a draft and refuses the editor's Publish, read from the blocks, not the rendered page; Wagtail's user bar with its content checker on public pages for editors; axe on every website page type, the form thank-you page and the user bar; a manual keyboard and screen reader check before each release, listed in the plan; `ACCESSIBILITY.md` (AA as a target, not a claim; barriers as `accessibility` issues, acknowledged within 7 days) | Claude (#134) | accepted (owner) |
 | D-0195 | 2026-11-30 | Load test with public pages (#136): 4,000 signed-out website visits an hour next to D-0149's portal and staff mix (home plus three pages with images, one page view in four with a query string so it is built, one visit in five a site search, one in five a directory search, one in twenty the contact form); members also open the members-only page and the portal directory; users paced from their own random start, not Locust's `constant_pacing`; the test waits for the demo's background jobs and names the demo association; result: 95% of all requests under 200 ms, every page under 500 ms, at most 1.14 GB, so the minimum server (D-0151) holds | Claude (#136) | accepted (owner) |
 | D-0197 | 2026-12-05 | No Dependabot update PRs; dependencies bumped by hand, pip-audit stays in CI | Owner | accepted (owner) |
+| D-0198 | 2026-12-06 | Staff essentials (v0.3.2) before money: add and edit people, organizations, memberships and terms, a membership importer, portal invitations, import, merge and group screens, notes, tasks and one search box; API writes for people, organizations, memberships and group memberships pulled forward from v0.6; the definition of done asks that staff can do it from a screen and API clients through the API | Owner (Claude's assessment) | accepted (owner) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2920,3 +2921,32 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   packages. Wagtail stays on its LTS (D-0015), which a manual bump has to respect.
 - **Reason:** Owner request, 2026-12-05: the update pull requests clutter the repository.
 - **Status:** accepted by the owner, 2026-12-05.
+
+## D-0198: Staff essentials before money
+
+- **Decision:** A new milestone, **v0.3.2 Staff essentials** (tracker #188, issues #181 to #187), comes after v0.3.1
+  and before v0.4 Money and the REALTOR® layer's no-money work. It holds the everyday staff jobs every AMS has, which
+  were never written as issues:
+  - add and edit people and organizations, their contact points and relationships, and an organization page (#181);
+  - add a membership and a term by hand, and import existing memberships and terms (#182);
+  - portal invitations, and a way for a newcomer to apply, with self-signup on the application path only as the
+    proposed default (#183, open for the owner);
+  - import screens (#184), duplicate review and merge screens (#185), group screens (#186);
+  - notes, tasks and one staff search box, as planned in 7.1 of `plan/09-experience-and-reporting.md` (#187).
+
+  API writes (`POST`, `PATCH`) for people, organizations, their contact points, memberships, terms and group
+  memberships move forward from v0.6 into these issues; the rest of D-0196's "every important record editable through
+  the API" stays in v0.6.
+
+  The definition of done (D-0113) gains a line: a staff user can do it from a screen, and an API client through the
+  API where the record is meant to be editable (D-0196); a service that only tests reach is not done. A milestone that
+  adds staff work closes after a walkthrough on a fresh, empty install (no demo data).
+- **Reason:** An assessment on 2026-12-06, after the how-to guide (#179) was written: staff could not add or edit a
+  person, add a membership by hand, import existing memberships, give a portal login, run an import or merge
+  duplicates from a screen, and the API only read, so no path wrote these records. v0.1 and v0.2 issues were written
+  as data models and engines; the staff-shell prototype (#22) measured reading only; the definition of done had no
+  check that a person can use a feature, tests called services directly, and demo data filled every screen. Compared
+  with other AMS products these are day-one features; the foundations (permissions, lifecycle, requirements,
+  reporting) are in place, so most of the work is screens and thin services. The version number v0.3.2 avoids
+  renumbering the later milestones again (as D-0178 and D-0184 did); open to overrule.
+- **Status:** accepted by the owner, 2026-12-06.

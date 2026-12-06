@@ -11,7 +11,7 @@ package, an email marketing tool or an LMS: it connects to those. It aims to be 
 associations are locked into; its principles (staff first, use what works, customize as needed, reduce complexity,
 repeat what works, above all interoperability) are in `docs/plan/03-product.md` and settle open choices (D-0183).
 
-**Stage: v0.3 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28, v0.3 website and directory done 2026-11-30; first release v0.1.0, 2026-11-28; latest 0.2.0, 2026-11-30). Now v0.3.1, staff admin polish (tracker #162). Then v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
+**Stage: v0.3 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28, v0.3 website and directory done 2026-11-30; first release v0.1.0, 2026-11-28; latest 0.2.0, 2026-11-30). Now v0.3.1, staff admin polish (tracker #162), then v0.3.2 staff essentials (tracker #188, D-0198: staff can add and edit people, organizations and memberships, and more). Then v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
@@ -56,7 +56,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |
 | Theming: the theme setting, contrast checks, template overrides, templates safe to override | `docs/theming.md` |
 | Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
-| Roadmap: milestones, v0.1, v0.2 and v0.3 issues, definition of done | `docs/plan/12-roadmap.md` |
+| Roadmap: milestones, v0.1, v0.2, v0.3 and v0.3.2 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference and market research (source material) | Not in this repo and not public (D-0127, D-0181): kept in the owner's private docs repository; research summary in `docs/plan/01-research-summary.md` |
 | Installing on one server (Docker Compose), demo installs, upgrades, backups and restore | `deploy/compose/README.md` |
