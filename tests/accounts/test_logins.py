@@ -47,6 +47,21 @@ def make_login(email="ada@example.org", *, password=PASSWORD, verified=True, **e
     return user
 
 
+def totp_code(secret: str) -> str:
+    """The authenticator app's code now, as the six digits a person types (a code may start with 0). Waits out the
+    last second of a 30-second window so the code cannot go stale between here and the server's check."""
+    if time.time() % 30 > 29:
+        time.sleep(30 - time.time() % 30 + 0.05)
+    return format(hotp_value(secret, int(time.time()) // 30), "06d")
+
+
+def test_totp_codes_keep_their_leading_zero():
+    """Regression: a test posted the code as a number, so a code starting with 0 lost a digit and CI failed."""
+    secret = generate_totp_secret()
+    with mock.patch("tests.accounts.test_logins.hotp_value", return_value=42):
+        assert totp_code(secret) == "000042"
+
+
 def last_message(kind: str) -> Message:
     return Message.objects.filter(kind=kind).latest("pk")
 
@@ -217,8 +232,7 @@ def test_staff_with_an_authenticator_app_need_its_code_after_the_password(client
     response = client.post(reverse("account_login"), {"login": "ada@example.org", "password": PASSWORD})
     assert response.url == reverse("mfa_authenticate")
     assert "_auth_user_id" not in client.session
-    code = format(hotp_value(secret, int(time.time()) // 30), "06d")
-    response = client.post(reverse("mfa_authenticate"), {"code": code})
+    response = client.post(reverse("mfa_authenticate"), {"code": totp_code(secret)})
     assert client.session["_auth_user_id"] == str(user.pk)
     assert response.url == reverse("wagtailadmin_home")
 
@@ -345,7 +359,7 @@ def test_staff_without_a_member_record_land_in_the_staff_shell_after_setting_up_
     page = client.get(reverse("mfa_activate_totp"))
     assert page.status_code == 200
     secret = page.context["form"].secret
-    done = client.post(reverse("mfa_activate_totp"), {"code": hotp_value(secret, int(time.time()) // 30)}, follow=True)
+    done = client.post(reverse("mfa_activate_totp"), {"code": totp_code(secret)}, follow=True)
     assert user.authenticator_set.exists()
     landed = client.get(reverse("portal:home"))  # where the setup ends up sending the login
     assert landed.status_code == 302 and landed.url == reverse("wagtailadmin_home")
