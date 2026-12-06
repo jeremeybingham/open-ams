@@ -309,7 +309,9 @@ Built in #81 (D-0175): a "Dashboard" panel on the admin home page with a tile re
 (`open_ams.reports.dashboard`, `register_tile`). The v0.2 tiles: needs attention, members by status and type, joins,
 drops and renewals this year against the same day last year (a new standard report, "Renewals by date range"),
 requirements at risk and the user's favourite reports. Each user hides, reorders and adds tiles on "Arrange your
-tiles" or with "Add to dashboard" on a report. Not yet: money, events and own tasks (v0.4, v0.5).
+tiles" or with "Add to dashboard" on a report. The "Members by status and type" tile shows only the outer
+grouping with its totals ("Active 241"), linked to its rows and to the full report; the renewals tile says it counts
+renewal terms recorded, not memberships renewed (#160). Not yet: money, events and own tasks (v0.4, v0.5).
 
 The operating year (#99, D-0177): `OPEN_AMS_OPERATING_YEAR_START` sets the day the association's year starts (the
 calendar year by default). Filters offer "this/last operating year" next to "this/last calendar year", each labelled

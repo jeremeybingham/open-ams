@@ -9,6 +9,7 @@ import pytest
 from django.apps import apps
 from django.core.management import CommandError, call_command
 from django.db import transaction
+from django.db.models import F
 
 from open_ams import demo
 from open_ams.groups.models import Group, GroupMembership
@@ -84,6 +85,14 @@ def test_the_demo_builds_an_association_with_members_groups_and_duplicates():
     assert every_email and all(
         e.lower().rsplit("@", 1)[1] in {"example.com", "example.org", "example.net"} for e in every_email
     )
+
+
+def test_demo_terms_are_recorded_when_they_start():
+    """#160: every term had today's recorded date, so "Renewals in 2026" counted every renewal ever."""
+    demo.build(members=120, seed=1, today=TODAY)
+    renewals = MembershipTerm.objects.filter(granted=MembershipTerm.Granted.RENEWAL)
+    assert renewals.exists()
+    assert not renewals.exclude(created_at__date=F("start_date")).exists()
 
 
 def names() -> list[tuple[str, str]]:

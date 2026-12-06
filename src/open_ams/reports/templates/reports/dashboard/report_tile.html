@@ -6,7 +6,7 @@
 {% elif tile.rows is not None %}
     {% if tile.rows %}
         <table class="oams-table oams-report">
-            <thead><tr><th scope="col"><span class="w-sr-only">{% trans "Row" %}</span></th>{% for header in tile.headers %}{% if header.number %}<th scope="col" class="oams-number">{{ header.label }}</th>{% endif %}{% endfor %}</tr></thead>
+            <thead><tr><th scope="col">{{ tile.label_header }}</th>{% for header in tile.headers|slice:"1:" %}{% if header.number %}<th scope="col" class="oams-number">{{ header.label }}</th>{% endif %}{% endfor %}</tr></thead>
             <tbody>
                 {% for row in tile.rows %}
                     <tr class="oams-row-{{ row.kind }} oams-level-{{ row.level }}">
@@ -16,12 +16,13 @@
                 {% endfor %}
             </tbody>
         </table>
-        {% if tile.result.truncated %}<p class="oams-muted"><a href="{{ tile.url }}">{% trans "More in the report" %}</a></p>{% endif %}
+        <p class="oams-muted"><a href="{{ tile.url }}">{% trans "More in the report" %}</a></p>
     {% else %}
         <p class="oams-muted">{% trans "Nothing yet." %}</p>
     {% endif %}
 {% else %}
     <p class="oams-tile-count"><a href="{{ tile.url }}">{{ tile.count }}</a></p>
+    {% if tile.note %}<p class="oams-muted">{{ tile.note }}</p>{% endif %}
     {% if tile.year %}<p class="oams-muted">{{ tile.year }}</p>{% endif %}
     {% if tile.last_year is not None %}
         <p class="oams-muted">{% blocktrans with count=tile.last_year %}Same day last year: {{ count }}{% endblocktrans %}{% if tile.change > 0 %} (+{{ tile.change }}){% elif tile.change < 0 %} ({{ tile.change }}){% endif %}</p>

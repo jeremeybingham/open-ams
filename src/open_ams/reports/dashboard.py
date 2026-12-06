@@ -52,6 +52,7 @@ class Tile:
     context: Callable[[Any], dict[str, Any]] | None = None
     shown: Callable[[Any], bool] | None = None
     order: int = 100
+    note: str | Promise = ""  # a count tile: what exactly is counted, when the label alone could mislead
 
     def __post_init__(self) -> None:
         if ":" in self.key:
@@ -192,20 +193,29 @@ def same_day_last_year(day: datetime.date) -> datetime.date:
         return day.replace(year=day.year - 1, day=28)
 
 
-def _report_context(request: Any, report: Report, show: str, compare: bool) -> dict[str, Any]:
+def _report_context(request: Any, report: Report, show: str, compare: bool, note: str = "") -> dict[str, Any]:
     url = reverse("open_ams_reports:report", args=[report.pk])
-    context: dict[str, Any] = {"url": url, "report": report}
+    context: dict[str, Any] = {"url": url, "report": report, "note": note}
     if report.problem:
         return {**context, "refused": report.problem}
     subject, today = staff(request.user), association_today()
     definition = report.definition
     try:
         if show == "table" and definition.get("shape") == "summary":
+            # Only the outer grouping, with its totals ("Active 241"): the full table does not fit a tile.
             limit = min(definition.get("limit") or TILE_ROWS, TILE_ROWS)
-            prepared = engine.prepare(subject, {**definition, "limit": limit}, today=today)
+            outer = {
+                **definition, "limit": limit, "groups": definition["groups"][:1],
+                "totals": {"subtotals": False, "grand_total": False},
+            }  # fmt: skip
+            prepared = engine.prepare(subject, outer, today=today)
             result = engine.run(prepared, timeout=TILE_TIMEOUT, max_rows=TILE_ROWS)
+            rows = service.table(result)
+            for row in rows:
+                row["label"] = row["cells"][0]["text"] if row["cells"] else ""
             return {
-                **context, "result": result, "headers": result.headers, "rows": service.table(result),
+                **context, "result": result, "headers": result.headers, "rows": rows,
+                "label_header": result.headers[0].label if result.headers else "",
                 "drill_url": reverse("open_ams_reports:drill", args=[report.pk]),
             }  # fmt: skip
         context["count"] = engine.count(engine.prepare(subject, definition, today=today), timeout=TILE_TIMEOUT)
@@ -233,7 +243,7 @@ def render(request: Any) -> list[dict[str, Any]]:
             item = {"template": tile.template, **(tile.context(request) if tile.context else {})}
         elif tile is not None:
             item = {"template": "reports/dashboard/report_tile.html"}
-            item.update(_report_context(request, entry.report, tile.show, tile.compare))
+            item.update(_report_context(request, entry.report, tile.show, tile.compare, str(tile.note)))
         else:
             show = "table" if entry.report.shape == "summary" else "count"
             item = {"template": "reports/dashboard/report_tile.html"}
@@ -285,7 +295,8 @@ register_tile(
          report="members-by-status-and-type", show="table", order=20),
     Tile("joins", _in_this_year(gettext_lazy("Joins in %(year)s")), report="joins", compare=True, order=30),
     Tile("drops", _in_this_year(gettext_lazy("Drops in %(year)s")), report="drops", compare=True, order=40),
-    Tile("renewals", _in_this_year(gettext_lazy("Renewals in %(year)s")), report="renewals", compare=True, order=50),
+    Tile("renewals", _in_this_year(gettext_lazy("Renewals in %(year)s")), report="renewals", compare=True, order=50,
+         note=gettext_lazy("Renewal terms recorded, not memberships renewed.")),
     Tile("requirements-at-risk", gettext_lazy("Requirements at risk"), report="requirements-not-met", order=60),
     Tile("favourite-reports", gettext_lazy("Your favourite reports"), template="reports/dashboard/favourites_tile.html",
          context=_favourites_context, shown=_favourites_shown, order=90),
