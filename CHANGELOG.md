@@ -25,6 +25,10 @@ No migrations. One setting default changed.
   PDF. The reports index uses the same column widths in every section. The report editor numbers only the steps it
   shows, keeps the fields panel in view with its own scroll and keeps each field's buttons on its line.
 
+- Fixed (#120): a staff login with no member record no longer lands on "No member record" after setting up its
+  second factor: every portal page sends it to the staff shell instead. Staff who do have a member record get a
+  **Staff admin** link in the portal navigation. The demo install steps name the **Send me a sign-in code** link.
+
 - Fixed (#155): the page explorer root (`/admin/pages/`) and the page type usage views answered 500. Wagtail's
   Sites screens (`wagtail.sites`) are now installed; **Settings → Sites** shows to those with rights on sites
   (superusers, unless a role is given them) and only while the website is on.

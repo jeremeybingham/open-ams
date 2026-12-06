@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The portal's pages (D-0075, D-0142). Everyone signed in may open the portal; what they see is their own person
 record (the ``own_*`` record scopes) through the field policy (D-0106). A login with no person record sees a page
-that says so."""
+that says so; staff go to the staff shell instead (#120)."""
 
 import datetime
 import zoneinfo
@@ -19,6 +19,7 @@ from open_ams.people.models import Person, Relationship
 from open_ams.permissions import Subject, can_see, member, scoped
 from open_ams.portal import profile
 from open_ams.portal.registry import pages, profile_sections
+from open_ams.portal.shortcuts import no_record
 
 
 def _own(request: HttpRequest) -> tuple[Subject, Person | None]:
@@ -26,15 +27,11 @@ def _own(request: HttpRequest) -> tuple[Subject, Person | None]:
     return subject, scoped(subject, "people", Person.objects.all()).first()
 
 
-def _no_record(request: HttpRequest) -> HttpResponse:
-    return render(request, "portal/no_record.html", {"page_title": _("No member record")})
-
-
 @login_required
 def home(request: HttpRequest) -> HttpResponse:
     _subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     others = [page for page in pages(request) if page.key != "home"]
     return render(request, "portal/home.html", {"page_title": _("Home"), "person": person, "pages": others})
 
@@ -43,7 +40,7 @@ def home(request: HttpRequest) -> HttpResponse:
 def profile_page(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
 
     def sees(key: str, source: str = "people") -> bool:
         return can_see(subject, source, key)
@@ -117,7 +114,7 @@ def _organizations(subject: Subject, person: Person) -> list[dict[str, Any]] | N
 def edit_details(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     form = profile.details_form(subject, person, request.POST if request.method == "POST" else None)
     if form is None:
         raise Http404
@@ -148,7 +145,7 @@ def _row(subject: Subject, person: Person, kind: profile.Kind, pk: int) -> Any:
 def edit_contact(request: HttpRequest, kind_key: str, pk: int | None = None) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     kind = _kind(kind_key)
     if pk is None:
         if not profile.can_add(subject, kind):
@@ -186,7 +183,7 @@ def edit_contact(request: HttpRequest, kind_key: str, pk: int | None = None) -> 
 def remove_contact(request: HttpRequest, kind_key: str, pk: int) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
-        return _no_record(request)
+        return no_record(request)
     kind = _kind(kind_key)
     if not profile.can_add(subject, kind):
         raise Http404

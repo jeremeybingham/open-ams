@@ -334,3 +334,27 @@ def test_passwords_are_hashed_with_argon2_and_older_hashes_upgrade_at_login(clie
     assert "_auth_user_id" in client.session
     user.refresh_from_db()
     assert user.password.startswith("argon2$")
+
+
+def test_staff_without_a_member_record_land_in_the_staff_shell_after_setting_up_a_second_factor(client):
+    """Regression (#120): after the second factor is set up, allauth sends the login to the portal, where staff with
+    no member record saw "No member record" on every page."""
+    user = make_login(is_staff=True, is_superuser=True)
+    client.post(reverse("account_login"), {"login": "ada@example.org", "password": PASSWORD})
+    client.post(reverse("account_reauthenticate"), {"password": PASSWORD})
+    page = client.get(reverse("mfa_activate_totp"))
+    assert page.status_code == 200
+    secret = page.context["form"].secret
+    done = client.post(reverse("mfa_activate_totp"), {"code": hotp_value(secret, int(time.time()) // 30)}, follow=True)
+    assert user.authenticator_set.exists()
+    landed = client.get(reverse("portal:home"))  # where the setup ends up sending the login
+    assert landed.status_code == 302 and landed.url == reverse("wagtailadmin_home")
+    assert done.status_code == 200
+    for name in (
+        "portal:profile",
+        "memberships_portal:apply_list",
+        "documents_portal:list",
+        "requirements_portal:requirement_list",
+        "requirements_portal:evidence_list",
+    ):
+        assert client.get(reverse(name)).url == reverse("wagtailadmin_home"), name
