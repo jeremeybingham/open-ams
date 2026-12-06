@@ -101,6 +101,8 @@ register_resource(
             "people.add_organization",
             "people.change_organization",
             *(f"people.{action}_{model}" for action in ("add", "change", "delete") for model in _CONTACT_MODELS),
+            # Invite a person to the portal (#183).
+            "accounts.add_invitation",
         ),
     ),
     ApiResource(
@@ -113,6 +115,8 @@ register_resource(
             "memberships.change_membership",
             "memberships.add_membershipterm",
             "memberships.change_membershipterm",
+            # Start or submit an application for a person (#183).
+            "memberships.add_application",
         ),
     ),
     # The member directory (D-0193): what members see in it, through its own reader; no staff permission needed.

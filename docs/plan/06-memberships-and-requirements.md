@@ -99,6 +99,8 @@ States are code (D-0033): a fixed set, with labels staff may rename.
   application on its own.
 - Applications show up in the staff work queue (session 7). *(Settled in session 7, D-0069.)*
 - *(Built in #71, D-0164: persons only, for a member who already has a login; payment comes with v0.4.)*
+- *(Built in #183, D-0201: a newcomer applies at `/join/<type>/` with a code sent to their email and gets a login;
+  staff can start an application for a person, who finishes it in the portal, or submit it for them.)*
 
 ## Requirement rules (4.5)
 

@@ -1,0 +1,16 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+{% if membership_type.description %}<p>{{ membership_type.description }}</p>{% endif %}
+<p>{% translate "Tell us who you are. We will email a code to confirm your address, then you can fill in the application." %}</p>
+{% if limited %}<p class="error-summary" role="alert">{% translate "Too many requests. Please try again later." %}</p>{% endif %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <div class="form-trap" aria-hidden="true"><label for="id_{{ honeypot }}">{% translate "Leave this empty" %}</label><input id="id_{{ honeypot }}" type="text" name="{{ honeypot }}" value="" tabindex="-1" autocomplete="off"></div>
+  <p class="form-actions"><button type="submit" class="button">{% translate "Send me a code" %}</button></p>
+</form>
+<p><a href="{% url 'account_login' %}">{% translate "Already have a login? Sign in." %}</a></p>
+{% endblock %}

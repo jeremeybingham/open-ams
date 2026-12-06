@@ -3,6 +3,7 @@
 {% load i18n %}
 {% block content %}
 <h1>{{ page_title }}</h1>
+{% if started_by_staff %}<p class="message">{% translate "Our staff started this application with the details they have. Please check everything, change what is wrong and send it." %}</p>{% endif %}
 {% if form.errors or details.errors %}<p class="error-summary" role="alert">{% translate "Please correct the errors below." %}</p>{% endif %}
 <form method="post" class="form" novalidate>
   {% csrf_token %}

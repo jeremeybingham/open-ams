@@ -35,7 +35,7 @@ class AccountAdapter(DefaultAccountAdapter):
         notifications.send(kind, to=email, data=data)
 
     def is_open_for_signup(self, request: HttpRequest) -> bool:
-        return False  # staff and imports create logins (D-0031); joining online comes with memberships
+        return False  # staff, imports and invitations make logins (D-0031, D-0201); joining online goes through /join/
 
     def get_login_redirect_url(self, request: HttpRequest) -> str:
         if is_staff_login(request.user):

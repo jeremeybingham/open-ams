@@ -1,0 +1,8 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "This invitation cannot be used" %}</h1>
+<p>{% translate "The link has expired, was replaced by a newer invitation, or was already used. If you already set up your login, sign in. Otherwise ask the association to send a new invitation." %}</p>
+<p><a class="button" href="{% url 'account_login' %}">{% translate "Sign in" %}</a></p>
+{% endblock %}

@@ -9,7 +9,7 @@
         <div><dt>{% trans "Applicant" %}</dt><dd><a href="{% url 'open_ams_people:member' application.person_id %}">{{ applicant }}</a></dd></div>
         <div><dt>{% trans "Membership" %}</dt><dd>{{ application.type.label }}</dd></div>
         <div><dt>{% trans "Status" %}</dt><dd>{{ status_label }}</dd></div>
-        <div><dt>{% trans "Submitted" %}</dt><dd>{{ application.submitted_at }}</dd></div>
+        <div><dt>{% trans "Submitted" %}</dt><dd>{{ application.submitted_at }}{% if application.submitted_by %} ({% trans "entered by staff:" %} {{ application.submitted_by }}){% endif %}</dd></div>
         {% if application.decided_at %}<div><dt>{% trans "Decided" %}</dt><dd>{{ application.decided_at }} ({{ application.decided_by }})</dd></div>{% endif %}
     </dl>
     {% if application.decision_note %}<p>{{ application.decision_note }}</p>{% endif %}

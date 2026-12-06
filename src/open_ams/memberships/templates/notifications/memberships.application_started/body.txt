@@ -1,0 +1,4 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% blocktranslate trimmed %}Our staff started your application for {{ membership_type }} membership with the details they have. Please review it and send it in the member portal:{% endblocktranslate %}
+
+{{ apply_url }}

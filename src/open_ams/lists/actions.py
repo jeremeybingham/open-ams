@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from django import forms
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 from django.urls import reverse
@@ -22,6 +22,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from open_ams.accounts import invitations
 from open_ams.groups.models import Group, GroupMembership, Position
 from open_ams.lists.models import PersonTag, Tag
 from open_ams.memberships import batches
@@ -227,7 +228,40 @@ def _describe_batch(data: dict, count: int) -> str:
     ) % {"title": data["title"], "count": count, "status": status_labels().get(data["to_status"], data["to_status"])}
 
 
+# --- portal invitations (#183, D-0201) ---
+
+
+class InviteForm(forms.Form):
+    """The invitation has no settings."""
+
+    def __init__(self, *args: Any, subject: Subject, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+
+def _invite(rows: models.QuerySet, data: dict, by: Any, subject: Subject) -> Result:
+    base_url = invitations.base_url_for()
+    sent = 0
+    for person in rows.filter(account__isnull=True):
+        try:
+            invitations.invite(person, by=subject, base_url=base_url)
+        except ValidationError, PermissionDenied:  # no address, or the address is someone else's login: skip
+            continue
+        sent += 1
+    return Result(sent)
+
+
+def _describe_invite(data: dict, count: int) -> str:
+    return _(
+        "Send a portal invitation to the people among these %(count)s rows who have no login and an email address. "
+        "People who already have an unused invitation get a new one that replaces it."
+    ) % {"count": count}
+
+
 register_action(
+    BulkAction(
+        "invite", gettext_lazy("Invite to the member portal"), ("people",), ("accounts.add_invitation",), InviteForm,
+        _describe_invite, _invite,
+    ),
     BulkAction(
         "add_to_group", gettext_lazy("Add to a group"), ("people",),
         ("groups.view_group", "groups.add_groupmembership"), GroupForm, _describe_group, _add_to_group,

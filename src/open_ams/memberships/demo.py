@@ -11,15 +11,19 @@ Reads ``association``, ``members`` and ``workplaces`` from the people step; leav
 """
 
 import datetime
+import hashlib
 
 from django.db.models import DateTimeField
 from django.db.models.functions import Cast
+from django.urls import reverse
 from django.utils import timezone
 
+from open_ams.accounts.models import Invitation
 from open_ams.demo import Demo, register
 from open_ams.memberships import batches, lifecycle
 from open_ams.memberships.models import (
     Application,
+    ApplicationDraft,
     ApplicationQuestion,
     ApplicationStep,
     ChecklistStep,
@@ -285,12 +289,30 @@ def _applications(demo: Demo, types: dict[str, MembershipType], members: list, a
     demo.count("membership applications", len(applicants))
 
 
+def _started_by_staff(demo: Demo, types: dict[str, MembershipType], members: list) -> None:
+    """One application staff started for a person (#183): the draft staff filled in and the invitation that goes with
+    it. The link itself is not kept (only its hash), so this one opens nothing."""
+    started = Application.objects.values_list("person_id", flat=True)
+    holders = Membership.objects.filter(type=types["associate"]).values_list("person_id", flat=True)
+    person = next((p for p in members[1:] if p.pk not in set(started) | set(holders) and p.account_id is None), None)
+    if person is None:
+        return
+    ApplicationDraft.objects.create(person=person, type=types["associate"], answers={"brokerage": "Example Realty"})
+    Invitation.objects.create(
+        person=person,
+        token_hash=hashlib.sha256(f"demo-{person.pk}".encode()).hexdigest(),
+        next_path=reverse("memberships_portal:apply", args=["associate"]),
+        expires_at=timezone.now() + datetime.timedelta(days=14),
+    )
+
+
 @register(
     "memberships",
     fills=["memberships.MembershipType", "memberships.EligibilityRule", "memberships.Membership",
            "memberships.MembershipTerm", "memberships.StatusChange", "memberships.MembershipBatch",
            "memberships.MembershipBatchItem", "memberships.TypeChecklistStep",
-           "memberships.ApplicationQuestion", "memberships.Application", "memberships.ApplicationStep"],
+           "memberships.ApplicationQuestion", "memberships.Application", "memberships.ApplicationStep",
+           "memberships.ApplicationDraft", "accounts.Invitation"],
 )  # fmt: skip
 def build(demo: Demo) -> None:
     types = _types()
@@ -316,4 +338,5 @@ def build(demo: Demo) -> None:
     demo.count("memberships", len(memberships))
     _lifecycle(demo, memberships)
     _applications(demo, types, members, association)
+    _started_by_staff(demo, types, members)
     demo.made["memberships"] = memberships

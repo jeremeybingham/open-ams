@@ -300,7 +300,8 @@ src/open_ams/years.py    the operating (fiscal) year: the year holding a day, it
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
 src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth adapter, password breach check, staff
-                         session and MFA middleware; D-0031, D-0140, D-0141)
+                         session and MFA middleware; portal invitations (invitations.py, D-0201) and their staff
+                         actions and public link; D-0031, D-0140, D-0141)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper;
                          the filter language shared by saved lists and reports (filters.py)
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system
@@ -336,7 +337,8 @@ src/open_ams/memberships/ membership types (registry of checks, benefits and lay
                          portal pages (portal.py, urls_portal.py at /portal/memberships/); member and organization
                          page panel, type, status, batch and application screens (views.py, wagtail_hooks.py);
                          the edit service for memberships and terms added by hand (edit.py, D-0200) and its add
-                         and edit screens (staff_edit.py); the membership importer (imports.py)
+                         and edit screens (staff_edit.py); the membership importer (imports.py); online signup
+                         (signup.py at /join/) and staff-started applications (D-0201)
 src/open_ams/requirements/ credentials (D-0165): types, records, the "holds a credential type" eligibility check
                          (checks.py), the outside-check adapter registry (credentials.py), importer, member page
                          panel and add/edit screens (views.py, wagtail_hooks.py); evidence (D-0166: evidence.py,
