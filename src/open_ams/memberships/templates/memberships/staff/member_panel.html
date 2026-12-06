@@ -46,4 +46,7 @@
 {% else %}
     <p class="oams-muted">{% trans "None." %}</p>
 {% endif %}
-{% if panel.add_url %}<p><a href="{{ panel.add_url }}" class="button button-small button-secondary">{% trans "Add membership" %}</a></p>{% endif %}
+{% if panel.add_url or panel.start_url %}<p>
+    {% if panel.add_url %}<a href="{{ panel.add_url }}" class="button button-small button-secondary">{% trans "Add membership" %}</a>{% endif %}
+    {% if panel.start_url %}<a href="{{ panel.start_url }}" class="button button-small button-secondary">{% trans "Start an application" %}</a>{% endif %}
+</p>{% endif %}

@@ -14,6 +14,12 @@ register_kind(
         merge_fields=("membership_type",),
     ),
     MessageKind(
+        "memberships.application_started",
+        _("Membership application started for you"),
+        topic="membership",
+        merge_fields=("membership_type", "apply_url"),
+    ),
+    MessageKind(
         "memberships.application_approved",
         _("Membership application approved"),
         topic="membership",

@@ -14,6 +14,12 @@ urlpatterns = [
         staff_edit.MembershipAddView.as_view(model=Organization),
         name="add_for_organization",
     ),
+    path("applications/start/person/<int:pk>/", staff_edit.ApplicationTypeView.as_view(), name="application_type"),
+    path(
+        "applications/start/person/<int:pk>/<slug:code>/",
+        staff_edit.ApplicationStartView.as_view(),
+        name="application_start",
+    ),
     path("<int:pk>/terms/add/", staff_edit.TermAddView.as_view(), name="term_add"),
     path("terms/<int:pk>/", staff_edit.TermEditView.as_view(), name="term_edit"),
     path("<int:pk>/status/", views.MembershipStatusView.as_view(), name="status"),

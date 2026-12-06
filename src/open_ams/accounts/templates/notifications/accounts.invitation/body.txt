@@ -1,0 +1,8 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% if membership_type %}{% blocktranslate %}You are invited to the member portal to review and finish your application for {{ membership_type }}. To set up your login, open this link:{% endblocktranslate %}{% else %}{% translate "You are invited to the member portal. To set up your login, open this link:" %}{% endif %}
+
+{{ invite_url }}
+
+{% blocktranslate %}The link works once and for {{ days }} days. You can choose a password or sign in with a code sent to this address each time.{% endblocktranslate %}
+
+{% translate "If you did not expect this message, you can ignore it; nothing happens until the link is opened." %}

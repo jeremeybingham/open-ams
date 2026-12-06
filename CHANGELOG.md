@@ -4,7 +4,7 @@ Each release lists its changes, every migration (and any that are slow on large 
 
 ## Unreleased
 
-Two migrations (`people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
+Four migrations (`accounts.0003_invitations` and `memberships.0007_application_drafts`: new tables, nothing slow; `people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
@@ -54,6 +54,15 @@ term, empty for existing rows). One setting default changed.
   them: `POST /api/v1/memberships/` and `POST /api/v1/memberships/{uuid}/terms/`, for clients with write access to
   memberships, and `GET /api/v1/memberships/{uuid}/terms/` reads the terms. A failed check answers 422 with the
   reasons under `eligibility`. Status still changes only through a status move.
+
+- Portal invitations, online signup and staff-started applications (#183, D-0201): **Invite to the portal** on the
+  member page and as a bulk action on saved lists (a link, valid 14 days, to set a password or sign in by emailed
+  code; a resend replaces it); the member page shows whether a login exists and when it was last used, and lets
+  staff disable or enable it (not a staff login). `/join/<type>/` lets a visitor apply online: name and email, a
+  code from the email, then a login and the application form; a likely duplicate is flagged for staff. **Start an
+  application** on the member page: staff pick a type, fill in what they know, and invite the person to finish it
+  or submit it for them (recorded as submitted by staff). The API gains `POST /api/v1/people/{uuid}/invitation/`
+  and `POST /api/v1/applications/`.
 
 ## 0.2.0 (2026-11-30)
 

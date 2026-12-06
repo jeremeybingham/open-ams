@@ -1,0 +1,15 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+<p>{% blocktranslate %}Your login will use the address {{ address }}. Choose a password, or skip it and sign in with a code sent to that address each time.{% endblocktranslate %}</p>
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {{ form }}
+  <p class="form-actions">
+    <button type="submit" class="button">{% translate "Set password and continue" %}</button>
+    <button type="submit" name="skip" value="1" class="button button-secondary" formnovalidate>{% translate "Skip: I will sign in with a code" %}</button>
+  </p>
+</form>
+{% endblock %}

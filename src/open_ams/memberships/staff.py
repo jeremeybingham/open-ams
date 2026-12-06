@@ -58,7 +58,11 @@ def memberships(request: HttpRequest, holder: Any) -> dict[str, Any] | None:
     if can(subject, "memberships.add_membership") and add_term:
         name = "add_for_person" if isinstance(holder, Person) else "add_for_organization"
         add_url = reverse(f"open_ams_memberships:{name}", args=[holder.pk])
+    start_url = ""
+    if isinstance(holder, Person) and can(subject, "memberships.add_application"):
+        start_url = reverse("open_ams_memberships:application_type", args=[holder.pk])
     return {
+        "start_url": start_url,
         "rows": found,
         "show_terms": show_terms,
         "show_association": show_association,

@@ -716,6 +716,15 @@ class Application(models.Model):
     )
     decided_at = models.DateTimeField(_("approved or rejected"), null=True, blank=True)
     decision_note = models.TextField(_("note"), blank=True)
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("submitted by staff member"),
+        help_text=_("Set when staff submitted the application on the person's behalf (#183)."),
+    )
 
     class Meta:
         verbose_name = _("membership application")
@@ -729,6 +738,28 @@ class Application(models.Model):
     @property
     def failed_checks(self) -> list[dict]:
         return [result for result in self.checks if not result.get("passed")]
+
+
+class ApplicationDraft(models.Model):
+    """An application staff started for a person (#183, D-0201): the answers staff filled in, waiting for the person to
+    review and send it in the portal. One per person and type; sending the application removes it."""
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="application_drafts")
+    type = models.ForeignKey(MembershipType, on_delete=models.CASCADE, related_name="+")
+    answers = models.JSONField(default=dict, blank=True)
+    custom = models.JSONField(default=dict, blank=True)
+    started_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("application draft")
+        verbose_name_plural = _("application drafts")
+        constraints = (models.UniqueConstraint(fields=("person", "type"), name="memberships_application_draft_once"),)
+
+    def __str__(self) -> str:
+        return str(self.type)
 
 
 @track()

@@ -13,10 +13,13 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from open_ams.memberships import edit
+from open_ams.accounts import invitations
+from open_ams.memberships import applications, edit
 from open_ams.memberships.models import Membership, MembershipTerm, MembershipType, Status, status_labels
+from open_ams.memberships.portal import ApplicationForm, _errors_to_form
 from open_ams.memberships.terms import next_term_dates
 from open_ams.memberships.views import DATE
 from open_ams.people.models import Organization, Person
@@ -126,6 +129,114 @@ class MembershipAddView(_MembershipFormView):
             )
 
         return self.attempt(request, action, _("Membership added."))
+
+
+# --- starting an application for a person (#183, D-0201) ---
+
+START, SUBMIT = "start", "submit"
+
+
+class ApplicationTypeForm(forms.Form):
+    type = forms.ModelChoiceField(MembershipType.objects.none(), label=_("Membership type"))
+
+    def __init__(self, person: Person, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        available = [
+            t.pk
+            for t in MembershipType.objects.filter(active=True)
+            if t.holds(person) and applications.blocked(person, t, by_staff=True) is None
+        ]
+        self.fields["type"].queryset = MembershipType.objects.filter(pk__in=available).order_by("label")
+
+
+class ApplicationTypeView(_FormView):
+    """Step one: which membership type the application is for."""
+
+    header_icon = "group"
+
+    def get_page_title(self) -> str:
+        return str(_("Start an application"))
+
+    def prepare(self, request: HttpRequest, **kwargs: Any) -> None:
+        self.subject = require(request, "memberships.add_application")
+        self.record = find(self.subject, Person, kwargs["pk"])
+        self.form = ApplicationTypeForm(self.record, request.POST if request.method == "POST" else None)
+
+    def save(self, request: HttpRequest) -> HttpResponse | None:
+        url = reverse(
+            "open_ams_memberships:application_start", args=[self.record.pk, self.form.cleaned_data["type"].code]
+        )
+        return redirect(url)
+
+
+class StaffApplicationForm(ApplicationForm):
+    """The portal's application form, every answer optional (what staff do not know the person fills in), with the
+    choice between inviting the person to finish it and submitting it for them."""
+
+    mode = forms.ChoiceField(
+        label=_("What to do"),
+        choices=(
+            (START, _("Invite the person to review and send it in the portal")),
+            (SUBMIT, _("Submit it on the person's behalf (for example from a paper form)")),
+        ),
+        initial=START,
+        widget=forms.RadioSelect,
+    )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            if name != "mode":
+                field.required = False
+        self.order_fields(["mode"])
+
+
+class ApplicationStartView(_FormView):
+    """Step two: the answers staff know, then invite the person or submit for them."""
+
+    header_icon = "group"
+
+    def get_page_title(self) -> str:
+        return str(_("Start an application: %(type)s") % {"type": self.membership_type.label})
+
+    def prepare(self, request: HttpRequest, **kwargs: Any) -> None:
+        self.subject = require(request, "memberships.add_application")
+        self.record = find(self.subject, Person, kwargs["pk"])
+        self.membership_type = MembershipType.objects.filter(code=kwargs["code"], active=True).first()
+        if self.membership_type is None:
+            raise Http404
+        self.form = StaffApplicationForm(
+            request.POST if request.method == "POST" else None,
+            membership_type=self.membership_type,
+            subject=self.subject,
+        )
+
+    def save(self, request: HttpRequest) -> HttpResponse | None:
+        form = self.form
+        answers = form.values("answer", form.question_keys)
+        custom = form.values("custom", form.custom_keys)
+        try:
+            if form.cleaned_data["mode"] == SUBMIT:
+                applications.submit_for(
+                    self.record, self.membership_type, by=self.subject, answers=answers, custom=custom
+                )
+                done = _("The application was submitted.")
+            else:
+                base = invitations.base_url_for(request)
+                applications.start(
+                    self.record,
+                    self.membership_type,
+                    by=self.subject,
+                    base_url=base,
+                    answers=answers,
+                    custom=custom,
+                )
+                done = _("The application was started and the person was invited to finish it.")
+        except ValidationError as error:
+            _errors_to_form(form, error)
+            return None
+        messages.success(request, done)
+        return redirect(self.back)
 
 
 # --- terms ---

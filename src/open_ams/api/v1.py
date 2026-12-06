@@ -24,8 +24,10 @@ from ninja import Status as NinjaStatus
 from ninja.errors import HttpError
 from ninja.security import HttpBearer
 
+from open_ams.accounts import invitations
 from open_ams.api import resources, service
 from open_ams.api.models import ApiClient
+from open_ams.memberships import applications
 from open_ams.memberships import edit as membership_edit
 from open_ams.memberships.models import Membership, MembershipTerm, MembershipType, Status
 from open_ams.people import edit
@@ -702,6 +704,75 @@ def create_membership(request: HttpRequest, payload: MembershipIn) -> NinjaStatu
         )
     )
     return NinjaStatus(201, _membership_out(subject, membership))
+
+
+class InvitationOut(Schema):
+    sent_to: str
+    expires_at: datetime.datetime
+
+
+class ApplicationIn(Schema):
+    person: UUID = Field(description="The UUID of the person the application is for.")
+    type: str = Field(description="A membership type code.")
+    answers: dict[str, Any] = Field(default_factory=dict, description="Answers to the type's questions, by key.")
+    custom: dict[str, Any] = Field(default_factory=dict, description="Answers to the custom fields, by key.")
+    submit: bool = Field(
+        False, description="Submit it for the person now; otherwise start it and invite the person to finish it."
+    )
+
+
+class ApplicationOut(Schema):
+    state: str = Field(description="started (the person was told) or submitted (the application exists).")
+    membership: UUID | None = Field(None, description="The membership, in applied, once submitted.")
+
+
+@api.post(
+    "/people/{uuid:person}/invitation/",
+    response={201: InvitationOut, **WRITE_ERRORS},
+    summary="Invite a person to the portal",
+    tags=["people"],
+)
+def invite_person(request: HttpRequest, person: UUID) -> NinjaStatus:
+    """Send the person an emailed invitation to set a password or use a code (a new one replaces the old).
+    Needs write access to people and the invitation permission; refused when the person already has a login."""
+    subject = _writer(request)
+    record = _find(subject, "people", Person, person)
+    invitation = _write(lambda: invitations.invite(record, by=subject, base_url=invitations.base_url_for()))
+    return NinjaStatus(201, {"sent_to": invitations.address_of(record), "expires_at": invitation.expires_at})
+
+
+@api.post(
+    "/applications/",
+    response={201: ApplicationOut, **WRITE_ERRORS},
+    summary="Start or submit an application for a person",
+    tags=["memberships"],
+)
+def create_application(request: HttpRequest, payload: ApplicationIn) -> NinjaStatus:
+    """Start an application (the person is invited, or told, to finish it) or, with ``submit``, submit it on the
+    person's behalf. The same checks and checklist steps apply as for an application the person sends."""
+    subject = _writer(request, "memberships")
+    person = _find(subject, "people", Person, payload.person)
+    membership_type = MembershipType.objects.filter(code=payload.type).first()
+    if membership_type is None:
+        raise _invalid("type", "There is no membership type with this code.")
+    if payload.submit:
+        application = _write(
+            lambda: applications.submit_for(
+                person, membership_type, by=subject, answers=payload.answers, custom=payload.custom
+            )
+        )
+        return NinjaStatus(201, {"state": "submitted", "membership": application.membership.uuid})
+    _write(
+        lambda: applications.start(
+            person,
+            membership_type,
+            by=subject,
+            base_url=invitations.base_url_for(),
+            answers=payload.answers,
+            custom=payload.custom,
+        )
+    )
+    return NinjaStatus(201, {"state": "started", "membership": None})
 
 
 @api.get(

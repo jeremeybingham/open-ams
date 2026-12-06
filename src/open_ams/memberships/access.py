@@ -149,8 +149,9 @@ def _perms(actions: tuple[str, ...], models: tuple[str, ...]) -> list[str]:
 
 _ALL = ("view", "add", "change", "delete")
 _MOVES = ("memberships.move_membership", "memberships.confirm_membershipbatch", "memberships.decide_application")
-# Applications are made in the portal and changed only by the service: staff view them, tick steps (change) and decide.
-_APPLICATION_STAFF = _perms(("view", "change"), _APPLICATIONS)
+# Applications are made in the portal and changed only by the service: staff view them, tick steps (change) and decide;
+# adding one starts it for a person or submits it on their behalf (#183).
+_APPLICATION_STAFF = [*_perms(("view", "change"), _APPLICATIONS), "memberships.add_application"]
 grant(
     "executive",
     *_perms(_ALL, _RECORDS + _TYPES),

@@ -139,8 +139,12 @@ def _perms(actions: tuple[str, ...], models: tuple[str, ...]) -> list[str]:
 _MERGE_VIEW = ("people.view_duplicatepair", "people.view_personmerge")
 _MERGING = ("people.merge_person", "people.change_duplicatepair", *_MERGE_VIEW)
 
+# Portal logins (#183): invite a person, disable and enable a member's login. The accounts app loads before the starter
+# roles exist, so its two permissions are granted here with the people they act on.
+_LOGINS = ("accounts.add_invitation", "accounts.manage_login")
+
 _ALL = ("view", "add", "change", "delete")
-grant("executive", *_perms(_ALL, _RECORDS + _CODE_LISTS), *_MERGING)
-grant("membership", *_perms(_ALL, _RECORDS), *_perms(("view", "change"), _CODE_LISTS), *_MERGING)
+grant("executive", *_perms(_ALL, _RECORDS + _CODE_LISTS), *_MERGING, *_LOGINS)
+grant("membership", *_perms(_ALL, _RECORDS), *_perms(("view", "change"), _CODE_LISTS), *_MERGING, *_LOGINS)
 for role in ("accounting", "education", "read_only"):
     grant(role, *_perms(("view",), _RECORDS + _CODE_LISTS), *_MERGE_VIEW)

@@ -222,6 +222,9 @@ Three levels, all through one permission service:
   read level now includes terms (`GET /memberships/{uuid}/terms/`). A failed eligibility check answers 422 with the
   reasons under `eligibility`; sent again with a `note`, the record is added. Status moves are not written through
   the API.
+- Built in #183 (D-0201): `POST /people/{uuid}/invitation/` (write on people) sends the portal invitation, and
+  `POST /applications/` (write on memberships) starts an application for a person (they are invited or told) or, with
+  `submit`, submits it for them. Answers 422 when the person has a login, has no email address or has applied.
 
 ## Retention defaults (9.15)
 

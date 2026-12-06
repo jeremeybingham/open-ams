@@ -33,5 +33,19 @@ register_kind(
         merge_fields=("code",),
         secret=True,
     ),
+    MessageKind(
+        "accounts.invitation",
+        _("Invitation to the member portal"),
+        topic="account",
+        merge_fields=("invite_url", "days", "membership_type"),
+        secret=True,
+    ),
+    MessageKind(
+        "accounts.signup_code",
+        _("Code to confirm an email address"),
+        topic="account",
+        merge_fields=("code",),
+        secret=True,
+    ),
     MessageKind("accounts.security_notice", _("Login security notice"), topic="account", merge_fields=("event",)),
 )

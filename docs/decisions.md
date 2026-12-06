@@ -3020,3 +3020,37 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   what was, so they bypass checks and moves but never change a stored status.
 - **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.
 
+## D-0201: Portal invitations, online applications for newcomers, applications started by staff (#183)
+
+- **Decision:** How #183 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One invitation service.** `open_ams.accounts.invitations` makes, sends, accepts, disables and enables; the
+    member page, the bulk action on saved lists, the staff-started application and the API all call it. It checks
+    the permission `accounts.add_invitation` (disable and enable: `accounts.manage_login`) and the person's record
+    scopes. The grants for both live in `people/access.py`, because the starter roles do not exist yet when
+    `accounts` loads.
+  - **Tokens:** random, shown only in the email; the database keeps a SHA-256 hash. Opening the link does not use
+    it up (mail scanners open links); setting a password, or choosing to sign in by emailed code, does. An
+    invitation lasts **14 days**; a resend **replaces** the old one. Accepting confirms the email address.
+  - **Who may be invited:** a person with an email address and no login, whose address is not another login. A person
+    with a login gets no invitation; a started application sends them a plain message with the link instead.
+  - **Disable and enable** a portal login from the person's page. A login of a staff member or superuser cannot be
+    disabled there; staff logins are managed with the staff roles.
+  - **Online signup** only on the application path: `/join/<type code>/`, for a type that takes online applications.
+    A visitor gives name and email, confirms a six-digit emailed code, and only then gets a person record, a
+    preferred email, a login (address confirmed) and lands in the application form. The pending signup lives in the
+    session, so an abused address leaves no records. Codes last 10 minutes, 5 tries, 5 codes per hour per client and
+    per address; a hidden field catches robots. A possible duplicate is flagged for staff (D-0030), never merged.
+    General signup stays closed (D-0031).
+  - **Staff-started application:** from the member page, or after "Add person". Staff choose a type and fill in
+    what they know (everything optional), then either invite the person to review and send it (a draft,
+    `ApplicationDraft`, prefills the portal form and goes away when sent; a person without a login gets an
+    invitation that lands in the application) or submit it for them (`Application.submitted_by` records the staff
+    member). Staff may enter a type that takes no online applications (a paper form); the invitation route needs
+    an online type. The same checks and checklist steps apply (D-0164).
+  - **API:** `POST /people/{uuid}/invitation/` (people write) and `POST /applications/` (memberships write; with
+    `submit` true it submits for the person, otherwise it starts and invites). An API client has no staff user, so
+    nothing is recorded as `submitted_by` or `started_by`; the change history names the client.
+- **Reason:** D-0113, D-0196 and D-0198: staff and API clients can both do it, through the service that owns it.
+  Hashing, non-consuming links, no records before the code is right and limits keep the open signup from becoming
+  an account-farming door.
+- **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.

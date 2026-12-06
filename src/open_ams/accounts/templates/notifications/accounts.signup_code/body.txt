@@ -1,0 +1,4 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}{% blocktranslate %}Your code to confirm this email address and start your membership application is {{ code }}.{% endblocktranslate %}
+
+{% translate "The code works for ten minutes. If you did not ask for it, you can ignore this message." %}
