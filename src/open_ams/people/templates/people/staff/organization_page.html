@@ -37,6 +37,7 @@
                         {% endif %}
                     </div>
                     <div>
+                        {% for item in panels %}{% include "people/staff/registered_panel.html" with person=organization %}{% endfor %}
                         {% if relationships %}
                             {% trans "People" as heading %}
                             {% panel id="people" heading=heading %}

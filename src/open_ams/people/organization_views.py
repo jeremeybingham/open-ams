@@ -21,6 +21,7 @@ from open_ams.core.custom import custom_field_access, definitions_for
 from open_ams.history import record_access
 from open_ams.people import forms as people_forms
 from open_ams.people.models import Organization, Person
+from open_ams.people.staff import organization_panels
 from open_ams.people.views import contact_sections, history_rows, relationship_rows
 from open_ams.permissions import Access, Subject, can, can_see, scoped, staff
 
@@ -150,8 +151,18 @@ class OrganizationPageView(WagtailAdminTemplateMixin, TemplateView):
             relationships=self.people(),
             custom=self.custom_fields(),
             history=history_rows(self.subject, organization, "organizations"),
+            panels=self.panels(),
         )
         return context
+
+    def panels(self) -> list[dict[str, Any]]:
+        """Panels other modules registered (``people.staff.register_organization_panel``), such as memberships."""
+        found = []
+        for panel in organization_panels():
+            panel_context = panel.context(self.request, self.organization)
+            if panel_context is not None:
+                found.append({"panel": panel, "context": panel_context})
+        return found
 
     def details(self) -> list[tuple[str, Any, str]]:
         """(label, value, link) rows."""

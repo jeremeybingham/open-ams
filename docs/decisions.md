@@ -2984,3 +2984,39 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   can both make it. Moving the forms avoids two copies of the field-policy form logic; UUIDs avoid exposing database
   ids in the API.
 - **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.
+
+## D-0200: Adding memberships and terms by hand, the membership importer (#182)
+
+- **Decision:** How #182 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One edit service.** `open_ams.memberships.edit` adds a membership, adds a term and corrects a term; the staff
+    screens and the API call it. It checks the action permissions (`add_membership`, plus `add_membershipterm` when a
+    first term is added; `change_membershipterm` to correct), the record scopes of the holder, the association and
+    the membership, and the field policy (D-0106).
+  - **Starting status:** applied, provisional or active. An applied membership gets no term and no eligibility check
+    (its first term comes when it is admitted; staff-started applications are #183). Every later status change is a
+    move (D-0036). A person or organization cannot get a second open or held membership of the same type with the
+    same association.
+  - **Eligibility as a warning:** adding a provisional or active membership, or a join or renewal term, runs the
+    type's checks; a failure is shown as warnings and staff go ahead by writing a note. The note is kept on the term
+    (new field `MembershipTerm.note`, migration `memberships.0006`); the API answers 422 with the reasons under
+    `eligibility` until a note is sent. A reinstatement or a term "entered by staff" skips the checks. Layer
+    validators always apply.
+  - **Term dates** default to the type's term rule (the next term starts the day after the latest one ends). A term's
+    dates are corrected only while no other record links to it (billing's invoices, later); the note can always be
+    changed. Terms have no UUID, so the API adds them but does not change them.
+  - **Organizations** get the memberships panel on their page, through a new organization-page panel registry in
+    `open_ams.people.staff` (Overview only).
+  - **Importer:** one row is one person's membership with at most one term. The person is found by UUID, member number
+    or email (the lookup moved from the credentials importer to `open_ams.people.imports`). A membership matches on
+    its UUID or on type, association and (when given) join date. A new one keeps the row's status and end date as
+    given, without checks or moves; a matched one whose status differs is an error row ("use a status move"). A term
+    is added (granted "imported") when the row has a term start the membership does not have yet. Organizations'
+    memberships are not imported. Ready-made mapping "Simple membership file": Member number, Membership type,
+    Status, Joined, Ended, Term start, Term end.
+  - **API:** the memberships resource gains a **write** level (add and change memberships and terms) and its read
+    level now includes terms. Status moves stay with staff screens and jobs.
+- **Reason:** D-0113, D-0196 and D-0198: staff and API clients can both make the change, through the service that
+  owns it. Checks as warnings fit hand entry of records that often predate the rules; history imports must keep
+  what was, so they bypass checks and moves but never change a stored status.
+- **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.
+
