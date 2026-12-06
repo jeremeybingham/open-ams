@@ -100,7 +100,7 @@ into `main` (D-0129). A fifth job builds both images and runs `tools/compose-smo
 Release images (`.github/workflows/release.yml`, D-0147): a `v*` tag, or a run by hand (`test-<commit>` images), builds the app
 and backup images, scans them with Trivy (fixable HIGH/CRITICAL fails), publishes them to GHCR with an SPDX SBOM and
 signs them with cosign; keyless once the repository is public, a per-run key and no public log while private, and
-release tags are refused while private (D-0181). A finding in the base image is fixed in the Dockerfile, not ignored. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for Python packages and Actions.
+release tags are refused while private (D-0181). A finding in the base image is fixed in the Dockerfile, not ignored. There are no automated update PRs (D-0197): bump Python packages and Actions by hand.
 
 Everyday commands are in the `justfile` (`just` lists them; `just` is optional, each recipe is a short command that
 works by hand): `up`/`down` (dev services), `dev` (migrate, then runserver and the worker together), `reset` (an empty
@@ -389,7 +389,7 @@ tools/webhook-catcher.py a local receiver that prints published-report webhook p
 tools/load-test.sh       the load test: deploy/compose in a box the size of the minimum server, Locust against it
 loadtest/                the Locust file (members, staff, website visitors) and the script that makes load-test
                          logins on demo data (D-0149, D-0195)
-.github/                 CI and release workflows, Dependabot config, PR template
+.github/                 CI and release workflows, PR template
 LICENSE                  AGPL-3.0
 CHANGELOG.md             release notes
 SECURITY.md              vulnerability reporting and supported versions

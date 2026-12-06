@@ -109,7 +109,7 @@ jobs:
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "Published $ref" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: sigstore/cosign-installer@v4.1.4  # no major tag; Dependabot bumps this
+      - uses: sigstore/cosign-installer@v4.1.4  # no major tag; bumped by hand
         with:
           cosign-release: ${{ env.COSIGN_VERSION }}
 
