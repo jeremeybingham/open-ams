@@ -26,6 +26,13 @@ from open_ams.permissions import Subject, can, staff
 from open_ams.reporting import FieldType, filters
 
 PREVIEW_ROWS = 10
+# The Export menu (#159): the kinds ``export`` answers, in the order shown.
+EXPORT_LABELS = [
+    ("csv", gettext_lazy("CSV")),
+    ("xlsx", gettext_lazy("Excel")),
+    ("json", gettext_lazy("JSON")),
+    ("ndjson", gettext_lazy("NDJSON")),
+]
 
 
 def _require(request: HttpRequest, *permissions: str) -> Subject:
@@ -273,6 +280,7 @@ class ListView(_StaffView):
             can_change=service.may_change(self.request.user, item),
             can_delete=service.may_change(self.request.user, item) and can(subject, DELETE),
             can_export=can(subject, EXPORT) and not refused,
+            exports=EXPORT_LABELS,
             can_publish=can(subject, "reports.publish_report") and not refused,  # published by the reports module
             actions=[] if refused else actions.actions_for(subject, item.source),
             source_label=dict(service.sources_for(subject)).get(item.source, item.source),

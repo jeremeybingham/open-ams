@@ -1,6 +1,8 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {% load i18n %}
-<table class="oams-table">
+{# Every table on the index shares these widths, so the columns line up from one section to the next (#159). #}
+<table class="oams-table oams-report-index">
+    <colgroup><col class="oams-col-name"><col class="oams-col-kind"><col class="oams-col-sharing"><col class="oams-col-owner"><col class="oams-col-date"><col class="oams-col-action"></colgroup>
     <thead>
         <tr>
             <th scope="col">{% trans "Report" %}</th>

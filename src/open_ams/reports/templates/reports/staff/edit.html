@@ -1,5 +1,5 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
-{# The report editor (D-0171): numbered steps on one page, the field tree beside them and a live preview below. It works without JavaScript: every button sends the form back. #}
+{# The report editor (D-0171): numbered steps on one page (numbered by CSS, so a hidden step leaves no gap; #159), the field tree beside them and a live preview below. It works without JavaScript: every button sends the form back. #}
 {% extends "wagtailadmin/generic/base.html" %}
 {% load i18n static wagtailadmin_tags %}
 
@@ -18,7 +18,7 @@
         <div class="oams-report-layout">
         <div class="oams-report-steps">
         <section>
-            <h2 class="w-h3">{% trans "1. What the report counts" %}</h2>
+            <h2 class="w-h3 oams-step">{% trans "What the report counts" %}</h2>
             <p>
                 <label for="id_source">{% trans "Rows" %}</label>
                 <select id="id_source" name="source" data-refresh>
@@ -42,7 +42,7 @@
         </section>
 
         <section>
-            <h2 class="w-h3">{% trans "2. Which rows" %}</h2>
+            <h2 class="w-h3 oams-step">{% trans "Which rows" %}</h2>
             <input type="hidden" name="conds" value="{{ cond_count }}">
             <input type="hidden" name="groups" value="{{ group_count }}">
             {% for section in sections %}
@@ -64,7 +64,7 @@
         </section>
 
         <section>
-            <h2 class="w-h3">{% if state.shape == "list" %}{% trans "3. Columns" %}{% else %}{% trans "3. Columns of the rows behind a number" %}{% endif %}</h2>
+            <h2 class="w-h3 oams-step">{% if state.shape == "list" %}{% trans "Columns" %}{% else %}{% trans "Columns of the rows behind a number" %}{% endif %}</h2>
             <input type="hidden" name="cols" value="{{ column_rows|length }}">
             <ol class="oams-conditions">
                 {% for n, path, label in column_rows %}
@@ -82,7 +82,7 @@
 
         {% if state.shape == "summary" %}
         <section>
-            <h2 class="w-h3">{% trans "4. Groups and summaries" %}</h2>
+            <h2 class="w-h3 oams-step">{% trans "Groups and summaries" %}</h2>
             <input type="hidden" name="grps" value="{{ group_rows|length }}">
             <ol class="oams-conditions">
                 {% for n, group in group_rows %}
@@ -125,7 +125,7 @@
         {% endif %}
 
         <section>
-            <h2 class="w-h3">{% trans "5. Order and size" %}</h2>
+            <h2 class="w-h3 oams-step">{% trans "Order and size" %}</h2>
             <input type="hidden" name="sorts" value="{{ sort_rows|length }}">
             <ol class="oams-conditions">
                 {% for n, key in sort_rows %}
@@ -148,7 +148,7 @@
         </section>
 
         <section>
-            <h2 class="w-h3">{% trans "6. Parameters and date" %}</h2>
+            <h2 class="w-h3 oams-step">{% trans "Parameters and date" %}</h2>
             <p class="oams-muted">{% trans "A parameter is asked for when the report runs. Use one in a condition instead of a fixed value, or as the date the report is run as of." %}</p>
             <input type="hidden" name="params" value="{{ param_rows|length }}">
             <ol class="oams-conditions">
@@ -186,7 +186,7 @@
         </section>
 
         <section>
-            <h2 class="w-h3">{% trans "7. Name and sharing" %}</h2>
+            <h2 class="w-h3 oams-step">{% trans "Name and sharing" %}</h2>
             {% for field in form %}{% formattedfield field %}{% endfor %}
         </section>
         </div>
@@ -197,11 +197,11 @@
             <input id="oams-field-search" type="search" placeholder="{% trans 'Search the fields' %}" data-field-search>
             {% for heading, fields in tree %}
                 <details{% if not heading %} open{% endif %} data-field-group>
-                    <summary>{% if heading %}{{ heading }}{% else %}{% trans "These rows" %}{% endif %}</summary>
+                    <summary>{% if heading %}{{ heading|capfirst }}{% else %}{% trans "These rows" %}{% endif %}</summary>
                     <ul>
                         {% for f in fields %}
                             <li data-field-label="{{ f.label|lower }}">
-                                <span>{{ f.label }}{% if f.current_only %} <span class="oams-muted">({% trans "current value only" %})</span>{% endif %}</span>
+                                <span>{{ f.label|capfirst }}{% if f.current_only %} <span class="oams-muted">({% trans "current value only" %})</span>{% endif %}</span>
                                 <button type="submit" class="button button-small button-secondary" name="do" value="add:column:{{ f.path }}" aria-label="{% blocktrans with field=f.label %}Add {{ field }} as a column{% endblocktrans %}">{% trans "column" %}</button>
                                 <button type="submit" class="button button-small button-secondary" name="do" value="add:condition:{{ f.path }}" aria-label="{% blocktrans with field=f.label %}Add a condition on {{ field }}{% endblocktrans %}">{% trans "filter" %}</button>
                                 {% if f.groupable %}<button type="submit" class="button button-small button-secondary" name="do" value="add:grouping:{{ f.path }}" aria-label="{% blocktrans with field=f.label %}Group by {{ field }}{% endblocktrans %}">{% trans "group" %}</button>{% endif %}

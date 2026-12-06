@@ -7,6 +7,7 @@ import csv
 import datetime
 import io
 import json
+import re
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -175,6 +176,10 @@ def test_a_summary_report_has_subtotals_and_a_grand_total(folk, clerk):
     assert [r.drill for r in result.rows][:2] == [["Associate", "active"], ["Associate"]]
     table = service.table(result)
     assert table[1]["label"] == "Subtotal" and table[-1]["label"] == "Total"
+    # No label column of its own (#159): a subtotal names itself in the group it closes, the total in the first.
+    assert all(len(row["cells"]) == len(result.headers) for row in table)
+    assert [c["text"] for c in table[1]["cells"][:2]] == ["Associate", "Subtotal"]
+    assert table[-1]["cells"][0]["text"] == "Total"
 
 
 def test_a_summary_groups_dates_by_year_and_sorts_by_a_summary(folk, clerk):
@@ -323,7 +328,8 @@ def test_read_only_staff_may_not_export(client, folk):
     client.force_login(with_mfa(reader))
     client.get(reverse("open_ams_reports:export", args=[report.pk, "csv"]))
     assert not AccessRecord.objects.filter(action="export_csv").exists()
-    assert b"Export CSV" not in client.get(reverse("open_ams_reports:report", args=[report.pk])).content
+    page = client.get(reverse("open_ams_reports:report", args=[report.pk])).content
+    assert reverse("open_ams_reports:export", args=[report.pk, "csv"]).encode() not in page
 
 
 # --- copies, favourites and the upgrade check ---
@@ -383,6 +389,32 @@ def test_make_a_summary_report_on_the_editor_screen(client, folk, clerk):
     index = client.get(reverse("open_ams_reports:index"))
     assert b"By type" in index.content and b"Renewals" in index.content
     assert client.get(reverse("open_ams_reports:edit", args=[report.pk])).status_code == 200
+
+
+def test_the_report_screen_has_one_action_bar_with_export_and_more_menus(folk, clerk):
+    from django.test import Client
+
+    report = make_report(clerk, by_type_and_status())
+    client = Client(enforce_csrf_checks=True)
+    client.force_login(with_mfa(clerk))
+    page = client.get(reverse("open_ams_reports:report", args=[report.pk])).content.decode()
+    bar = page.split('class="oams-actions"', 1)[1].split("<table", 1)[0]
+    for kind in ("csv", "xlsx", "pdf", "json", "ndjson"):
+        assert reverse("open_ams_reports:export", args=[report.pk, kind]) in bar
+    assert "Export" in bar and "More" in bar
+    assert 'form="oams-delete"' in bar and 'id="oams-delete"' in page
+    assert ">Row</th>" not in page.replace(" ", "")  # no empty label column (#159)
+    # The buttons in the menus submit hidden forms by form=: those carry the CSRF token.
+    token = re.search(r'id="oams-favourite"[^>]*>.*?name="csrfmiddlewaretoken" value="([^"]+)"', page, re.S)[1]
+    client.post(reverse("open_ams_reports:favourite", args=[report.pk]), {"csrfmiddlewaretoken": token})
+    assert service.favourite_ids(clerk) == {report.pk}
+
+
+def test_the_editor_numbers_only_the_steps_it_shows(client, folk, clerk):
+    client.force_login(with_mfa(clerk))
+    page = client.get(reverse("open_ams_reports:new") + "?source=memberships").content.decode()
+    headings = re.findall(r'<h2 class="w-h3 oams-step">([^<]+)</h2>', page)
+    assert headings and not any(re.match(r"\s*\d", h) for h in headings)  # numbered by a CSS counter (#159)
 
 
 def test_drill_down_screen_and_keeping_the_rows_as_a_static_list(client, folk, clerk):
