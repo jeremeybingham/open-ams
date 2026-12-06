@@ -11,6 +11,13 @@ No migrations. One setting default changed.
   `Open AMS` (it also names the portal header and new authenticator app entries). Portal and website pages without a
   theme favicon show the same mark.
 
+- Staff sidebar grouped (#158): **Members** (Applications, Batches, Saved lists), **Documents** (Batches, Bill run
+  (mock)) and **Website** (Pages, Menus, Images, Files, Forms) are submenus; short labels and one icon per item.
+  Wagtail's own Reports submenu is now **Activity**, so it no longer sits beside our Reports under the same name. The
+  Website group shows only while the website is on: with it off, Images and Documents (now "Files") leave the
+  sidebar too (their screens still answer; the theme setting's logo chooser can still upload an image). Who sees an
+  item is unchanged; a group with nothing to show is left out.
+
 - Fixed (#155): the page explorer root (`/admin/pages/`) and the page type usage views answered 500. Wagtail's
   Sites screens (`wagtail.sites`) are now installed; **Settings → Sites** shows to those with rights on sites
   (superusers, unless a role is given them) and only while the website is on.

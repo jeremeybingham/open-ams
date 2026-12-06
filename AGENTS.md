@@ -145,7 +145,8 @@ Its demo records go in its `demo.py` (`@open_ams.demo.register(key, fills=[...])
 one of its models gets no demo rows.
 Its staff screens are Django views inside the Wagtail admin (D-0138): URLs and a menu item in its `wagtail_hooks.py`
 (`register_admin_urls`, `register_admin_menu_item`), views on Wagtail's base views, every check through the permission
-service. A panel or tab on the member page is registered from its `AppConfig.ready` with
+service. Where the item sits in the sidebar (a group, its short label and icon) is set in `open_ams/branding/menu.py`;
+an item not named there stays at the top level. A panel or tab on the member page is registered from its `AppConfig.ready` with
 `open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
 A screen for a model is a Wagtail `ModelViewSet` with `permission_policy = ServicePermissionPolicy(Model)` from
 `open_ams.permissions.wagtail` (see `open_ams/memberships/wagtail_hooks.py`).
@@ -317,7 +318,8 @@ src/open_ams/people/     persons, organizations, relationships, email addresses,
 src/open_ams/notifications/ message records and batches, message kinds, the direct backend and delivery job,
                          send_test_message command (D-0062, D-0139)
 src/open_ams/branding/   the staff shell's look: colours (static/branding/staff-colours.css), mark, favicon and name
-                         over Wagtail's admin templates; no models (#156)
+                         over Wagtail's admin templates; no models (#156); the sidebar's groups, labels and icons
+                         (menu.py, #158)
 src/open_ams/portal/     the member portal shell at /portal/: page registry, home and profile views, templates
                          (including the allauth layout override), portal.css (D-0075, D-0142); the theme setting
                          (models.py), contrast checks and stylesheet (theme.py), /theme/ views (D-0187)
