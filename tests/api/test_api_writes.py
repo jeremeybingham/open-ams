@@ -125,3 +125,75 @@ def test_a_read_client_reads_organizations(client, owner):
     assert client.get("/api/v1/organizations/", **auth).json()["count"] == 1
     _record, auth = make(owner, name="Other", access={"memberships": "read"})
     assert client.get("/api/v1/organizations/", **auth).status_code == 403
+
+
+# --- memberships and terms (#182) ---
+
+
+@pytest.fixture
+def here():
+    from django.test import override_settings
+
+    association = Organization.objects.create(name="Riverbend Area Association", kind=Organization.Kind.ASSOCIATION)
+    with override_settings(ASSOCIATION_UUID=association.uuid):
+        yield association
+
+
+@pytest.fixture
+def regular():
+    from open_ams.memberships.models import MembershipType, TermRule
+
+    return MembershipType.objects.create(code="regular", label="Regular", term_rule=TermRule.ANNIVERSARY)
+
+
+MEMBERSHIPS = {"memberships": "write"}
+
+
+def test_add_a_membership_and_a_term(client, owner, ada, here, regular):
+    record, auth = make(owner, access={**MEMBERSHIPS, "people": "read"})  # people: to see the holder
+    body = {"person": str(ada.uuid), "type": "regular", "joined_on": "2026-03-05"}
+    answer = send(client, "post", "/api/v1/memberships/", body, **auth)
+    assert answer.status_code == 201, answer.content
+    created = answer.json()
+    assert (created["status"], created["term_end"], created["person"]) == ("active", "2027-03-04", str(ada.uuid))
+    url = f"/api/v1/memberships/{created['uuid']}/terms/"
+    answer = send(client, "post", url, {}, **auth)
+    assert answer.status_code == 201, answer.content
+    assert answer.json() | {"created_at": None} == {
+        "start_date": "2027-03-05",
+        "end_date": "2028-03-04",
+        "granted": "renewal",
+        "note": "",
+        "created_at": None,
+    }
+    terms = client.get(url, **auth).json()
+    assert [t["granted"] for t in terms] == ["join", "renewal"]
+    membership = ada.memberships.get()
+    assert events_for(membership).first().pgh_context["api_client"] == record.pk
+
+
+def test_a_failed_check_is_422_until_a_note_is_sent(client, owner, ada, here, regular):
+    from open_ams.memberships.models import EligibilityRule
+
+    EligibilityRule.objects.create(membership_type=regular, check_key="minimum_age", number=18)  # no birth date
+    _record, auth = make(owner, access=MEMBERSHIPS)
+    body = {"person": str(ada.uuid), "type": "regular", "joined_on": "2026-03-05"}
+    answer = send(client, "post", "/api/v1/memberships/", body, **auth)
+    assert answer.status_code == 422 and answer.json()["detail"]["eligibility"]
+    answer = send(client, "post", "/api/v1/memberships/", {**body, "note": "Age checked on paper."}, **auth)
+    assert answer.status_code == 201
+    assert ada.memberships.get().terms.get().note == "Age checked on paper."
+
+
+def test_membership_writes_need_the_write_level_and_a_valid_body(client, owner, ada, here, regular):
+    _record, auth = make(owner, access={"memberships": "read", "people": "write"})
+    body = {"person": str(ada.uuid), "type": "regular", "joined_on": "2026-03-05"}
+    assert send(client, "post", "/api/v1/memberships/", body, **auth).status_code == 403
+    _record, auth = make(owner, access=MEMBERSHIPS, name="second")
+    assert send(client, "post", "/api/v1/memberships/", {**body, "status": "lapsed"}, **auth).status_code == 422
+    assert send(client, "post", "/api/v1/memberships/", {**body, "type": "nope"}, **auth).status_code == 422
+    assert (
+        send(client, "post", "/api/v1/memberships/", {"type": "regular", "joined_on": "2026-03-05"}, **auth).status_code
+        == 422
+    )
+    assert not ada.memberships.exists()

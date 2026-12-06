@@ -233,3 +233,53 @@ class PersonImporter(Importer):
 
 
 register_importer(PersonImporter())
+
+
+# --- finding the person a row of another importer is about (credentials, evidence, memberships) ---
+
+ROW_PERSON_KEYS = ("person_uuid", "member_number", "person_email")
+ROW_PERSON_FIELDS = (
+    ImportField("person_uuid", gettext_lazy("Person UUID")),
+    ImportField(
+        "member_number", gettext_lazy("Member number"), aliases=(gettext_lazy("Member No"), gettext_lazy("Member ID"))
+    ),
+    ImportField("person_email", gettext_lazy("Person's email address"), aliases=(gettext_lazy("Email"),)),
+)
+
+
+def person_column_problems(subject: Subject, fields: Iterable[str]) -> list[str]:
+    """What stops ``subject`` finding people by the mapped columns: none mapped, or one they may not see."""
+    fields = list(fields)
+    problems = []
+    if not any(key in fields for key in ROW_PERSON_KEYS):
+        problems.append(_("Map a column that finds the person: their UUID, member number or email address."))
+    where = {
+        "person_uuid": ("people", "uuid"),
+        "member_number": ("people", "member_number"),
+        "person_email": ("email_addresses", "email"),
+    }
+    for key in fields:
+        if key in where and not permissions.can_see(subject, *where[key]):
+            problems.append(_("You may not import into “%(key)s”.") % {"key": key})
+    return problems
+
+
+def find_person(values: Mapping[str, str]) -> Person:
+    """The person a row names by ``person_uuid``, ``member_number`` or ``person_email``; one, or an error."""
+    if value := values.get("person_uuid"):
+        person = resolve_person(value)
+        if person is None:
+            raise ValidationError(_("No person has this UUID."))
+        return person
+    if value := values.get("member_number"):
+        people = Person.objects.filter(member_number=value)
+    elif value := values.get("person_email"):
+        people = Person.objects.filter(email_addresses__email__iexact=value).distinct()
+    else:
+        raise ValidationError(_("The row does not say whose record it is."))
+    found = list(people[:2])
+    if not found:
+        raise ValidationError(_("No person matches this row."))
+    if len(found) > 1:
+        raise ValidationError(_("More than one person matches this row; it was left alone."))
+    return found[0]

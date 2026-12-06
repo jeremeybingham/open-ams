@@ -80,10 +80,12 @@ def grant_term(
     granted: str,
     *,
     start: datetime.date | None = None,
+    end: datetime.date | None = None,
     check: bool = True,
     on: datetime.date | None = None,
+    note: str = "",
 ) -> MembershipTerm:
-    """Add the membership's next term (or one from ``start``) and return it.
+    """Add the membership's next term (or one from ``start``, to ``end`` when given) and return it.
 
     A join or renewal runs the type's eligibility checks first (``check=False`` skips them, for imports and staff
     corrections) and raises ``NotEligible`` with the reasons. A term that overlaps another raises ``ValidationError``.
@@ -94,10 +96,12 @@ def grant_term(
         if checked and (reasons := eligibility(membership.type, membership.holder, on)):
             raise NotEligible(reasons)
         if start is None:
-            start, end = next_term_dates(membership)
+            start, rule_end = next_term_dates(membership)
         else:
-            end = term_end(membership.type, start)
-        term = MembershipTerm(membership=membership, start_date=start, end_date=end, granted=granted)
+            rule_end = term_end(membership.type, start)
+        term = MembershipTerm(
+            membership=membership, start_date=start, end_date=end or rule_end, granted=granted, note=note
+        )
         term.full_clean()
         term.save()
     return term

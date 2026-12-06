@@ -362,6 +362,12 @@ class MembershipTerm(models.Model):
     start_date = models.DateField(_("start date"))
     end_date = models.DateField(_("end date"))
     granted = models.CharField(_("granted by"), max_length=20, choices=Granted.choices)
+    note = models.TextField(
+        _("note"),
+        blank=True,
+        db_default="",  # old code running during the upgrade inserts without it (D-0098)
+        help_text=_("Why the term was entered by hand, or why a failed eligibility check was overridden."),
+    )
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     class Meta:

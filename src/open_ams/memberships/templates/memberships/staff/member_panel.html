@@ -14,7 +14,7 @@
         <tbody>
             {% for row in panel.rows %}
                 <tr{% if row.membership.ended_on %} class="oams-muted"{% endif %}>
-                    <td>{{ row.membership.type.label }}</td>
+                    <td>{{ row.membership.type.label }}{% if row.add_term_url %}<br><a href="{{ row.add_term_url }}">{% trans "Add term" %}</a>{% endif %}</td>
                     {% if panel.show_association %}<td>{{ row.association }}</td>{% endif %}
                     <td>
                         {% if panel.can_move %}<a href="{% url 'open_ams_memberships:status' row.membership.pk %}">{{ row.status }}</a>{% else %}{{ row.status }}{% endif %}
@@ -25,12 +25,13 @@
                         <td>
                             {% if row.latest %}
                                 <span class="oams-nowrap">{{ row.latest.start_date }} – {{ row.latest.end_date }}</span>
+                                {% if panel.edit_term %}<a href="{% url 'open_ams_memberships:term_edit' row.latest.pk %}" aria-label="{% trans 'Correct the latest term' %}">{% trans "Edit" %}</a>{% endif %}
                                 {% if row.terms|length > 1 %}
                                     <details>
                                         <summary>{% blocktrans count counter=row.terms|length|add:"-1" %}{{ counter }} earlier term{% plural %}{{ counter }} earlier terms{% endblocktrans %}</summary>
                                         <ul>
                                             {% for term in row.terms|slice:"1:" %}
-                                                <li>{{ term.start_date }} – {{ term.end_date }} ({{ term.get_granted_display }})</li>
+                                                <li>{{ term.start_date }} – {{ term.end_date }} ({{ term.get_granted_display }}){% if panel.edit_term %} <a href="{% url 'open_ams_memberships:term_edit' term.pk %}">{% trans "Edit" %}</a>{% endif %}</li>
                                             {% endfor %}
                                         </ul>
                                     </details>
@@ -45,3 +46,4 @@
 {% else %}
     <p class="oams-muted">{% trans "None." %}</p>
 {% endif %}
+{% if panel.add_url %}<p><a href="{{ panel.add_url }}" class="button button-small button-secondary">{% trans "Add membership" %}</a></p>{% endif %}

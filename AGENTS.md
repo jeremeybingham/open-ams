@@ -29,8 +29,8 @@ reports, editor with live preview, drill-down, background runs, exports; D-0171;
 at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174; the staff dashboard on the
 admin home page; D-0175; reporting views for outside tools; D-0176), the REST API `open_ams.api` at
 `/api/v1/` on Django Ninja (API client tokens, people, organizations and memberships read, and people,
-organizations and their contact points written, through the client's field policy and record scopes, rate limit,
-call log; D-0172, D-0199), the message records and direct email
+organizations, their contact points, memberships and terms written, through the client's field policy and record
+scopes, rate limit, call log; D-0172, D-0199, D-0200), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
 through the field policy, saved by the people edit service; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
@@ -148,7 +148,8 @@ Its staff screens are Django views inside the Wagtail admin (D-0138): URLs and a
 (`register_admin_urls`, `register_admin_menu_item`), views on Wagtail's base views, every check through the permission
 service. Where the item sits in the sidebar (a group, its short label and icon) is set in `open_ams/branding/menu.py`;
 an item not named there stays at the top level. A panel or tab on the member page is registered from its `AppConfig.ready` with
-`open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
+`open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`); `register_organization_panel` does the same
+for the organization page (see `open_ams/memberships/staff.py`).
 A screen for a model is a Wagtail `ModelViewSet` with `permission_policy = ServicePermissionPolicy(Model)` from
 `open_ams.permissions.wagtail` (see `open_ams/memberships/wagtail_hooks.py`).
 Adding a page type for the website (D-0185): a Wagtail `Page` subclass in `open_ams/website/models.py` (or a layer's
@@ -314,7 +315,8 @@ src/open_ams/attention/  platform: the "Needs attention" work queue (source regi
                          gauge; the failed and stuck jobs sources; its counts are a dashboard tile; D-0069, D-0163)
 src/open_ams/backups/    platform: backup run records, the morning missed-backup check, backup gauges (D-0146)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
-                         duplicate rules and the merge service; the people importer; the edit service for people,
+                         duplicate rules and the merge service; the people importer and the person lookup other importers
+                         share (imports.py); the edit service for people,
                          organizations, contact points and relationships (edit.py, D-0199) and the forms the staff
                          screens and the portal share (forms.py); staff list and member page (views.py, staff.py
                          panel registry, wagtail_hooks.py), add and edit screens (staff_edit.py), organization
@@ -331,8 +333,10 @@ src/open_ams/groups/     groups (committees, boards, chapters), positions and te
 src/open_ams/memberships/ membership types (registry of checks, benefits and layer types), memberships, terms and
                          their dates (terms.py), core eligibility checks; the lifecycle service (lifecycle.py),
                          batches (batches.py), the daily moves job; applications (applications.py) with their
-                         portal pages (portal.py, urls_portal.py at /portal/memberships/); member page panel,
-                         type, status, batch and application screens (views.py, wagtail_hooks.py)
+                         portal pages (portal.py, urls_portal.py at /portal/memberships/); member and organization
+                         page panel, type, status, batch and application screens (views.py, wagtail_hooks.py);
+                         the edit service for memberships and terms added by hand (edit.py, D-0200) and its add
+                         and edit screens (staff_edit.py); the membership importer (imports.py)
 src/open_ams/requirements/ credentials (D-0165): types, records, the "holds a credential type" eligibility check
                          (checks.py), the outside-check adapter registry (credentials.py), importer, member page
                          panel and add/edit screens (views.py, wagtail_hooks.py); evidence (D-0166: evidence.py,

@@ -104,7 +104,16 @@ register_resource(
         ),
     ),
     ApiResource(
-        "memberships", _("Memberships"), read=("memberships.view_membership", "memberships.view_membershiptype")
+        "memberships",
+        _("Memberships"),
+        read=("memberships.view_membership", "memberships.view_membershiptype", "memberships.view_membershipterm"),
+        # Add memberships and terms, correct a term (#182, D-0200); status moves stay with staff (D-0036).
+        write=(
+            "memberships.add_membership",
+            "memberships.change_membership",
+            "memberships.add_membershipterm",
+            "memberships.change_membershipterm",
+        ),
     ),
     # The member directory (D-0193): what members see in it, through its own reader; no staff permission needed.
     ApiResource("directory", _("Member directory"), read=()),

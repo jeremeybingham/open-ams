@@ -4,8 +4,9 @@ Each release lists its changes, every migration (and any that are slow on large 
 
 ## Unreleased
 
-One migration (`people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
-fills existing rows, so it takes a moment on large tables). One setting default changed.
+Two migrations (`people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
+fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
+term, empty for existing rows). One setting default changed.
 
 - Staff admin branding (#156): navy and slate colours, our own mark, favicon and name in place of Wagtail's, in the
   light and dark themes. The staff shell now shows `OPEN_AMS_SITE_NAME`, whose default changed from `open-ams` to
@@ -42,6 +43,17 @@ fills existing rows, so it takes a moment on large tables). One setting default 
   flagged for the Duplicates queue, never refused. The API can now write: `POST`/`PATCH` people and organizations,
   `POST`/`PATCH`/`DELETE` their contact points, for clients with write access to people; organizations can be read
   at `/api/v1/organizations/`. Contact points in API answers now carry a `uuid`.
+
+- Staff can add memberships and terms by hand (#182, D-0200): **Add membership** on the memberships panel of the
+  member page and, new, the organization page (type, association, starting status applied, provisional or active,
+  join date, first term end), **Add term** on each admitted membership (joined, renewed, reinstated or entered by
+  staff; dates from the type's term rule unless given) and **Edit** on each term to correct its dates while nothing
+  links to it. A failed eligibility check is shown as warnings; a note says why staff go ahead and is kept on the
+  term. A **membership importer** (person by member number, UUID or email; historic statuses and end dates kept as
+  given; one term per row, granted "imported") with a ready-made "Simple membership file" mapping. The API can add
+  them: `POST /api/v1/memberships/` and `POST /api/v1/memberships/{uuid}/terms/`, for clients with write access to
+  memberships, and `GET /api/v1/memberships/{uuid}/terms/` reads the terms. A failed check answers 422 with the
+  reasons under `eligibility`. Status still changes only through a status move.
 
 ## 0.2.0 (2026-11-30)
 

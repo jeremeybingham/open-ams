@@ -3,10 +3,19 @@
 
 from django.urls import path
 
-from open_ams.memberships import views
+from open_ams.memberships import staff_edit, views
+from open_ams.people.models import Organization
 
 app_name = "open_ams_memberships"
 urlpatterns = [
+    path("add/person/<int:pk>/", staff_edit.MembershipAddView.as_view(), name="add_for_person"),
+    path(
+        "add/organization/<int:pk>/",
+        staff_edit.MembershipAddView.as_view(model=Organization),
+        name="add_for_organization",
+    ),
+    path("<int:pk>/terms/add/", staff_edit.TermAddView.as_view(), name="term_add"),
+    path("terms/<int:pk>/", staff_edit.TermEditView.as_view(), name="term_edit"),
     path("<int:pk>/status/", views.MembershipStatusView.as_view(), name="status"),
     path("batches/", views.BatchListView.as_view(), name="batches"),
     path("batches/new/", views.BatchCreateView.as_view(), name="batch_new"),

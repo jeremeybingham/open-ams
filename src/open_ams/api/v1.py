@@ -26,7 +26,8 @@ from ninja.security import HttpBearer
 
 from open_ams.api import resources, service
 from open_ams.api.models import ApiClient
-from open_ams.memberships.models import Status
+from open_ams.memberships import edit as membership_edit
+from open_ams.memberships.models import Membership, MembershipTerm, MembershipType, Status
 from open_ams.people import edit
 from open_ams.people.models import Address, EmailAddress, Organization, Person, PersonMerge, Phone
 from open_ams.permissions import Subject, can_see, scoped
@@ -364,9 +365,9 @@ CONTACT_INPUTS = {"email_addresses": EmailIn, "phones": PhoneIn, "addresses": Ad
 CONTACT_OUTPUTS = {"email_addresses": EmailOut, "phones": PhoneOut, "addresses": AddressOut}
 
 
-def _writer(request: HttpRequest) -> Subject:
+def _writer(request: HttpRequest, resource: str = "people") -> Subject:
     client: ApiClient = request.auth
-    if not resources.allows(client.access, "people", resources.WRITE):
+    if not resources.allows(client.access, resource, resources.WRITE):
         raise HttpError(403, "This client may not write to this resource.")
     return service.subject(client)
 
@@ -375,6 +376,11 @@ def _write(change: Callable[[], Any]) -> Any:
     """Run a change through the edit service; its refusals become 403 or 422 answers."""
     try:
         return change()
+    except membership_edit.NotEligible as error:
+        reasons = [str(reason) for reason in error.reasons]
+        raise _Answer(
+            422, {"detail": {"eligibility": reasons, "note": ["Send a note saying why, to add it anyway."]}}
+        ) from None
     except edit.FieldNotEditable as error:
         raise _Answer(
             403, {"detail": "These fields may not be changed by this client.", "fields": error.fields}
@@ -606,6 +612,137 @@ def get_membership(request: HttpRequest, membership: UUID) -> dict:
     if not rows:
         raise HttpError(404, "Not found.")
     return _strip(rows)[0]
+
+
+class MembershipIn(Schema):
+    person: UUID | None = Field(None, description="The UUID of the person who holds it; or give organization.")
+    organization: UUID | None = Field(None, description="The UUID of the organization that holds it.")
+    type: str = Field(description="A membership type code.")
+    association: UUID | None = Field(None, description="The association's UUID; empty for this association.")
+    status: str = Field("active", description="The starting status: applied, provisional or active.")
+    joined_on: datetime.date
+    term_end: datetime.date | None = Field(
+        None, description="The end of the first term; empty for the end the type's term rule gives."
+    )
+    first_term: bool = Field(True, description="Add the first term (not for an applied membership).")
+    note: str = Field("", description="Why it is entered by hand; needed when an eligibility check fails.")
+
+
+class TermIn(Schema):
+    granted: str = Field("renewal", description="How it was granted: join, renewal, reinstatement or staff.")
+    start_date: datetime.date | None = Field(None, description="Empty: the day after the latest term ends.")
+    end_date: datetime.date | None = Field(None, description="Empty: the end the type's term rule gives.")
+    note: str = Field("", description="Why it is entered by hand; needed when an eligibility check fails.")
+
+
+class TermOut(Schema):
+    start_date: datetime.date | None = None
+    end_date: datetime.date | None = None
+    granted: str | None = None
+    note: str | None = None
+    created_at: datetime.datetime | None = None
+
+
+TERM_FIELDS = {f: f for f in ("start_date", "end_date", "granted", "note", "created_at")}
+
+
+def _membership_out(subject: Subject, membership: Membership) -> dict:
+    found = scoped(subject, "memberships").filter(pk=membership.pk)
+    return _strip(_read(subject, "memberships", found, MEMBERSHIP_FIELDS))[0]
+
+
+def _invalid(field: str, message: str) -> _Answer:
+    return _Answer(422, {"detail": {field: [message]}})
+
+
+# Writes need the "memberships" resource at the write level and go through ``open_ams.memberships.edit`` (#182,
+# D-0200). A failed eligibility check answers 422 with the reasons under ``eligibility``; sent again with a note, the
+# membership or term is added and the note kept on the term. Status moves are not written through the API (D-0036).
+
+
+@api.post(
+    "/memberships/",
+    response={201: MembershipOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Add a membership",
+    tags=["memberships"],
+)
+def create_membership(request: HttpRequest, payload: MembershipIn) -> NinjaStatus:
+    """Add a membership in a starting status, with its first term from the join date unless it is applied for."""
+    subject = _writer(request, "memberships")
+    if (payload.person is None) == (payload.organization is None):
+        raise _invalid("person", "Give the person or the organization that holds the membership.")
+    if payload.person is not None:
+        holder = _find(subject, "people", Person, payload.person)
+    else:
+        holder = _find(subject, "organizations", Organization, payload.organization)
+    membership_type = MembershipType.objects.filter(code=payload.type).first()
+    if membership_type is None:
+        raise _invalid("type", "There is no membership type with this code.")
+    association = None
+    if payload.association is not None:
+        association = (
+            scoped(subject, "organizations", Organization.objects.filter(kind=Organization.Kind.ASSOCIATION))
+            .filter(uuid=payload.association)
+            .first()
+        )
+        if association is None:
+            raise _invalid("association", "There is no association with this UUID.")
+    membership = _write(
+        lambda: membership_edit.create_membership(
+            holder,
+            membership_type,
+            by=subject,
+            joined_on=payload.joined_on,
+            status=payload.status,
+            association=association,
+            first_term=payload.first_term,
+            term_end=payload.term_end,
+            note=payload.note,
+        )
+    )
+    return NinjaStatus(201, _membership_out(subject, membership))
+
+
+@api.get(
+    "/memberships/{uuid:membership}/terms/",
+    response={200: list[TermOut]},
+    exclude_unset=True,
+    summary="A membership's terms",
+    tags=["memberships"],
+)
+def list_terms(request: HttpRequest, membership: UUID) -> list[dict]:
+    """The membership's terms, earliest first."""
+    subject = _subject(request, "memberships")
+    record = _find(subject, "memberships", Membership, membership)
+    terms = scoped(subject, "membership_terms", MembershipTerm.objects.filter(membership=record))
+    rows = sorted(_read(subject, "membership_terms", terms, TERM_FIELDS), key=lambda r: r.get("start_date") or r["_pk"])
+    return _strip(rows)
+
+
+@api.post(
+    "/memberships/{uuid:membership}/terms/",
+    response={201: TermOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Add a term",
+    tags=["memberships"],
+)
+def add_term(request: HttpRequest, membership: UUID, payload: TermIn) -> NinjaStatus:
+    """Add a term (a renewal by default): the next one unless ``start_date`` is given. Dues come with billing."""
+    subject = _writer(request, "memberships")
+    record = _find(subject, "memberships", Membership, membership)
+    term = _write(
+        lambda: membership_edit.add_term(
+            record,
+            by=subject,
+            granted=payload.granted,
+            start=payload.start_date,
+            end=payload.end_date,
+            note=payload.note,
+        )
+    )
+    found = scoped(subject, "membership_terms", MembershipTerm.objects.filter(pk=term.pk))
+    return NinjaStatus(201, _strip(_read(subject, "membership_terms", found, TERM_FIELDS))[0])
 
 
 # --- published reports (D-0081, D-0173) ---

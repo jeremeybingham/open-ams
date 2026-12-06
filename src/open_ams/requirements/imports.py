@@ -29,7 +29,7 @@ from django.utils.translation import gettext_lazy
 
 from open_ams import permissions
 from open_ams.imports import Action, Importer, ImportField, Outcome, current_run, register_importer
-from open_ams.people.merge import resolve_person
+from open_ams.people.imports import ROW_PERSON_FIELDS, ROW_PERSON_KEYS, find_person, person_column_problems
 from open_ams.people.models import Person
 from open_ams.permissions import Subject
 from open_ams.requirements.models import (
@@ -43,17 +43,8 @@ from open_ams.requirements.models import (
     EvidenceStatus,
 )
 
-_PERSON_KEYS = ("person_uuid", "member_number", "person_email")
 _VALUES = ("number", "region", "issuer_name", "issued_on", "expires_on", "status")
 _DATES = ("issued_on", "expires_on")
-
-_PERSON_FIELDS = (
-    ImportField("person_uuid", gettext_lazy("Person UUID")),
-    ImportField(
-        "member_number", gettext_lazy("Member number"), aliases=(gettext_lazy("Member No"), gettext_lazy("Member ID"))
-    ),
-    ImportField("person_email", gettext_lazy("Person's email address"), aliases=(gettext_lazy("Email"),)),
-)
 
 
 class CredentialImporter(Importer):
@@ -63,7 +54,7 @@ class CredentialImporter(Importer):
     def fields(self) -> list[ImportField]:
         return [
             ImportField("uuid", gettext_lazy("Credential UUID"), help_text=gettext_lazy("Only to match rows.")),
-            *_PERSON_FIELDS,
+            *ROW_PERSON_FIELDS,
             ImportField(
                 "type", gettext_lazy("Credential type code"), required=True,
                 aliases=(gettext_lazy("Credential type"), gettext_lazy("Type")),
@@ -157,42 +148,11 @@ def mapping_problems(subject: Subject, fields: Iterable[str], source: str, refus
     if not all(permissions.can(subject, f"requirements.{action}_{model}") for action in ("add", "change")):
         problems.append(refused)
     fields = list(fields)
-    if not any(key in fields for key in _PERSON_KEYS):
-        problems.append(_("Map a column that finds the person: their UUID, member number or email address."))
+    problems += person_column_problems(subject, fields)
     for key in fields:
-        if key in _PERSON_KEYS:
-            people_source, field = {
-                "person_uuid": ("people", "uuid"),
-                "member_number": ("people", "member_number"),
-                "person_email": ("email_addresses", "email"),
-            }[key]
-            allowed = permissions.can_see(subject, people_source, field)
-        else:
-            allowed = permissions.can_edit(subject, source, key) or key == "uuid"
-        if not allowed:
+        if key not in ROW_PERSON_KEYS and not (permissions.can_edit(subject, source, key) or key == "uuid"):
             problems.append(_("You may not import into “%(key)s”.") % {"key": key})
     return problems
-
-
-def find_person(values: Mapping[str, str]) -> Person:
-    """The person a row names by ``person_uuid``, ``member_number`` or ``person_email``; one, or an error."""
-    if value := values.get("person_uuid"):
-        person = resolve_person(value)
-        if person is None:
-            raise ValidationError(_("No person has this UUID."))
-        return person
-    if value := values.get("member_number"):
-        people = Person.objects.filter(member_number=value)
-    elif value := values.get("person_email"):
-        people = Person.objects.filter(email_addresses__email__iexact=value).distinct()
-    else:
-        raise ValidationError(_("The row does not say whose record it is."))
-    found = list(people[:2])
-    if not found:
-        raise ValidationError(_("No person matches this row."))
-    if len(found) > 1:
-        raise ValidationError(_("More than one person matches this row; it was left alone."))
-    return found[0]
 
 
 class EvidenceImporter(Importer):
@@ -202,7 +162,7 @@ class EvidenceImporter(Importer):
     def fields(self) -> list[ImportField]:
         return [
             ImportField("uuid", gettext_lazy("Evidence UUID"), help_text=gettext_lazy("Only to match rows.")),
-            *_PERSON_FIELDS,
+            *ROW_PERSON_FIELDS,
             ImportField(
                 "kind", gettext_lazy("Evidence kind code"), required=True,
                 aliases=(gettext_lazy("Kind"), gettext_lazy("Credit type")),
