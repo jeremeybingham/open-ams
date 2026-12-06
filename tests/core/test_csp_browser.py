@@ -15,6 +15,7 @@ from open_ams.lists.models import SavedList
 from open_ams.memberships.batches import prepare_batch
 from open_ams.memberships.models import Application, Membership, MembershipType, StatusReason
 from open_ams.people.models import Organization, Person
+from open_ams.portal.models import ThemeSettings
 from open_ams.reports import definition as spec
 from open_ams.reports import publishing
 from open_ams.reports.models import Report
@@ -157,5 +158,6 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("wagtaildocs:index"),
         reverse("wagtailadmin_account"),
         reverse("wagtailsettings:edit", args=["directory", "directorysettings", DirectorySettings.load().pk]),
+        reverse("wagtailsettings:edit", args=["portal", "themesettings", ThemeSettings.load().pk]),
     ]
     assert not (found := _visit(browser, live_server, client, staff, urls)), found

@@ -29,7 +29,23 @@ def _font_file(label):
     )
 
 
-COLOUR_INPUT = forms.TextInput(attrs={"type": "color"})
+class ColourInput(forms.TextInput):
+    """A hex text box with a colour picker beside it, kept in step by a small script (#161).
+
+    The text box carries the field's name, so the form works without the script, and shows the value to read or paste.
+    """
+
+    template_name = "portal/widgets/colour.html"
+
+    class Media:
+        css = {"all": ["portal/colour-field.css"]}  # noqa: RUF012 (Django's own attribute)
+        js = ["portal/colour-field.js"]  # noqa: RUF012 (Django's own attribute)
+
+    def __init__(self, attrs=None):
+        super().__init__({"maxlength": 7, "pattern": "#[0-9a-fA-F]{6}", "size": 8, **(attrs or {})})
+
+
+COLOUR_INPUT = ColourInput()
 
 
 @register_setting(icon="image", name="theme")

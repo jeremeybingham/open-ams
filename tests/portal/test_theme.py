@@ -214,3 +214,16 @@ def test_a_template_in_the_templates_dir_replaces_ours(client, tmp_path):
     with override_settings(TEMPLATES=templates):
         html = client.get(reverse("account_login")).content.decode()
     assert "Our own brand" in html
+
+
+def test_the_theme_screen_shows_each_colour_as_a_picker_beside_its_hex_value(client):
+    user = make_user("theme-editor")
+    user.is_superuser = user.is_staff = True
+    user.save()
+    with_mfa(user)
+    client.force_login(user)
+    page = client.get(reverse("wagtailsettings:edit", args=["portal", "themesettings", ThemeSettings.load().pk]))
+    html = page.content.decode()
+    assert 'type="text" name="brand"' in html and 'value="#1d4e89"' in html.replace("\n", " ")
+    assert html.count('class="oams-colour"') == len(theme.DEFAULT_COLOURS)
+    assert "portal/colour-field.js" in html

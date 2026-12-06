@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The theme screen's colour fields: a picker beside the hex value, laid out in columns (#161). */
+.oams-colour { display: flex; gap: 0.5rem; align-items: center; }
+.oams-colour input[type="color"] { flex: none; width: 3rem; height: 2.25rem; padding: 0.125rem; }
+.oams-colour input[type="text"] { flex: none; width: 8rem; font-family: var(--w-font-mono, monospace); }
+@media (min-width: 50em) {
+  #panel-colours-content { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0 2rem; }
+  #panel-colours-content > .help-block { grid-column: 1 / -1; }
+}
