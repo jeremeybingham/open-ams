@@ -204,6 +204,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0193 | 2026-11-29 | Member directory (#133): new module `open_ams.directory`; a `directory` actor in the permission service whose scopes list people with a current membership with this association of a type giving the "directory" benefit and no opt-out, with their preferred email, phone and address and current organization; one setting (off by default) with the fields shown, chosen from those the field policy offers the actor, and the public ones among them (none: members-only); members with a current membership see it in the portal; public fields on a website directory page and an iframe snippet at `/directory/embed/` whose `frame-ancestors` come from the setting; an API resource `directory` reading as the directory, not the client's scopes; opt-out by the member on the profile and by staff on the member page, a staff opt-out the member cannot undo; layer searches by `register_directory_search`; directory answers never cached | Claude (#133) | accepted (owner) |
 | D-0194 | 2026-11-29 | Website accessibility guards (#134): alt text required on image blocks and news images unless marked decorative (empty `alt`); a heading-order check over what editors add below the title (rich text headings and block headings as level 2; no skipped level, none empty) that warns on saving a draft and refuses the editor's Publish, read from the blocks, not the rendered page; Wagtail's user bar with its content checker on public pages for editors; axe on every website page type, the form thank-you page and the user bar; a manual keyboard and screen reader check before each release, listed in the plan; `ACCESSIBILITY.md` (AA as a target, not a claim; barriers as `accessibility` issues, acknowledged within 7 days) | Claude (#134) | accepted (owner) |
 | D-0195 | 2026-11-30 | Load test with public pages (#136): 4,000 signed-out website visits an hour next to D-0149's portal and staff mix (home plus three pages with images, one page view in four with a query string so it is built, one visit in five a site search, one in five a directory search, one in twenty the contact form); members also open the members-only page and the portal directory; users paced from their own random start, not Locust's `constant_pacing`; the test waits for the demo's background jobs and names the demo association; result: 95% of all requests under 200 ms, every page under 500 ms, at most 1.14 GB, so the minimum server (D-0151) holds | Claude (#136) | accepted (owner) |
+| D-0197 | 2026-12-05 | No Dependabot update PRs; dependencies bumped by hand, pip-audit stays in CI | Owner | accepted (owner) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2911,3 +2912,11 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     ([`plan/04-architecture.md`](plan/04-architecture.md)).
 - **Reason:** Owner request, 2026-11-30. AI instrumentation (an MCP server on the API) is issue #153.
 - **Status:** accepted by the owner, 2026-11-30.
+
+## D-0197: No automated dependency update pull requests
+
+- **Decision:** Supersedes the Dependabot part of D-0126 (and of D-0100). `.github/dependabot.yml` is removed; Python
+  packages and GitHub Actions are bumped by hand. `pip-audit` in CI still fails on a known vulnerability in the locked
+  packages. Wagtail stays on its LTS (D-0015), which a manual bump has to respect.
+- **Reason:** Owner request, 2026-12-05: the update pull requests clutter the repository.
+- **Status:** accepted by the owner, 2026-12-05.

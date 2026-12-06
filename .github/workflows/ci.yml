@@ -34,7 +34,7 @@ jobs:
           --health-retries 15
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0  # setup-uv publishes no major tag; Dependabot bumps this
+      - uses: astral-sh/setup-uv@v10.4.0  # setup-uv publishes no major tag; bumped by hand
         with:
           enable-cache: true
       - run: uv sync --locked
@@ -70,7 +70,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0  # setup-uv publishes no major tag; Dependabot bumps this
+      - uses: astral-sh/setup-uv@v10.4.0  # setup-uv publishes no major tag; bumped by hand
       - run: uv export --format requirements-txt --no-emit-project --quiet -o "$RUNNER_TEMP/requirements.txt"
       - run: uvx pip-audit@2.10.1 -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip --progress-spinner off
 

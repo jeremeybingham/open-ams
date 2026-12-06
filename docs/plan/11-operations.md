@@ -121,8 +121,8 @@ From the first release:
   Secure, HttpOnly, SameSite cookies; sessions ended on password change.
 - **Headers:** HSTS, a Content Security Policy (Django 6.0's built-in CSP support), frame and referrer policies.
   Built in #26; the details are in D-0143.
-- **Scanning in CI:** dependency audit (pip-audit), container image scan, secret scan; Dependabot or Renovate for
-  updates.
+- **Scanning in CI:** dependency audit (pip-audit), container image scan, secret scan. Updates are made
+  by hand, with no automated update pull requests (D-0197).
 - **`SECURITY.md`** with private reporting through GitHub security advisories, a response target and supported
   versions.
 - Admin actions and logins are recorded in the audit trail (2.11 and Wagtail's audit log).
