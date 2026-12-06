@@ -9,7 +9,8 @@
     <form method="post" action="">
         {% csrf_token %}
         {% if report %}<input type="hidden" name="report" value="{{ report.pk }}">{% else %}<input type="hidden" name="list" value="{{ saved_list.pk }}">{% endif %}
-        {{ form.as_div }}
-        <p><button type="submit" class="button">{% trans "Publish" %}</button></p>
+        {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+        {% for field in form %}{% formattedfield field %}{% endfor %}
+        <button type="submit" class="button">{% trans "Publish" %}</button>
     </form>
 {% endblock %}

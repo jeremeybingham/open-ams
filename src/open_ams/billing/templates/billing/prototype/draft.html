@@ -8,9 +8,9 @@
     {% help_block status="info" %}{% trans "Prototype: amounts are invented and nothing is billed or stored." %}{% endhelp_block %}
 
     <dl class="oams-summary">
-        <dt>{% trans "Dues year" %}</dt><dd>{{ data.year }}</dd>
-        <dt>{% trans "Issue date" %}</dt><dd>{{ data.issue_date }}</dd>
-        <dt>{% trans "Due date" %}</dt><dd>{{ data.due_date }}</dd>
+        <div><dt>{% trans "Dues year" %}</dt><dd>{{ data.year }}</dd></div>
+        <div><dt>{% trans "Issue date" %}</dt><dd>{{ data.issue_date }}</dd></div>
+        <div><dt>{% trans "Due date" %}</dt><dd>{{ data.due_date }}</dd></div>
     </dl>
 
     <div class="oams-columns">

@@ -7,7 +7,7 @@
 {% block main_content %}
     {% if exemption and exemption.granted_by %}
         <dl class="oams-summary">
-            <dt>{% trans "Granted by" %}</dt><dd>{{ exemption.granted_by }}</dd>
+            <div><dt>{% trans "Granted by" %}</dt><dd>{{ exemption.granted_by }}</dd></div>
         </dl>
     {% endif %}
 

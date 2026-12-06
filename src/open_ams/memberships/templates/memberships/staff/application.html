@@ -6,18 +6,18 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "Applicant" %}</dt><dd><a href="{% url 'open_ams_people:member' application.person_id %}">{{ applicant }}</a></dd>
-        <dt>{% trans "Membership" %}</dt><dd>{{ application.type.label }}</dd>
-        <dt>{% trans "Status" %}</dt><dd>{{ status_label }}</dd>
-        <dt>{% trans "Submitted" %}</dt><dd>{{ application.submitted_at }}</dd>
-        {% if application.decided_at %}<dt>{% trans "Decided" %}</dt><dd>{{ application.decided_at }} ({{ application.decided_by }})</dd>{% endif %}
+        <div><dt>{% trans "Applicant" %}</dt><dd><a href="{% url 'open_ams_people:member' application.person_id %}">{{ applicant }}</a></dd></div>
+        <div><dt>{% trans "Membership" %}</dt><dd>{{ application.type.label }}</dd></div>
+        <div><dt>{% trans "Status" %}</dt><dd>{{ status_label }}</dd></div>
+        <div><dt>{% trans "Submitted" %}</dt><dd>{{ application.submitted_at }}</dd></div>
+        {% if application.decided_at %}<div><dt>{% trans "Decided" %}</dt><dd>{{ application.decided_at }} ({{ application.decided_by }})</dd></div>{% endif %}
     </dl>
     {% if application.decision_note %}<p>{{ application.decision_note }}</p>{% endif %}
 
     <h2>{% trans "Answers" %}</h2>
     {% if answers %}
         <dl class="oams-summary">
-            {% for question, answer in answers %}<dt>{{ question }}</dt><dd>{{ answer }}</dd>{% endfor %}
+            {% for question, answer in answers %}<div><dt>{{ question }}</dt><dd>{{ answer }}</dd></div>{% endfor %}
         </dl>
     {% else %}
         <p class="oams-muted">{% trans "No questions were answered." %}</p>
@@ -37,7 +37,7 @@
                 {% endfor %}
             </tbody>
         </table>
-        <p class="oams-muted">{% blocktrans with when=application.checked_at %}Checked {{ when }}.{% endblocktrans %}</p>
+        <p class="oams-muted">{% blocktrans with when=application.checked_at %}Checked: {{ when }}{% endblocktrans %}</p>
     {% else %}
         <p class="oams-muted">{% trans "This membership type has no checks." %}</p>
     {% endif %}

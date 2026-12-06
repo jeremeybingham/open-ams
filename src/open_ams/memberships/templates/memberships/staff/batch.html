@@ -6,11 +6,11 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "Move to" %}</dt><dd>{{ to_label }}</dd>
-        <dt>{% trans "Reason" %}</dt><dd>{{ batch.reason.label }}</dd>
-        <dt>{% trans "Takes effect" %}</dt><dd>{{ batch.effective_on }}</dd>
-        <dt>{% trans "State" %}</dt><dd>{{ batch.get_state_display }}</dd>
-        <dt>{% trans "Included" %}</dt><dd>{{ counts.included }} / {{ counts.all }}</dd>
+        <div><dt>{% trans "Move to" %}</dt><dd>{{ to_label }}</dd></div>
+        <div><dt>{% trans "Reason" %}</dt><dd>{{ batch.reason.label }}</dd></div>
+        <div><dt>{% trans "Takes effect" %}</dt><dd>{{ batch.effective_on }}</dd></div>
+        <div><dt>{% trans "State" %}</dt><dd>{{ batch.get_state_display }}</dd></div>
+        <div><dt>{% trans "Included" %}</dt><dd>{{ counts.included }} / {{ counts.all }}</dd></div>
     </dl>
     {% if batch.note %}<p>{{ batch.note }}</p>{% endif %}
     {% if batch.decided_at %}<p class="oams-muted">{% blocktrans with who=batch.decided_by when=batch.decided_at %}Decided by {{ who }} on {{ when }}.{% endblocktrans %}</p>{% endif %}
@@ -53,7 +53,7 @@
                 {% endfor %}
             </tbody>
         </table>
-        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+        {% if page.paginator.num_pages > 1 %}{% include "wagtailadmin/shared/pagination_nav.html" with items=page %}{% endif %}
         {% if can_confirm %}
             <p>
                 <button type="submit" name="action" value="save" class="button button-secondary">{% trans "Save choices" %}</button>

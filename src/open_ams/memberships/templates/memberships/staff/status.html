@@ -6,10 +6,10 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "Membership" %}</dt><dd>{{ membership.type.label }}</dd>
-        <dt>{% trans "Status" %}</dt><dd>{{ status_label }}</dd>
-        <dt>{% trans "Joined" %}</dt><dd>{{ membership.joined_on }}</dd>
-        {% if membership.ended_on %}<dt>{% trans "Ended" %}</dt><dd>{{ membership.ended_on }}</dd>{% endif %}
+        <div><dt>{% trans "Membership" %}</dt><dd>{{ membership.type.label }}</dd></div>
+        <div><dt>{% trans "Status" %}</dt><dd>{{ status_label }}</dd></div>
+        <div><dt>{% trans "Joined" %}</dt><dd>{{ membership.joined_on }}</dd></div>
+        {% if membership.ended_on %}<div><dt>{% trans "Ended" %}</dt><dd>{{ membership.ended_on }}</dd></div>{% endif %}
     </dl>
 
     <h2>{% trans "Change the status" %}</h2>

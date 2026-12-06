@@ -6,15 +6,15 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "Document" %}</dt><dd>{{ document.kind_label }}</dd>
-        <dt>{% trans "Name on it" %}</dt><dd>{{ document.name }}</dd>
-        <dt>{% trans "Dated" %}</dt><dd>{{ document.issued_on }}</dd>
-        <dt>{% trans "Check code" %}</dt><dd><code>{{ document.code_display }}</code></dd>
-        <dt>{% trans "Valid" %}</dt><dd>{% if document.valid %}{% trans "Yes" %}{% else %}{% trans "No: withdrawn" %}{% endif %}</dd>
+        <div><dt>{% trans "Document" %}</dt><dd>{{ document.kind_label }}</dd></div>
+        <div><dt>{% trans "Name on it" %}</dt><dd>{{ document.name }}</dd></div>
+        <div><dt>{% trans "Dated" %}</dt><dd>{{ document.issued_on }}</dd></div>
+        <div><dt>{% trans "Check code" %}</dt><dd><code>{{ document.code_display }}</code></dd></div>
+        <div><dt>{% trans "Valid" %}</dt><dd>{% if document.valid %}{% trans "Yes" %}{% else %}{% trans "No: withdrawn" %}{% endif %}</dd></div>
         {% if document.withdrawn_at %}
-            <dt>{% trans "Withdrawn" %}</dt><dd>{% blocktrans with when=document.withdrawn_at|date:"SHORT_DATE_FORMAT" who=document.withdrawn_by reason=document.withdrawn_reason %}{{ when }} by {{ who }}: {{ reason }}{% endblocktrans %}</dd>
+            <div><dt>{% trans "Withdrawn" %}</dt><dd>{% blocktrans with when=document.withdrawn_at|date:"SHORT_DATE_FORMAT" who=document.withdrawn_by reason=document.withdrawn_reason %}{{ when }} by {{ who }}: {{ reason }}{% endblocktrans %}</dd></div>
         {% endif %}
-        {% if document.batch_id %}<dt>{% trans "Batch" %}</dt><dd><a href="{% url 'open_ams_documents:batch' document.batch_id %}">{{ document.batch.title }}</a></dd>{% endif %}
+        {% if document.batch_id %}<div><dt>{% trans "Batch" %}</dt><dd><a href="{% url 'open_ams_documents:batch' document.batch_id %}">{{ document.batch.title }}</a></dd></div>{% endif %}
     </dl>
     <p><a class="button" href="{% url 'open_ams_documents:document_file' document.pk %}">{% trans "Download the PDF" %}</a></p>
     {% if can_withdraw %}
