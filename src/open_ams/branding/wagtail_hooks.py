@@ -10,3 +10,11 @@ def branding_css() -> SafeString:
     """The staff colours, then the mark's layout, on every staff page."""
     files = ("branding/staff-colours.css", "branding/staff.css")
     return format_html_join("", '<link rel="stylesheet" href="{}">', ((static(name),) for name in files))
+
+
+@hooks.register("construct_main_menu")
+def group_main_menu(request, menu_items: list) -> None:
+    """Members, documents and the website as submenus, short labels, one icon per item (#158)."""
+    from open_ams.branding.menu import group
+
+    group(request, menu_items)

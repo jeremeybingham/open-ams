@@ -2,10 +2,10 @@
 """The website's staff screens: the menus (a snippet, D-0186) and the footer setting; who may read form submissions
 (#131).
 
-With the website off (D-0185), the staff shell hides what is only about pages: the page explorer, page search,
-page reports, workflows, the menus, the footer and search engine settings, redirects and the dashboard's page
-panels. Hidden, not locked: the screens still answer at their addresses, and what is edited there is not served
-until the website is on."""
+With the website off (D-0185), the staff shell hides what is only about pages: page search, page reports,
+workflows, the footer and search engine settings, redirects and the dashboard's page panels; the sidebar's Website
+group (pages, menus, images, files, forms) goes too, in ``open_ams.branding.menu`` (#158). Hidden, not locked: the
+screens still answer at their addresses, and what is edited there is not served until the website is on."""
 
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
@@ -92,11 +92,6 @@ PAGE_PANELS = {"workflow_objects_to_moderate", "user_objects_in_workflow_moderat
 def _keep(items: list, hidden: set[str], attribute: str = "name") -> None:
     if not settings.WEBSITE:
         items[:] = [item for item in items if getattr(item, attribute, None) not in hidden]
-
-
-@hooks.register("construct_main_menu")
-def hide_explorer(request, menu_items: list) -> None:
-    _keep(menu_items, {"explorer", "website-menus", "snippets", "forms"})
 
 
 @hooks.register("construct_reports_menu")
