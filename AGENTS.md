@@ -15,7 +15,7 @@ repeat what works, above all interoperability) are in `docs/plan/03-product.md` 
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
-sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
+sensitive-field switches), the import framework `open_ams.imports` (with its staff screens at `/admin/imports/`; D-0202), the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
 federation, duplicates, merge and the people importer), `open_ams.groups` and `open_ams.memberships` (types,
 memberships with any association, terms, eligibility checks; D-0153 to D-0156; the lifecycle service,
 scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162; online applications with checklist
@@ -310,7 +310,8 @@ src/open_ams/observability/ monitoring: JSON log formatter, request IDs and acce
                          /metrics (register_gauge), Sentry set-up and scrubber (D-0099, D-0144)
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches,
                          the Content Security Policy middleware (D-0143), the private S3 storage (storage.py, D-0192)
-src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
+src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command);
+                         staff screens: history, upload, mapping, test run, import, row by row (views.py, D-0202)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
 src/open_ams/attention/  platform: the "Needs attention" work queue (source registry, item states, staff screen,
                          gauge; the failed and stuck jobs sources; its counts are a dashboard tile; D-0069, D-0163)

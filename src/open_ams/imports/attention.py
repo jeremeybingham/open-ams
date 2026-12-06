@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The imports' work queue source (D-0069, D-0032): imports whose job failed, and finished imports with rows the
-import refused. There is no import screen yet, so the items have no link; staff read the report (``import_file``) and
-clear them with "done"."""
+import refused. Each links to the import's screen (#184), where staff read the report; they clear it with "done"."""
 
 from django.db.models import Q
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from open_ams.attention import Item, QueueSource, register_source
@@ -28,6 +28,7 @@ def _runs(subject: Subject):
             title=title,
             since=run.finished_at or run.started_at or run.created_at,
             detail=f"{run.importer}: {detail}" if detail else run.importer,
+            url=reverse("open_ams_imports:run", args=[run.pk]),
         )
 
 

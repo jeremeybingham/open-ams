@@ -3054,3 +3054,31 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   Hashing, non-consuming links, no records before the code is right and limits keep the open signup from becoming
   an account-farming door.
 - **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.
+
+## D-0202: Import screens (#184)
+
+- **Decision:** How #184 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **Screens, no new rules.** Under Members in the sidebar, **Imports** lists every run (the history). **Upload a
+    file** takes the importer (people, credentials, evidence, memberships, and any a layer registers) and a CSV or
+    `.xlsx` file of up to 25 MB. The run page starts the mapping from the column names, a ready-made mapping or a
+    saved one, lets staff choose a field for each column and the match key, and may save the mapping by name. **Save
+    and run the test** queues the test run; when it is done the page shows the counts and **Run the import**. Both
+    jobs run in the background as the staff member (D-0136); the page refreshes itself every 5 seconds while one
+    runs, and shows rows done while importing. Every step calls `open_ams.imports.service`, so the permission
+    checks are the framework's.
+  - **Row by row.** A page lists each row's number, outcome, messages and duplicates, filtered by outcome. It shows
+    **no cell values**: a read-only role may view runs, and what staff see of a person goes through the field
+    policy. The report download holds the file's cells, is recorded as an access (D-0136), and needs the same view
+    permission as before.
+  - **History and files.** The original file is not kept: the rows copy it, and the report CSV reproduces it with
+    each row's outcome. Rows go after `OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS` (D-0136); the run, its counts and the
+    changes in the change history stay, and after pruning the screens say so.
+  - **Needs attention.** Failed imports and imports with refused rows link to the run page.
+  - **Who.** No new permission: `imports.add_importrun` (upload, map, test, import) and `imports.view_importrun`
+    (see runs, rows and the report) are already held by the executive and membership roles; accounting, education
+    and read-only view only.
+  - **No API yet.** The import screens are staff-only for now; an import over the API is not part of D-0198's
+    list. Staff can still use `import_file` on the command line.
+- **Reason:** D-0113, D-0196 and D-0198: staff can import from a screen. The screens only call the service that
+  owns the steps. Showing outcomes without cells keeps the field policy (D-0106) intact on a screen any viewer opens.
+- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.

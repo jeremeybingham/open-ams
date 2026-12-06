@@ -1,0 +1,46 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if rows_pruned %}
+        <p class="oams-muted">{% trans "The rows of this import have been deleted (retention); only its counts remain." %}</p>
+    {% else %}
+        <p class="oams-muted">{% if is_test %}{% trans "From the test run: what each row would do. Rows are numbered from the first row after the column names." %}{% else %}{% trans "What was done with each row. Rows are numbered from the first row after the column names." %}{% endif %} {% trans "The report download holds the file's values." %}</p>
+        <form method="get" action="" class="oams-filters">
+            <label>{% trans "Outcome" %}
+                <select name="outcome">
+                    <option value="">{% trans "All" %}</option>
+                    {% for key, label in outcomes %}<option value="{{ key }}"{% if key == outcome %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="button button-secondary">{% trans "Filter" %}</button>
+        </form>
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col" class="oams-number">{% trans "Row" %}</th>
+                    <th scope="col">{% trans "Outcome" %}</th>
+                    <th scope="col">{% trans "Messages" %}</th>
+                    <th scope="col" class="oams-number">{% trans "Possible duplicates" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in page.object_list %}
+                    <tr>
+                        <td class="oams-number">{{ row.number }}</td>
+                        <td>{{ row.shown_action }}</td>
+                        <td>{{ row.shown_messages|join:" | " }}</td>
+                        <td class="oams-number">{{ row.shown_duplicates }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="oams-muted">{% trans "No rows." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if page.paginator.num_pages > 1 %}{% include "wagtailadmin/shared/pagination_nav.html" with items=page %}{% endif %}
+        {% if can_report %}<p><a class="button button-secondary" href="{% url 'open_ams_imports:report' run.pk %}">{% trans "Download the report (CSV)" %}</a></p>{% endif %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% help_block status="info" %}{% trans "Bring records in from a file: upload it, say which column is which field, check a test run (nothing is changed by it), then import. Each import is listed here with its report; the rows are deleted after the retention period, the counts stay." %}{% endhelp_block %}
+    {% if can_import %}<p><a class="button" href="{% url 'open_ams_imports:new' %}">{% trans "Upload a file" %}</a></p>{% endif %}
+    {% if page.object_list %}
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "File" %}</th>
+                    <th scope="col">{% trans "What" %}</th>
+                    <th scope="col">{% trans "State" %}</th>
+                    <th scope="col" class="oams-number">{% trans "Rows" %}</th>
+                    <th scope="col" class="oams-number">{% trans "Refused" %}</th>
+                    <th scope="col">{% trans "Uploaded" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for run in page.object_list %}
+                    <tr>
+                        <td><a href="{% url 'open_ams_imports:run' run.pk %}">{{ run.filename }}</a></td>
+                        <td>{{ run.importer_label }}</td>
+                        <td>{{ run.get_status_display }}</td>
+                        <td class="oams-number">{{ run.row_count }}</td>
+                        <td class="oams-number">{% if run.counts %}{{ run.counts.error }}{% endif %}</td>
+                        <td>{{ run.created_at|date:"SHORT_DATETIME_FORMAT" }}{% if run.created_by %} ({{ run.created_by }}){% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if page.paginator.num_pages > 1 %}{% include "wagtailadmin/shared/pagination_nav.html" with items=page %}{% endif %}
+    {% else %}
+        <p class="oams-muted">{% trans "No imports yet." %}</p>
+    {% endif %}
+{% endblock %}

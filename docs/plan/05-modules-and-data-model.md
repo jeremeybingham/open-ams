@@ -150,7 +150,8 @@ memberships). Household and family memberships are not planned now; added if a u
   history (D-0021).
 - Built early, because every new user starts with an import. Whether it is built on django-import-export is decided
   when it is built.
-  *(Built in #20 without it, as the platform app `open_ams.imports`; details in D-0136.)*
+  *(Built in #20 without it, as the platform app `open_ams.imports`; details in D-0136. Staff screens for every step
+  and the history of runs: #184, D-0202.)*
 
 ## Code lists (3.12)
 

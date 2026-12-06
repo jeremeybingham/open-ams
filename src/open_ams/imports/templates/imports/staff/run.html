@@ -1,0 +1,85 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'people/staff.css' %}">
+    {% if working %}<meta http-equiv="refresh" content="5">{% endif %}
+{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-summary">
+        <div><dt>{% trans "What" %}</dt><dd>{{ importer_label }}</dd></div>
+        <div><dt>{% trans "State" %}</dt><dd>{{ run.get_status_display }}</dd></div>
+        <div><dt>{% trans "Rows" %}</dt><dd>{{ run.row_count }}</dd></div>
+        <div><dt>{% trans "Uploaded" %}</dt><dd>{{ run.created_at|date:"SHORT_DATETIME_FORMAT" }}{% if run.created_by %} ({{ run.created_by }}){% endif %}</dd></div>
+        {% if run.tested_at %}<div><dt>{% trans "Tested" %}</dt><dd>{{ run.tested_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>{% endif %}
+        {% if run.started_at %}<div><dt>{% trans "Started" %}</dt><dd>{{ run.started_at|date:"SHORT_DATETIME_FORMAT" }}{% if run.started_by %} ({{ run.started_by }}){% endif %}</dd></div>{% endif %}
+        {% if run.finished_at %}<div><dt>{% trans "Finished" %}</dt><dd>{{ run.finished_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>{% endif %}
+    </dl>
+
+    {% if working %}
+        <p class="oams-muted">
+            {% if progress is not None %}{% blocktrans with done=progress total=run.row_count %}The import is running in the background: {{ done }} of {{ total }} rows done.{% endblocktrans %}
+            {% else %}{% trans "The test run is working in the background; nothing is changed by it." %}{% endif %}
+            {% trans "This page refreshes by itself." %}
+        </p>
+    {% elif run.status == "failed" %}
+        {% help_block status="critical" %}{% blocktrans with error=run.error %}The job failed ({{ error }}). It is in the work queue.{% endblocktrans %}{% if restart %} {% trans "Importing again starts where it stopped; rows already done are not done twice." %}{% endif %}{% endhelp_block %}
+    {% endif %}
+
+    {% if counts %}
+        <h2 class="w-h3 oams-section">{% if counts_are_test %}{% trans "Test run" %}{% else %}{% trans "Result" %}{% endif %}</h2>
+        {% if counts_are_test %}<p class="oams-muted">{% trans "What the import would do. Nothing was changed." %}</p>{% endif %}
+        <table class="oams-table">
+            <tbody>
+                {% for label, count, key in counts %}
+                    <tr><th scope="row">{{ label }}</th><td class="oams-number">{{ count }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if rows_pruned %}
+            <p class="oams-muted">{% trans "The rows of this import have been deleted (retention); only its counts remain." %}</p>
+        {% else %}
+            <p class="oams-actions">
+                <a class="button button-secondary" href="{% url 'open_ams_imports:rows' run.pk %}">{% trans "Row by row" %}</a>
+                <a class="button button-secondary" href="{% url 'open_ams_imports:report' run.pk %}">{% trans "Download the report (CSV)" %}</a>
+            </p>
+        {% endif %}
+    {% endif %}
+
+    {% if can_start_import %}
+        <form method="post" action="" class="oams-actions">
+            {% csrf_token %}
+            <button type="submit" name="action" value="import" class="button">{% if restart %}{% trans "Import the rest" %}{% else %}{% trans "Run the import" %}{% endif %}</button>
+            <span class="oams-muted">{% trans "Runs in the background as you." %}</span>
+        </form>
+    {% endif %}
+
+    {% if editable %}
+        <h2 class="w-h3 oams-section">{% trans "Mapping" %}</h2>
+        <form method="post" action="" class="oams-search">
+            {% csrf_token %}
+            {% for field in start_form %}{% formattedfield field %}{% endfor %}
+            <button type="submit" name="action" value="start" class="button button-secondary">{% trans "Use" %}</button>
+        </form>
+        <form method="post" action="" novalidate>
+            {% csrf_token %}
+            {% if mapping_form.non_field_errors %}{% help_block status="critical" %}{{ mapping_form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+            <p class="oams-muted">{% trans "Choose the field each column fills. Fields marked * are needed to add a record. A changed mapping needs a new test run." %}</p>
+            {% for field in mapping_form.column_fields %}{% formattedfield field %}{% endfor %}
+            {% formattedfield mapping_form.match_on %}
+            {% if mapping_form.save_as %}{% formattedfield mapping_form.save_as %}{% endif %}
+            <p class="oams-actions">
+                <button type="submit" name="action" value="test" class="button">{% trans "Save and run the test" %}</button>
+                <button type="submit" name="action" value="save" class="button button-secondary">{% trans "Save the mapping only" %}</button>
+            </p>
+        </form>
+    {% elif run.columns and not working %}
+        <h2 class="w-h3 oams-section">{% trans "Mapping" %}</h2>
+        <dl class="oams-fields">
+            {% for column, key in run.columns.items %}<dt>{{ column }}</dt><dd>{{ key }}</dd>{% endfor %}
+        </dl>
+    {% endif %}
+{% endblock %}
