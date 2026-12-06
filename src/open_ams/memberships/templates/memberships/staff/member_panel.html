@@ -20,11 +20,11 @@
                         {% if panel.can_move %}<a href="{% url 'open_ams_memberships:status' row.membership.pk %}">{{ row.status }}</a>{% else %}{{ row.status }}{% endif %}
                         {% if row.renewal_due %}<span class="w-status w-status--label">{% trans "Renewal due" %}</span>{% endif %}
                     </td>
-                    <td>{{ row.membership.joined_on }}{% if row.membership.ended_on %} – {{ row.membership.ended_on }}{% endif %}</td>
+                    <td class="oams-nowrap">{{ row.membership.joined_on }}{% if row.membership.ended_on %} – {{ row.membership.ended_on }}{% endif %}</td>
                     {% if panel.show_terms %}
                         <td>
                             {% if row.latest %}
-                                {{ row.latest.start_date }} – {{ row.latest.end_date }}
+                                <span class="oams-nowrap">{{ row.latest.start_date }} – {{ row.latest.end_date }}</span>
                                 {% if row.terms|length > 1 %}
                                     <details>
                                         <summary>{% blocktrans count counter=row.terms|length|add:"-1" %}{{ counter }} earlier term{% plural %}{{ counter }} earlier terms{% endblocktrans %}</summary>

@@ -22,7 +22,8 @@
                     <th scope="col">{% trans "Kind" %}</th>
                     <th scope="col">{% trans "Since" %}</th>
                     <th scope="col">{% trans "Assigned to" %}</th>
-                    <th scope="col">{% trans "Actions" %}</th>
+                    <th scope="col">{% trans "Snooze" %}</th>
+                    <th scope="col">{% trans "Done" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,7 +37,7 @@
                         <td>{{ row.source.label }}</td>
                         <td>{{ row.item.since|timesince }}</td>
                         <td>
-                            <form method="post">
+                            <form method="post" class="oams-row-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="kind" value="{{ row.kind }}">
                                 <input type="hidden" name="key" value="{{ row.item.key }}">
@@ -52,7 +53,7 @@
                             </form>
                         </td>
                         <td>
-                            <form method="post">
+                            <form method="post" class="oams-row-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="kind" value="{{ row.kind }}">
                                 <input type="hidden" name="key" value="{{ row.item.key }}">
@@ -67,7 +68,9 @@
                                     <button type="submit" class="button button-small button-secondary">{% trans "Snooze" %}</button>
                                 {% endif %}
                             </form>
-                            <form method="post">
+                        </td>
+                        <td>
+                            <form method="post" class="oams-row-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="kind" value="{{ row.kind }}">
                                 <input type="hidden" name="key" value="{{ row.item.key }}">

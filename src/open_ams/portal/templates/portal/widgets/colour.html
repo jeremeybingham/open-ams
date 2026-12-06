@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+<div class="oams-colour">
+    <input type="color" value="{{ widget.value|default:'#000000' }}" aria-label="{% trans "Pick a colour" %}" tabindex="-1">
+    {% include "django/forms/widgets/input.html" %}
+</div>

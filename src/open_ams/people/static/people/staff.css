@@ -8,7 +8,7 @@
 .oams-summary dt, .oams-summary dd { min-width: 0; }
 .oams-summary dt { font-size: 0.8125rem; color: var(--w-color-text-meta); }
 .oams-summary dd { margin: 0; overflow-wrap: anywhere; }
-.oams-columns { display: grid; gap: 1rem 2rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.oams-columns { display: grid; gap: 1rem 2rem; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 50em) { .oams-columns { grid-template-columns: minmax(0, 1fr); } }
 .oams-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
 .oams-fields dt { font-weight: 600; }
@@ -28,3 +28,8 @@
 .oams-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 0 0 1.5rem; }
 .oams-actions > .w-dropdown { display: inline-flex; }
 .oams-actions > .button { margin: 0; } /* the gap spaces them; Wagtail adds a margin between neighbouring buttons */
+.oams-nowrap { white-space: nowrap; }
+/* A select and its button on one line (#161). */
+.oams-row-form { display: flex; gap: 0.5rem; align-items: center; margin: 0; }
+.oams-row-form select { width: 12rem; max-width: 100%; }
+.oams-row-form .button { margin: 0; }

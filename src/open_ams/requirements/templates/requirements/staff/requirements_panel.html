@@ -15,7 +15,7 @@
             {% for row in panel.rows %}
                 <tr>
                     <td>{{ row.rule.label }}</td>
-                    <td>{{ row.cycle_start }} – {{ row.cycle_end }}</td>
+                    <td class="oams-nowrap">{{ row.cycle_start }} – {{ row.cycle_end }}</td>
                     <td>{{ row.deadline }}</td>
                     <td>{{ row.get_state_display }}{% if row.met_on %} ({{ row.met_on }}){% endif %}</td>
                     <td>{% if row.progress is not None and row.rule.hours %}{% blocktrans with done=row.progress|floatformat:"-2" needed=row.rule.hours|floatformat:"-2" %}{{ done }} of {{ needed }} hours{% endblocktrans %}{% endif %}</td>
