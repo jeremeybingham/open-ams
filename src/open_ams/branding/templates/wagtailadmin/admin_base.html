@@ -1,0 +1,5 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/admin_base.html" %}
+{% load static portal %}
+{% block branding_title %}{% portal_site_name %}{% endblock %}
+{% block branding_favicon %}<link rel="icon" type="image/svg+xml" href="{% static 'branding/mark.svg' %}">{% endblock %}

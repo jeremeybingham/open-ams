@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* The staff shell's colours (#156): navy and slate around the portal's #1d4e89. Colours only, so this is the one
+   file to change to re-brand. Wagtail derives its other shades from these hue, saturation and lightness values. Keep
+   WCAG 2.2 AA contrast: white on primary and secondary, secondary on white, secondary-100 on the dark theme's greys. */
+:root {
+  /* Sidebar, headings and form labels. */
+  --w-color-primary-hue: 215;
+  --w-color-primary-saturation: 52%;
+  --w-color-primary-lightness: 21%;
+  /* Buttons and links: #1d4e89. */
+  --w-color-secondary-hue: 212.8;
+  --w-color-secondary-saturation: 65%;
+  --w-color-secondary-lightness: 32.5%;
+  /* Pale tint behind outline buttons on hover; Wagtail's own step from this lightness would be white. */
+  --w-color-secondary-50-lightness: 95%;
+}
+
+/* Dark theme: links and outline buttons are secondary-100 on dark grey, so it must be light. */
+.w-theme-dark {
+  --w-color-secondary-100: hsl(212 80% 74%);
+  --w-color-secondary-75: hsl(212 80% 84%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .w-theme-system {
+    --w-color-secondary-100: hsl(212 80% 74%);
+    --w-color-secondary-75: hsl(212 80% 84%);
+  }
+}

@@ -1,4 +1,4 @@
 {# SPDX-License-Identifier: AGPL-3.0-or-later #}
 {# The theme's favicon and stylesheet (D-0187). Safe to override; keep the stylesheet link. #}
-{% load wagtailimages_tags %}{% if theme.favicon %}{% image theme.favicon fill-64x64 format-png as icon %}<link rel="icon" type="image/png" href="{{ icon.url }}">{% else %}<link rel="icon" href="data:,">{% endif %}
+{% load static wagtailimages_tags %}{% if theme.favicon %}{% image theme.favicon fill-64x64 format-png as icon %}<link rel="icon" type="image/png" href="{{ icon.url }}">{% else %}<link rel="icon" type="image/svg+xml" href="{% static 'branding/mark.svg' %}">{% endif %}
   <link rel="stylesheet" href="{% url 'theme:css' %}?v={{ theme.version }}">

@@ -4,7 +4,12 @@ Each release lists its changes, every migration (and any that are slow on large 
 
 ## Unreleased
 
-No migrations or setting changes.
+No migrations. One setting default changed.
+
+- Staff admin branding (#156): navy and slate colours, our own mark, favicon and name in place of Wagtail's, in the
+  light and dark themes. The staff shell now shows `OPEN_AMS_SITE_NAME`, whose default changed from `open-ams` to
+  `Open AMS` (it also names the portal header and new authenticator app entries). Portal and website pages without a
+  theme favicon show the same mark.
 
 - Fixed (#155): the page explorer root (`/admin/pages/`) and the page type usage views answered 500. Wagtail's
   Sites screens (`wagtail.sites`) are now installed; **Settings → Sites** shows to those with rights on sites
