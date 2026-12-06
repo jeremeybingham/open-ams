@@ -64,7 +64,7 @@ def test_a_superuser_sees_the_groups_in_order(superuser):
         "Settings",
         "Help",
     ]
-    assert shown["Members"] == ["Applications", "Batches", "Saved lists"]
+    assert shown["Members"] == ["Applications", "Batches", "Saved lists", "Imports"]
     assert shown["Documents"] == ["Batches", "Bill run (mock)"]
     assert shown["Website"] == ["Pages", "Menus", "Images", "Files"]  # Forms only once a form page exists
     assert shown["Reports"] is None
@@ -92,7 +92,7 @@ def test_labels_fit_the_sidebar(superuser):
 def test_a_membership_user_sees_member_work_and_no_website():
     shown = sidebar(role_user("membership"), website=True)
     assert shown["People"] is None
-    assert shown["Members"] == ["Applications", "Batches", "Saved lists"]
+    assert shown["Members"] == ["Applications", "Batches", "Saved lists", "Imports"]
     assert shown["Documents"] == ["Batches"]  # the bill run prototype is for superusers only
     assert "Website" not in shown
 

@@ -43,6 +43,7 @@ GROUPS = (
             Entry("membership-applications", _("Applications"), "form"),
             Entry("membership-batches", _("Batches"), "tasks"),
             Entry("saved-lists", _("Saved lists"), "list-ul"),
+            Entry("imports", _("Imports"), "upload"),
         ),
     ),
     Group(

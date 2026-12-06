@@ -8,6 +8,13 @@ Four migrations (`accounts.0003_invitations` and `memberships.0007_application_d
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Import screens (#184, D-0202): **Imports** under Members in the staff sidebar. Upload a CSV or Excel file, choose
+  what it holds (people, credentials, evidence, memberships), map its columns (start from the column names, a
+  ready-made or a saved mapping; save a new one), run the test run, then the import as a background job with
+  progress, and read the result row by row or download the report. The list is the history of past imports; the
+  "Import errors" items in Needs attention link to the run. The screens show outcomes and messages by row number, not
+  the file's cells; the report download holds them. No migration; no new permission.
+
 - Staff admin branding (#156): navy and slate colours, our own mark, favicon and name in place of Wagtail's, in the
   light and dark themes. The staff shell now shows `OPEN_AMS_SITE_NAME`, whose default changed from `open-ams` to
   `Open AMS` (it also names the portal header and new authenticator app entries). Portal and website pages without a

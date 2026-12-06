@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Import a file from the command line, as a named staff user, until the staff screens exist.
+"""Import a file from the command line, as a named staff user (the staff screens at /admin/imports/ do the same, #184).
 
     manage.py import_file people members.csv --user EMAIL --mapping m1_members
     manage.py import_file people members.xlsx --user EMAIL --column "Last Name=family_name" --match-on member_number
