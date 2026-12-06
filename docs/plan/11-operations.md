@@ -212,6 +212,11 @@ Three levels, all through one permission service:
   Settings, "API clients".
 - Built in #80 (D-0173): a client can also be given read access to named published reports, which run with their
   publisher's permissions; staff choose them on the client's page.
+- Built in #181 (D-0199): the first writes. A client with **write** on the people resource can `POST` and `PATCH`
+  people and organizations and `POST`, `PATCH` and `DELETE` their email addresses, phones and addresses (each with
+  a `uuid`), through the same edit service as the staff screens, its field policy and its record scopes. A field
+  closed to the client answers 403 naming the fields; an invalid value answers 422 with the reasons per field; the
+  change history records the client. Organizations can be read at `/api/v1/organizations/`.
 
 ## Retention defaults (9.15)
 

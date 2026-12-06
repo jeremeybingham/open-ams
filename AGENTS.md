@@ -28,11 +28,12 @@ and static lists, sharing, exports, tags and bulk actions; D-0170), the report b
 reports, editor with live preview, drill-down, background runs, exports; D-0171; JSON output, published reports
 at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174; the staff dashboard on the
 admin home page; D-0175; reporting views for outside tools; D-0176), the REST API `open_ams.api` at
-`/api/v1/` on Django Ninja (API client tokens, people and memberships read through the client's field policy and
-record scopes, rate limit, call log; D-0172), the message records and direct email
+`/api/v1/` on Django Ninja (API client tokens, people, organizations and memberships read, and people,
+organizations and their contact points written, through the client's field policy and record scopes, rate limit,
+call log; D-0172, D-0199), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
-through the field policy; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
+through the field policy, saved by the people edit service; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
 `OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185; members-only pages and the website editor role; D-0189; form pages with spam checks; D-0190), the member directory `open_ams.directory` (off until staff turn it on; portal page, website page, embeddable snippet at `/directory/embed/`, API endpoint, opt-outs; D-0193), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
 image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
@@ -313,8 +314,11 @@ src/open_ams/attention/  platform: the "Needs attention" work queue (source regi
                          gauge; the failed and stuck jobs sources; its counts are a dashboard tile; D-0069, D-0163)
 src/open_ams/backups/    platform: backup run records, the morning missed-backup check, backup gauges (D-0146)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
-                         duplicate rules and the merge service; the people importer; staff list and member page
-                         (views.py, staff.py panel registry, wagtail_hooks.py)
+                         duplicate rules and the merge service; the people importer; the edit service for people,
+                         organizations, contact points and relationships (edit.py, D-0199) and the forms the staff
+                         screens and the portal share (forms.py); staff list and member page (views.py, staff.py
+                         panel registry, wagtail_hooks.py), add and edit screens (staff_edit.py), organization
+                         list and page (organization_views.py)
 src/open_ams/notifications/ message records and batches, message kinds, the direct backend and delivery job,
                          send_test_message command (D-0062, D-0139)
 src/open_ams/branding/   the staff shell's look: colours (static/branding/staff-colours.css), mark, favicon and name

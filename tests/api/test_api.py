@@ -96,7 +96,10 @@ def test_people_come_with_the_fields_the_client_may_see_and_never_a_sensitive_on
     ada = body["results"][0]
     assert ada["uuid"] == str(folk["ada"].uuid)
     assert ada["given_name"] == "Ada"
-    assert ada["email_addresses"] == [{"email": "ada@example.org", "type": "home", "is_preferred": True}]
+    email = EmailAddress.objects.get(person=folk["ada"])
+    assert ada["email_addresses"] == [
+        {"uuid": str(email.uuid), "email": "ada@example.org", "type": "home", "is_preferred": True}
+    ]
     assert "birth_date" not in ada  # sensitive: a token never holds view_sensitive (D-0101)
     assert "account" not in ada
 

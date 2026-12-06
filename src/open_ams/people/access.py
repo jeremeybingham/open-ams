@@ -35,36 +35,43 @@ def _api_reads(rules: list[FieldRule], *fields: str) -> list[FieldRule]:
     return [replace(r, see=r.see | {API}) if not fields or r.field in fields else r for r in rules]
 
 
+def _api_writes(rules: list[FieldRule], *fields: str) -> list[FieldRule]:
+    """The same rules, with API clients seeing and editing ``fields`` (all when none are named; #181, D-0198). A token
+    with write access holds the change permissions; a sensitive field stays out of reach (no token holds
+    ``permissions.view_sensitive``)."""
+    return [replace(r, see=r.see | {API}, edit=r.edit | {API}) if not fields or r.field in fields else r for r in rules]
+
+
+_PERSON_NAMES = ("member_number", "prefix", "given_name", "middle_name", "family_name", "suffix")
+_ADDRESS = ("line1", "line2", "line3", "locality", "region", "postal_code", "country", "no_mail")
+
+
+def _contact(source: str, *fields: str) -> list[FieldRule]:
+    """A kind of contact point: the member keeps their own up to date; API clients read and write it; its UUID is
+    read by staff and API clients (they name a row by it to change or remove it)."""
+    return [
+        *_api_writes(_member_edits(source, *fields, *_CONTACT)),
+        FieldRule(source, "uuid", see=frozenset({STAFF, API, SYNC})),
+    ]
+
+
 _RULES = (
     # The member sees their own record; they keep their preferred name, birth date and contact points up to date.
     # Legal names and the member number are changed by staff (or the sync), who can check them.
-    # API clients with people access read the person, their contact points and an organization's UUID and name.
-    *_api_reads(
-        _member_sees("people", "uuid", "member_number", "prefix", "given_name", "middle_name", "family_name", "suffix")
-    ),
+    # API clients with people access read the person, their contact points and an organization's UUID, name and kind;
+    # with write access they change what they read (#181).
+    *_api_writes(_api_reads(_member_sees("people", "uuid", *_PERSON_NAMES)), *_PERSON_NAMES),
     # Website visitors see a person's display name, and only where a visitor scope gives them rows that lead to it
     # (the terms of public groups, D-0186); there is no visitor scope on people itself.
     *[replace(r, see=r.see | {VISITOR}) for r in _api_reads(_member_sees("people", "name"))],
-    *_api_reads(_member_edits("people", "preferred_name", "birth_date")),  # birth date: sensitive, never to a token
+    *_api_writes(_member_edits("people", "preferred_name", "birth_date")),  # birth date: sensitive, never to a token
     *[FieldRule("people", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
     *_member_sees("relationships", "role", "role_code", "start_date", "end_date", "is_primary"),
-    *_api_reads(_member_sees("organizations", "uuid", "name", "kind"), "uuid", "name"),
-    *_api_reads(_member_edits("email_addresses", "email", *_CONTACT)),
-    *_api_reads(_member_edits("phones", "number", "extension", "no_calls", "no_texts", *_CONTACT)),
-    *_api_reads(
-        _member_edits(
-            "addresses",
-            "line1",
-            "line2",
-            "line3",
-            "locality",
-            "region",
-            "postal_code",
-            "country",
-            "no_mail",
-            *_CONTACT,
-        )
-    ),
+    *_api_writes(_api_reads(_member_sees("organizations", "uuid", "name", "kind")), "name", "kind"),
+    *[FieldRule("organizations", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
+    *_contact("email_addresses", "email"),
+    *_contact("phones", "number", "extension", "no_calls", "no_texts"),
+    *_contact("addresses", *_ADDRESS),
 )
 
 # What the member directory may offer (D-0193): staff pick among these, and the directory's scopes give the rows

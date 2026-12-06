@@ -81,6 +81,8 @@ def allows(access: dict, key: str, level: str = READ) -> bool:
     return given == WRITE or level == READ
 
 
+_CONTACT_MODELS = ("emailaddress", "phone", "address")
+
 register_resource(
     ApiResource(
         "people",
@@ -91,6 +93,14 @@ register_resource(
             "people.view_emailaddress",
             "people.view_phone",
             "people.view_address",
+        ),
+        # Add and change people, organizations and their contact points; remove contact points (#181, D-0198).
+        write=(
+            "people.add_person",
+            "people.change_person",
+            "people.add_organization",
+            "people.change_organization",
+            *(f"people.{action}_{model}" for action in ("add", "change", "delete") for model in _CONTACT_MODELS),
         ),
     ),
     ApiResource(

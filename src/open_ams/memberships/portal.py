@@ -22,9 +22,10 @@ from django.utils.translation import gettext as _
 from open_ams.core.custom import custom_field_access, definitions_for
 from open_ams.memberships import applications
 from open_ams.memberships.models import Application, ApplicationQuestion, Membership, MembershipType, status_labels
+from open_ams.people import edit
+from open_ams.people import forms as people_forms
 from open_ams.people.models import Person
 from open_ams.permissions import Access, Subject, can_see, member, scoped
-from open_ams.portal import profile
 from open_ams.portal.shortcuts import no_record
 
 PREFIX = "application"
@@ -62,7 +63,7 @@ class ApplicationForm(forms.Form):
         self.custom_keys: list[str] = []
         for definition in definitions_for(Membership):
             if definition.active and custom_field_access(subject, definition) >= Access.EDIT:
-                self.fields[f"custom__{definition.key}"] = profile.custom_form_field(definition)
+                self.fields[f"custom__{definition.key}"] = people_forms.custom_form_field(definition)
                 self.custom_keys.append(definition.key)
         self.question_keys: list[str] = []
         for question in membership_type.application_questions.all():
@@ -115,13 +116,13 @@ def apply(request: HttpRequest, code: str) -> HttpResponse:
         messages.error(request, reason)
         return redirect("memberships_portal:apply_list")
     data = request.POST if request.method == "POST" else None
-    details = profile.details_form(subject, person, data)
+    details = people_forms.details_form(subject, person, data)
     form = ApplicationForm(data, membership_type=membership_type, subject=subject)
     if data is not None and form.is_valid() and (details is None or details.is_valid()):
         try:
             with transaction.atomic():
                 if details is not None:
-                    details.save()
+                    edit.update_person(person, by=subject, values=details.values(), custom=details.custom_values())
                 applications.submit(
                     person,
                     membership_type,

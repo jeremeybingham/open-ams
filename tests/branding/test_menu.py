@@ -55,6 +55,7 @@ def test_a_superuser_sees_the_groups_in_order(superuser):
     assert list(shown) == [
         "Needs attention",
         "People",
+        "Organizations",
         "Members",
         "Documents",
         "Reports",

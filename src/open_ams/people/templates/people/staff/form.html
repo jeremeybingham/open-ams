@@ -1,0 +1,23 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if search %}
+        <form method="get" action="" class="oams-search" role="search">
+            <label for="id_q">{{ search.label }}</label>
+            <input type="search" name="q" id="id_q" value="{{ search.q }}">
+            <button type="submit" class="button button-secondary">{% trans "Search" %}</button>
+            <p class="help">{% blocktrans with limit=search.limit %}The list below shows up to {{ limit }} organizations, by name.{% endblocktrans %}</p>
+        </form>
+    {% endif %}
+    <form method="post" action="" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+        {% for field in form %}{% formattedfield field %}{% endfor %}
+        <button type="submit" class="button">{% trans "Save" %}</button>
+        <a href="{{ back }}" class="button button-secondary">{% trans "Cancel" %}</a>
+    </form>
+{% endblock %}
