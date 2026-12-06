@@ -6,15 +6,15 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "State" %}</dt><dd>{% include "api/staff/_state.html" %}</dd>
-        <dt>{% trans "Token starts" %}</dt><dd><code>oams_{{ client.prefix }}_…</code></dd>
-        {% for label, level in access %}<dt>{{ label }}</dt><dd>{{ level|default:_("No access") }}</dd>{% endfor %}
-        <dt>{% trans "Published reports" %}</dt><dd>{% for pub in published %}{{ pub.key }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd>
-        <dt>{% trans "Records" %}</dt><dd>{% if scopes %}{{ scopes|join:", " }}{% else %}{% trans "Every record it may read" %}{% endif %}</dd>
-        <dt>{% trans "Calls per minute" %}</dt><dd>{{ client.rate_limit }}</dd>
-        <dt>{% trans "Expires" %}</dt><dd>{{ client.expires_at|date:"SHORT_DATETIME_FORMAT"|default:_("Never") }}</dd>
-        {% if client.revoked_at %}<dt>{% trans "Revoked" %}</dt><dd>{{ client.revoked_at|date:"SHORT_DATETIME_FORMAT" }}</dd>{% endif %}
-        <dt>{% trans "Made" %}</dt><dd>{{ client.created_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
+        <div><dt>{% trans "State" %}</dt><dd>{% include "api/staff/_state.html" %}</dd></div>
+        <div><dt>{% trans "Token starts" %}</dt><dd><code>oams_{{ client.prefix }}_…</code></dd></div>
+        {% for label, level in access %}<div><dt>{{ label }}</dt><dd>{{ level|default:_("No access") }}</dd></div>{% endfor %}
+        <div><dt>{% trans "Published reports" %}</dt><dd>{% for pub in published %}{{ pub.key }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None" %}{% endfor %}</dd></div>
+        <div><dt>{% trans "Records" %}</dt><dd>{% if scopes %}{{ scopes|join:", " }}{% else %}{% trans "Every record it may read" %}{% endif %}</dd></div>
+        <div><dt>{% trans "Calls per minute" %}</dt><dd>{{ client.rate_limit }}</dd></div>
+        <div><dt>{% trans "Expires" %}</dt><dd>{{ client.expires_at|date:"SHORT_DATETIME_FORMAT"|default:_("Never") }}</dd></div>
+        {% if client.revoked_at %}<div><dt>{% trans "Revoked" %}</dt><dd>{{ client.revoked_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>{% endif %}
+        <div><dt>{% trans "Made" %}</dt><dd>{{ client.created_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>
     </dl>
 
     {% if can_change and not client.revoked_at %}

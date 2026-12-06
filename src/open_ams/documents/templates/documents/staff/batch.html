@@ -6,13 +6,13 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "Document" %}</dt><dd>{{ kind_label }}</dd>
-        <dt>{% trans "Membership types" %}</dt><dd>{{ types|join:", " }}</dd>
-        <dt>{% trans "State" %}</dt><dd>{{ batch.get_state_display }}</dd>
-        <dt>{% trans "Made" %}</dt><dd>{{ batch.issued }}</dd>
-        <dt>{% trans "Skipped" %}</dt><dd>{{ batch.skipped }}</dd>
-        <dt>{% trans "Requested" %}</dt><dd>{{ batch.created_at }}{% if batch.created_by %} ({{ batch.created_by }}){% endif %}</dd>
-        {% if batch.finished_at %}<dt>{% trans "Finished" %}</dt><dd>{{ batch.finished_at }}</dd>{% endif %}
+        <div><dt>{% trans "Document" %}</dt><dd>{{ kind_label }}</dd></div>
+        <div><dt>{% trans "Membership types" %}</dt><dd>{{ types|join:", " }}</dd></div>
+        <div><dt>{% trans "State" %}</dt><dd>{{ batch.get_state_display }}</dd></div>
+        <div><dt>{% trans "Made" %}</dt><dd>{{ batch.issued }}</dd></div>
+        <div><dt>{% trans "Skipped" %}</dt><dd>{{ batch.skipped }}</dd></div>
+        <div><dt>{% trans "Requested" %}</dt><dd>{{ batch.created_at }}{% if batch.created_by %} ({{ batch.created_by }}){% endif %}</dd></div>
+        {% if batch.finished_at %}<div><dt>{% trans "Finished" %}</dt><dd>{{ batch.finished_at }}</dd></div>{% endif %}
     </dl>
     {% if batch.state == "queued" or batch.state == "running" %}
         <p class="oams-muted">{% trans "The batch is being made in the background. Reload this page to see when it is done." %}</p>

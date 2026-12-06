@@ -55,6 +55,6 @@
         {% if hidden_columns %}<p class="oams-muted">{% blocktrans count counter=hidden_columns %}{{ counter }} column is left out: you may not see it.{% plural %}{{ counter }} columns are left out: you may not see them.{% endblocktrans %}</p>{% endif %}
         {% if result.shape == "summary" %}<p class="oams-muted">{% trans "Choose a number to see the rows behind it." %}</p>{% endif %}
         {% include "reports/staff/_result.html" %}
-        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+        {% if page.paginator.num_pages > 1 %}{% include "wagtailadmin/shared/pagination_nav.html" with items=page %}{% endif %}
     {% endif %}
 {% endblock %}

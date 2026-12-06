@@ -6,7 +6,7 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        {% if member_number %}<dt>{% trans "Member number" %}</dt><dd>{{ member_number }}</dd>{% endif %}
+        {% if member_number %}<div><dt>{% trans "Member number" %}</dt><dd>{{ member_number }}</dd></div>{% endif %}
         {% for badge in badges %}<dd>{% status badge.label classname=badge.classname %}</dd>{% endfor %}
     </dl>
 

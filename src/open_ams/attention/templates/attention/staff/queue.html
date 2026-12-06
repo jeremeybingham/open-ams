@@ -79,7 +79,7 @@
                 {% endfor %}
             </tbody>
         </table>
-        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+        {% if page.paginator.num_pages > 1 %}{% include "wagtailadmin/shared/pagination_nav.html" with items=page %}{% endif %}
     {% else %}
         <p class="oams-muted">{% trans "Nothing needs attention." %}</p>
     {% endif %}

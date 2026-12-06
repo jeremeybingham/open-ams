@@ -9,11 +9,10 @@
         {% help_block status="critical" %}{% blocktrans with when=item.stopped_at|date:"SHORT_DATETIME_FORMAT" reason=item.stop_reason %}Stopped {{ when }}: {{ reason }}{% endblocktrans %}{% endhelp_block %}
     {% endif %}
     <dl class="oams-summary">
-        <dt>{% if item.report %}{% trans "Report" %}{% else %}{% trans "Saved list" %}{% endif %}</dt>
-        <dd>{% if item.report %}<a href="{% url 'open_ams_reports:report' item.report.pk %}">{{ item.name }}</a>{% else %}<a href="{% url 'open_ams_lists:list' item.saved_list.pk %}">{{ item.name }}</a>{% endif %}</dd>
-        <dt>{% trans "Publisher" %}</dt><dd>{{ item.publisher|default:_("Nobody") }}</dd>
-        <dt>{% trans "Newest result" %}</dt><dd><code>{{ latest_url }}</code> {% trans "(or .ndjson, .csv, .xlsx, .pdf)" %}</dd>
-        <dt>{% trans "API clients with access" %}</dt><dd>{% for client in clients %}{{ client.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None yet: give a client access on its page." %}{% endfor %}</dd>
+        <div><dt>{% if item.report %}{% trans "Report" %}{% else %}{% trans "Saved list" %}{% endif %}</dt><dd>{% if item.report %}<a href="{% url 'open_ams_reports:report' item.report.pk %}">{{ item.name }}</a>{% else %}<a href="{% url 'open_ams_lists:list' item.saved_list.pk %}">{{ item.name }}</a>{% endif %}</dd></div>
+        <div><dt>{% trans "Publisher" %}</dt><dd>{{ item.publisher|default:_("Nobody") }}</dd></div>
+        <div><dt>{% trans "Newest result" %}</dt><dd><code>{{ latest_url }}</code> {% trans "(or .ndjson, .csv, .xlsx, .pdf)" %}</dd></div>
+        <div><dt>{% trans "API clients with access" %}</dt><dd>{% for client in clients %}{{ client.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "None yet: give a client access on its page." %}{% endfor %}</dd></div>
     </dl>
     <p>
         {% if item.stopped_at or not is_publisher %}
@@ -29,8 +28,9 @@
     <h2 class="w-h3">{% trans "Settings" %}</h2>
     <form method="post" action="">
         {% csrf_token %}
-        {{ form.as_div }}
-        <p><button type="submit" class="button">{% trans "Save" %}</button></p>
+        {% if form.non_field_errors %}{% help_block status="critical" %}{{ form.non_field_errors|join:" " }}{% endhelp_block %}{% endif %}
+        {% for field in form %}{% formattedfield field %}{% endfor %}
+        <button type="submit" class="button">{% trans "Save" %}</button>
     </form>
 
     <h2 class="w-h3">{% trans "Secret URL" %}</h2>

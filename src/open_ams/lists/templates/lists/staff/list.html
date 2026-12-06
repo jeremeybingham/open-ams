@@ -6,11 +6,11 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "Rows" %}</dt><dd>{{ source_label }}</dd>
-        <dt>{% trans "Kind" %}</dt><dd>{% if item.static %}{% trans "Static" %}{% if item.snapshot_at %} ({% blocktrans with when=item.snapshot_at|date:"SHORT_DATETIME_FORMAT" %}rows taken {{ when }}{% endblocktrans %}){% endif %}{% else %}{% trans "Dynamic" %}{% endif %}</dd>
-        <dt>{% trans "Shared with" %}</dt><dd>{{ item.get_sharing_display }}</dd>
-        {% if item.owner %}<dt>{% trans "Owner" %}</dt><dd>{{ item.owner }}</dd>{% endif %}
-        {% if not refused %}<dt>{% trans "Found" %}</dt><dd>{{ count }}</dd>{% endif %}
+        <div><dt>{% trans "Rows" %}</dt><dd>{{ source_label }}</dd></div>
+        <div><dt>{% trans "Kind" %}</dt><dd>{% if item.static %}{% trans "Static" %}{% if item.snapshot_at %} ({% blocktrans with when=item.snapshot_at|date:"SHORT_DATETIME_FORMAT" %}rows taken {{ when }}{% endblocktrans %}){% endif %}{% else %}{% trans "Dynamic" %}{% endif %}</dd></div>
+        <div><dt>{% trans "Shared with" %}</dt><dd>{{ item.get_sharing_display }}</dd></div>
+        {% if item.owner %}<div><dt>{% trans "Owner" %}</dt><dd>{{ item.owner }}</dd></div>{% endif %}
+        {% if not refused %}<div><dt>{% trans "Found" %}</dt><dd>{{ count }}</dd></div>{% endif %}
     </dl>
     {% if item.description %}<p>{{ item.description }}</p>{% endif %}
     <p>
@@ -50,7 +50,7 @@
                     </tbody>
                 </table>
             </div>
-            {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+            {% if page.paginator.num_pages > 1 %}{% include "wagtailadmin/shared/pagination_nav.html" with items=page %}{% endif %}
         {% else %}
             <p class="oams-muted">{% trans "The list finds no rows." %}</p>
         {% endif %}

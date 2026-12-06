@@ -6,10 +6,10 @@
 
 {% block main_content %}
     <dl class="oams-summary">
-        <dt>{% trans "Started" %}</dt><dd>{{ item.started_at|date:"SHORT_DATETIME_FORMAT" }}</dd>
-        <dt>{% trans "State" %}</dt><dd>{{ item.get_state_display }}</dd>
-        {% if item.finished_at %}<dt>{% trans "Finished" %}</dt><dd>{{ item.finished_at|date:"SHORT_DATETIME_FORMAT" }}</dd>{% endif %}
-        {% if item.rows is not None %}<dt>{% trans "Rows" %}</dt><dd>{{ item.rows }}</dd>{% endif %}
+        <div><dt>{% trans "Started" %}</dt><dd>{{ item.started_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>
+        <div><dt>{% trans "State" %}</dt><dd>{{ item.get_state_display }}</dd></div>
+        {% if item.finished_at %}<div><dt>{% trans "Finished" %}</dt><dd>{{ item.finished_at|date:"SHORT_DATETIME_FORMAT" }}</dd></div>{% endif %}
+        {% if item.rows is not None %}<div><dt>{% trans "Rows" %}</dt><dd>{{ item.rows }}</dd></div>{% endif %}
     </dl>
     {% if item.state == "queued" or item.state == "running" %}
         {% help_block status="info" %}{% trans "The report is running in the background. You get a message when it is ready; this page shows it then." %}{% endhelp_block %}
@@ -28,7 +28,7 @@
             </p>
         {% endif %}
         {% include "reports/staff/_result.html" with drill_url="" %}
-        {% include "wagtailadmin/shared/pagination_nav.html" with items=page %}
+        {% if page.paginator.num_pages > 1 %}{% include "wagtailadmin/shared/pagination_nav.html" with items=page %}{% endif %}
     {% endif %}
     {% if item.report %}<p><a href="{% url 'open_ams_reports:report' item.report.pk %}">{% trans "Open the report" %}</a></p>{% endif %}
 {% endblock %}
