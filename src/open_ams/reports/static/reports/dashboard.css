@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* The staff dashboard's tiles (D-0175). */
-.oams-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.oams-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; align-items: start; }
 .oams-tile { border: 1px solid var(--w-color-border-furniture); border-radius: 0.25rem; padding: 0.75rem 1rem; }
 .oams-tile h3 { margin-top: 0; }
 .oams-tile-count { font-size: 2rem; font-weight: 700; margin: 0.25rem 0; font-variant-numeric: tabular-nums; }

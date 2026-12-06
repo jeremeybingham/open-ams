@@ -118,6 +118,12 @@ def test_members_by_status_and_type_is_a_table_linked_to_its_rows(here, clerk, r
     leaves = [r for r in context["rows"] if r["kind"] == "row"]
     assert len(leaves) == 2 and all(r["drill_json"] for r in leaves)
     assert context["drill_url"].endswith("/drill/")
+    assert {r["label"] for r in leaves} == {"Active", "Lapsed"}  # the outer group only, named, no subtotals
+    assert [r["kind"] for r in context["rows"]] == ["row", "row"]
+
+
+def test_the_renewals_tile_says_what_it_counts(here, clerk):  # noqa: F811
+    assert "terms" in str(next(t for t in dashboard.tiles() if t.key == "renewals").note)
 
 
 def test_a_slow_tile_links_to_its_report_instead(here, clerk, monkeypatch):  # noqa: F811

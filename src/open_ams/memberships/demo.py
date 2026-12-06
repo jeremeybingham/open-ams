@@ -12,6 +12,8 @@ Reads ``association``, ``members`` and ``workplaces`` from the people step; leav
 
 import datetime
 
+from django.db.models import DateTimeField
+from django.db.models.functions import Cast
 from django.utils import timezone
 
 from open_ams.demo import Demo, register
@@ -136,6 +138,10 @@ class _Builder:
             for start, end, how in dates
         ]
         MembershipTerm.objects.bulk_create(rows, batch_size=_BATCH)
+        # A term is recorded when it starts, not when the demo ran: the renewals tile counts by this date (#160).
+        for at in range(0, len(rows), _BATCH):
+            ids = [r.pk for r in rows[at : at + _BATCH]]
+            MembershipTerm.objects.filter(pk__in=ids).update(created_at=Cast("start_date", DateTimeField()))
         self.demo.count("membership terms", len(rows))
         self.demo.count("status changes", self.changes(saved))
         return saved
