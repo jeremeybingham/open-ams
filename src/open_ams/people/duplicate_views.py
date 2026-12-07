@@ -28,7 +28,7 @@ from open_ams.core.custom import custom_field_access, definitions_for
 from open_ams.history import record_access
 from open_ams.people import duplicates, merge
 from open_ams.people.attention import _reasons
-from open_ams.people.models import DuplicatePair, Person
+from open_ams.people.models import ContactPoint, DuplicatePair, Person
 from open_ams.people.staff_edit import record_name, require
 from open_ams.people.views import _home
 from open_ams.permissions import Access, Subject, can, can_see, scoped
@@ -231,7 +231,8 @@ class MergeView(_Base):
         return {"key": key, "label": label, "a": a, "b": b, "differs": both and a != b}
 
     def counts(self) -> list[dict[str, Any]]:
-        """How many rows of each kind belong to each person, for the kinds the staff user may view (they all move)."""
+        """How many rows of each kind belong to each person, for the kinds the staff user may view. They all move,
+        except contact points the record kept already has; ``dropped`` says how many of those there are."""
         result = []
         for rel in merge._links():
             model, field = rel.related_model, rel.field.name
@@ -239,8 +240,19 @@ class MergeView(_Base):
                 continue
             a, b = (model.objects.filter(**{field: p}).count() for p in (self.a, self.b))
             if a or b:
-                result.append({"label": model._meta.verbose_name_plural, "a": a, "b": b})
+                row = {"label": model._meta.verbose_name_plural, "a": a, "b": b, "dropped": ""}
+                if model in merge.CONTACT_MODELS and field == "person":
+                    row["dropped"] = self._dropped(model)
+                result.append(row)
         return sorted(result, key=lambda row: str(row["label"]))
+
+    def _dropped(self, model: type[ContactPoint]) -> str:
+        """The repeats a merge would drop, which can depend on the record kept when one lists a value twice."""
+        keep_a = len(merge.repeated_contact_points(model, self.a, self.b))
+        keep_b = len(merge.repeated_contact_points(model, self.b, self.a))
+        if keep_a != keep_b:
+            return _("%(a)d if you keep the first record, %(b)d if the second") % {"a": keep_a, "b": keep_b}
+        return str(keep_a) if keep_a else ""
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)

@@ -64,6 +64,13 @@ def test_merge_can_keep_the_second_record_and_its_values(pair):
     assert not Person.objects.filter(pk=pair.person_a_id).exists()
 
 
+def test_the_compare_page_says_how_many_repeats_will_be_dropped(pair):
+    EmailAddress.objects.create(person=pair.person_a, email="Adah@example.org", type=_email_type())
+    page = staff_client("membership").get(compare(pair))
+    assert [(str(r["label"]), r["dropped"]) for r in page.context["counts"]] == [("email addresses", "1")]
+    assert "Repeats dropped" in page.text
+
+
 def test_not_a_duplicate_dismisses_the_pair(pair):
     done = post(staff_client("membership"), compare(pair), {"dismiss": "1"})
     assert done.status_code == 302 and done.url == reverse("open_ams_people:duplicates")

@@ -36,9 +36,10 @@
         {% if counts %}
             <h2 class="w-h2 oams-section">{% trans "What moves to the record you keep" %}</h2>
             <table class="oams-table">
-                <thead><tr><th scope="col">{% trans "Kind" %}</th><th scope="col" class="oams-number">{{ name_a }}</th><th scope="col" class="oams-number">{{ name_b }}</th></tr></thead>
-                <tbody>{% for row in counts %}<tr><th scope="row">{{ row.label|capfirst }}</th><td class="oams-number">{{ row.a }}</td><td class="oams-number">{{ row.b }}</td></tr>{% endfor %}</tbody>
+                <thead><tr><th scope="col">{% trans "Kind" %}</th><th scope="col" class="oams-number">{{ name_a }}</th><th scope="col" class="oams-number">{{ name_b }}</th><th scope="col">{% trans "Repeats dropped" %}</th></tr></thead>
+                <tbody>{% for row in counts %}<tr><th scope="row">{{ row.label|capfirst }}</th><td class="oams-number">{{ row.a }}</td><td class="oams-number">{{ row.b }}</td><td>{{ row.dropped|default:"—" }}</td></tr>{% endfor %}</tbody>
             </table>
+            <p class="help">{% trans "An email address, phone or address that the record you keep already has is not listed twice: its type and preferred mark stay, and \"no calls\", \"no texts\" and \"no mail\" from either record are kept." %}</p>
         {% endif %}
         <div class="oams-actions">
             <button type="submit" class="button">{% trans "Merge" %}</button>

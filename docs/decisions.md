@@ -208,6 +208,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0198 | 2026-12-06 | Staff essentials (v0.3.2) before money: add and edit people, organizations, memberships and terms, a membership importer, portal invitations, applications online by default or started by staff, import, merge and group screens, notes, tasks and one search box; API writes for people, organizations, memberships and group memberships pulled forward from v0.6; the definition of done asks that staff can do it from a screen and API clients through the API | Owner (Claude's assessment) | accepted (owner) |
 | D-0206 | 2026-12-06 | First-run setup (#198): the association and the first staff account at install, from the environment or a one-time setup screen; environment wins and is locked; the association stored in the database, `OPEN_AMS_ASSOCIATION` still overrides; organizations get a website field; supersedes D-0029's setting-only reading | Owner (four choices), Claude (the rest) | accepted (owner) for the four choices; the rest proposed |
 | D-0207 | 2026-12-07 | Import mapping starts filled in (#199): a new upload is mapped by column names at once, rows matched on the first match key a mapped column fills (UUID, member number, email); refines D-0202's start step | Claude (#199) | proposed |
+| D-0209 | 2026-12-07 | Merge drops contact points the survivor already has; opt-outs carry over; the merge record lists kind and UUID, not values | Claude (#201) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -3230,4 +3231,22 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     a type that takes none offers only submitting on the person's behalf, and the screens say so. Staff who may change
     membership types get a link to them.
 - **Reason:** The empty-install walkthrough of #188 (items 4, 5 and 8).
+- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+
+## D-0209: Merge drops repeated contact points (#201)
+
+- **Decision:** Refines D-0135 and D-0203; each point is a default open to the owner's overrule.
+  - **The same one** means: an email address in any case; a phone with the same digits and the same extension digits
+    (so a number written with and without its country code counts as two); a postal address with the same lines, town,
+    region, postal code and country, ignoring case and spacing (so "St" and "Street" count as two).
+  - **Whatever the type.** The survivor's row stays with its own type and preferred flag. A repeat within the merged
+    person's own rows is dropped too. Rows the survivor already listed twice are left alone.
+  - **Opt-outs carry over.** "No calls", "no texts" and "no mail" on a dropped row are set on the row that stays, so a
+    merge never opts someone back in.
+  - **Pointing rows move.** Sent messages, and any later record that points to a contact point, point to the row that
+    stays.
+  - **The merge record** lists each dropped row by kind and UUID, with the UUID that stayed. It holds no values; the
+    change history of the dropped rows has them.
+  - People only, as merging is (D-0135).
+- **Reason:** The empty-install walkthrough of #188 (item 6) found the same phone number listed twice after a merge.
 - **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
