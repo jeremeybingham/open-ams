@@ -18,6 +18,7 @@
 | REALTOR® layer: M1 adapters and mock, mapping, field rights, sync, COE and Fair Housing, licences, offices and DR dues, eCommerce, MLS, RPAC, Find a REALTOR® | [`plan/10-realtor-layer.md`](plan/10-realtor-layer.md) |
 | Deployment (Compose, Helm, hosted kit), backups, upgrades, monitoring, security baseline, personal data, PCI, CI, load target; permissions (roles, field policy, record scopes), API clients, retention | [`plan/11-operations.md`](plan/11-operations.md) |
 | Roadmap: milestones v0.1 to v1.0 (website and directory is v0.3, D-0178; Integrations is v0.6, D-0184), the v0.1, v0.2, v0.3 and v0.3.2 issues (v0.3 scope D-0185; staff essentials D-0198), definition of done, pilot, going public, M1 mock repo, later features | [`plan/12-roadmap.md`](plan/12-roadmap.md) |
+| How-to guide for people who run open-ams: a demo system, first-run setup, people and organizations, memberships and applications, with screenshots | [`guide/README.md`](guide/README.md) |
 | Installing on one server with Docker Compose; demo installs with a mail catcher; upgrades; backups and restore | [`../deploy/compose/README.md`](../deploy/compose/README.md) |
 | Theming the portal and the website: the theme setting, contrast checks, template overrides and the templates safe to override | [`theming.md`](theming.md) |
 | Load test results: response times at the peak hour, footprint of one install, the minimum server | [`load-test.md`](load-test.md) |

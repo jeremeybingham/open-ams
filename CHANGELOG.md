@@ -8,6 +8,9 @@ Seven migrations (`people.0006_personmerge_dropped`: see merging below; `people.
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- How-to guide (#180): four pages with screenshots in `docs/guide/`: a demo system, first-run setup, people and
+  organizations, and memberships and applications, written for the v0.3.2 screens. Docs only.
+
 - Screen-reader-only text on staff pages is hidden again: the v0.3.2 staff templates marked it with a class the
   staff shell does not have, so the Edit and Remove links on contact points and relationships printed the whole
   address or name and ran into the next panel; a long address in the first column now wraps instead (also the task list, person search, duplicates, merge search, group
