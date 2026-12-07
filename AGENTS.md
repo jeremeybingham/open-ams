@@ -60,7 +60,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | Roadmap: milestones, v0.1, v0.2, v0.3 and v0.3.2 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference and market research (source material) | Not in this repo and not public (D-0127, D-0181): kept in the owner's private docs repository; research summary in `docs/plan/01-research-summary.md` |
-| How-to guide (users and staff): a demo system, staff basics for people and members; screenshots list | `docs/guide/README.md` |
+| How-to guide (users and staff): a demo system, first-run setup, people and organizations, memberships and applications | `docs/guide/README.md` |
 | Installing on one server (Docker Compose), demo installs, upgrades, backups and restore | `deploy/compose/README.md` |
 | Settings and the environment variables they read | `src/open_ams/settings.py` (docstring) |
 | Release notes | `CHANGELOG.md` |
