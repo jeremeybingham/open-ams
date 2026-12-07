@@ -2,13 +2,13 @@
 {% load i18n %}
 {% if relationships.current or relationships.past %}
     <table class="oams-table">
-        <thead><tr><th scope="col">{% if show == "person" %}{% trans "Person" %}{% else %}{% trans "Organization" %}{% endif %}</th><th scope="col">{% trans "Role" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Actions" %}</span></th></tr></thead>
+        <thead><tr><th scope="col">{% if show == "person" %}{% trans "Person" %}{% else %}{% trans "Organization" %}{% endif %}</th><th scope="col">{% trans "Role" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th><th scope="col"><span class="w-sr-only">{% trans "Actions" %}</span></th></tr></thead>
         <tbody>
             {% for row in relationships.current %}
                 <tr>
                     <td>{% if row.url %}<a href="{{ row.url }}">{% endif %}{% if show == "person" %}{{ row.person }}{% else %}{{ row.organization }}{% endif %}{% if row.url %}</a>{% endif %}{% if row.primary %} {% trans "(primary)" %}{% endif %}</td>
                     <td>{{ row.role }}</td><td>{{ row.start_date|default_if_none:"" }}</td><td>{{ row.end_date|default_if_none:"" }}</td>
-                    <td class="oams-row-actions">{% if row.end_url %}<a href="{{ row.end_url }}">{% trans "End" %}<span class="visuallyhidden"> {{ row.role }}</span></a>{% endif %}</td>
+                    <td class="oams-row-actions">{% if row.end_url %}<a href="{{ row.end_url }}">{% trans "End" %}<span class="w-sr-only"> {{ row.role }}</span></a>{% endif %}</td>
                 </tr>
             {% endfor %}
             {% for row in relationships.past %}

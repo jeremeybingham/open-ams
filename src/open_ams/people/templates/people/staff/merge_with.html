@@ -14,7 +14,7 @@
     {% if q %}
         {% if found %}
             <table class="oams-table">
-                <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Member number" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Compare" %}</span></th></tr></thead>
+                <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Member number" %}</th><th scope="col"><span class="w-sr-only">{% trans "Compare" %}</span></th></tr></thead>
                 <tbody>
                     {% for row in found %}<tr><td>{{ row.name }}</td><td>{{ row.number|default_if_none:"" }}</td><td class="oams-row-actions"><a href="{{ row.url }}">{% trans "Compare and merge" %}</a></td></tr>{% endfor %}
                 </tbody>

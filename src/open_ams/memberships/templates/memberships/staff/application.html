@@ -48,7 +48,7 @@
     <h2>{% trans "Checklist steps" %}</h2>
     {% if steps %}
         <table class="oams-table">
-            <thead><tr><th scope="col">{% trans "Step" %}</th><th scope="col">{% trans "Done" %}</th>{% if can_tick %}<th scope="col"><span class="visually-hidden">{% trans "Action" %}</span></th>{% endif %}</tr></thead>
+            <thead><tr><th scope="col">{% trans "Step" %}</th><th scope="col">{% trans "Done" %}</th>{% if can_tick %}<th scope="col"><span class="w-sr-only">{% trans "Action" %}</span></th>{% endif %}</tr></thead>
             <tbody>
                 {% for row in steps %}
                     <tr>

@@ -2,7 +2,7 @@
 {% load i18n %}
 {% if panel.current or panel.past %}
     <table class="oams-table">
-        <thead><tr><th scope="col">{% trans "Group" %}</th><th scope="col">{% trans "Position" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Actions" %}</span></th></tr></thead>
+        <thead><tr><th scope="col">{% trans "Group" %}</th><th scope="col">{% trans "Position" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th><th scope="col"><span class="w-sr-only">{% trans "Actions" %}</span></th></tr></thead>
         <tbody>
             {% for item in panel.current %}{% include "groups/staff/member_panel_row.html" %}{% endfor %}
             {% for item in panel.past %}{% include "groups/staff/member_panel_row.html" with muted=True %}{% endfor %}

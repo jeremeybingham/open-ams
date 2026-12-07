@@ -4,14 +4,14 @@
     {% panel id=section.key heading=section.label %}
         {% if section.rows %}
             <table class="oams-table">
-                <thead><tr><th scope="col">{{ section.label }}</th><th scope="col">{% trans "Type" %}</th><th scope="col">{% trans "Preferred" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Actions" %}</span></th></tr></thead>
+                <thead><tr><th scope="col">{{ section.label }}</th><th scope="col">{% trans "Type" %}</th><th scope="col">{% trans "Preferred" %}</th><th scope="col"><span class="w-sr-only">{% trans "Actions" %}</span></th></tr></thead>
                 <tbody>
                     {% for row in section.rows %}
                         <tr>
                             <td>{{ row.text }}</td><td>{{ row.type }}</td><td>{% if row.preferred %}{% trans "Yes" %}{% endif %}</td>
                             <td class="oams-row-actions">
-                                {% if row.edit_url %}<a href="{{ row.edit_url }}">{% trans "Edit" %}<span class="visuallyhidden"> {{ row.text }}</span></a>{% endif %}
-                                {% if row.remove_url %}<a href="{{ row.remove_url }}">{% trans "Remove" %}<span class="visuallyhidden"> {{ row.text }}</span></a>{% endif %}
+                                {% if row.edit_url %}<a href="{{ row.edit_url }}">{% trans "Edit" %}<span class="w-sr-only"> {{ row.text }}</span></a>{% endif %}
+                                {% if row.remove_url %}<a href="{{ row.remove_url }}">{% trans "Remove" %}<span class="w-sr-only"> {{ row.text }}</span></a>{% endif %}
                             </td>
                         </tr>
                     {% endfor %}
