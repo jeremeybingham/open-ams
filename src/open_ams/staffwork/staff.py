@@ -47,7 +47,7 @@ def notes(request: HttpRequest, record: Person | Organization) -> dict[str, Any]
         rows.append(
             {
                 "note": note,
-                "author": note.author.email if note.author else "",
+                "author": note.author.display_name if note.author else "",
                 "edited": note.updated_at - note.created_at > datetime.timedelta(minutes=1),
                 "edit_url": f"{reverse('open_ams_staffwork:note_edit', args=[note.pk])}?{back}" if editable else "",
                 "delete_url": f"{reverse('open_ams_staffwork:note_delete', args=[note.pk])}?{back}"

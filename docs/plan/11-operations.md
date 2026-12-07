@@ -217,6 +217,9 @@ Three levels, all through one permission service:
   a `uuid`), through the same edit service as the staff screens, its field policy and its record scopes. A field
   closed to the client answers 403 naming the fields; an invalid value answers 422 with the reasons per field; the
   change history records the client. Organizations can be read at `/api/v1/organizations/`.
+- Since #213: a code that names nothing (a contact type, group type, position or membership type) answers 422 with
+  the list's active codes in the message ("Valid codes: business, home."); the code lists are staff's to change, so
+  the OpenAPI text cannot list them. The History tab names the client that made a change.
 - Built in #182 (D-0200): a client with **write** on the memberships resource can `POST /memberships/` (a person's or
   an organization's membership in a starting status, with its first term) and `POST /memberships/{uuid}/terms/`; the
   read level now includes terms (`GET /memberships/{uuid}/terms/`). A failed eligibility check answers 422 with the

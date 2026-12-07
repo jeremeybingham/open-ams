@@ -92,3 +92,14 @@ def test_a_scoped_client_writes_only_within_its_scope(client, owner, ada, board)
     )
     assert answer.status_code == 404
     assert GroupMembership.objects.count() == 0
+
+
+def test_a_wrong_group_type_or_position_is_answered_with_the_valid_ones(client, owner, ada, board):
+    _record, auth = make(owner, access=WRITE)
+    answer = send(client, "post", "/api/v1/groups/", {"name": "Audit", "type": "panel"}, **auth)
+    (message,) = answer.json()["detail"]["type"]
+    assert answer.status_code == 422 and "Valid codes:" in message and "committee" in message
+    url = f"/api/v1/groups/{board.uuid}/members/"
+    answer = send(client, "post", url, {"person": str(ada.uuid), "position": "no_such"}, **auth)
+    (message,) = answer.json()["detail"]["position"]
+    assert answer.status_code == 422 and "Valid codes:" in message and "chair" in message

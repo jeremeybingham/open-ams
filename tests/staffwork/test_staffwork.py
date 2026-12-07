@@ -244,3 +244,19 @@ def test_search_finds_groups(ada):
     assert search.find(staff(make_user("nobody")), "education") == []
     done = staff_client("membership").get(reverse("open_ams_staffwork:search"), {"q": "education"})
     assert done.status_code == 302 and done.url == url
+
+
+def test_tasks_and_notes_name_staff_by_name(ada):
+    """Assignee, author and "done by" show the staff member's name, as the assignee list does (#213)."""
+    client = staff_client("membership")
+    get_user_model().objects.filter(pk=client.session["_auth_user_id"]).update(first_name="Rosa", last_name="Lind")
+    clerk = get_user_model().objects.get(pk=client.session["_auth_user_id"])
+    edit.add_note(staff(clerk), ada, "Likes email.")
+    task = edit.add_task(staff(clerk), title="Send packet", link=ada, assignee=clerk)
+    pages = [
+        client.get(reverse("open_ams_people:member", args=[ada.pk])).text,
+        client.get(reverse("open_ams_staffwork:tasks")).text,
+        client.get(reverse("open_ams_staffwork:task", args=[task.pk])).text,
+    ]
+    for page in pages:
+        assert "Rosa Lind" in page and "clerk@example.org" not in page

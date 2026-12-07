@@ -1,0 +1,11 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n wagtailadmin_tags %}
+<td {% if column.classname %}class="{{ column.classname }}"{% endif %}>
+    {% if value is None %}
+        {% trans "Not set" as title %}{% icon title=title name="help" classname="default" %}
+    {% elif value %}
+        {% trans "Yes" as title %}{% icon title=title name="check" classname="default w-text-positive-100" %}
+    {% else %}
+        {% trans "No" as title %}{% icon title=title name="cross" classname="default w-text-text-error" %}
+    {% endif %}
+</td>

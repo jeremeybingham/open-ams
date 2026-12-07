@@ -8,12 +8,12 @@
     <dl class="oams-fields">
         <dt>{% trans "Status" %}</dt>
         <dd>
-            {% if task.done_at %}{% blocktrans with date=task.done_at|date:"DATETIME_FORMAT" %}Done {{ date }}{% endblocktrans %}{% if task.done_by %} ({{ task.done_by.email }}){% endif %}
+            {% if task.done_at %}{% blocktrans with date=task.done_at|date:"DATETIME_FORMAT" %}Done {{ date }}{% endblocktrans %}{% if task.done_by %} ({{ task.done_by.display_name }}){% endif %}
             {% elif overdue %}<strong>{% trans "Overdue" %}</strong>
             {% else %}{% trans "Open" %}{% endif %}
         </dd>
         <dt>{% trans "Due" %}</dt><dd>{{ task.due_date|default_if_none:"—" }}</dd>
-        <dt>{% trans "Assigned to" %}</dt><dd>{{ task.assignee.email|default:"—" }}</dd>
+        <dt>{% trans "Assigned to" %}</dt><dd>{{ task.assignee.display_name|default:"—" }}</dd>
         {% if link %}<dt>{% trans "About" %}</dt><dd><a href="{{ link.1 }}">{{ link.0 }}</a></dd>{% endif %}
         {% if has_hidden_link %}<dt>{% trans "About" %}</dt><dd class="oams-muted">{% trans "A record you may not see." %}</dd>{% endif %}
         {% if task.details %}<dt>{% trans "Details" %}</dt><dd>{{ task.details|linebreaksbr }}</dd>{% endif %}

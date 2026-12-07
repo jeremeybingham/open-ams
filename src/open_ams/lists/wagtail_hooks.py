@@ -6,9 +6,10 @@ from django.urls import include, path, reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
-from wagtail.admin.ui.tables import BooleanColumn, Column
+from wagtail.admin.ui.tables import Column
 from wagtail.admin.viewsets.model import ModelViewSet
 
+from open_ams.core.tables import YesNoColumn
 from open_ams.lists.models import Tag
 from open_ams.permissions import can, staff
 from open_ams.permissions.wagtail import ServicePermissionPolicy
@@ -21,7 +22,7 @@ class TagViewSet(ModelViewSet):
     add_to_settings_menu = True
     menu_order = 320
     search_fields = ("code", "label")
-    list_display = ("label", Column("code", label=_("code")), BooleanColumn("active"))
+    list_display = ("label", Column("code", label=_("code")), YesNoColumn("active"))
     list_filter = ("active",)
     form_fields = ("label", "code", "order", "active")
 

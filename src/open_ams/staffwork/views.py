@@ -176,7 +176,7 @@ class TaskForm(forms.Form):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.fields["assignee"].queryset = edit.staff_users()
-        self.fields["assignee"].label_from_instance = lambda user: user.get_full_name() or user.email
+        self.fields["assignee"].label_from_instance = lambda user: user.display_name
 
 
 class _TaskView(_FormView):

@@ -27,6 +27,7 @@ from ninja.security import HttpBearer
 from open_ams.accounts import invitations
 from open_ams.api import resources, service
 from open_ams.api.models import ApiClient
+from open_ams.core.codes import valid_codes
 from open_ams.groups import edit as edit_groups
 from open_ams.groups.models import Group, GroupMembership, GroupType, Position
 from open_ams.memberships import applications
@@ -341,14 +342,18 @@ class OrganizationIn(Schema):
 
 class EmailIn(Schema):
     email: str | None = None
-    type: str | None = Field(None, description="A contact type code for email addresses.")
+    type: str | None = Field(
+        None, description="A contact type code for email addresses. A wrong code is answered with the valid ones."
+    )
     is_preferred: bool | None = None
 
 
 class PhoneIn(Schema):
     number: str | None = None
     extension: str | None = None
-    type: str | None = Field(None, description="A contact type code for phones.")
+    type: str | None = Field(
+        None, description="A contact type code for phones. A wrong code is answered with the valid ones."
+    )
     is_preferred: bool | None = None
     no_calls: bool | None = None
     no_texts: bool | None = None
@@ -362,7 +367,9 @@ class AddressIn(Schema):
     region: str | None = None
     postal_code: str | None = None
     country: str | None = None
-    type: str | None = Field(None, description="A contact type code for addresses.")
+    type: str | None = Field(
+        None, description="A contact type code for addresses. A wrong code is answered with the valid ones."
+    )
     is_preferred: bool | None = None
     no_mail: bool | None = None
 
@@ -624,7 +631,7 @@ def get_membership(request: HttpRequest, membership: UUID) -> dict:
 class MembershipIn(Schema):
     person: UUID | None = Field(None, description="The UUID of the person who holds it; or give organization.")
     organization: UUID | None = Field(None, description="The UUID of the organization that holds it.")
-    type: str = Field(description="A membership type code.")
+    type: str = Field(description="A membership type code. A wrong code is answered with the valid ones.")
     association: UUID | None = Field(None, description="The association's UUID; empty for this association.")
     status: str = Field("active", description="The starting status: applied, provisional or active.")
     joined_on: datetime.date
@@ -662,6 +669,11 @@ def _invalid(field: str, message: str) -> _Answer:
     return _Answer(422, {"detail": {field: [message]}})
 
 
+def _unknown_code(field: str, message: Any, model: type[models.Model]) -> _Answer:
+    """A code that names no row: the answer lists the codes in use (code lists are staff's to change, #213)."""
+    return _invalid(field, f"{message} {valid_codes(model.objects.all())}")
+
+
 # Writes need the "memberships" resource at the write level and go through ``open_ams.memberships.edit`` (#182,
 # D-0200). A failed eligibility check answers 422 with the reasons under ``eligibility``; sent again with a note, the
 # membership or term is added and the note kept on the term. Status moves are not written through the API (D-0036).
@@ -685,7 +697,7 @@ def create_membership(request: HttpRequest, payload: MembershipIn) -> NinjaStatu
         holder = _find(subject, "organizations", Organization, payload.organization)
     membership_type = MembershipType.objects.filter(code=payload.type).first()
     if membership_type is None:
-        raise _invalid("type", "There is no membership type with this code.")
+        raise _unknown_code("type", _("There is no membership type with this code."), MembershipType)
     association = None
     if payload.association is not None:
         association = (
@@ -718,7 +730,7 @@ class InvitationOut(Schema):
 
 class ApplicationIn(Schema):
     person: UUID = Field(description="The UUID of the person the application is for.")
-    type: str = Field(description="A membership type code.")
+    type: str = Field(description="A membership type code. A wrong code is answered with the valid ones.")
     answers: dict[str, Any] = Field(default_factory=dict, description="Answers to the type's questions, by key.")
     custom: dict[str, Any] = Field(default_factory=dict, description="Answers to the custom fields, by key.")
     submit: bool = Field(
@@ -759,7 +771,7 @@ def create_application(request: HttpRequest, payload: ApplicationIn) -> NinjaSta
     person = _find(subject, "people", Person, payload.person)
     membership_type = MembershipType.objects.filter(code=payload.type).first()
     if membership_type is None:
-        raise _invalid("type", "There is no membership type with this code.")
+        raise _unknown_code("type", _("There is no membership type with this code."), MembershipType)
     if payload.submit:
         application = _write(
             lambda: applications.submit_for(
@@ -858,7 +870,7 @@ class GroupFilter(Paging):
 
 class GroupIn(Schema):
     name: str | None = None
-    type: str | None = Field(None, description="A group type code.")
+    type: str | None = Field(None, description="A group type code. A wrong code is answered with the valid ones.")
     parent: UUID | None = Field(None, description="The UUID of the group this one is part of.")
     description: str | None = None
     start_date: datetime.date | None = None
@@ -877,7 +889,7 @@ class GroupTermOut(Schema):
 
 class GroupTermIn(Schema):
     person: UUID | None = Field(None, description="The UUID of the person (needed to add a term).")
-    position: str | None = Field(None, description="A position code.")
+    position: str | None = Field(None, description="A position code. A wrong code is answered with the valid ones.")
     start_date: datetime.date | None = Field(None, description="Empty when adding: today.")
     end_date: datetime.date | None = Field(
         None, description="The last day. Sent as null in a change, the term is open-ended again."
@@ -898,7 +910,7 @@ def _group_values(subject: Subject, payload: GroupIn) -> dict:
     if "type" in values:
         found = GroupType.objects.filter(code=values["type"]).first()
         if found is None:
-            raise _invalid("type", "There is no group type with this code.")
+            raise _unknown_code("type", _("There is no group type with this code."), GroupType)
         values["type"] = found
     if values.get("parent") is not None:
         parent = scoped(subject, "groups", Group.objects.all()).filter(uuid=values["parent"]).first()
@@ -949,7 +961,7 @@ def create_group(request: HttpRequest, payload: GroupIn) -> NinjaStatus:
     subject = _writer(request, "groups")
     values = _group_values(subject, payload)
     if values.get("type") is None:
-        raise _invalid("type", "Give the group's type code.")
+        raise _unknown_code("type", _("Give the group's type code."), GroupType)
     group = _write(lambda: edit_groups.create_group(by=subject, values=values))
     return NinjaStatus(201, _group_out(subject, group))
 
@@ -1000,7 +1012,7 @@ def _find_person(subject: Subject, person: UUID | None) -> Person:
 def _find_position(code: str | None) -> Position:
     found = Position.objects.filter(code=code).first() if code else None
     if found is None:
-        raise _invalid("position", "There is no position with this code.")
+        raise _unknown_code("position", _("There is no position with this code."), Position)
     return found
 
 

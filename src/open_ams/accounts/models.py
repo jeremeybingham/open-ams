@@ -61,6 +61,11 @@ class User(AbstractUser):
     def __str__(self) -> str:
         return self.email
 
+    @property
+    def display_name(self) -> str:
+        """How staff screens name the user: the full name, or the email address when there is none (#213)."""
+        return self.get_full_name() or self.email
+
 
 # The links to roles and permissions, tracked through proxy models so their trigger migrations are ours.
 @track()
