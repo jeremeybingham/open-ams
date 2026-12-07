@@ -8,6 +8,11 @@ Seven migrations (`people.0006_personmerge_dropped`: see merging below; `people.
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Screen-reader-only text on staff pages is hidden again: the v0.3.2 staff templates marked it with a class the
+  staff shell does not have, so the Edit and Remove links on contact points and relationships printed the whole
+  address or name and ran into the next panel; a long address in the first column now wraps instead (also the task list, person search, duplicates, merge search, group
+  panels and the application checklist). They now use Wagtail's `w-sr-only`. No migration.
+
 - Small findings of the second empty-install walkthrough (#213): an API write with a wrong code (contact type,
   group type, position, membership type) answers 422 naming the valid codes; the History tab names the API client
   that made a change, and names staff by their name; tasks and notes name staff by name, not email; the API

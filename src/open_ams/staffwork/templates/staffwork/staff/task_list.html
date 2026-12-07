@@ -26,7 +26,7 @@
     {% if rows %}
         <table class="oams-table">
             <thead><tr>
-                <th scope="col">{% trans "Task" %}</th><th scope="col">{% trans "About" %}</th><th scope="col">{% trans "Assigned to" %}</th><th scope="col">{% trans "Due" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Actions" %}</span></th>
+                <th scope="col">{% trans "Task" %}</th><th scope="col">{% trans "About" %}</th><th scope="col">{% trans "Assigned to" %}</th><th scope="col">{% trans "Due" %}</th><th scope="col"><span class="w-sr-only">{% trans "Actions" %}</span></th>
             </tr></thead>
             <tbody>
                 {% for row in rows %}
