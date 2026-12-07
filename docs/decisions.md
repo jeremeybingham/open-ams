@@ -206,11 +206,19 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0195 | 2026-11-30 | Load test with public pages (#136): 4,000 signed-out website visits an hour next to D-0149's portal and staff mix (home plus three pages with images, one page view in four with a query string so it is built, one visit in five a site search, one in five a directory search, one in twenty the contact form); members also open the members-only page and the portal directory; users paced from their own random start, not Locust's `constant_pacing`; the test waits for the demo's background jobs and names the demo association; result: 95% of all requests under 200 ms, every page under 500 ms, at most 1.14 GB, so the minimum server (D-0151) holds | Claude (#136) | accepted (owner) |
 | D-0197 | 2026-12-05 | No Dependabot update PRs; dependencies bumped by hand, pip-audit stays in CI | Owner | accepted (owner) |
 | D-0198 | 2026-12-06 | Staff essentials (v0.3.2) before money: add and edit people, organizations, memberships and terms, a membership importer, portal invitations, applications online by default or started by staff, import, merge and group screens, notes, tasks and one search box; API writes for people, organizations, memberships and group memberships pulled forward from v0.6; the definition of done asks that staff can do it from a screen and API clients through the API | Owner (Claude's assessment) | accepted (owner) |
-| D-0206 | 2026-12-06 | First-run setup (#198): the association and the first staff account at install, from the environment or a one-time setup screen; environment wins and is locked; the association stored in the database, `OPEN_AMS_ASSOCIATION` still overrides; organizations get a website field; supersedes D-0029's setting-only reading | Owner (four choices), Claude (the rest) | accepted (owner) for the four choices; the rest proposed |
-| D-0207 | 2026-12-07 | Import mapping starts filled in (#199): a new upload is mapped by column names at once, rows matched on the first match key a mapped column fills (UUID, member number, email); refines D-0202's start step | Claude (#199) | proposed |
-| D-0209 | 2026-12-07 | Merge drops contact points the survivor already has; opt-outs carry over; the merge record lists kind and UUID, not values | Claude (#201) | proposed |
-| D-0210 | 2026-12-07 | Organization people, task subjects and group search (#202): add a person from an organization's page by search then form; tasks name the record they are about; the search box finds groups, so `staffwork` moves above `groups` in the layers (refines D-0205) | Claude (#202) | proposed |
-| D-0211 | 2026-12-07 | The directory opt-out stays available on the member page while the directory is off, with a line saying when it takes effect (#203; refines D-0193) | Claude (#203) | proposed |
+| D-0199 | 2026-12-06 | People and organizations edited by staff, portal and API (#181): one edit service `open_ams.people.edit`; duplicates flagged on add, never refused; one preferred contact point per kind; contact points get UUIDs; a write level on the people resource (people, organizations, contact points); Organizations in the sidebar | Claude (#181) | accepted (owner) |
+| D-0200 | 2026-12-06 | Memberships and terms by hand (#182): edit service `open_ams.memberships.edit`; a new membership starts applied, provisional or active; eligibility failures are warnings passed with a note kept on the term; the membership importer keeps history as given, without checks or moves; a write level on the memberships resource | Claude (#182) | accepted (owner) |
+| D-0201 | 2026-12-06 | Portal invitations, online signup and staff-started applications (#183): one invitation service, hashed tokens valid 14 days; signup at `/join/<type code>/` only after an emailed code, before any record is made; staff invite a person to review an application or submit it for them; API endpoints for both | Claude (#183) | accepted (owner) |
+| D-0202 | 2026-12-07 | Import screens (#184): upload, map, test run, run and history over `open_ams.imports.service`; row outcomes without cell values; the original file not kept; no new permission; no import API yet | Claude (#184) | accepted (owner) |
+| D-0203 | 2026-12-07 | Duplicate review and merge screens (#185): one compare screen reached from Duplicates, Needs attention and "Merge with…"; staff choose the record and each differing value; what moves shown as counts; "Not a duplicate" dismisses the pair; no merge API | Claude (#185) | accepted (owner) |
+| D-0204 | 2026-12-07 | Group screens and API (#186): rosters as of a date; terms ended, never deleted; group types and positions under Settings; `/api/v1/groups/` and its members, terms named by integer id under their group | Claude (#186) | accepted (owner) |
+| D-0205 | 2026-12-07 | Staff notes, tasks and search (#187): new module `open_ams.staffwork`; notes staff-only, the author edits for 24 hours, anyone who adds notes may pin; tasks linked to any registered record, a My tasks tile, overdue tasks in Needs attention; the sidebar search finds people and organizations; no API for notes or tasks | Claude (#187) | accepted (owner) |
+| D-0206 | 2026-12-06 | First-run setup (#198): the association and the first staff account at install, from the environment or a one-time setup screen; environment wins and is locked; the association stored in the database, `OPEN_AMS_ASSOCIATION` still overrides; organizations get a website field; supersedes D-0029's setting-only reading | Owner (four choices), Claude (the rest) | accepted (owner) |
+| D-0207 | 2026-12-07 | Import mapping starts filled in (#199): a new upload is mapped by column names at once, rows matched on the first match key a mapped column fills (UUID, member number, email); refines D-0202's start step | Claude (#199) | accepted (owner) |
+| D-0208 | 2026-12-07 | Membership screens (#200): Renew on a membership with a term; a term already over is confirmed with "Save anyway" and the status left to the daily job; Start an application says why no type is offered (refines D-0200, D-0201) | Claude (#200) | accepted (owner) |
+| D-0209 | 2026-12-07 | Merge drops contact points the survivor already has; opt-outs carry over; the merge record lists kind and UUID, not values | Claude (#201) | accepted (owner) |
+| D-0210 | 2026-12-07 | Organization people, task subjects and group search (#202): add a person from an organization's page by search then form; tasks name the record they are about; the search box finds groups, so `staffwork` moves above `groups` in the layers (refines D-0205) | Claude (#202) | accepted (owner) |
+| D-0211 | 2026-12-07 | The directory opt-out stays available on the member page while the directory is off, with a line saying when it takes effect (#203; refines D-0193) | Claude (#203) | accepted (owner) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -2990,7 +2998,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0196 and D-0198: a change goes through the service that owns it, and a staff user and an API client
   can both make it. Moving the forms avoids two copies of the field-policy form logic; UUIDs avoid exposing database
   ids in the API.
-- **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-06; accepted by the owner, 2026-12-07.
 
 ## D-0200: Adding memberships and terms by hand, the membership importer (#182)
 
@@ -3025,7 +3033,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0113, D-0196 and D-0198: staff and API clients can both make the change, through the service that
   owns it. Checks as warnings fit hand entry of records that often predate the rules; history imports must keep
   what was, so they bypass checks and moves but never change a stored status.
-- **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-06; accepted by the owner, 2026-12-07.
 
 ## D-0201: Portal invitations, online applications for newcomers, applications started by staff (#183)
 
@@ -3060,7 +3068,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0113, D-0196 and D-0198: staff and API clients can both do it, through the service that owns it.
   Hashing, non-consuming links, no records before the code is right and limits keep the open signup from becoming
   an account-farming door.
-- **Status:** proposed by Claude, 2026-12-06; open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-06; accepted by the owner, 2026-12-07.
 
 ## D-0202: Import screens (#184)
 
@@ -3088,7 +3096,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     list. Staff can still use `import_file` on the command line.
 - **Reason:** D-0113, D-0196 and D-0198: staff can import from a screen. The screens only call the service that
   owns the steps. Showing outcomes without cells keeps the field policy (D-0106) intact on a screen any viewer opens.
-- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0203: Duplicate review and merge screens (#185)
 
@@ -3109,7 +3117,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   - **No API.** Merge over the API is not part of D-0198's list.
 - **Reason:** D-0030 and D-0198: staff can merge from a screen, through the service that owns the rules. Counts keep
   the screen small and inside the field policy.
-- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0204: Group screens and API (#186)
 
@@ -3137,7 +3145,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     client that adds terms holds `change_groupmembership` as well as `add_groupmembership`.
 - **Reason:** D-0113 and D-0198: staff can manage a group's people from a screen and clients through the API, with
   history kept and the field policy and record scopes applying as everywhere else.
-- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0205: Staff notes, tasks and the search box (#187)
 
@@ -3162,7 +3170,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     page. Layers add a provider with `staffwork.search.register_provider`.
 - **Reason:** D-0198 and D-0010: staff keep context on a member, follow up on work and find a record from anywhere,
   without a workflow engine.
-- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0206: First-run setup: the association and the first staff account (#198)
 
@@ -3198,7 +3206,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   shell commands: no association and a first login without a role. D-0198 asks that staff can do the work from a
   screen.
 - **Status:** the four points marked (owner) accepted by the owner, 2026-12-06; the rest proposed by Claude,
-  2026-12-06, open to the owner's overrule.
+  2026-12-06, and accepted by the owner, 2026-12-07.
 
 ## D-0207: The import mapping starts filled in (#199)
 
@@ -3215,7 +3223,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   - The `import_file` command is unchanged: it maps by names only with `--suggest` and matches only with `--match-on`.
 - **Reason:** The empty-install walkthrough (#188, item 3) found every column on "(do not import)" although "Match
   columns by their names" was the selected start, with nothing saying **Use** had to be pressed.
-- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0208: Renew, ended terms and empty application types on the membership screens (#200)
 
@@ -3233,7 +3241,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     a type that takes none offers only submitting on the person's behalf, and the screens say so. Staff who may change
     membership types get a link to them.
 - **Reason:** The empty-install walkthrough of #188 (items 4, 5 and 8).
-- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0209: Merge drops repeated contact points (#201)
 
@@ -3251,7 +3259,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     change history of the dropped rows has them.
   - People only, as merging is (D-0135).
 - **Reason:** The empty-install walkthrough of #188 (item 6) found the same phone number listed twice after a merge.
-- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0210: Organization people, task subjects and group search (#202)
 
@@ -3269,7 +3277,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   - **Layers.** `staffwork` was on the same layer as `groups` and `accounts` (D-0205); it now sits above them, so it
     may read groups. Neither imports it.
 - **Reason:** The empty-install walkthrough of #188 (items 7, 9 and 10).
-- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
 
 ## D-0211: Directory opt-out while the directory is off (#203)
 
@@ -3278,4 +3286,4 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   on; the confirmation after taking someone out says the same.
 - **Reason:** A member may ask to be left out before the directory is turned on; hiding the action would leave staff
   nowhere to record it. Found in the empty-install walkthrough of #188 (item 12).
-- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
