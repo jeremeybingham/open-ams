@@ -4,9 +4,21 @@ Each release lists its changes, every migration (and any that are slow on large 
 
 ## Unreleased
 
-Four migrations (`accounts.0003_invitations` and `memberships.0007_application_drafts`: new tables, nothing slow; `people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
+Six migrations (`people.0005_organization_website_this_association` and `setup.0001_initial`: see first-run setup; `accounts.0003_invitations` and `memberships.0007_application_drafts`: new tables, nothing slow; `people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
+
+- First-run setup (#198, D-0206): a fresh install sets up its association (name, email, phone, website, postal
+  address) and its first staff account (Executive role, person record, optional password) on a one-time screen at
+  `/setup/`, opened by the link `migrate` prints while setup is unfinished (`django-admin setup_link` prints a new
+  one); or from the environment: `OPEN_AMS_ASSOCIATION_NAME`, `_EMAIL`, `_PHONE`, `_WEBSITE`, `_ADDRESS_LINE1`,
+  `_ADDRESS_LINE2`, `_ADDRESS_CITY`, `_ADDRESS_REGION`, `_ADDRESS_POSTAL_CODE`, `_ADDRESS_COUNTRY`,
+  `OPEN_AMS_ADMIN_EMAIL`, `_GIVEN_NAME`, `_FAMILY_NAME` and `OPEN_AMS_SETUP_TOKEN` (new settings). Details set in
+  the environment win and are locked for staff and API clients. The association is stored in the database;
+  `OPEN_AMS_ASSOCIATION` still overrides it. An upgraded install with an association and a staff login with a role
+  is marked set up at its next `migrate`. Organizations get a **website** (pages, API, reports). `demo_data` stores
+  its association instead of printing an `OPEN_AMS_ASSOCIATION` line. Migrations: `people.0005_organization_website_this_association`
+  (a new column with an empty default and a new table, nothing slow) and `setup.0001_initial` (new table).
 
 - Staff notes, tasks and one search box (#187, D-0205): notes (pinned first, author and date; the author edits for 24
   hours) and tasks (assignee, due date, a link to a person or organization) on the member and organization pages;

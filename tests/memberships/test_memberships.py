@@ -171,7 +171,7 @@ def test_a_membership_is_with_this_association_unless_another_is_chosen(here, ad
 
 
 def test_without_the_setting_the_association_must_be_chosen(ada, regular):
-    with override_settings(ASSOCIATION_UUID=None), pytest.raises(ValidationError, match="OPEN_AMS_ASSOCIATION"):
+    with override_settings(ASSOCIATION_UUID=None), pytest.raises(ValidationError, match="first-run setup"):
         Membership(type=regular, person=ada, joined_on=D(2026, 1, 1)).full_clean()
 
 

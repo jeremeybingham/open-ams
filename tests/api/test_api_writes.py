@@ -113,6 +113,10 @@ def test_organizations_read_add_and_change(client, owner):
     assert listed["count"] == 2
     one = client.get(f"/api/v1/organizations/{firm}/", **auth).json()
     assert one["name"] == "Quill Realty" and one["kind"] == "company"
+    answer = send(client, "patch", f"/api/v1/organizations/{firm}/", {"website": "https://quill.example.org"}, **auth)
+    assert answer.status_code == 200 and answer.json()["website"] == "https://quill.example.org"
+    answer = send(client, "patch", f"/api/v1/organizations/{firm}/", {"website": "not an address"}, **auth)
+    assert answer.status_code == 422
     url = f"/api/v1/organizations/{firm}/addresses/"
     answer = send(client, "post", url, {"line1": "1 Main St", "locality": "Springfield", "type": "business"}, **auth)
     assert answer.status_code == 201, answer.content

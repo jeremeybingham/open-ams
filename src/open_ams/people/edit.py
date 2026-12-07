@@ -56,7 +56,7 @@ PERSON_FIELDS = (
     "preferred_name",
     "birth_date",
 )
-ORGANIZATION_FIELDS = ("name", "kind", "parent")
+ORGANIZATION_FIELDS = ("name", "kind", "parent", "website")
 # Catalogue source, the fields that may be given (in form order), and those needed to add or remove a row.
 CONTACT_KINDS: dict[type[ContactPoint], tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     EmailAddress: ("email_addresses", ("email", "type", "is_preferred"), ("email", "type")),
@@ -148,6 +148,20 @@ def _apply_custom(record: Any, by: Subject, custom: Mapping[str, Any] | None) ->
     record.custom = validate_custom(type(record), values)
 
 
+def _not_locked(record: models.Model, by: Subject, values: Any = None) -> None:
+    """Refuse a change to a detail of this install's association that the environment sets (D-0206); the sync, which
+    writes them, is not refused."""
+    if by.actor is Actor.SYNC or not isinstance(record, Organization | ContactPoint):
+        return
+    from open_ams.people.federation import locked
+
+    found = locked(record)
+    if values is not None and isinstance(record, Organization):
+        found &= set(values)
+    if found:
+        raise ValidationError(_("This detail of the association is set in the server's environment; change it there."))
+
+
 def _save(record: models.Model) -> None:
     record.full_clean()
     record.save()
@@ -218,6 +232,7 @@ def update_organization(
 ) -> Organization:
     _require(by, "people.change_organization")
     _in_scope(by, "organizations", organization)
+    _not_locked(organization, by, values)
     _only(values, ORGANIZATION_FIELDS)
     _check_fields(by, "organizations", values, aliases={"parent": "kind"})
     _parent(by, values)
@@ -287,6 +302,7 @@ def update_contact(row: ContactPoint, *, by: Subject, values: Mapping[str, Any])
     source, allowed, _needed = CONTACT_KINDS[model]
     _may_change(by, f"people.change_{model._meta.model_name}")
     _in_scope(by, source, row)
+    _not_locked(row, by)
     _only(values, allowed)
     _check_fields(by, source, values)
     if "type" in values:
@@ -309,6 +325,7 @@ def remove_contact(row: ContactPoint, *, by: Subject) -> None:
     source, _allowed, needed = CONTACT_KINDS[model]
     _may_change(by, f"people.delete_{model._meta.model_name}")
     _in_scope(by, source, row)
+    _not_locked(row, by)
     _check_fields(by, source, needed)
     with _writing(by):
         row.delete()

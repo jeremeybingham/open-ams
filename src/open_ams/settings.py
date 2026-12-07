@@ -13,8 +13,15 @@ periods use it (D-0177); changing it moves every report that uses it, past years
 OPEN_AMS_RETENTION_FINISHED_JOBS_DAYS (default 30) and OPEN_AMS_RETENTION_FAILED_JOBS_DAYS (default 365): how long
 job records are kept before the nightly pruning job deletes them (D-0108),
 OPEN_AMS_RETENTION_ACCESS_RECORDS_DAYS (default 365): how long login and access records are kept (D-0108),
-OPEN_AMS_ASSOCIATION: the UUID of the organization (kind "association") this install serves; unset until that record
-exists (D-0029, D-0134),
+OPEN_AMS_ASSOCIATION: the UUID of the organization (kind "association") this install serves; when set it overrides
+the one the first-run setup stored (D-0029, D-0134, D-0206),
+First-run setup (D-0206): OPEN_AMS_ASSOCIATION_NAME, _EMAIL, _PHONE, _WEBSITE, _ADDRESS_LINE1, _ADDRESS_LINE2,
+_ADDRESS_CITY, _ADDRESS_REGION, _ADDRESS_POSTAL_CODE and _ADDRESS_COUNTRY (two letters): the association's details;
+each one set wins over the database: ``migrate`` writes it to the association (creating the association when the
+name is set and there is none) and the setup screen shows it locked. OPEN_AMS_ADMIN_EMAIL, _GIVEN_NAME and
+_FAMILY_NAME: the first staff account, made by ``migrate`` when no login has that address (it signs in by emailed
+code). OPEN_AMS_SETUP_TOKEN: the token of the setup link (``/setup/?token=...``); unset, ``migrate`` makes a random
+one and logs the link while setup is unfinished,
 OPEN_AMS_DUPLICATE_RULES (comma-separated; default ``name,email,phone``) and OPEN_AMS_DUPLICATE_NAME_SIMILARITY
 (trigram similarity from 0 to 1 for the ``name`` rule; default 0.6): how likely duplicate people are found (D-0030,
 D-0135),
@@ -212,6 +219,7 @@ INSTALLED_APPS = [
     "open_ams.website",  # always installed; OPEN_AMS_WEBSITE switches page serving on (D-0185)
     "open_ams.attention",  # after the modules: its demo step marks their items
     *LAYERS,
+    "open_ams.setup",  # last: after migrate it needs every app's tables and the starter roles (D-0206)
 ]
 
 MIDDLEWARE = [
@@ -419,6 +427,32 @@ try:
     ASSOCIATION_UUID = uuid.UUID(os.environ["OPEN_AMS_ASSOCIATION"]) if os.environ.get("OPEN_AMS_ASSOCIATION") else None
 except ValueError:
     raise ImproperlyConfigured("OPEN_AMS_ASSOCIATION must be the UUID of an organization") from None
+# First-run setup (D-0206): association details and the first staff account may come from the environment. A detail
+# set here wins: it is written to the association at every migrate and shown locked on the setup screen.
+ASSOCIATION_DETAILS = {
+    key: os.environ[f"OPEN_AMS_ASSOCIATION_{key.upper()}"].strip()
+    for key in (
+        "name",
+        "email",
+        "phone",
+        "website",
+        "address_line1",
+        "address_line2",
+        "address_city",
+        "address_region",
+        "address_postal_code",
+        "address_country",
+    )
+    if (os.environ.get(f"OPEN_AMS_ASSOCIATION_{key.upper()}") or "").strip()
+}
+SETUP_ADMIN = {
+    key: os.environ[f"OPEN_AMS_ADMIN_{key.upper()}"].strip()
+    for key in ("email", "given_name", "family_name")
+    if (os.environ.get(f"OPEN_AMS_ADMIN_{key.upper()}") or "").strip()
+}
+if SETUP_ADMIN and "email" not in SETUP_ADMIN:
+    raise ImproperlyConfigured("OPEN_AMS_ADMIN_GIVEN_NAME and _FAMILY_NAME need OPEN_AMS_ADMIN_EMAIL")
+SETUP_TOKEN = os.environ.get("OPEN_AMS_SETUP_TOKEN") or ""
 
 # Duplicates (D-0030, D-0135): the matching rules that flag likely pairs of people, and the name threshold.
 DUPLICATE_RULE_NAMES = ("name", "email", "phone")

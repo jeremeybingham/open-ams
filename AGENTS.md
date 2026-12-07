@@ -87,8 +87,8 @@ tools/load-test.sh open-ams:dev                 # load test and footprint on a 2
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
-`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_S3_BUCKET` keeps uploaded files in a private bucket (D-0192); `OPEN_AMS_TEMPLATES_DIR` holds an association's own templates, searched first (D-0187); `OPEN_AMS_ASSOCIATION` names this install's association
-record by UUID (D-0029); `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
+`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_S3_BUCKET` keeps uploaded files in a private bucket (D-0192); `OPEN_AMS_TEMPLATES_DIR` holds an association's own templates, searched first (D-0187); this install's association is set up at first run (D-0206: the setup link `migrate` prints, `setup_link` for a new one, or `OPEN_AMS_ASSOCIATION_*` and `OPEN_AMS_ADMIN_*` in the environment, which win) and stored in the database; `OPEN_AMS_ASSOCIATION`
+still overrides it by UUID; `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
 through `open_ams.years` (D-0177); the rest are listed in the settings docstring.
 `tools/check.sh` sets defaults matching `compose.dev.yaml` and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
 (contracts in `pyproject.toml`), a database connection, `makemigrations --check`, `pytest`.
@@ -224,6 +224,7 @@ read and write only through the permission service with the `member(user)` subje
 ```sh
 uv run python manage.py import_file people members.csv --user EMAIL --suggest   # test run of a file; --run imports
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
+uv run python manage.py setup_link                                           # a new first-run setup link (D-0206)
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 uv run python manage.py check_reports                                        # reports that no longer fit the catalogue
 uv run python manage.py reporting_views enable --role "Read-only"            # views for outside tools (D-0176); refresh,
@@ -384,6 +385,9 @@ src/open_ams/website/    the public website (D-0185, D-0186): page types, menus 
 src/open_ams/directory/  the member directory (D-0193): setting and opt-outs (models.py, forms.py), actor scopes
                          (access.py), search and values (service.py), layer searches (registry.py), portal page
                          and profile section (portal.py), the snippet (embed.py), the member-page panel (staff.py)
+src/open_ams/setup/      first-run setup (D-0206): the association and the first staff account from the environment
+                         after every migrate, or on the one-time screen at /setup/ (service.py, views.py, forms.py),
+                         the setup_link command; the top layer of the import contract
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

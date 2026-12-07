@@ -329,13 +329,18 @@ def in_grace(membership: Membership, term_end: datetime.date, on: datetime.date)
 
 
 def default_association() -> Organization:
-    """This install's association (``OPEN_AMS_ASSOCIATION``), which a membership is with unless told otherwise."""
+    """This install's association (D-0206), which a membership is with unless told otherwise."""
     from open_ams.people.federation import this_association
 
     association = this_association()
     if association is None:
         raise ValidationError(
-            {"association": _("Choose the association: OPEN_AMS_ASSOCIATION does not name this install's.")}
+            {
+                "association": _(
+                    "This install has no association yet. Finish the first-run setup (the setup link is in the "
+                    "server's log, see the install guide), or choose the association here."
+                )
+            }
         )
     return association
 

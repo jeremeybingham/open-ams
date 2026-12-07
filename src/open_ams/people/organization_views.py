@@ -174,6 +174,8 @@ class OrganizationPageView(WagtailAdminTemplateMixin, TemplateView):
             visible = scoped(self.subject, "organizations", Organization.objects.filter(pk=parent.pk)).exists()
             url = reverse("open_ams_people:organization", args=[parent.pk]) if visible else ""
             rows.append((_("Part of"), parent.name, url))
+        if self.sees("website") and organization.website:
+            rows.append((_("Website"), organization.website, organization.website))
         return rows
 
     def branches(self) -> list[dict[str, Any]] | None:
