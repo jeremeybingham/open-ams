@@ -210,6 +210,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0207 | 2026-12-07 | Import mapping starts filled in (#199): a new upload is mapped by column names at once, rows matched on the first match key a mapped column fills (UUID, member number, email); refines D-0202's start step | Claude (#199) | proposed |
 | D-0209 | 2026-12-07 | Merge drops contact points the survivor already has; opt-outs carry over; the merge record lists kind and UUID, not values | Claude (#201) | proposed |
 | D-0210 | 2026-12-07 | Organization people, task subjects and group search (#202): add a person from an organization's page by search then form; tasks name the record they are about; the search box finds groups, so `staffwork` moves above `groups` in the layers (refines D-0205) | Claude (#202) | proposed |
+| D-0211 | 2026-12-07 | The directory opt-out stays available on the member page while the directory is off, with a line saying when it takes effect (#203; refines D-0193) | Claude (#203) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -3268,4 +3269,13 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   - **Layers.** `staffwork` was on the same layer as `groups` and `accounts` (D-0205); it now sits above them, so it
     may read groups. Neither imports it.
 - **Reason:** The empty-install walkthrough of #188 (items 7, 9 and 10).
+- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+
+## D-0211: Directory opt-out while the directory is off (#203)
+
+- **Decision:** Refines D-0193. While the member directory is off, the member page still offers **Take out of the
+  directory** and **Remove the opt-out**, with a line saying that a change takes effect when the directory is turned
+  on; the confirmation after taking someone out says the same.
+- **Reason:** A member may ask to be left out before the directory is turned on; hiding the action would leave staff
+  nowhere to record it. Found in the empty-install walkthrough of #188 (item 12).
 - **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.

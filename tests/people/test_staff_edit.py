@@ -96,7 +96,11 @@ def test_a_read_only_role_gets_no_buttons_and_no_forms(ada):
 def test_add_edit_and_remove_a_contact_point(ada):
     client = staff_client("membership")
     add_url = reverse("open_ams_people:contact_add", args=["person", ada.pk, "phones"])
-    assert add_url in client.get(reverse("open_ams_people:member", args=[ada.pk])).text
+    page = client.get(reverse("open_ams_people:member", args=[ada.pk])).text
+    assert add_url in page
+    # Regression (#203): the buttons read "Add phones" and so on.
+    for label in ("Add an email address", "Add a phone", "Add an address"):
+        assert f">{label}</a>" in page
     mobile = ContactType.objects.get(kind="phone", code="mobile")
     done = post(client, add_url, {"number": "555-0100", "type": mobile.pk, "is_preferred": "on"})
     assert done.status_code == 302
@@ -114,7 +118,8 @@ def test_a_contact_point_of_an_organization(office):
     client = staff_client("membership")
     business = ContactType.objects.get(kind="email", code="business")
     add_url = reverse("open_ams_people:contact_add", args=["organization", office.pk, "email_addresses"])
-    assert add_url in client.get(reverse("open_ams_people:organization", args=[office.pk])).text
+    page = client.get(reverse("open_ams_people:organization", args=[office.pk])).text
+    assert add_url in page and ">Add an email address</a>" in page
     done = post(client, add_url, {"email": "info@example.org", "type": business.pk})
     assert done.url == reverse("open_ams_people:organization", args=[office.pk])
     assert EmailAddress.objects.get().organization == office

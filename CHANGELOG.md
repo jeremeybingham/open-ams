@@ -8,6 +8,11 @@ Seven migrations (`people.0006_personmerge_dropped`: see merging below; `people.
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Sign-in and member page wording (#203, D-0211): signing in again within seconds of a confirmation code being sent
+  says so, not "Too many failed login attempts"; the member page's directory panel says that a change takes effect
+  when the directory is turned on, while it is off; the buttons on person and organization pages read **Add an email
+  address**, **Add a phone** and **Add an address**. No migration.
+
 - Organization people, task subjects and group search (#202, D-0210): **Add a person** on an organization's page
   (find the person, then role, start date and primary); the task list and task page name the person or organization a
   task is about; the staff search box finds groups by name. Adding a person to a group now finds them by full name.
