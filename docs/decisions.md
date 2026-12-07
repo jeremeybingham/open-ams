@@ -3103,3 +3103,31 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0030 and D-0198: staff can merge from a screen, through the service that owns the rules. Counts keep
   the screen small and inside the field policy.
 - **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+
+## D-0204: Group screens and API (#186)
+
+- **Decision:** How #186 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **Screens.** **Groups** under Members in the staff sidebar (at `/admin/association-groups/`, because Wagtail's own
+    user-group screens already hold `/admin/groups/`). The list filters by type and by active or ended; the group page
+    shows the roster **as of a date** (`?on=`), the terms not in force that day, and the subgroups. Staff add or edit
+    a group, find a person (by name or member number) and give them a position, correct a term, end a term, or end
+    a person's membership in the group (every term in force). The member page's groups panel offers the same from
+    the other side.
+  - **Terms are ended, never deleted.** "Remove" means a last day, and a mistaken end is reopened by clearing the end
+    date, so history stays (D-0028).
+  - **Code lists** (group types and positions) are under Settings as **Group types** and **Group positions**; a
+    retired position cannot be given.
+  - **Permissions.** Existing ones: `groups.add_group` and `change_group` for groups, `add_groupmembership` and
+    `change_groupmembership` for terms. Fields go through the field policy (D-0106); the parent group is edited
+    with the type.
+  - **API.** `/api/v1/groups/` (list, read, add, change) and `/api/v1/groups/{uuid}/members/` (the roster on a date or
+    all terms; add; change a term, where setting `end_date` ends it and `null` reopens it). API clients are opted in
+    field by field: name, type, description, dates, visibility and a term's position and dates; not the UUID, the
+    type's code or the record's timestamps. Members and website visitors see what they did before.
+  - **Terms are identified by their integer `id`.** A term has no UUID and adding one needs a change-history
+    trigger migration; the `id` is only valid under its group in the URL.
+  - **Editing a term needs the change permission too**, because the field policy asks for it on any edit, so an API
+    client that adds terms holds `change_groupmembership` as well as `add_groupmembership`.
+- **Reason:** D-0113 and D-0198: staff can manage a group's people from a screen and clients through the API, with
+  history kept and the field policy and record scopes applying as everywhere else.
+- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.

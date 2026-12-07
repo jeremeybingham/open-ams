@@ -102,6 +102,8 @@ Person ──< Relationship >── Organization ──(parent)── Organizati
 - **Group membership:** a person, a group, a **position** (chair, vice chair, member, staff liaison; a code list), a
   term with start and end dates. A person can hold several positions over time; past terms stay.
 - Only persons are group members. Offices and companies are Organizations (3.4), not groups.
+- Staff screens and API (#186, D-0204): list, group page with the roster on a date, add and edit, add a person, give,
+  correct and end a position, end a membership in the group; terms are ended, never deleted.
 - Attendance at group meetings comes with events (session 6).
 
 ## Federation (3.7)

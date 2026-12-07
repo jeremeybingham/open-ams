@@ -8,6 +8,12 @@ Four migrations (`accounts.0003_invitations` and `memberships.0007_application_d
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Group screens and API (#186, D-0204): **Groups** under Members lists groups by type and state; a group's page shows
+  the roster on any date, other terms and subgroups. Add or edit a group, add a person by name or member number, give
+  a position, correct, end or end a person's membership; the same from the member page. **Group types** and **Group
+  positions** are under Settings. API: `/api/v1/groups/` and `/groups/{uuid}/members/` (read, add, change; a term's
+  `id` identifies it). No migration; no new permission.
+
 - Duplicate review and merge screens (#185, D-0203): **Duplicates** under Members lists the open pairs the rules
   found, oldest first. **Compare and merge** shows the two people side by side: choose the record to keep and, where
   both have a different value, whose value stays; see how many rows of each kind move; then merge, or mark the pair

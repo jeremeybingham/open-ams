@@ -29,7 +29,7 @@ reports, editor with live preview, drill-down, background runs, exports; D-0171;
 at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174; the staff dashboard on the
 admin home page; D-0175; reporting views for outside tools; D-0176), the REST API `open_ams.api` at
 `/api/v1/` on Django Ninja (API client tokens, people, organizations and memberships read, and people,
-organizations, their contact points, memberships and terms written, through the client's field policy and record
+organizations, their contact points, memberships and terms, and groups and their terms written, through the client's field policy and record
 scopes, rate limit, call log; D-0172, D-0199, D-0200), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
@@ -331,7 +331,8 @@ src/open_ams/branding/   the staff shell's look: colours (static/branding/staff-
 src/open_ams/portal/     the member portal shell at /portal/: page registry, home and profile views, templates
                          (including the allauth layout override), portal.css (D-0075, D-0142); the theme setting
                          (models.py), contrast checks and stylesheet (theme.py), /theme/ views (D-0187)
-src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
+src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; the edit service (edit.py),
+                         staff screens at /admin/association-groups/ (views.py, staff_edit.py, D-0204); member page panel
 src/open_ams/memberships/ membership types (registry of checks, benefits and layer types), memberships, terms and
                          their dates (terms.py), core eligibility checks; the lifecycle service (lifecycle.py),
                          batches (batches.py), the daily moves job; applications (applications.py) with their

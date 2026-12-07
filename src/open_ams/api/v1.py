@@ -27,6 +27,8 @@ from ninja.security import HttpBearer
 from open_ams.accounts import invitations
 from open_ams.api import resources, service
 from open_ams.api.models import ApiClient
+from open_ams.groups import edit as edit_groups
+from open_ams.groups.models import Group, GroupMembership, GroupType, Position
 from open_ams.memberships import applications
 from open_ams.memberships import edit as membership_edit
 from open_ams.memberships.models import Membership, MembershipTerm, MembershipType, Status
@@ -58,8 +60,9 @@ api = NinjaAPI(
     version="1",
     description=str(
         _(
-            "Read people, organizations and memberships; add and change people, organizations and their contact "
-            "points. Fields the client may not see are left out of each record."
+            "Read people, organizations, memberships and groups; add and change people, organizations and their "
+            "contact points, memberships and terms, groups and their members. Fields the client may not see are left "
+            "out of each record."
         )
     ),
     auth=TokenAuth(),
@@ -814,6 +817,240 @@ def add_term(request: HttpRequest, membership: UUID, payload: TermIn) -> NinjaSt
     )
     found = scoped(subject, "membership_terms", MembershipTerm.objects.filter(pk=term.pk))
     return NinjaStatus(201, _strip(_read(subject, "membership_terms", found, TERM_FIELDS))[0])
+
+
+# --- groups (#186, D-0204) ---
+
+
+class GroupOut(Schema):
+    uuid: UUID | None = None
+    name: str | None = None
+    type: str | None = None
+    type_code: str | None = None
+    parent: UUID | None = None
+    description: str | None = None
+    start_date: datetime.date | None = None
+    end_date: datetime.date | None = None
+    visibility: str | None = None
+    created_at: datetime.datetime | None = None
+    updated_at: datetime.datetime | None = None
+
+
+class GroupPage(Schema):
+    count: int
+    results: list[GroupOut]
+
+
+GROUP_FIELDS = {
+    **{f: f for f in ("uuid", "name", "type", "type_code", "description", "start_date", "end_date", "visibility")},
+    "parent": "parent.uuid",
+    "created_at": "created_at",
+    "updated_at": "updated_at",
+}
+
+
+class GroupFilter(Paging):
+    type: str | None = Field(None, description="A group type code.")
+    active: bool | None = Field(None, description="True: not ended yet. False: ended.")
+
+
+class GroupIn(Schema):
+    name: str | None = None
+    type: str | None = Field(None, description="A group type code.")
+    parent: UUID | None = Field(None, description="The UUID of the group this one is part of.")
+    description: str | None = None
+    start_date: datetime.date | None = None
+    end_date: datetime.date | None = Field(None, description="When the group was dissolved; empty while active.")
+    visibility: str | None = Field(None, description="staff, members or public.")
+
+
+class GroupTermOut(Schema):
+    id: int
+    person: UUID | None = None
+    position: str | None = None
+    position_code: str | None = None
+    start_date: datetime.date | None = None
+    end_date: datetime.date | None = None
+
+
+class GroupTermIn(Schema):
+    person: UUID | None = Field(None, description="The UUID of the person (needed to add a term).")
+    position: str | None = Field(None, description="A position code.")
+    start_date: datetime.date | None = Field(None, description="Empty when adding: today.")
+    end_date: datetime.date | None = Field(
+        None, description="The last day. Sent as null in a change, the term is open-ended again."
+    )
+
+
+TERM_OUT_FIELDS = {
+    "person": "person.uuid",
+    "position": "position",
+    "position_code": "position_code",
+    "start_date": "start_date",
+    "end_date": "end_date",
+}
+
+
+def _group_values(subject: Subject, payload: GroupIn) -> dict:
+    values = payload.dict(exclude_unset=True)
+    if "type" in values:
+        found = GroupType.objects.filter(code=values["type"]).first()
+        if found is None:
+            raise _invalid("type", "There is no group type with this code.")
+        values["type"] = found
+    if values.get("parent") is not None:
+        parent = scoped(subject, "groups", Group.objects.all()).filter(uuid=values["parent"]).first()
+        if parent is None:
+            raise _invalid("parent", "There is no group with this UUID.")
+        values["parent"] = parent
+    return values
+
+
+def _group_out(subject: Subject, group: Group) -> dict:
+    return _strip(_read(subject, "groups", scoped(subject, "groups", Group.objects.filter(pk=group.pk)), GROUP_FIELDS))[
+        0
+    ]
+
+
+def _term_rows(subject: Subject, terms: models.QuerySet) -> list[dict]:
+    rows = _read(subject, "group_memberships", scoped(subject, "group_memberships", terms), TERM_OUT_FIELDS)
+    return [{"id": row["_pk"], **{k: v for k, v in row.items() if k != "_pk"}} for row in rows]
+
+
+@api.get("/groups/", response=GroupPage, exclude_unset=True, summary="List groups", tags=["groups"])
+def list_groups(request: HttpRequest, query: Query[GroupFilter]) -> dict:
+    """Groups, oldest record first; filter by type code, by whether they are still active or by time of change."""
+    window = query.window()
+    subject = _subject(request, "groups")
+    queryset = scoped(subject, "groups")
+    if query.type is not None:
+        queryset = queryset.filter(type__code=query.type)
+    if query.active is not None:
+        ended = models.Q(end_date__lt=edit_groups.today())
+        queryset = queryset.exclude(ended) if query.active else queryset.filter(ended)
+    if query.updated_since is not None:
+        queryset = queryset.filter(updated_at__gte=query.updated_since)
+    return {"count": queryset.count(), "results": _strip(_read(subject, "groups", queryset, GROUP_FIELDS, window))}
+
+
+@api.get("/groups/{uuid:group}/", response={200: GroupOut}, exclude_unset=True, summary="One group", tags=["groups"])
+def get_group(request: HttpRequest, group: UUID) -> dict:
+    subject = _subject(request, "groups")
+    found = _find(subject, "groups", Group, group)
+    return _group_out(subject, found)
+
+
+@api.post(
+    "/groups/", response={201: GroupOut, **WRITE_ERRORS}, exclude_unset=True, summary="Add a group", tags=["groups"]
+)
+def create_group(request: HttpRequest, payload: GroupIn) -> NinjaStatus:
+    subject = _writer(request, "groups")
+    values = _group_values(subject, payload)
+    if values.get("type") is None:
+        raise _invalid("type", "Give the group's type code.")
+    group = _write(lambda: edit_groups.create_group(by=subject, values=values))
+    return NinjaStatus(201, _group_out(subject, group))
+
+
+@api.patch(
+    "/groups/{uuid:group}/",
+    response={200: GroupOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Change a group",
+    tags=["groups"],
+)
+def update_group(request: HttpRequest, group: UUID, payload: GroupIn) -> dict:
+    subject = _writer(request, "groups")
+    record = _find(subject, "groups", Group, group)
+    values = _group_values(subject, payload)
+    _write(lambda: edit_groups.change_group(record, by=subject, values=values))
+    return _group_out(subject, record)
+
+
+class TermsFilter(Schema):
+    on: datetime.date | None = Field(None, description="The roster on this date; empty: today.")
+    all: bool = Field(False, description="Every term, past and future, instead of one date's roster.")
+
+
+@api.get(
+    "/groups/{uuid:group}/members/",
+    response={200: list[GroupTermOut]},
+    exclude_unset=True,
+    summary="A group's roster",
+    tags=["groups"],
+)
+def list_group_members(request: HttpRequest, group: UUID, query: Query[TermsFilter]) -> list[dict]:
+    """The terms in force on a date (today unless ``on`` is given), or all of the group's terms with ``all``."""
+    subject = _subject(request, "groups")
+    record = _find(subject, "groups", Group, group)
+    terms = GroupMembership.objects.filter(group=record)
+    if not query.all:
+        terms = terms.current(query.on or edit_groups.today())
+    return _term_rows(subject, terms)
+
+
+def _find_person(subject: Subject, person: UUID | None) -> Person:
+    if person is None:
+        raise _invalid("person", "Give the UUID of the person.")
+    return _find(subject, "people", Person, person)
+
+
+def _find_position(code: str | None) -> Position:
+    found = Position.objects.filter(code=code).first() if code else None
+    if found is None:
+        raise _invalid("position", "There is no position with this code.")
+    return found
+
+
+@api.post(
+    "/groups/{uuid:group}/members/",
+    response={201: GroupTermOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Add a person to a group",
+    tags=["groups"],
+)
+def add_group_member(request: HttpRequest, group: UUID, payload: GroupTermIn) -> NinjaStatus:
+    """A new term: the person in a position from ``start_date`` (today when empty). Another position for someone
+    already in the group is the same call."""
+    subject = _writer(request, "groups")
+    record = _find(subject, "groups", Group, group)
+    person, position = _find_person(subject, payload.person), _find_position(payload.position)
+    term = _write(
+        lambda: edit_groups.add_member(
+            record, person, position, by=subject, start_date=payload.start_date, end_date=payload.end_date
+        )
+    )
+    return NinjaStatus(201, _term_rows(subject, GroupMembership.objects.filter(pk=term.pk))[0])
+
+
+@api.patch(
+    "/groups/{uuid:group}/members/{int:term}/",
+    response={200: GroupTermOut, **WRITE_ERRORS},
+    exclude_unset=True,
+    summary="Change or end a term",
+    tags=["groups"],
+)
+def change_group_term(request: HttpRequest, group: UUID, term: int, payload: GroupTermIn) -> dict:
+    """Correct a term's position or dates; ``end_date`` ends it (the person leaves that position), and null reopens
+    it. Terms are never deleted: past terms stay (D-0028)."""
+    subject = _writer(request, "groups")
+    record = _find(subject, "groups", Group, group)
+    found = scoped(subject, "group_memberships", GroupMembership.objects.filter(group=record, pk=term)).first()
+    if found is None:
+        raise HttpError(404, "Not found.")
+    sent = payload.dict(exclude_unset=True)
+    position = _find_position(payload.position) if "position" in sent else None
+    _write(
+        lambda: edit_groups.change_term(
+            found,
+            by=subject,
+            position=position,
+            start_date=sent.get("start_date"),
+            end_date=sent.get("end_date"),
+            clear_end="end_date" in sent and sent["end_date"] is None,
+        )
+    )
+    return _term_rows(subject, GroupMembership.objects.filter(pk=found.pk))[0]
 
 
 # --- published reports (D-0081, D-0173) ---
