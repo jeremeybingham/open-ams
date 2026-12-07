@@ -18,6 +18,9 @@ Staff screens and the API write through here, so the same checks hold whoever ac
   its dates default to the type's term rule. A term's dates are corrected only while nothing links to the term (an
   invoice, later): ``in_use`` names what does.
 
+- **Ended terms** (D-0208): staff may save a provisional or active membership whose latest term and grace period are
+  over; ``lapses_on`` tells the screens what the daily job will then do, so they can say so before saving.
+
 Dues and payment for a renewal come with billing (v0.4); a renewal here records the term only.
 """
 
@@ -32,6 +35,7 @@ from django.utils.translation import gettext as _
 from open_ams import history
 from open_ams.memberships.applications import OPEN_OR_HELD
 from open_ams.memberships.models import (
+    HOLDING,
     Membership,
     MembershipTerm,
     MembershipType,
@@ -56,8 +60,10 @@ BY_HAND = (
 )
 CHECKED = (MembershipTerm.Granted.JOIN, MembershipTerm.Granted.RENEWAL)
 TERM_FIELDS = ("start_date", "end_date", "granted")
+# A membership with a term in one of these states is renewed; a lapsed or ended one is reinstated instead.
+RENEWABLE = (Status.PROVISIONAL, Status.ACTIVE, Status.SUSPENDED)
 
-__all__ = ["NotEligible", "add_term", "change_term", "create_membership", "in_use"]
+__all__ = ["NotEligible", "add_term", "change_term", "create_membership", "in_use", "lapses_on"]
 
 
 # --- checks ---
@@ -146,6 +152,15 @@ def create_membership(
 
 
 # --- terms ---
+
+
+def lapses_on(membership_type: MembershipType, status: str, latest_end: datetime.date) -> datetime.date | None:
+    """The day the daily job will date a lapse from, for a membership saved in ``status`` whose latest term ends on
+    ``latest_end``; ``None`` while the term or its grace period still runs, or the status is not one the job moves."""
+    last_day = latest_end + datetime.timedelta(days=membership_type.grace_days)
+    if status not in HOLDING or last_day >= association_today():
+        return None
+    return last_day + datetime.timedelta(days=1)
 
 
 def add_term(

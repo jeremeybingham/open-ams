@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The memberships panel on the member page (D-0025) and the organization page (#182): the holder's memberships, here
-and elsewhere, with their terms and the renewal-due mark, and links to add a membership or a term and to correct a
-term (``staff_edit``)."""
+and elsewhere, with their terms and the renewal-due mark, and links to add a membership or a term, to renew and to
+correct a term (``staff_edit``)."""
 
 from typing import Any
 
@@ -10,7 +10,7 @@ from django.http import HttpRequest
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from open_ams.memberships.edit import NOT_ADMITTED
+from open_ams.memberships.edit import NOT_ADMITTED, RENEWABLE
 from open_ams.memberships.models import Membership, MembershipTerm, association_today, in_grace, status_labels
 from open_ams.people.models import Person
 from open_ams.people.staff import MemberPanel, register_member_panel, register_organization_panel
@@ -54,6 +54,8 @@ def memberships(request: HttpRequest, holder: Any) -> dict[str, Any] | None:
         admitted = row["membership"].status not in NOT_ADMITTED
         pk = row["membership"].pk
         row["add_term_url"] = reverse("open_ams_memberships:term_add", args=[pk]) if add_term and admitted else ""
+        renewable = row["membership"].status in RENEWABLE and row["latest"] is not None
+        row["renew_url"] = reverse("open_ams_memberships:renew", args=[pk]) if add_term and renewable else ""
     add_url = ""
     if can(subject, "memberships.add_membership") and add_term:
         name = "add_for_person" if isinstance(holder, Person) else "add_for_organization"

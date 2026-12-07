@@ -1,0 +1,13 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "people/staff/form.html" %}
+{% load i18n wagtailadmin_tags %}
+
+{% block main_content %}
+    {% if empty_reason %}
+        {% help_block status="info" %}<p>{{ empty_reason }}</p>{% endhelp_block %}
+        <p><a href="{{ back }}" class="button button-secondary">{% trans "Back" %}</a></p>
+    {% else %}
+        {{ block.super }}
+    {% endif %}
+    {% if settings_url %}<p><a href="{{ settings_url }}">{% trans "Membership type settings" %}</a></p>{% endif %}
+{% endblock %}

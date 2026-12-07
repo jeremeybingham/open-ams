@@ -8,6 +8,12 @@ Six migrations (`people.0005_organization_website_this_association` and `setup.0
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Membership screens (#200, D-0208): a **Renew** action on a membership opens the term form with "Renewed" and the
+  next term's dates filled in; saving a term that is already over, grace included, on an active or provisional
+  membership first says that the daily job will lapse it and asks for a tick; **Start an application** says why it has
+  no type to offer, and offers only "submit on their behalf" for a type that takes no online applications. No
+  migration.
+
 - Import mapping starts filled in (#199, D-0207): after an upload the columns whose names match a field are already
   mapped, and rows are matched on the first of UUID, member number or email that a mapped column holds; **Use** is
   for switching to a ready-made or saved mapping. No migration.
