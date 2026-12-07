@@ -14,7 +14,7 @@
         <tbody>
             {% for row in panel.rows %}
                 <tr{% if row.membership.ended_on %} class="oams-muted"{% endif %}>
-                    <td>{{ row.membership.type.label }}{% if row.add_term_url %}<br><a href="{{ row.add_term_url }}">{% trans "Add term" %}</a>{% endif %}</td>
+                    <td>{{ row.membership.type.label }}{% if row.add_term_url %}<br>{% if row.renew_url %}<a href="{{ row.renew_url }}">{% trans "Renew" %}</a> · {% endif %}<a href="{{ row.add_term_url }}">{% trans "Add term" %}</a>{% endif %}</td>
                     {% if panel.show_association %}<td>{{ row.association }}</td>{% endif %}
                     <td>
                         {% if panel.can_move %}<a href="{% url 'open_ams_memberships:status' row.membership.pk %}">{{ row.status }}</a>{% else %}{{ row.status }}{% endif %}

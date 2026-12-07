@@ -3213,3 +3213,21 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** The empty-install walkthrough (#188, item 3) found every column on "(do not import)" although "Match
   columns by their names" was the selected start, with nothing saying **Use** had to be pressed.
 - **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+
+## D-0208: Renew, ended terms and empty application types on the membership screens (#200)
+
+- **Decision:** Refines D-0200 and D-0201; each point is a default open to the owner's overrule.
+  - **Renew** is offered on a provisional, active or suspended membership that has a term; a lapsed or ended one is
+    reinstated with a status move and **Add term**, which stays as it was. It opens the term form with "Renewed" and
+    both dates of the next term filled in. It records the term only (dues come with billing).
+  - **An ended term is confirmed, not refused or corrected.** Adding a provisional or active membership, adding a term
+    or changing a term's end date so that the latest term and its grace period are over shows what the daily job will
+    do and asks staff to tick "Save anyway". The status is not changed for them: a membership cannot start as lapsed
+    (D-0036). No warning while a status move is scheduled, which the job leaves alone. The API and the importer keep
+    what they are given, as before (D-0200).
+  - **Start an application** says why no type is offered: no active type, none a person can hold, or the person holds
+    or has applied for them all. Online applications do not limit the list (staff may enter a paper form, D-0201), but
+    a type that takes none offers only submitting on the person's behalf, and the screens say so. Staff who may change
+    membership types get a link to them.
+- **Reason:** The empty-install walkthrough of #188 (items 4, 5 and 8).
+- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.

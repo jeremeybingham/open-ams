@@ -3,9 +3,11 @@
 
 They save through ``open_ams.memberships.edit``, which checks the action permissions, the record scopes and the field
 policy again. A failed eligibility check comes back as warnings above the form: staff go ahead by giving a note,
-which is kept on the term (D-0200).
+which is kept on the term (D-0200). Saving a term that is over, grace included, on a provisional or active membership
+asks for a confirmation that says what the daily job will do (D-0208).
 """
 
+import datetime
 from typing import Any, ClassVar
 
 from django import forms
@@ -14,17 +16,25 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 
 from open_ams.accounts import invitations
 from open_ams.memberships import applications, edit
-from open_ams.memberships.models import Membership, MembershipTerm, MembershipType, Status, status_labels
+from open_ams.memberships.models import (
+    Membership,
+    MembershipTerm,
+    MembershipType,
+    Status,
+    StatusChange,
+    status_labels,
+)
 from open_ams.memberships.portal import ApplicationForm, _errors_to_form
-from open_ams.memberships.terms import next_term_dates
+from open_ams.memberships.terms import next_term_dates, term_end
 from open_ams.memberships.views import DATE
 from open_ams.people.models import Organization, Person
 from open_ams.people.staff_edit import _FormView, find, record_url, require
-from open_ams.permissions import Subject, scoped
+from open_ams.permissions import Subject, can, scoped
 
 NOTE_HELP = _("Why the membership or term is entered by hand. Needed to go ahead when an eligibility check fails.")
 NOTE_BOX = forms.Textarea(attrs={"rows": 3})
@@ -65,6 +75,36 @@ class _MembershipFormView(_FormView):
             return None
         messages.success(request, done)
         return redirect(self.back)
+
+    def confirmed_lapse(
+        self, request: HttpRequest, membership_type: MembershipType, status: str, latest_end: datetime.date
+    ) -> bool:
+        """False, with a warning and a box to tick, when what is being saved would lapse at the next daily run and
+        staff have not confirmed it."""
+        lapses = edit.lapses_on(membership_type, status, latest_end)
+        if lapses is None:
+            return True
+        self.form.fields["confirm_ended"] = forms.BooleanField(label=_("Save anyway"), required=False)
+        if request.POST.get("confirm_ended"):
+            return True
+        labels = status_labels()
+        warning = _(
+            "The latest term ends on %(end)s and its grace period (days: %(days)s) is over. Saved as it is, the "
+            "membership stays %(status)s only until the daily job runs just after midnight, which moves it to "
+            "%(lapsed)s as of %(date)s. If it has been renewed, enter the current term's dates."
+        )
+        self.warnings = [
+            warning
+            % {
+                "end": date_format(latest_end),
+                "days": membership_type.grace_days,
+                "status": labels[status],
+                "lapsed": labels[Status.LAPSED],
+                "date": date_format(lapses),
+            }
+        ]
+        self.form.add_error("confirm_ended", _("Tick this to save the term although it is over."))
+        return False
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
@@ -116,6 +156,10 @@ class MembershipAddView(_MembershipFormView):
     def save(self, request: HttpRequest) -> HttpResponse | None:
         values = self.form.cleaned_data
 
+        end = values["term_end"] or term_end(values["type"], values["joined_on"])
+        if not self.confirmed_lapse(request, values["type"], values["status"], end):
+            return None
+
         def action() -> None:
             edit.create_membership(
                 self.record,
@@ -149,10 +193,36 @@ class ApplicationTypeForm(forms.Form):
         self.fields["type"].queryset = MembershipType.objects.filter(pk__in=available).order_by("label")
 
 
+def _why_no_types() -> str:
+    """Why step one has nothing to offer."""
+    active = MembershipType.objects.filter(active=True)
+    if not active:
+        return str(_("There is no active membership type yet."))
+    if not any(t.holds(Person()) for t in active):
+        return str(_("No active membership type can be held by a person."))
+    return str(_("This person already holds, or has applied for, every membership type a person can hold."))
+
+
+def _type_settings_url(subject: Subject) -> str:
+    """The membership type settings, for staff who may change them."""
+    may = can(subject, "memberships.add_membershiptype") or can(subject, "memberships.change_membershiptype")
+    return reverse("membership_types:index") if may else ""
+
+
+NOT_ONLINE = _(
+    "This type takes no online applications, so the person cannot be invited to finish one: submit it on their behalf."
+)
+NONE_ONLINE = _(
+    "None of these types takes online applications, so the person cannot be invited to finish one: you can only "
+    "submit an application on their behalf."
+)
+
+
 class ApplicationTypeView(_FormView):
     """Step one: which membership type the application is for."""
 
     header_icon = "group"
+    template_name = "memberships/staff/application_type.html"
 
     def get_page_title(self) -> str:
         return str(_("Start an application"))
@@ -167,6 +237,16 @@ class ApplicationTypeView(_FormView):
             "open_ams_memberships:application_start", args=[self.record.pk, self.form.cleaned_data["type"].code]
         )
         return redirect(url)
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        types = self.form.fields["type"].queryset
+        empty = not types.exists()
+        none_online = not empty and not types.filter(applications_open=True).exists()
+        context["empty_reason"] = _why_no_types() if empty else ""
+        context["warnings"] = [NONE_ONLINE] if none_online else None
+        context["settings_url"] = _type_settings_url(self.subject) if empty or none_online else ""
+        return context
 
 
 class StaffApplicationForm(ApplicationForm):
@@ -189,6 +269,9 @@ class StaffApplicationForm(ApplicationForm):
             if name != "mode":
                 field.required = False
         self.order_fields(["mode"])
+        if not kwargs["membership_type"].applications_open:
+            self.fields["mode"].choices = [c for c in self.fields["mode"].choices if c[0] == SUBMIT]
+            self.fields["mode"].initial = SUBMIT
 
 
 class ApplicationStartView(_FormView):
@@ -210,6 +293,11 @@ class ApplicationStartView(_FormView):
             membership_type=self.membership_type,
             subject=self.subject,
         )
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context["warnings"] = None if self.membership_type.applications_open else [NOT_ONLINE]
+        return context
 
     def save(self, request: HttpRequest) -> HttpResponse | None:
         form = self.form
@@ -248,7 +336,7 @@ class TermForm(forms.Form):
     end_date = forms.DateField(label=_("Ends"), required=False, widget=DATE, help_text=END_HELP)
     note = forms.CharField(label=_("Note"), required=False, widget=NOTE_BOX, help_text=NOTE_HELP)
 
-    def __init__(self, membership: Membership, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, membership: Membership, *args: Any, renew: bool = False, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         labels = dict(MembershipTerm.Granted.choices)
         self.fields["granted"].choices = [(g.value, labels[g]) for g in edit.BY_HAND]
@@ -257,6 +345,11 @@ class TermForm(forms.Form):
         self.fields["start_date"].initial = start
         rule = _("Leave empty for the end the term rule gives (%(end)s from %(start)s).")
         self.fields["end_date"].help_text = rule % {"end": end, "start": start}
+        if renew:
+            self.fields["end_date"].initial = end
+            self.fields["end_date"].help_text = _(
+                "Filled in from the term rule. If you change the start, clear this for the rule's end."
+            )
 
 
 class _TermView(_MembershipFormView):
@@ -274,19 +367,42 @@ class _TermView(_MembershipFormView):
             self.list_url_name, self.list_label = "open_ams_people:organizations", _("Organizations")
 
 
+def _latest_end(membership: Membership, end: datetime.date, *, without: int | None = None) -> datetime.date:
+    """The membership's latest term end once a term ending on ``end`` is saved."""
+    others = membership.terms.exclude(pk=without).values_list("end_date", flat=True)
+    return max([end, *others])
+
+
+def _will_move(membership: Membership) -> str:
+    """The status to warn about; none when a move is already scheduled, since the daily job then leaves it alone."""
+    scheduled = membership.status_changes.filter(state=StatusChange.State.SCHEDULED)
+    return "" if scheduled.exists() else membership.status
+
+
 class TermAddView(_TermView):
+    renew = False
+
     def get_page_title(self) -> str:
-        return str(_("Add a term to %(type)s") % {"type": self.membership.type.label})
+        title = _("Renew %(type)s") if self.renew else _("Add a term to %(type)s")
+        return str(title % {"type": self.membership.type.label})
 
     def prepare(self, request: HttpRequest, **kwargs: Any) -> None:
         self.subject = require(request, "memberships.view_membership", "memberships.add_membershipterm")
         self.holder_page(_membership(self.subject, kwargs["pk"]))
         if self.membership.status in edit.NOT_ADMITTED:
             raise PermissionDenied
-        self.form = TermForm(self.membership, request.POST if request.method == "POST" else None)
+        if self.renew and (self.membership.status not in edit.RENEWABLE or self.membership.latest_term() is None):
+            raise PermissionDenied
+        data = request.POST if request.method == "POST" else None
+        self.form = TermForm(self.membership, data, renew=self.renew)
 
     def save(self, request: HttpRequest) -> HttpResponse | None:
         values = self.form.cleaned_data
+
+        end = values["end_date"] or term_end(self.membership.type, values["start_date"])
+        latest = _latest_end(self.membership, end)
+        if not self.confirmed_lapse(request, self.membership.type, _will_move(self.membership), latest):
+            return None
 
         def action() -> None:
             edit.add_term(
@@ -298,7 +414,7 @@ class TermAddView(_TermView):
                 note=values["note"],
             )
 
-        return self.attempt(request, action, _("Term added."))
+        return self.attempt(request, action, _("Membership renewed.") if self.renew else _("Term added."))
 
 
 class TermChangeForm(forms.ModelForm):
@@ -332,6 +448,11 @@ class TermEditView(_TermView):
     def save(self, request: HttpRequest) -> HttpResponse | None:
         values = self.form.cleaned_data
         dates = {} if self.used else {"start_date": values["start_date"], "end_date": values["end_date"]}
+
+        if dates and "end_date" in self.form.changed_data:
+            latest = _latest_end(self.membership, values["end_date"], without=self.term.pk)
+            if not self.confirmed_lapse(request, self.membership.type, _will_move(self.membership), latest):
+                return None
 
         def action() -> None:
             edit.change_term(self.term, by=self.subject, note=values["note"], **dates)

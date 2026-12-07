@@ -8,7 +8,17 @@ import pytest
 from django.test import override_settings
 from django.urls import reverse
 
-from open_ams.memberships.models import EligibilityRule, Membership, MembershipTerm, MembershipType, TermRule
+from open_ams.memberships.models import (
+    EligibilityRule,
+    HolderKind,
+    Membership,
+    MembershipTerm,
+    MembershipType,
+    Status,
+    TermRule,
+    association_today,
+)
+from open_ams.memberships.terms import next_term_dates
 from open_ams.people.models import Organization, Person
 from tests.people.test_staff_edit import post, staff_client
 
@@ -106,3 +116,83 @@ def test_read_only_staff_see_no_links_and_cannot_add(here, ada, regular):
     client.get(url)
     client.post(url, {"type": regular.pk, "status": "active", "joined_on": "2026-03-05"})
     assert not Membership.objects.exists()
+
+
+def test_renew_opens_the_next_term_filled_in(here, ada, regular):
+    today = association_today()
+    client = staff_client("membership")
+    add = reverse("open_ams_memberships:add_for_person", args=[ada.pk])
+    post(client, add, {"type": regular.pk, "status": "active", "joined_on": today})
+    membership = Membership.objects.get()
+    url = reverse("open_ams_memberships:renew", args=[membership.pk])
+    assert url in client.get(reverse("open_ams_people:member", args=[ada.pk])).text
+    form = client.get(url).context["form"]
+    start, end = next_term_dates(membership)
+    assert (form["granted"].value(), form["start_date"].value(), form["end_date"].value()) == ("renewal", start, end)
+    assert post(client, url, {"granted": "renewal", "start_date": start, "end_date": end}).status_code == 302
+    assert membership.latest_term().granted == MembershipTerm.Granted.RENEWAL
+    Membership.objects.filter(pk=membership.pk).update(status=Status.LAPSED, ended_on=today)
+    assert url not in client.get(reverse("open_ams_people:member", args=[ada.pk])).text
+
+
+def test_an_ended_term_is_saved_only_after_a_confirmation(here, ada, regular):
+    client = staff_client("membership")
+    url = reverse("open_ams_memberships:add_for_person", args=[ada.pk])
+    joined = association_today() - datetime.timedelta(days=800)
+    values = {"type": regular.pk, "status": "active", "joined_on": joined}
+    warned = post(client, url, values)
+    assert warned.status_code == 200 and "daily job" in warned.text and "confirm_ended" in warned.text
+    assert not Membership.objects.exists()
+    assert post(client, url, {**values, "confirm_ended": "on"}).status_code == 302
+    membership = Membership.objects.get()
+    assert membership.status == Status.ACTIVE
+
+    # A back-filled term that still leaves the membership over is warned about too; a current one is not.
+    add_url = reverse("open_ams_memberships:term_add", args=[membership.pk])
+    start, _end = next_term_dates(membership)
+    over = {"granted": "staff", "start_date": start, "end_date": start + datetime.timedelta(days=30)}
+    assert "daily job" in post(client, add_url, over).text
+    assert membership.terms.count() == 1
+    current = {"granted": "renewal", "start_date": start, "end_date": association_today()}
+    assert post(client, add_url, current).status_code == 302
+
+    # Cutting the latest term short so that it is over warns as well.
+    latest = membership.latest_term()
+    edit_url = reverse("open_ams_memberships:term_edit", args=[latest.pk])
+    short = {"start_date": latest.start_date, "end_date": latest.start_date + datetime.timedelta(days=1)}
+    assert "daily job" in post(client, edit_url, short).text
+    latest.refresh_from_db()
+    assert latest.end_date == association_today()
+
+
+def test_a_term_in_its_grace_period_needs_no_confirmation(here, ada, regular):
+    client = staff_client("membership")
+    url = reverse("open_ams_memberships:add_for_person", args=[ada.pk])
+    values = {"type": regular.pk, "status": "active", "joined_on": association_today() - datetime.timedelta(days=370)}
+    values["term_end"] = association_today() - datetime.timedelta(days=regular.grace_days)
+    assert post(client, url, values).status_code == 302
+
+
+def test_start_an_application_says_why_there_is_no_type(here, ada):
+    client = staff_client("membership")
+    url = reverse("open_ams_memberships:application_type", args=[ada.pk])
+    assert "no active membership type yet" in client.get(url).text
+    firm = MembershipType.objects.create(code="firm", label="Firm", holder_kind=HolderKind.ORGANIZATION)
+    assert "can be held by a person" in client.get(url).text
+    firm.delete()
+    regular = MembershipType.objects.create(code="regular", label="Regular")
+    Membership.objects.create(
+        person=ada, type=regular, association=here, status=Status.ACTIVE, joined_on=association_today()
+    )
+    assert "already holds, or has applied for" in client.get(url).text
+    executive = staff_client("executive", name="chief")
+    assert reverse("membership_types:index") in executive.get(url).text
+
+
+def test_a_type_without_online_applications_offers_only_submitting(here, ada, regular):
+    client = staff_client("membership")
+    step_one = client.get(reverse("open_ams_memberships:application_type", args=[ada.pk])).text
+    assert "None of these types takes online" in step_one
+    page = client.get(reverse("open_ams_memberships:application_start", args=[ada.pk, regular.code]))
+    assert "takes no online applications" in page.text
+    assert [value for value, _label in page.context["form"].fields["mode"].choices] == ["submit"]

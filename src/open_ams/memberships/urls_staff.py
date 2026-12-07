@@ -21,6 +21,7 @@ urlpatterns = [
         name="application_start",
     ),
     path("<int:pk>/terms/add/", staff_edit.TermAddView.as_view(), name="term_add"),
+    path("<int:pk>/renew/", staff_edit.TermAddView.as_view(renew=True), name="renew"),
     path("terms/<int:pk>/", staff_edit.TermEditView.as_view(), name="term_edit"),
     path("<int:pk>/status/", views.MembershipStatusView.as_view(), name="status"),
     path("batches/", views.BatchListView.as_view(), name="batches"),
