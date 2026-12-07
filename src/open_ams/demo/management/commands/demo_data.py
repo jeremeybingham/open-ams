@@ -33,7 +33,7 @@ class Command(BaseCommand):
         for what, n in built.counts.items():
             self.stdout.write(f"{what}: {n}")
         if association := built.made.get("association"):
-            self.stdout.write(f"OPEN_AMS_ASSOCIATION={association.uuid}")
+            self.stdout.write(f"association: {association.name} (stored as this install's, D-0206)")
         self.stdout.write(f"staff user: {built.staff.user.email} (no password; log in with an emailed code)")
         if member := built.made.get("member_login"):
             self.stdout.write(f"member user: {member.email} (no password; log in with an emailed code at /portal/)")

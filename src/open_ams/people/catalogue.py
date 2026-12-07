@@ -69,6 +69,7 @@ register(
             Field("uuid", personal=False),
             Field("name", personal=False),
             Field("kind", groupable=True, personal=False),
+            Field("website", personal=False),
             Field("created_at", personal=False),
             Field("updated_at", personal=False),
         ),

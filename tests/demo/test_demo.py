@@ -14,9 +14,10 @@ from django.db.models import F
 from open_ams import demo
 from open_ams.groups.models import Group, GroupMembership
 from open_ams.memberships.models import Membership, MembershipTerm, MembershipType, Status
-from open_ams.people.federation import federation
+from open_ams.people.federation import federation, this_association
 from open_ams.people.merge import resolve_person
 from open_ams.people.models import DuplicatePair, Organization, Person, PersonMerge
+from open_ams.setup import service as setup
 
 pytestmark = pytest.mark.django_db
 
@@ -120,7 +121,8 @@ def test_the_command_prints_counts_and_writes_an_import_file_the_importer_takes(
     out = io.StringIO()
     call_command("demo_data", "--members", "50", "--files", str(tmp_path), stdout=out)
     text = out.getvalue()
-    assert "members: 50" in text and "OPEN_AMS_ASSOCIATION=" in text
+    assert "members: 50" in text and "association: Riverbend Area Association" in text
+    assert setup.is_finished() and this_association().name == "Riverbend Area Association"  # D-0206
     before = Person.objects.count()
 
     out = io.StringIO()

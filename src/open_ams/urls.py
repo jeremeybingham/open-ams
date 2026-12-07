@@ -12,6 +12,8 @@ urlpatterns: list = [
     # The staff shell (D-0017): Wagtail admin, with each module's own screens inside it (their wagtail_hooks.py).
     path("admin/", include(wagtailadmin_urls)),
     path("accounts/", include("allauth.urls")),
+    # The first-run setup screen (#198, D-0206).
+    path("setup/", include("open_ams.setup.urls")),
     # An invitation to the member portal (#183, D-0201).
     path("invite/", include("open_ams.accounts.urls")),
     # Joining online by application (#183, D-0201): the only way to get a login without staff.

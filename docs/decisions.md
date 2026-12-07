@@ -206,6 +206,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0195 | 2026-11-30 | Load test with public pages (#136): 4,000 signed-out website visits an hour next to D-0149's portal and staff mix (home plus three pages with images, one page view in four with a query string so it is built, one visit in five a site search, one in five a directory search, one in twenty the contact form); members also open the members-only page and the portal directory; users paced from their own random start, not Locust's `constant_pacing`; the test waits for the demo's background jobs and names the demo association; result: 95% of all requests under 200 ms, every page under 500 ms, at most 1.14 GB, so the minimum server (D-0151) holds | Claude (#136) | accepted (owner) |
 | D-0197 | 2026-12-05 | No Dependabot update PRs; dependencies bumped by hand, pip-audit stays in CI | Owner | accepted (owner) |
 | D-0198 | 2026-12-06 | Staff essentials (v0.3.2) before money: add and edit people, organizations, memberships and terms, a membership importer, portal invitations, applications online by default or started by staff, import, merge and group screens, notes, tasks and one search box; API writes for people, organizations, memberships and group memberships pulled forward from v0.6; the definition of done asks that staff can do it from a screen and API clients through the API | Owner (Claude's assessment) | accepted (owner) |
+| D-0206 | 2026-12-06 | First-run setup (#198): the association and the first staff account at install, from the environment or a one-time setup screen; environment wins and is locked; the association stored in the database, `OPEN_AMS_ASSOCIATION` still overrides; organizations get a website field; supersedes D-0029's setting-only reading | Owner (four choices), Claude (the rest) | accepted (owner) for the four choices; the rest proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -431,7 +432,9 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   primary or secondary, with a given association (details in session 4); dues collected for other bodies are billing
   (session 5). A membership belongs to a person or an organization; households only when a user needs them.
 - **Reason:** Owner accepted the proposed answers to 3.7 and 3.8, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). Many industries are federated (`plan/02` section 5); the REALTOR® layer then becomes mostly data and adapters.
-- **Status:** the "primary or secondary" part is superseded by D-0035 (session 4); the rest stands.
+- **Status:** the "primary or secondary" part is superseded by D-0035 (session 4); "a setting names this install's
+  association" is superseded by D-0206 (the association is stored in the database; the setting still overrides it);
+  the rest stands.
 
 ## D-0030: Duplicates and merge
 
@@ -3156,3 +3159,39 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0198 and D-0010: staff keep context on a member, follow up on work and find a record from anywhere,
   without a workflow engine.
 - **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+
+## D-0206: First-run setup: the association and the first staff account (#198)
+
+- **Decision:** A fresh install sets up its association and its first staff account without editing `.env`, or
+  entirely from `.env`. Supersedes the "a setting names this install's association" part of D-0029.
+  - **The association is stored in the database** (`people.ThisAssociation`, one row). `OPEN_AMS_ASSOCIATION` (a
+    UUID) still overrides it when set. Only an organization of kind association can be stored; there is one, so a
+    second is never made by setup.
+  - **The environment wins and is locked (owner).** `OPEN_AMS_ASSOCIATION_NAME`, `_EMAIL`, `_PHONE`, `_WEBSITE` and
+    `_ADDRESS_*` are written to the association at every `migrate` (made and stored when there is none and the name
+    is set). A detail set there is shown read-only on the setup screen, and the people edit service refuses changes
+    to it from staff and API clients (the name and website, and the association's preferred email, phone or address
+    row of a kind the environment sets); sync writes are allowed. Details not in the environment are entered on the
+    screen and edited later on the organization page.
+  - **A one-time setup link (owner).** While setup is unfinished, `migrate` prints `/setup/?token=...` to standard
+    output (not to the logs, since it holds a secret). Only the token's SHA-256 hash is stored; each `migrate` makes a
+    new one (the old link stops working); `setup_link` prints a fresh one; `OPEN_AMS_SETUP_TOKEN` fixes it for scripted
+    installs. Without a valid token the screen refuses (403). The token moves into the session and the address bar
+    drops it.
+  - **The first admin from the environment (owner).** `OPEN_AMS_ADMIN_EMAIL`, `_GIVEN_NAME` and `_FAMILY_NAME` make
+    that login at `migrate`, with no password (it signs in by emailed code).
+  - **The first staff account** (from the screen or the environment) is a superuser, as `createsuperuser` makes, with
+    the starter Executive role, a verified login address, a person record with that email address and an employee
+    relationship to the association. A password is optional on the screen. A login that already exists with that
+    address (from `createsuperuser`) is completed instead of refused.
+  - **Setup is finished** once there is an association and an active staff login with a role; then the link stops
+    working and `/setup/` answers 404. An upgraded install that already has both is finished at its next `migrate`.
+    The demo data stores its association and finishes setup.
+  - **Organizations get a website** (pages, API, catalogue) (owner). At finish, the association's address, phone and
+    email fill the website footer if all three of its fields are blank.
+  - Staff pages that need the association and find none say to finish the first-run setup.
+- **Reason:** The empty-install walkthrough of #188 found a fresh install unusable without editing `.env` and running
+  shell commands: no association and a first login without a role. D-0198 asks that staff can do the work from a
+  screen.
+- **Status:** the four points marked (owner) accepted by the owner, 2026-12-06; the rest proposed by Claude,
+  2026-12-06, open to the owner's overrule.

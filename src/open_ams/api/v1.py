@@ -244,6 +244,7 @@ class OrganizationOut(Schema):
     name: str | None = None
     kind: str | None = None
     parent: UUID | None = None
+    website: str | None = None
     created_at: datetime.datetime | None = None
     updated_at: datetime.datetime | None = None
     email_addresses: list[EmailOut] | None = None
@@ -257,7 +258,7 @@ class OrganizationPage(Schema):
 
 
 ORGANIZATION_FIELDS = {
-    **{f: f for f in ("uuid", "name", "kind")},
+    **{f: f for f in ("uuid", "name", "kind", "website")},
     "parent": "parent.uuid",
     "created_at": "created_at",
     "updated_at": "updated_at",
@@ -335,6 +336,7 @@ class OrganizationIn(Schema):
     name: str | None = None
     kind: str | None = None
     parent: UUID | None = Field(None, description="The UUID of the organization this one is part of.")
+    website: str | None = Field(None, description="The organization's website address, starting with https://.")
 
 
 class EmailIn(Schema):

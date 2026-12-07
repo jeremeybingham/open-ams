@@ -67,7 +67,9 @@ _RULES = (
     *_api_writes(_member_edits("people", "preferred_name", "birth_date")),  # birth date: sensitive, never to a token
     *[FieldRule("people", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
     *_member_sees("relationships", "role", "role_code", "start_date", "end_date", "is_primary"),
-    *_api_writes(_api_reads(_member_sees("organizations", "uuid", "name", "kind")), "name", "kind"),
+    *_api_writes(
+        _api_reads(_member_sees("organizations", "uuid", "name", "kind", "website")), "name", "kind", "website"
+    ),
     *[FieldRule("organizations", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
     *_contact("email_addresses", "email"),
     *_contact("phones", "number", "extension", "no_calls", "no_texts"),

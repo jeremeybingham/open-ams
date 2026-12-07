@@ -20,6 +20,7 @@ from open_ams.core.models import CustomFieldDefinition
 from open_ams.demo import MEMBER_EMAIL, Demo, register
 from open_ams.demo.words import FIRM_WORDS, PRACTICE_AREAS, SHORT_NAMES
 from open_ams.people.duplicates import dismiss_pair, flag_duplicates
+from open_ams.people.federation import store
 from open_ams.people.merge import merge_people
 from open_ams.people.models import (
     Address,
@@ -97,6 +98,7 @@ def _federation(demo: Demo, contacts: _Contacts) -> Organization:
     for association, slug in ((national, "naep"), (state, "esa"), (local, "riverbend")):
         contacts.add(association, ("info", slug), business=True)
     demo.count("associations", 3)
+    store(local)  # this install's association (D-0206)
     return local
 
 
@@ -279,6 +281,7 @@ def _member_login() -> Any:
         "people.Address",
         "people.DuplicatePair",
         "people.PersonMerge",
+        "people.ThisAssociation",
         "core.CustomFieldDefinition",
     ],
 )
