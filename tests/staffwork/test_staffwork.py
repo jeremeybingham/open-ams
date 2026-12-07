@@ -4,15 +4,17 @@
 import datetime
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.urls import reverse
 from django.utils import timezone
 
 from open_ams.attention import queue
+from open_ams.groups.models import Group, GroupType
 from open_ams.people.merge import merge_people
 from open_ams.people.models import ContactType, EmailAddress, Organization, Person, Phone
 from open_ams.permissions import staff
-from open_ams.staffwork import edit, search
+from open_ams.staffwork import edit, links, search
 from open_ams.staffwork.models import Note, Task
 from tests.people.test_staff_edit import post, staff_client
 from tests.people.test_staff_views import make_user
@@ -161,8 +163,6 @@ def test_overdue_tasks_reach_needs_attention(ada):
 
 def test_dashboard_tile_lists_my_tasks(ada):
     client = staff_client("membership")
-    from django.contrib.auth import get_user_model
-
     me = get_user_model().objects.get(email="clerk@example.org")
     edit.add_task(staff(me), "Phone the board", assignee=me)
     page = client.get(reverse("wagtailadmin_home"))
@@ -216,3 +216,31 @@ def test_extra_provider_registers(ada):
         assert any(r.title == "Hit" for _p, rs in search.find(clerk, "zzz") for r in rs)
     finally:
         search._providers.pop("extra")
+
+
+def test_task_list_and_page_name_the_record(ada, office):
+    """#202: "About" said only "Person"."""
+    client = staff_client("membership")
+    clerk = staff(get_user_model().objects.get(email="clerk@example.org"))
+    task = edit.add_task(clerk, "Call", assignee=clerk.user, link=ada)
+    edit.add_task(clerk, "Visit", assignee=clerk.user, link=office)
+    member = reverse("open_ams_people:member", args=[ada.pk])
+    listing = client.get(reverse("open_ams_staffwork:tasks")).text
+    assert f'<a href="{member}">Ada Quill</a>' in listing
+    organization = reverse("open_ams_people:organization", args=[office.pk])
+    assert f'<a href="{organization}">Quill Realty</a>' in listing
+    page = client.get(reverse("open_ams_staffwork:task", args=[task.pk])).text
+    assert f'<a href="{member}">Ada Quill</a>' in page
+    assert links.resolve(staff(make_user("nobody")), task.link_type_id, task.link_id) is None
+
+
+def test_search_finds_groups(ada):
+    """#202: the search box found no groups."""
+    kind = GroupType.objects.get(code="committee")
+    group = Group.objects.create(name="Education Committee", type=kind)
+    url = reverse("open_ams_groups:group", args=[group.pk])
+    found = search.find(subject("read_only", name="ro"), "education")
+    assert [(r.title, r.url, r.detail) for _p, rs in found for r in rs] == [("Education Committee", url, kind.label)]
+    assert search.find(staff(make_user("nobody")), "education") == []
+    done = staff_client("membership").get(reverse("open_ams_staffwork:search"), {"q": "education"})
+    assert done.status_code == 302 and done.url == url

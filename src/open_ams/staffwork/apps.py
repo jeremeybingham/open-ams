@@ -17,5 +17,5 @@ class StaffworkConfig(AppConfig):
         )
 
         links.register_core()  # people and organizations can be linked to a task
-        search.register_core()  # the people and organizations search providers
+        search.register_core()  # the people, organizations and groups search providers
         staff.register()  # the notes and tasks panels on the member and organization pages

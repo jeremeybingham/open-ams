@@ -14,7 +14,7 @@ A module or layer registers a provider in its ``AppConfig.ready``::
 A provider's function gets the staff subject and the text typed (at least ``MIN_LENGTH`` characters, whitespace
 trimmed) and returns up to ``LIMIT`` results through the permission service: rows through ``scoped``, fields only when
 ``can_see``. A provider the staff user holds no permission for is skipped. Here: people (name, member number, email
-address, phone) and organizations (name); the name search uses the trigram index on the name (D-0020).
+address, phone), organizations (name) and groups (name); the people name search uses the trigram index (D-0020).
 """
 
 import re
@@ -154,8 +154,30 @@ def _organizations(subject: Subject, text: str) -> list[Result]:
     ]
 
 
+def _groups(subject: Subject, text: str) -> list[Result]:
+    from open_ams.groups.models import Group
+
+    if not can_see(subject, "groups", "name"):
+        return []
+    condition = Q()
+    for word in text.split():
+        condition &= Q(name__icontains=word)
+    rows = scoped(subject, "groups", Group.objects.filter(condition).select_related("type")).order_by("name", "pk")
+    sees_type = can_see(subject, "groups", "type")
+    return [
+        Result(
+            title=group.name,
+            url=reverse("open_ams_groups:group", args=[group.pk]),
+            detail=group.type.label if sees_type else "",
+            exact=group.name.lower() == text.lower(),
+        )
+        for group in rows[:LIMIT]
+    ]
+
+
 def register_core() -> None:
     register_provider(
         Provider("people", _("People"), "people.view_person", _people, order=10),
         Provider("organizations", _("Organizations"), "people.view_organization", _organizations, order=20),
+        Provider("groups", _("Groups"), "groups.view_group", _groups, order=30),
     )
