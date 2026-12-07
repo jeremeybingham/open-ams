@@ -205,6 +205,20 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0194 | 2026-11-29 | Website accessibility guards (#134): alt text required on image blocks and news images unless marked decorative (empty `alt`); a heading-order check over what editors add below the title (rich text headings and block headings as level 2; no skipped level, none empty) that warns on saving a draft and refuses the editor's Publish, read from the blocks, not the rendered page; Wagtail's user bar with its content checker on public pages for editors; axe on every website page type, the form thank-you page and the user bar; a manual keyboard and screen reader check before each release, listed in the plan; `ACCESSIBILITY.md` (AA as a target, not a claim; barriers as `accessibility` issues, acknowledged within 7 days) | Claude (#134) | accepted (owner) |
 | D-0195 | 2026-11-30 | Load test with public pages (#136): 4,000 signed-out website visits an hour next to D-0149's portal and staff mix (home plus three pages with images, one page view in four with a query string so it is built, one visit in five a site search, one in five a directory search, one in twenty the contact form); members also open the members-only page and the portal directory; users paced from their own random start, not Locust's `constant_pacing`; the test waits for the demo's background jobs and names the demo association; result: 95% of all requests under 200 ms, every page under 500 ms, at most 1.14 GB, so the minimum server (D-0151) holds | Claude (#136) | accepted (owner) |
 | D-0197 | 2026-12-05 | No Dependabot update PRs; dependencies bumped by hand, pip-audit stays in CI | Owner | accepted (owner) |
+| D-0198 | 2026-12-06 | Staff essentials (v0.3.2) before money: add and edit people, organizations, memberships and terms, a membership importer, portal invitations, applications online by default or started by staff, import, merge and group screens, notes, tasks and one search box; API writes for people, organizations, memberships and group memberships pulled forward from v0.6; the definition of done asks that staff can do it from a screen and API clients through the API | Owner (Claude's assessment) | accepted (owner) |
+| D-0199 | 2026-12-06 | People and organizations edited by staff, portal and API (#181): one edit service `open_ams.people.edit`; duplicates flagged on add, never refused; one preferred contact point per kind; contact points get UUIDs; a write level on the people resource (people, organizations, contact points); Organizations in the sidebar | Claude (#181) | accepted (owner) |
+| D-0200 | 2026-12-06 | Memberships and terms by hand (#182): edit service `open_ams.memberships.edit`; a new membership starts applied, provisional or active; eligibility failures are warnings passed with a note kept on the term; the membership importer keeps history as given, without checks or moves; a write level on the memberships resource | Claude (#182) | accepted (owner) |
+| D-0201 | 2026-12-06 | Portal invitations, online signup and staff-started applications (#183): one invitation service, hashed tokens valid 14 days; signup at `/join/<type code>/` only after an emailed code, before any record is made; staff invite a person to review an application or submit it for them; API endpoints for both | Claude (#183) | accepted (owner) |
+| D-0202 | 2026-12-07 | Import screens (#184): upload, map, test run, run and history over `open_ams.imports.service`; row outcomes without cell values; the original file not kept; no new permission; no import API yet | Claude (#184) | accepted (owner) |
+| D-0203 | 2026-12-07 | Duplicate review and merge screens (#185): one compare screen reached from Duplicates, Needs attention and "Merge with…"; staff choose the record and each differing value; what moves shown as counts; "Not a duplicate" dismisses the pair; no merge API | Claude (#185) | accepted (owner) |
+| D-0204 | 2026-12-07 | Group screens and API (#186): rosters as of a date; terms ended, never deleted; group types and positions under Settings; `/api/v1/groups/` and its members, terms named by integer id under their group | Claude (#186) | accepted (owner) |
+| D-0205 | 2026-12-07 | Staff notes, tasks and search (#187): new module `open_ams.staffwork`; notes staff-only, the author edits for 24 hours, anyone who adds notes may pin; tasks linked to any registered record, a My tasks tile, overdue tasks in Needs attention; the sidebar search finds people and organizations; no API for notes or tasks | Claude (#187) | accepted (owner) |
+| D-0206 | 2026-12-06 | First-run setup (#198): the association and the first staff account at install, from the environment or a one-time setup screen; environment wins and is locked; the association stored in the database, `OPEN_AMS_ASSOCIATION` still overrides; organizations get a website field; supersedes D-0029's setting-only reading | Owner (four choices), Claude (the rest) | accepted (owner) |
+| D-0207 | 2026-12-07 | Import mapping starts filled in (#199): a new upload is mapped by column names at once, rows matched on the first match key a mapped column fills (UUID, member number, email); refines D-0202's start step | Claude (#199) | accepted (owner) |
+| D-0208 | 2026-12-07 | Membership screens (#200): Renew on a membership with a term; a term already over is confirmed with "Save anyway" and the status left to the daily job; Start an application says why no type is offered (refines D-0200, D-0201) | Claude (#200) | accepted (owner) |
+| D-0209 | 2026-12-07 | Merge drops contact points the survivor already has; opt-outs carry over; the merge record lists kind and UUID, not values | Claude (#201) | accepted (owner) |
+| D-0210 | 2026-12-07 | Organization people, task subjects and group search (#202): add a person from an organization's page by search then form; tasks name the record they are about; the search box finds groups, so `staffwork` moves above `groups` in the layers (refines D-0205) | Claude (#202) | accepted (owner) |
+| D-0211 | 2026-12-07 | The directory opt-out stays available on the member page while the directory is off, with a line saying when it takes effect (#203; refines D-0193) | Claude (#203) | accepted (owner) |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -430,7 +444,9 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   primary or secondary, with a given association (details in session 4); dues collected for other bodies are billing
   (session 5). A membership belongs to a person or an organization; households only when a user needs them.
 - **Reason:** Owner accepted the proposed answers to 3.7 and 3.8, session 3, 2026-11-27 ([`plan/05-modules-and-data-model.md`](plan/05-modules-and-data-model.md)). Many industries are federated (`plan/02` section 5); the REALTOR® layer then becomes mostly data and adapters.
-- **Status:** the "primary or secondary" part is superseded by D-0035 (session 4); the rest stands.
+- **Status:** the "primary or secondary" part is superseded by D-0035 (session 4); "a setting names this install's
+  association" is superseded by D-0206 (the association is stored in the database; the setting still overrides it);
+  the rest stands.
 
 ## D-0030: Duplicates and merge
 
@@ -2920,3 +2936,354 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   packages. Wagtail stays on its LTS (D-0015), which a manual bump has to respect.
 - **Reason:** Owner request, 2026-12-05: the update pull requests clutter the repository.
 - **Status:** accepted by the owner, 2026-12-05.
+
+## D-0198: Staff essentials before money
+
+- **Decision:** A new milestone, **v0.3.2 Staff essentials** (tracker #188, issues #181 to #187), comes after v0.3.1
+  and before v0.4 Money and the REALTOR® layer's no-money work. It holds the everyday staff jobs every AMS has, which
+  were never written as issues:
+  - add and edit people and organizations, their contact points and relationships, and an organization page (#181);
+  - add a membership and a term by hand, and import existing memberships and terms (#182);
+  - portal invitations, and applications for newcomers (#183): online is the default (a newcomer with no record
+    signs up on the application path only, giving name and email and confirming it by code; general signup stays
+    closed), and staff can also start an application on someone's behalf, which invites them to finish it (owner,
+    2026-12-06);
+  - import screens (#184), duplicate review and merge screens (#185), group screens (#186);
+  - notes, tasks and one staff search box, as planned in 7.1 of `plan/09-experience-and-reporting.md` (#187).
+
+  API writes (`POST`, `PATCH`) for people, organizations, their contact points, memberships, terms and group
+  memberships move forward from v0.6 into these issues; the rest of D-0196's "every important record editable through
+  the API" stays in v0.6.
+
+  The definition of done (D-0113) gains a line: a staff user can do it from a screen, and an API client through the
+  API where the record is meant to be editable (D-0196); a service that only tests reach is not done. A milestone that
+  adds staff work closes after a walkthrough on a fresh, empty install (no demo data).
+- **Reason:** An assessment on 2026-12-06, after the how-to guide (#179) was written: staff could not add or edit a
+  person, add a membership by hand, import existing memberships, give a portal login, run an import or merge
+  duplicates from a screen, and the API only read, so no path wrote these records. v0.1 and v0.2 issues were written
+  as data models and engines; the staff-shell prototype (#22) measured reading only; the definition of done had no
+  check that a person can use a feature, tests called services directly, and demo data filled every screen. Compared
+  with other AMS products these are day-one features; the foundations (permissions, lifecycle, requirements,
+  reporting) are in place, so most of the work is screens and thin services. The version number v0.3.2 avoids
+  renumbering the later milestones again (as D-0178 and D-0184 did). The owner accepted every proposal,
+  including the numbering and the API writes moved forward, and set #183's rule, 2026-12-06.
+- **Status:** accepted by the owner, 2026-12-06.
+
+## D-0199: Adding and editing people and organizations (#181)
+
+- **Decision:** How #181 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One edit service.** `open_ams.people.edit` creates and updates people and organizations, adds, changes and
+    removes contact points and adds and ends relationships. Staff screens, the portal and the API all call it; it
+    checks the action permission, the record scope and the field policy (D-0106), runs the model checks and records
+    history. The form helpers the portal used (`portal/profile.py`) moved to `open_ams.people.forms`, so the staff
+    screens and the portal build the same forms.
+  - **Members** change only their own record and their own contact points through the portal, without an action
+    permission (as before, D-0142); they never add organization contact points.
+  - **Duplicates** are checked when a person is added and when a person's email or phone is added; a likely match is
+    flagged for the Duplicates queue and the staff screen says so, never refused (D-0030).
+  - **One preferred per kind:** a contact point saved as preferred takes it over from the owner's other one of that
+    kind; a new primary relationship takes over from the current primary one.
+  - **An organization's parent** follows the field rule of its kind: whoever may edit the kind may edit the parent,
+    and only to an organization in their scope.
+  - **Contact points get a UUID** (migration `people.0004`) so API clients can name them; API answers include it.
+  - **API writes** (D-0172): the people resource gains a **write** level (add and change people and organizations,
+    add, change and delete their contact points). `POST /people/`, `PATCH /people/{uuid}/`, the same for
+    `/organizations/`, and `POST`, `PATCH`, `DELETE` under `/{people|organizations}/{uuid}/{email_addresses|phones|
+    addresses}/`. A field closed to the client answers 403 with the field names; an invalid value 422 with the
+    reasons per field; a row outside the client's scope 404. History records the client's id (`api_client`), never a
+    name. Organizations are read at `GET /organizations/` and `GET /organizations/{uuid}/` under the people resource.
+    Custom fields and relationships are not written through the API yet.
+  - **Screens:** Organizations is a top-level sidebar item (after People) with its list and page; the relationship
+    form offers up to 100 organizations at a time with a name search.
+- **Reason:** D-0196 and D-0198: a change goes through the service that owns it, and a staff user and an API client
+  can both make it. Moving the forms avoids two copies of the field-policy form logic; UUIDs avoid exposing database
+  ids in the API.
+- **Status:** proposed by Claude, 2026-12-06; accepted by the owner, 2026-12-07.
+
+## D-0200: Adding memberships and terms by hand, the membership importer (#182)
+
+- **Decision:** How #182 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One edit service.** `open_ams.memberships.edit` adds a membership, adds a term and corrects a term; the staff
+    screens and the API call it. It checks the action permissions (`add_membership`, plus `add_membershipterm` when a
+    first term is added; `change_membershipterm` to correct), the record scopes of the holder, the association and
+    the membership, and the field policy (D-0106).
+  - **Starting status:** applied, provisional or active. An applied membership gets no term and no eligibility check
+    (its first term comes when it is admitted; staff-started applications are #183). Every later status change is a
+    move (D-0036). A person or organization cannot get a second open or held membership of the same type with the
+    same association.
+  - **Eligibility as a warning:** adding a provisional or active membership, or a join or renewal term, runs the
+    type's checks; a failure is shown as warnings and staff go ahead by writing a note. The note is kept on the term
+    (new field `MembershipTerm.note`, migration `memberships.0006`); the API answers 422 with the reasons under
+    `eligibility` until a note is sent. A reinstatement or a term "entered by staff" skips the checks. Layer
+    validators always apply.
+  - **Term dates** default to the type's term rule (the next term starts the day after the latest one ends). A term's
+    dates are corrected only while no other record links to it (billing's invoices, later); the note can always be
+    changed. Terms have no UUID, so the API adds them but does not change them.
+  - **Organizations** get the memberships panel on their page, through a new organization-page panel registry in
+    `open_ams.people.staff` (Overview only).
+  - **Importer:** one row is one person's membership with at most one term. The person is found by UUID, member number
+    or email (the lookup moved from the credentials importer to `open_ams.people.imports`). A membership matches on
+    its UUID or on type, association and (when given) join date. A new one keeps the row's status and end date as
+    given, without checks or moves; a matched one whose status differs is an error row ("use a status move"). A term
+    is added (granted "imported") when the row has a term start the membership does not have yet. Organizations'
+    memberships are not imported. Ready-made mapping "Simple membership file": Member number, Membership type,
+    Status, Joined, Ended, Term start, Term end.
+  - **API:** the memberships resource gains a **write** level (add and change memberships and terms) and its read
+    level now includes terms. Status moves stay with staff screens and jobs.
+- **Reason:** D-0113, D-0196 and D-0198: staff and API clients can both make the change, through the service that
+  owns it. Checks as warnings fit hand entry of records that often predate the rules; history imports must keep
+  what was, so they bypass checks and moves but never change a stored status.
+- **Status:** proposed by Claude, 2026-12-06; accepted by the owner, 2026-12-07.
+
+## D-0201: Portal invitations, online applications for newcomers, applications started by staff (#183)
+
+- **Decision:** How #183 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One invitation service.** `open_ams.accounts.invitations` makes, sends, accepts, disables and enables; the
+    member page, the bulk action on saved lists, the staff-started application and the API all call it. It checks
+    the permission `accounts.add_invitation` (disable and enable: `accounts.manage_login`) and the person's record
+    scopes. The grants for both live in `people/access.py`, because the starter roles do not exist yet when
+    `accounts` loads.
+  - **Tokens:** random, shown only in the email; the database keeps a SHA-256 hash. Opening the link does not use
+    it up (mail scanners open links); setting a password, or choosing to sign in by emailed code, does. An
+    invitation lasts **14 days**; a resend **replaces** the old one. Accepting confirms the email address.
+  - **Who may be invited:** a person with an email address and no login, whose address is not another login. A person
+    with a login gets no invitation; a started application sends them a plain message with the link instead.
+  - **Disable and enable** a portal login from the person's page. A login of a staff member or superuser cannot be
+    disabled there; staff logins are managed with the staff roles.
+  - **Online signup** only on the application path: `/join/<type code>/`, for a type that takes online applications.
+    A visitor gives name and email, confirms a six-digit emailed code, and only then gets a person record, a
+    preferred email, a login (address confirmed) and lands in the application form. The pending signup lives in the
+    session, so an abused address leaves no records. Codes last 10 minutes, 5 tries, 5 codes per hour per client and
+    per address; a hidden field catches robots. A possible duplicate is flagged for staff (D-0030), never merged.
+    General signup stays closed (D-0031).
+  - **Staff-started application:** from the member page, or after "Add person". Staff choose a type and fill in
+    what they know (everything optional), then either invite the person to review and send it (a draft,
+    `ApplicationDraft`, prefills the portal form and goes away when sent; a person without a login gets an
+    invitation that lands in the application) or submit it for them (`Application.submitted_by` records the staff
+    member). Staff may enter a type that takes no online applications (a paper form); the invitation route needs
+    an online type. The same checks and checklist steps apply (D-0164).
+  - **API:** `POST /people/{uuid}/invitation/` (people write) and `POST /applications/` (memberships write; with
+    `submit` true it submits for the person, otherwise it starts and invites). An API client has no staff user, so
+    nothing is recorded as `submitted_by` or `started_by`; the change history names the client.
+- **Reason:** D-0113, D-0196 and D-0198: staff and API clients can both do it, through the service that owns it.
+  Hashing, non-consuming links, no records before the code is right and limits keep the open signup from becoming
+  an account-farming door.
+- **Status:** proposed by Claude, 2026-12-06; accepted by the owner, 2026-12-07.
+
+## D-0202: Import screens (#184)
+
+- **Decision:** How #184 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **Screens, no new rules.** Under Members in the sidebar, **Imports** lists every run (the history). **Upload a
+    file** takes the importer (people, credentials, evidence, memberships, and any a layer registers) and a CSV or
+    `.xlsx` file of up to 25 MB. The run page starts the mapping from the column names, a ready-made mapping or a
+    saved one, lets staff choose a field for each column and the match key, and may save the mapping by name. **Save
+    and run the test** queues the test run; when it is done the page shows the counts and **Run the import**. Both
+    jobs run in the background as the staff member (D-0136); the page refreshes itself every 5 seconds while one
+    runs, and shows rows done while importing. Every step calls `open_ams.imports.service`, so the permission
+    checks are the framework's.
+  - **Row by row.** A page lists each row's number, outcome, messages and duplicates, filtered by outcome. It shows
+    **no cell values**: a read-only role may view runs, and what staff see of a person goes through the field
+    policy. The report download holds the file's cells, is recorded as an access (D-0136), and needs the same view
+    permission as before.
+  - **History and files.** The original file is not kept: the rows copy it, and the report CSV reproduces it with
+    each row's outcome. Rows go after `OPEN_AMS_RETENTION_IMPORT_ROWS_DAYS` (D-0136); the run, its counts and the
+    changes in the change history stay, and after pruning the screens say so.
+  - **Needs attention.** Failed imports and imports with refused rows link to the run page.
+  - **Who.** No new permission: `imports.add_importrun` (upload, map, test, import) and `imports.view_importrun`
+    (see runs, rows and the report) are already held by the executive and membership roles; accounting, education
+    and read-only view only.
+  - **No API yet.** The import screens are staff-only for now; an import over the API is not part of D-0198's
+    list. Staff can still use `import_file` on the command line.
+- **Reason:** D-0113, D-0196 and D-0198: staff can import from a screen. The screens only call the service that
+  owns the steps. Showing outcomes without cells keeps the field policy (D-0106) intact on a screen any viewer opens.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0203: Duplicate review and merge screens (#185)
+
+- **Decision:** How #185 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One compare screen for every route.** `/admin/people/merge/A/B/` compares two people. The **Duplicates** list
+    (under Members), the "Possible duplicates" items in Needs attention (D-0163) and **Merge with…** on the member
+    page (a search by name or member number) all lead to it, so a pair the rules never flagged can be merged too.
+    The list shows a pair only when the staff user may see both people (record scopes, D-0106).
+  - **Choices.** Staff pick the record to keep (the one with a member number by default) and, for each field where
+    both people have a different value, whose value stays; a value only one has is kept. This is `merge_people`'s
+    `take`. Only fields the staff user may see are shown or chosen.
+  - **What moves** is shown as counts per kind of record (contact points, memberships, credentials, groups, and so
+    on, found by the same walk of relations the merge uses), only for kinds the staff user may view, not as lists of
+    rows. A layer's records appear without code.
+  - **Refusals** the service raises (two logins, overlapping terms) show on the page and nothing changes.
+  - **Not a duplicate** marks the pair dismissed (`dismiss_pair`), so the rules do not flag it again. Merge needs
+    `people.merge_person`; dismissing needs `people.change_duplicatepair`; read-only roles may open the list.
+  - **No API.** Merge over the API is not part of D-0198's list.
+- **Reason:** D-0030 and D-0198: staff can merge from a screen, through the service that owns the rules. Counts keep
+  the screen small and inside the field policy.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0204: Group screens and API (#186)
+
+- **Decision:** How #186 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **Screens.** **Groups** under Members in the staff sidebar (at `/admin/association-groups/`, because Wagtail's own
+    user-group screens already hold `/admin/groups/`). The list filters by type and by active or ended; the group page
+    shows the roster **as of a date** (`?on=`), the terms not in force that day, and the subgroups. Staff add or edit
+    a group, find a person (by name or member number) and give them a position, correct a term, end a term, or end
+    a person's membership in the group (every term in force). The member page's groups panel offers the same from
+    the other side.
+  - **Terms are ended, never deleted.** "Remove" means a last day, and a mistaken end is reopened by clearing the end
+    date, so history stays (D-0028).
+  - **Code lists** (group types and positions) are under Settings as **Group types** and **Group positions**; a
+    retired position cannot be given.
+  - **Permissions.** Existing ones: `groups.add_group` and `change_group` for groups, `add_groupmembership` and
+    `change_groupmembership` for terms. Fields go through the field policy (D-0106); the parent group is edited
+    with the type.
+  - **API.** `/api/v1/groups/` (list, read, add, change) and `/api/v1/groups/{uuid}/members/` (the roster on a date or
+    all terms; add; change a term, where setting `end_date` ends it and `null` reopens it). API clients are opted in
+    field by field: name, type, description, dates, visibility and a term's position and dates; not the UUID, the
+    type's code or the record's timestamps. Members and website visitors see what they did before.
+  - **Terms are identified by their integer `id`.** A term has no UUID and adding one needs a change-history
+    trigger migration; the `id` is only valid under its group in the URL.
+  - **Editing a term needs the change permission too**, because the field policy asks for it on any edit, so an API
+    client that adds terms holds `change_groupmembership` as well as `add_groupmembership`.
+- **Reason:** D-0113 and D-0198: staff can manage a group's people from a screen and clients through the API, with
+  history kept and the field policy and record scopes applying as everywhere else.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0205: Staff notes, tasks and the search box (#187)
+
+- **Decision:** How #187 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **New module `open_ams.staffwork`** (same layer as groups and accounts): `Note` on a person or an organization and
+    `Task` with a title, details, assignee, due date and an optional link to any record. Both keep change history.
+  - **Notes** show on the member and organization page (pinned first, then newest) with author and date. The author
+    may edit or delete a note for **24 hours**; with the change or delete permission, any time. Anyone who may add
+    notes may pin or unpin any note. All staff roles see notes, including `read_only`; nobody outside staff does, and
+    there is no API for notes or tasks (screens only; notes are staff-private).
+  - **Roles.** `executive`: everything. `membership`: view and add notes; everything on tasks. `accounting` and
+    `education`: view and add notes; view, add and change tasks. `read_only`: view both.
+  - **Tasks.** A generic link through a registry of linkable record kinds (`staffwork.links`; people and organizations
+    to start, layers add more). Merging two people repoints their tasks. An assignee is an active login holding a
+    role, as in Needs attention. **Tasks** is a top-level sidebar item (`/admin/work/tasks/`): mine or all, open or
+    done. The member page lists the record's open tasks.
+  - **Dashboard and queue.** A **My tasks** tile on the dashboard (soonest due first, overdue marked). Overdue tasks
+    are a Needs attention source whose title holds no task text, because a task title may name a person.
+  - **Search.** The first admin search area, so the sidebar search box opens `/admin/work/find/?q=`. At least two
+    characters. People: name words (trigram index), preferred name, member number, email (contains) and phone (digits,
+    at least four). Organizations: name words. Rows go through the permission service; one match goes straight to its
+    page. Layers add a provider with `staffwork.search.register_provider`.
+- **Reason:** D-0198 and D-0010: staff keep context on a member, follow up on work and find a record from anywhere,
+  without a workflow engine.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0206: First-run setup: the association and the first staff account (#198)
+
+- **Decision:** A fresh install sets up its association and its first staff account without editing `.env`, or
+  entirely from `.env`. Supersedes the "a setting names this install's association" part of D-0029.
+  - **The association is stored in the database** (`people.ThisAssociation`, one row). `OPEN_AMS_ASSOCIATION` (a
+    UUID) still overrides it when set. Only an organization of kind association can be stored; there is one, so a
+    second is never made by setup.
+  - **The environment wins and is locked (owner).** `OPEN_AMS_ASSOCIATION_NAME`, `_EMAIL`, `_PHONE`, `_WEBSITE` and
+    `_ADDRESS_*` are written to the association at every `migrate` (made and stored when there is none and the name
+    is set). A detail set there is shown read-only on the setup screen, and the people edit service refuses changes
+    to it from staff and API clients (the name and website, and the association's preferred email, phone or address
+    row of a kind the environment sets); sync writes are allowed. Details not in the environment are entered on the
+    screen and edited later on the organization page.
+  - **A one-time setup link (owner).** While setup is unfinished, `migrate` prints `/setup/?token=...` to standard
+    output (not to the logs, since it holds a secret). Only the token's SHA-256 hash is stored; each `migrate` makes a
+    new one (the old link stops working); `setup_link` prints a fresh one; `OPEN_AMS_SETUP_TOKEN` fixes it for scripted
+    installs. Without a valid token the screen refuses (403). The token moves into the session and the address bar
+    drops it.
+  - **The first admin from the environment (owner).** `OPEN_AMS_ADMIN_EMAIL`, `_GIVEN_NAME` and `_FAMILY_NAME` make
+    that login at `migrate`, with no password (it signs in by emailed code).
+  - **The first staff account** (from the screen or the environment) is a superuser, as `createsuperuser` makes, with
+    the starter Executive role, a verified login address, a person record with that email address and an employee
+    relationship to the association. A password is optional on the screen. A login that already exists with that
+    address (from `createsuperuser`) is completed instead of refused.
+  - **Setup is finished** once there is an association and an active staff login with a role; then the link stops
+    working and `/setup/` answers 404. An upgraded install that already has both is finished at its next `migrate`.
+    The demo data stores its association and finishes setup.
+  - **Organizations get a website** (pages, API, catalogue) (owner). At finish, the association's address, phone and
+    email fill the website footer if all three of its fields are blank.
+  - Staff pages that need the association and find none say to finish the first-run setup.
+- **Reason:** The empty-install walkthrough of #188 found a fresh install unusable without editing `.env` and running
+  shell commands: no association and a first login without a role. D-0198 asks that staff can do the work from a
+  screen.
+- **Status:** the four points marked (owner) accepted by the owner, 2026-12-06; the rest proposed by Claude,
+  2026-12-06, and accepted by the owner, 2026-12-07.
+
+## D-0207: The import mapping starts filled in (#199)
+
+- **Decision:** Refines D-0202's start step; a default open to the owner's overrule.
+  - **Applied at upload.** A new import is mapped by its column names (field keys, labels and aliases,
+    `service.suggest_mapping`) as soon as the file is uploaded, so the run page opens with the matching columns
+    chosen and a message saying how many matched. **Use** stays for switching to a ready-made or saved mapping, or
+    back to the name match.
+  - **The match key.** Rows are matched on the first of the importer's match keys that a mapped column fills, in the
+    importer's order (people: UUID, member number, email, then text custom fields); none when no column fills one.
+    The name match from **Use** sets it the same way.
+  - **A suggestion staff may not use** (a field outside their rights) is not applied: the run stays unmapped and
+    staff choose the fields, as before.
+  - The `import_file` command is unchanged: it maps by names only with `--suggest` and matches only with `--match-on`.
+- **Reason:** The empty-install walkthrough (#188, item 3) found every column on "(do not import)" although "Match
+  columns by their names" was the selected start, with nothing saying **Use** had to be pressed.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0208: Renew, ended terms and empty application types on the membership screens (#200)
+
+- **Decision:** Refines D-0200 and D-0201; each point is a default open to the owner's overrule.
+  - **Renew** is offered on a provisional, active or suspended membership that has a term; a lapsed or ended one is
+    reinstated with a status move and **Add term**, which stays as it was. It opens the term form with "Renewed" and
+    both dates of the next term filled in. It records the term only (dues come with billing).
+  - **An ended term is confirmed, not refused or corrected.** Adding a provisional or active membership, adding a term
+    or changing a term's end date so that the latest term and its grace period are over shows what the daily job will
+    do and asks staff to tick "Save anyway". The status is not changed for them: a membership cannot start as lapsed
+    (D-0036). No warning while a status move is scheduled, which the job leaves alone. The API and the importer keep
+    what they are given, as before (D-0200).
+  - **Start an application** says why no type is offered: no active type, none a person can hold, or the person holds
+    or has applied for them all. Online applications do not limit the list (staff may enter a paper form, D-0201), but
+    a type that takes none offers only submitting on the person's behalf, and the screens say so. Staff who may change
+    membership types get a link to them.
+- **Reason:** The empty-install walkthrough of #188 (items 4, 5 and 8).
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0209: Merge drops repeated contact points (#201)
+
+- **Decision:** Refines D-0135 and D-0203; each point is a default open to the owner's overrule.
+  - **The same one** means: an email address in any case; a phone with the same digits and the same extension digits
+    (so a number written with and without its country code counts as two); a postal address with the same lines, town,
+    region, postal code and country, ignoring case and spacing (so "St" and "Street" count as two).
+  - **Whatever the type.** The survivor's row stays with its own type and preferred flag. A repeat within the merged
+    person's own rows is dropped too. Rows the survivor already listed twice are left alone.
+  - **Opt-outs carry over.** "No calls", "no texts" and "no mail" on a dropped row are set on the row that stays, so a
+    merge never opts someone back in.
+  - **Pointing rows move.** Sent messages, and any later record that points to a contact point, point to the row that
+    stays.
+  - **The merge record** lists each dropped row by kind and UUID, with the UUID that stayed. It holds no values; the
+    change history of the dropped rows has them.
+  - People only, as merging is (D-0135).
+- **Reason:** The empty-install walkthrough of #188 (item 6) found the same phone number listed twice after a merge.
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0210: Organization people, task subjects and group search (#202)
+
+- **Decision:** Refines D-0199, D-0204 and D-0205; each point is a default open to the owner's overrule.
+  - **Add a person from an organization.** The People section of an organization's page offers **Add a person**: find
+    the person by name or member number, then give role, start date and primary. It saves through the same edit
+    service as the person's page and needs the same permission to add a relationship. Group screens use the same
+    person search, which matches each word of a name (so a full name finds the person) and searches member numbers
+    only for staff who may see them.
+  - **Tasks name their record.** The task list and the task page show the person's or organization's name, linked, to
+    staff who may see the record; without the right to see the name, the kind of record. A linkable kind gives its
+    name through `staffwork.links.register(..., name)`. Overdue-queue titles still hold no names.
+  - **Groups in the search box.** By words of the name, ended groups included, through the permission service, with
+    the group type beside each.
+  - **Layers.** `staffwork` was on the same layer as `groups` and `accounts` (D-0205); it now sits above them, so it
+    may read groups. Neither imports it.
+- **Reason:** The empty-install walkthrough of #188 (items 7, 9 and 10).
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.
+
+## D-0211: Directory opt-out while the directory is off (#203)
+
+- **Decision:** Refines D-0193. While the member directory is off, the member page still offers **Take out of the
+  directory** and **Remove the opt-out**, with a line saying that a change takes effect when the directory is turned
+  on; the confirmation after taking someone out says the same.
+- **Reason:** A member may ask to be left out before the directory is turned on; hiding the action would leave staff
+  nowhere to record it. Found in the empty-install walkthrough of #188 (item 12).
+- **Status:** proposed by Claude, 2026-12-07; accepted by the owner, 2026-12-07.

@@ -76,10 +76,8 @@ compose up -d --wait --quiet-pull > /dev/null
 
 progress 4 "demo data ($members members) and load-test logins"
 compose exec -T web django-admin demo_data --members "$members" > "$out/demo_data.txt"
-# As the install guide says: name the demo association, so current memberships count (the portal directory and
-# members-only pages admit only members of this association).
-grep '^OPEN_AMS_ASSOCIATION=' "$out/demo_data.txt" | inbox sh -c 'cat >> /srv/compose/.env'
-compose up -d --wait --quiet-pull > /dev/null
+# demo_data stores the demo association as this install's and finishes the first-run setup (D-0206). It needs an
+# empty database, so this test sets no OPEN_AMS_ASSOCIATION_* or OPEN_AMS_ADMIN_* lines.
 compose exec -T -e LOADTEST_PASSWORD="$password" -e LOADTEST_STAFF="$staff" web \
   django-admin shell --no-imports < loadtest/prepare.py > "$out/data.json"
 # The demo leaves background jobs (requirement statuses, report runs) for the worker: measure only once they are done.

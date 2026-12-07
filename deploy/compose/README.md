@@ -81,14 +81,31 @@ it).
    docker compose exec web django-admin send_test_message you@example.org
    ```
 
-5. Make the first staff account:
+5. Set up the association and the first staff account (D-0206). While this is not done, `migrate` prints a
+   one-time setup link:
 
    ```sh
-   docker compose exec web django-admin createsuperuser --email you@example.org
+   docker compose logs migrate        # the line with https://<your domain>/setup/?token=...
    ```
 
-   Then open `https://<your domain>/admin/` and log in. You get a code by email to confirm the address, then you
-   set up a second factor (an authenticator app or a passkey): every staff login needs one (D-0078).
+   Open it, enter the association's details (name, email, phone, website, postal address) and the first staff
+   member's name and email address, and save. That account gets the Executive role and a person record, and you are
+   logged in. A password is optional: without one, the account signs in with a code sent by email. You then set up a
+   second factor (an authenticator app or a passkey): every staff login needs one (D-0078). The association's
+   address, phone and email also fill the website footer while it is blank. Once setup is done the link stops
+   working and `/setup/` answers "not found"; the details are then changed on the association's organization page.
+
+   - The link works until setup is done or the next `migrate` (every `docker compose up`) prints a new one. Lost it?
+     `docker compose exec web django-admin setup_link` prints a fresh one.
+   - **Or set it all in `.env`** (the "First-run setup" block in `env.example`): `OPEN_AMS_ASSOCIATION_NAME` and the
+     other `OPEN_AMS_ASSOCIATION_*` lines make the association, and `OPEN_AMS_ADMIN_EMAIL`, `_GIVEN_NAME` and
+     `_FAMILY_NAME` the first staff account (no password: it signs in with an emailed code). With both, setup is done
+     at the first start and no link is printed. You can set only some of them and enter the rest on the screen.
+   - **What `.env` sets wins.** Those details are written again at every start and show locked on the setup screen
+     and the organization page; to change one, change `.env` and run `docker compose up -d --wait`.
+   - `OPEN_AMS_SETUP_TOKEN` fixes the link's token for scripted installs. `OPEN_AMS_ASSOCIATION` (an organization's
+     UUID) still overrides the stored choice, for installs set up before this step existed.
+   - An account made with `createsuperuser` before setup can be finished on the screen: enter the same email address.
 
 ## Demo install
 
@@ -122,7 +139,9 @@ all have `example.org` addresses, so this is how you log in. Never use it for re
    docker compose exec web django-admin demo_data --members 1000
    ```
 
-   It prints `OPEN_AMS_ASSOCIATION=...`: add that line to `.env` and run `docker compose up -d --wait` again.
+   It stores the demo association as this install's and finishes the first-run setup, so ignore the setup link
+   `migrate` printed, and leave the `OPEN_AMS_ASSOCIATION_*` and `OPEN_AMS_ADMIN_*` lines unset: they would put
+   records in the database before `demo_data` runs.
 
 3. **Test message.** `docker compose exec web django-admin send_test_message test@example.org`, then open the
    inbox (next step): the message is there within a few seconds.

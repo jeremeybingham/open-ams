@@ -4,7 +4,78 @@ Each release lists its changes, every migration (and any that are slow on large 
 
 ## Unreleased
 
-No migrations. One setting default changed.
+Seven migrations (`people.0006_personmerge_dropped`: see merging below; `people.0005_organization_website_this_association` and `setup.0001_initial`: see first-run setup; `accounts.0003_invitations` and `memberships.0007_application_drafts`: new tables, nothing slow; `people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
+fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
+term, empty for existing rows). One setting default changed.
+
+- Small findings of the second empty-install walkthrough (#213): an API write with a wrong code (contact type,
+  group type, position, membership type) answers 422 naming the valid codes; the History tab names the API client
+  that made a change, and names staff by their name; tasks and notes name staff by name, not email; the API
+  clients page says clients can write; "Last signed in" no longer ends in two full stops; Active columns on the
+  code-list screens read out "Yes" or "No" instead of "True" or "False". No migration.
+
+- Sign-in and member page wording (#203, D-0211): signing in again within seconds of a confirmation code being sent
+  says so, not "Too many failed login attempts"; the member page's directory panel says that a change takes effect
+  when the directory is turned on, while it is off; the buttons on person and organization pages read **Add an email
+  address**, **Add a phone** and **Add an address**. No migration.
+
+- Organization people, task subjects and group search (#202, D-0210): **Add a person** on an organization's page
+  (find the person, then role, start date and primary); the task list and task page name the person or organization a
+  task is about; the staff search box finds groups by name. Adding a person to a group now finds them by full name.
+  No migration.
+
+- Merging two people no longer lists a contact point twice (#201, D-0209): an email address, phone or address the
+  record kept already has is dropped, its "no calls", "no texts" and "no mail" marks carried over, and the compare
+  screen says how many. Migration `people.0006_personmerge_dropped` (a new column on the merge records, nothing slow).
+
+- Membership screens (#200, D-0208): a **Renew** action on a membership opens the term form with "Renewed" and the
+  next term's dates filled in; saving a term that is already over, grace included, on an active or provisional
+  membership first says that the daily job will lapse it and asks for a tick; **Start an application** says why it has
+  no type to offer, and offers only "submit on their behalf" for a type that takes no online applications. No
+  migration.
+
+- Import mapping starts filled in (#199, D-0207): after an upload the columns whose names match a field are already
+  mapped, and rows are matched on the first of UUID, member number or email that a mapped column holds; **Use** is
+  for switching to a ready-made or saved mapping. No migration.
+
+- First-run setup (#198, D-0206): a fresh install sets up its association (name, email, phone, website, postal
+  address) and its first staff account (Executive role, person record, optional password) on a one-time screen at
+  `/setup/`, opened by the link `migrate` prints while setup is unfinished (`django-admin setup_link` prints a new
+  one); or from the environment: `OPEN_AMS_ASSOCIATION_NAME`, `_EMAIL`, `_PHONE`, `_WEBSITE`, `_ADDRESS_LINE1`,
+  `_ADDRESS_LINE2`, `_ADDRESS_CITY`, `_ADDRESS_REGION`, `_ADDRESS_POSTAL_CODE`, `_ADDRESS_COUNTRY`,
+  `OPEN_AMS_ADMIN_EMAIL`, `_GIVEN_NAME`, `_FAMILY_NAME` and `OPEN_AMS_SETUP_TOKEN` (new settings). Details set in
+  the environment win and are locked for staff and API clients. The association is stored in the database;
+  `OPEN_AMS_ASSOCIATION` still overrides it. An upgraded install with an association and a staff login with a role
+  is marked set up at its next `migrate`; staff logins with a role that are not yet linked to the association become
+  its employees then (primary only when they have no primary organization; #211). Organizations get a **website** (pages, API, reports). `demo_data` stores
+  its association instead of printing an `OPEN_AMS_ASSOCIATION` line. Migrations: `people.0005_organization_website_this_association`
+  (a new column with an empty default and a new table, nothing slow) and `setup.0001_initial` (new table).
+
+- Staff notes, tasks and one search box (#187, D-0205): notes (pinned first, author and date; the author edits for 24
+  hours) and tasks (assignee, due date, a link to a person or organization) on the member and organization pages;
+  **Tasks** in the sidebar, a **My tasks** dashboard tile and overdue tasks in Needs attention; the sidebar search box
+  finds people by name, email, phone or member number and organizations by name, and opens a single match directly.
+  New module `open_ams.staffwork`; migration `staffwork.0001_initial` (new tables, nothing slow). No API.
+
+- Group screens and API (#186, D-0204): **Groups** under Members lists groups by type and state; a group's page shows
+  the roster on any date, other terms and subgroups. Add or edit a group, add a person by name or member number, give
+  a position, correct, end or end a person's membership; the same from the member page. **Group types** and **Group
+  positions** are under Settings. API: `/api/v1/groups/` and `/groups/{uuid}/members/` (read, add, change; a term's
+  `id` identifies it). No migration; no new permission.
+
+- Duplicate review and merge screens (#185, D-0203): **Duplicates** under Members lists the open pairs the rules
+  found, oldest first. **Compare and merge** shows the two people side by side: choose the record to keep and, where
+  both have a different value, whose value stays; see how many rows of each kind move; then merge, or mark the pair
+  "not a duplicate". **Merge with…** on the member page finds the other person by name or member number. The
+  "Possible duplicates" items in Needs attention link to the compare screen. No migration; no new permission
+  (`people.merge_person`, `people.change_duplicatepair`).
+
+- Import screens (#184, D-0202): **Imports** under Members in the staff sidebar. Upload a CSV or Excel file, choose
+  what it holds (people, credentials, evidence, memberships), map its columns (start from the column names, a
+  ready-made or a saved mapping; save a new one), run the test run, then the import as a background job with
+  progress, and read the result row by row or download the report. The list is the history of past imports; the
+  "Import errors" items in Needs attention link to the run. The screens show outcomes and messages by row number, not
+  the file's cells; the report download holds them. No migration; no new permission.
 
 - Staff admin branding (#156): navy and slate colours, our own mark, favicon and name in place of Wagtail's, in the
   light and dark themes. The staff shell now shows `OPEN_AMS_SITE_NAME`, whose default changed from `open-ams` to
@@ -32,6 +103,35 @@ No migrations. One setting default changed.
 - Fixed (#155): the page explorer root (`/admin/pages/`) and the page type usage views answered 500. Wagtail's
   Sites screens (`wagtail.sites`) are now installed; **Settings → Sites** shows to those with rights on sites
   (superusers, unless a role is given them) and only while the website is on.
+
+- Staff can add and edit people and organizations (#181, D-0199): **Add a person** and **Add an organization** on
+  the people list, **Edit details** on the member page (details and custom fields, only the fields the user may
+  change), add, edit and remove email addresses, phones and addresses (one preferred per kind), and add and end
+  relationships. A new **Organizations** menu item lists organizations with an organization page (details, contact
+  points, branches, current and past people, history). A person added who looks like someone already there is
+  flagged for the Duplicates queue, never refused. The API can now write: `POST`/`PATCH` people and organizations,
+  `POST`/`PATCH`/`DELETE` their contact points, for clients with write access to people; organizations can be read
+  at `/api/v1/organizations/`. Contact points in API answers now carry a `uuid`.
+
+- Staff can add memberships and terms by hand (#182, D-0200): **Add membership** on the memberships panel of the
+  member page and, new, the organization page (type, association, starting status applied, provisional or active,
+  join date, first term end), **Add term** on each admitted membership (joined, renewed, reinstated or entered by
+  staff; dates from the type's term rule unless given) and **Edit** on each term to correct its dates while nothing
+  links to it. A failed eligibility check is shown as warnings; a note says why staff go ahead and is kept on the
+  term. A **membership importer** (person by member number, UUID or email; historic statuses and end dates kept as
+  given; one term per row, granted "imported") with a ready-made "Simple membership file" mapping. The API can add
+  them: `POST /api/v1/memberships/` and `POST /api/v1/memberships/{uuid}/terms/`, for clients with write access to
+  memberships, and `GET /api/v1/memberships/{uuid}/terms/` reads the terms. A failed check answers 422 with the
+  reasons under `eligibility`. Status still changes only through a status move.
+
+- Portal invitations, online signup and staff-started applications (#183, D-0201): **Invite to the portal** on the
+  member page and as a bulk action on saved lists (a link, valid 14 days, to set a password or sign in by emailed
+  code; a resend replaces it); the member page shows whether a login exists and when it was last used, and lets
+  staff disable or enable it (not a staff login). `/join/<type>/` lets a visitor apply online: name and email, a
+  code from the email, then a login and the application form; a likely duplicate is flagged for staff. **Start an
+  application** on the member page: staff pick a type, fill in what they know, and invite the person to finish it
+  or submit it for them (recorded as submitted by staff). The API gains `POST /api/v1/people/{uuid}/invitation/`
+  and `POST /api/v1/applications/`.
 
 ## 0.2.0 (2026-11-30)
 

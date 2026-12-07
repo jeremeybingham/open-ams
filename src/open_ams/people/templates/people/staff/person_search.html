@@ -1,0 +1,28 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <form method="get" action="" class="oams-search" role="search">
+        <label for="id_q">{% trans "Find the person" %}</label>
+        <input type="search" name="q" id="id_q" value="{{ q }}">
+        <button type="submit" class="button button-secondary">{% trans "Search" %}</button>
+        <p class="help">{% trans "Search by name or member number." %}</p>
+    </form>
+    {% if q %}
+        {% if found %}
+            <table class="oams-table">
+                <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Member number" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Add" %}</span></th></tr></thead>
+                <tbody>
+                    {% for row in found %}<tr><td>{{ row.name }}</td><td>{{ row.number|default_if_none:"" }}</td><td class="oams-row-actions"><a href="{{ row.url }}">{{ add_label }}</a></td></tr>{% endfor %}
+                </tbody>
+            </table>
+            <p class="help">{% blocktrans %}Showing up to {{ limit }} people.{% endblocktrans %}</p>
+        {% else %}
+            <p>{% trans "Nobody found." %}</p>
+        {% endif %}
+    {% endif %}
+    <p><a href="{{ back }}" class="button button-secondary">{% trans "Cancel" %}</a></p>
+{% endblock %}

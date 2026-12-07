@@ -11,12 +11,12 @@ package, an email marketing tool or an LMS: it connects to those. It aims to be 
 associations are locked into; its principles (staff first, use what works, customize as needed, reduce complexity,
 repeat what works, above all interoperability) are in `docs/plan/03-product.md` and settle open choices (D-0183).
 
-**Stage: v0.3 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28, v0.3 website and directory done 2026-11-30; first release v0.1.0, 2026-11-28; latest 0.2.0, 2026-11-30). Now v0.3.1, staff admin polish (tracker #162). Then v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
+**Stage: v0.3 done** (v0.1 done 2026-11-27, v0.2 done 2026-11-28, v0.3 website and directory done 2026-11-30; first release v0.1.0, 2026-11-28; latest 0.2.0, 2026-11-30). Now v0.3.1, staff admin polish (tracker #162), then v0.3.2 staff essentials (tracker #188, D-0198: staff can add and edit people, organizations and memberships, and more). Then v0.4 money once the accountant's review of `docs/plan/07-money.md` is in; if it is late, the REALTOR® layer's work that needs no money goes first (`docs/plan/12-roadmap.md`). The project scaffold is in place (packages, settings, the local gate), the background-job
 wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting catalogue base `open_ams.reporting`,
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
-sensitive-field switches), the import framework `open_ams.imports`, the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
-federation, duplicates, merge and the people importer), `open_ams.groups` and `open_ams.memberships` (types,
+sensitive-field switches), the import framework `open_ams.imports` (with its staff screens at `/admin/imports/`; D-0202), the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
+federation, duplicates, merge and the people importer; its staff screens at `/admin/people/duplicates/` and `merge/A/B/`, D-0203), `open_ams.groups` and `open_ams.memberships` (types,
 memberships with any association, terms, eligibility checks; D-0153 to D-0156; the lifecycle service,
 scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162; online applications with checklist
 steps; D-0164), credentials in `open_ams.requirements` (records, the "holds a credential type" check,
@@ -28,11 +28,12 @@ and static lists, sharing, exports, tags and bulk actions; D-0170), the report b
 reports, editor with live preview, drill-down, background runs, exports; D-0171; JSON output, published reports
 at `/api/v1/reports/` and their webhooks; D-0173; read-only standard reports; D-0174; the staff dashboard on the
 admin home page; D-0175; reporting views for outside tools; D-0176), the REST API `open_ams.api` at
-`/api/v1/` on Django Ninja (API client tokens, people and memberships read through the client's field policy and
-record scopes, rate limit, call log; D-0172), the message records and direct email
+`/api/v1/` on Django Ninja (API client tokens, people, organizations and memberships read, and people,
+organizations, their contact points, memberships and terms, and groups and their terms written, through the client's field policy and record
+scopes, rate limit, call log; D-0172, D-0199, D-0200), the message records and direct email
 backend `open_ams.notifications` (D-0139), the "Needs attention" work queue `open_ams.attention` (D-0163), logins in `open_ams.accounts` (django-allauth: password, emailed code,
 passkeys, staff MFA; D-0141), the member portal shell `open_ams.portal` at `/portal/` (home and profile
-through the field policy; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
+through the field policy, saved by the people edit service; D-0142; the theme setting for the portal and the website, served at `/theme/`; D-0187), the public website `open_ams.website` (always installed, off until
 `OPEN_AMS_WEBSITE` is set; the home page and site from a migration, Wagtail pages at `/`; D-0185; members-only pages and the website editor role; D-0189; form pages with spam checks; D-0190), the member directory `open_ams.directory` (off until staff turn it on; portal page, website page, embeddable snippet at `/directory/embed/`, API endpoint, opt-outs; D-0193), and the staff shell in the Wagtail
 admin at `/admin/` (member list and member page; a mocked bill run in `open_ams.billing`, D-0138), and the container
 image with the one-server Compose install in `deploy/compose/` (D-0145). The plan is in `docs/plan/`; the build order, milestones and definition of done are in
@@ -56,7 +57,7 @@ image with the one-server Compose install in `deploy/compose/` (D-0145). The pla
 | REALTOR® layer: M1 adapters, sync, COE, offices, eCommerce, RPAC | `docs/plan/10-realtor-layer.md` |
 | Theming: the theme setting, contrast checks, template overrides, templates safe to override | `docs/theming.md` |
 | Deployment, backups, upgrades, security, personal data, permissions, API clients, retention | `docs/plan/11-operations.md` |
-| Roadmap: milestones, v0.1, v0.2 and v0.3 issues, definition of done | `docs/plan/12-roadmap.md` |
+| Roadmap: milestones, v0.1, v0.2, v0.3 and v0.3.2 issues, definition of done | `docs/plan/12-roadmap.md` |
 | Decisions made so far, with reasons | `docs/decisions.md` |
 | NAR M1 data reference and market research (source material) | Not in this repo and not public (D-0127, D-0181): kept in the owner's private docs repository; research summary in `docs/plan/01-research-summary.md` |
 | How-to guide (users and staff): a demo system, staff basics for people and members; screenshots list | `docs/guide/README.md` |
@@ -87,8 +88,8 @@ tools/load-test.sh open-ams:dev                 # load test and footprint on a 2
 ```
 
 Settings come only from the environment: `DATABASE_URL` (PostgreSQL only) and `SECRET_KEY` unless `DEBUG=1`;
-`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_S3_BUCKET` keeps uploaded files in a private bucket (D-0192); `OPEN_AMS_TEMPLATES_DIR` holds an association's own templates, searched first (D-0187); `OPEN_AMS_ASSOCIATION` names this install's association
-record by UUID (D-0029); `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
+`OPEN_AMS_LAYERS=open_ams_realtor` turns the layer on; `OPEN_AMS_WEBSITE=1` serves the public website at `/` (D-0185); `OPEN_AMS_S3_BUCKET` keeps uploaded files in a private bucket (D-0192); `OPEN_AMS_TEMPLATES_DIR` holds an association's own templates, searched first (D-0187); this install's association is set up at first run (D-0206: the setup link `migrate` prints, `setup_link` for a new one, or `OPEN_AMS_ASSOCIATION_*` and `OPEN_AMS_ADMIN_*` in the environment, which win) and stored in the database; `OPEN_AMS_ASSOCIATION`
+still overrides it by UUID; `OPEN_AMS_OPERATING_YEAR_START` (`MM-DD`) sets the operating (fiscal) year, read
 through `open_ams.years` (D-0177); the rest are listed in the settings docstring.
 `tools/check.sh` sets defaults matching `compose.dev.yaml` and turns every layer on. Its steps: doc links, `reuse lint`, `ruff check`, `ruff format --check`, `lint-imports`
 (contracts in `pyproject.toml`), a database connection, `makemigrations --check`, `pytest`.
@@ -148,7 +149,8 @@ Its staff screens are Django views inside the Wagtail admin (D-0138): URLs and a
 (`register_admin_urls`, `register_admin_menu_item`), views on Wagtail's base views, every check through the permission
 service. Where the item sits in the sidebar (a group, its short label and icon) is set in `open_ams/branding/menu.py`;
 an item not named there stays at the top level. A panel or tab on the member page is registered from its `AppConfig.ready` with
-`open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`).
+`open_ams.people.staff.register_member_panel` (see `open_ams/groups/staff.py`); `register_organization_panel` does the same
+for the organization page (see `open_ams/memberships/staff.py`).
 A screen for a model is a Wagtail `ModelViewSet` with `permission_policy = ServicePermissionPolicy(Model)` from
 `open_ams.permissions.wagtail` (see `open_ams/memberships/wagtail_hooks.py`).
 Adding a page type for the website (D-0185): a Wagtail `Page` subclass in `open_ams/website/models.py` (or a layer's
@@ -223,6 +225,7 @@ read and write only through the permission service with the `member(user)` subje
 ```sh
 uv run python manage.py import_file people members.csv --user EMAIL --suggest   # test run of a file; --run imports
 uv run python manage.py demo_data --members 1000 --files /tmp/demo           # invented association, empty database only
+uv run python manage.py setup_link                                           # a new first-run setup link (D-0206)
 uv run python manage.py send_test_message you@example.org --now              # check the email settings (EMAIL_BACKEND)
 uv run python manage.py check_reports                                        # reports that no longer fit the catalogue
 uv run python manage.py reporting_views enable --role "Read-only"            # views for outside tools (D-0176); refresh,
@@ -299,7 +302,8 @@ src/open_ams/years.py    the operating (fiscal) year: the year holding a day, it
 src/open_ams/jobs/       the job wrapper: task/schedule decorators, worker command, failed/stuck lists, pruning
 src/open_ams/history/    change history (pghistory), Wagtail audit log helper, login and access records
 src/open_ams/accounts/   the user model and logins (`accounts.User`, allauth adapter, password breach check, staff
-                         session and MFA middleware; D-0031, D-0140, D-0141)
+                         session and MFA middleware; portal invitations (invitations.py, D-0201) and their staff
+                         actions and public link; D-0031, D-0140, D-0141)
 src/open_ams/reporting/  the reporting catalogue: sources, fields, relations; system check and per-field test helper;
                          the filter language shared by saved lists and reports (filters.py)
 src/open_ams/permissions/ the permission service: roles (groups), starter roles, field rules, record scopes, system
@@ -308,14 +312,19 @@ src/open_ams/observability/ monitoring: JSON log formatter, request IDs and acce
                          /metrics (register_gauge), Sentry set-up and scrubber (D-0099, D-0144)
 src/open_ams/core/       platform: code-list base, custom fields (definitions, validation), sensitive-field switches,
                          the Content Security Policy middleware (D-0143), the private S3 storage (storage.py, D-0192)
-src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command)
+src/open_ams/imports/    platform: import framework (files, mappings, test run, import job, report, import_file command);
+                         staff screens: history, upload, mapping, test run, import, row by row (views.py, D-0202)
 src/open_ams/demo/       platform: demo data generator (demo_data command, steps from each app's demo.py, word lists)
 src/open_ams/attention/  platform: the "Needs attention" work queue (source registry, item states, staff screen,
                          gauge; the failed and stuck jobs sources; its counts are a dashboard tile; D-0069, D-0163)
 src/open_ams/backups/    platform: backup run records, the morning missed-backup check, backup gauges (D-0146)
 src/open_ams/people/     persons, organizations, relationships, email addresses, phones, addresses; federation;
-                         duplicate rules and the merge service; the people importer; staff list and member page
-                         (views.py, staff.py panel registry, wagtail_hooks.py)
+                         duplicate rules and the merge service; the people importer and the person lookup other importers
+                         share (imports.py); the edit service for people,
+                         organizations, contact points and relationships (edit.py, D-0199) and the forms the staff
+                         screens and the portal share (forms.py); staff list and member page (views.py, staff.py
+                         panel registry, wagtail_hooks.py), add and edit screens (staff_edit.py), organization
+                         list and page (organization_views.py)
 src/open_ams/notifications/ message records and batches, message kinds, the direct backend and delivery job,
                          send_test_message command (D-0062, D-0139)
 src/open_ams/branding/   the staff shell's look: colours (static/branding/staff-colours.css), mark, favicon and name
@@ -324,12 +333,18 @@ src/open_ams/branding/   the staff shell's look: colours (static/branding/staff-
 src/open_ams/portal/     the member portal shell at /portal/: page registry, home and profile views, templates
                          (including the allauth layout override), portal.css (D-0075, D-0142); the theme setting
                          (models.py), contrast checks and stylesheet (theme.py), /theme/ views (D-0187)
-src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; member page panel
+src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; the edit service (edit.py),
+                         staff screens at /admin/association-groups/ (views.py, staff_edit.py, D-0204); member page panel
+src/open_ams/staffwork/   staff notes and tasks (edit.py), the staff search providers (search.py), screens at /admin/work/
+                         (views.py, D-0205); member page panels, My tasks tile, overdue-task queue source
 src/open_ams/memberships/ membership types (registry of checks, benefits and layer types), memberships, terms and
                          their dates (terms.py), core eligibility checks; the lifecycle service (lifecycle.py),
                          batches (batches.py), the daily moves job; applications (applications.py) with their
-                         portal pages (portal.py, urls_portal.py at /portal/memberships/); member page panel,
-                         type, status, batch and application screens (views.py, wagtail_hooks.py)
+                         portal pages (portal.py, urls_portal.py at /portal/memberships/); member and organization
+                         page panel, type, status, batch and application screens (views.py, wagtail_hooks.py);
+                         the edit service for memberships and terms added by hand (edit.py, D-0200) and its add
+                         and edit screens (staff_edit.py); the membership importer (imports.py); online signup
+                         (signup.py at /join/) and staff-started applications (D-0201)
 src/open_ams/requirements/ credentials (D-0165): types, records, the "holds a credential type" eligibility check
                          (checks.py), the outside-check adapter registry (credentials.py), importer, member page
                          panel and add/edit screens (views.py, wagtail_hooks.py); evidence (D-0166: evidence.py,
@@ -371,6 +386,9 @@ src/open_ams/website/    the public website (D-0185, D-0186): page types, menus 
 src/open_ams/directory/  the member directory (D-0193): setting and opt-outs (models.py, forms.py), actor scopes
                          (access.py), search and values (service.py), layer searches (registry.py), portal page
                          and profile section (portal.py), the snippet (embed.py), the member-page panel (staff.py)
+src/open_ams/setup/      first-run setup (D-0206): the association and the first staff account from the environment
+                         after every migrate, or on the one-time screen at /setup/ (service.py, views.py, forms.py),
+                         the setup_link command; the top layer of the import contract
 src/open_ams/billing/    billing (v0.4); for now only the mocked bill-run screens of the staff-shell prototype
 src/open_ams/core/static/vendor/  vendored front-end files (htmx), listed in REUSE.toml
 src/open_ams_realtor/    the REALTOR® layer (Django app label `realtor`)

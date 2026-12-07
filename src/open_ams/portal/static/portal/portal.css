@@ -101,3 +101,6 @@ input[type="checkbox"] { width: 1.25rem; height: 1.25rem; vertical-align: middle
   .cards { grid-template-columns: repeat(2, 1fr); }
   .fields div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; }
 }
+
+/* The spam trap on the join form (#183): hidden from people and screen readers; robots fill it in. */
+.form-trap { display: none; }

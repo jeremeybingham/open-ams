@@ -1,0 +1,20 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+<table class="oams-table">
+    <thead><tr><th scope="col">{% trans "Person" %}</th><th scope="col">{% trans "Position" %}</th><th scope="col">{% trans "From" %}</th><th scope="col">{% trans "To" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Actions" %}</span></th></tr></thead>
+    <tbody>
+        {% for row in rows %}
+            <tr{% if muted %} class="oams-muted"{% endif %}>
+                <td>{% if row.url %}<a href="{{ row.url }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}</td>
+                <td>{{ row.term.position.label }}</td>
+                <td class="oams-nowrap">{{ row.term.start_date|default_if_none:"" }}</td>
+                <td class="oams-nowrap">{{ row.term.end_date|default_if_none:"" }}</td>
+                <td class="oams-row-actions">
+                    {% if row.edit_url %}<a href="{{ row.edit_url }}">{% trans "Edit" %}</a>{% endif %}
+                    {% if row.end_url %}<a href="{{ row.end_url }}">{% trans "End" %}</a>{% endif %}
+                    {% if row.leave_url %}<a href="{{ row.leave_url }}">{% trans "Take out of the group" %}</a>{% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

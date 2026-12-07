@@ -9,9 +9,10 @@ from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.forms import WagtailAdminModelForm
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel, ObjectList
-from wagtail.admin.ui.tables import BooleanColumn, Column
+from wagtail.admin.ui.tables import Column
 from wagtail.admin.viewsets.model import ModelViewSet
 
+from open_ams.core.tables import YesNoColumn
 from open_ams.permissions.wagtail import ServicePermissionPolicy
 from open_ams.requirements import rules
 from open_ams.requirements.models import CredentialType, EvidenceKind, RequirementRule
@@ -24,7 +25,7 @@ class CredentialTypeViewSet(ModelViewSet):
     add_to_settings_menu = True
     menu_order = 310
     search_fields = ("code", "label")
-    list_display = ("label", Column("code", label=_("code")), "kind", BooleanColumn("active"))
+    list_display = ("label", Column("code", label=_("code")), "kind", YesNoColumn("active"))
     list_filter = ("active", "kind")
     form_fields = ("label", "code", "kind", "description", "reminders_before", "reminders_after", "order", "active")
 
@@ -40,7 +41,7 @@ class EvidenceKindViewSet(ModelViewSet):
     add_to_settings_menu = True
     menu_order = 311
     search_fields = ("code", "label")
-    list_display = ("label", Column("code", label=_("code")), BooleanColumn("active"))
+    list_display = ("label", Column("code", label=_("code")), YesNoColumn("active"))
     list_filter = ("active",)
     form_fields = ("label", "code", "description", "order", "active")
 
@@ -77,7 +78,7 @@ class RequirementRuleViewSet(ModelViewSet):
     add_to_settings_menu = True
     menu_order = 312
     search_fields = ("code", "label")
-    list_display = ("label", Column("code", label=_("code")), "rule_type", "cycle_kind", BooleanColumn("active"))
+    list_display = ("label", Column("code", label=_("code")), "rule_type", "cycle_kind", YesNoColumn("active"))
     list_filter = ("active", "cycle_kind")
     edit_handler = ObjectList(
         [

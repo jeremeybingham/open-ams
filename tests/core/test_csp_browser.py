@@ -11,6 +11,7 @@ from open_ams.accounts.models import User
 from open_ams.api import service as api_service
 from open_ams.directory.models import DirectorySettings
 from open_ams.documents.models import Document, DocumentBatch
+from open_ams.imports.models import ImportRow, ImportRun
 from open_ams.lists.models import SavedList
 from open_ams.memberships.batches import prepare_batch
 from open_ams.memberships.models import Application, Membership, MembershipType, StatusReason
@@ -107,6 +108,10 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
     summary.definition = spec.normalize(summary.definition)
     summary.save()
     published = publishing.publish(staff, key="by-type", report=summary)
+    run = ImportRun.objects.create(
+        importer="people", filename="members.csv", headers=["Name"], row_count=1, columns={"Name": "family_name"}
+    )
+    ImportRow.objects.create(run=run, number=1, values={"Name": "Quill"}, test_action="create")
     api_client, _token = api_service.create_client(staff, name="Sync", access={"people": "read"})
     urls = [
         reverse("open_ams_api:index"),
@@ -136,6 +141,14 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("wagtailadmin_home"),
         reverse("open_ams_people:list"),
         reverse("open_ams_people:member", args=[person.pk]),
+        reverse("open_ams_people:add"),
+        reverse("open_ams_people:edit", args=[person.pk]),
+        reverse("open_ams_people:relationship_add", args=[person.pk]),
+        reverse("open_ams_people:contact_add", args=["person", person.pk, "addresses"]),
+        reverse("open_ams_people:organizations"),
+        reverse("open_ams_people:organization", args=[association.pk]),
+        reverse("open_ams_people:organization_add"),
+        reverse("open_ams_people:organization_edit", args=[association.pk]),
         reverse("open_ams_billing:start"),
         reverse("membership_types:index"),
         reverse("membership_types:add"),
@@ -148,6 +161,10 @@ def test_staff_pages_load_without_violations(browser, live_server, client):
         reverse("open_ams_memberships:batches"),
         reverse("open_ams_memberships:batch_new"),
         reverse("open_ams_attention:queue"),
+        reverse("open_ams_imports:index"),
+        reverse("open_ams_imports:new"),
+        reverse("open_ams_imports:run", args=[run.pk]),
+        reverse("open_ams_imports:rows", args=[run.pk]),
         reverse("open_ams_memberships:batch", args=[batch.pk]),
         reverse("wagtailusers_users:index"),
         reverse("wagtailusers_users:edit", args=[staff.pk]),

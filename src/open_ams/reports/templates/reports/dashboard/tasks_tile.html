@@ -1,0 +1,17 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{# The signed-in user's open tasks, soonest due first (#187, D-0205). #}
+{% load i18n %}
+{% if tile.tasks %}
+    <ul>
+        {% for row in tile.tasks %}
+            <li>
+                <a href="{% url 'open_ams_staffwork:task' row.task.pk %}">{{ row.task.title }}</a>
+                {% if row.task.due_date %}<span class="oams-muted">{% if row.overdue %}<strong>{% trans "overdue" %}</strong>, {% endif %}{{ row.task.due_date }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    <p><a href="{{ tile.url }}">{% if tile.more > 0 %}{% blocktrans with n=tile.more %}and {{ n }} more: all my tasks{% endblocktrans %}{% else %}{% trans "All my tasks" %}{% endif %}</a></p>
+{% else %}
+    <p class="oams-muted">{% trans "You have no open tasks." %}</p>
+    <p><a href="{{ tile.url }}">{% trans "Tasks" %}</a></p>
+{% endif %}

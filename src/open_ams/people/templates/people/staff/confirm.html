@@ -1,0 +1,14 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <p>{{ text }}</p>
+    <form method="post" action="">
+        {% csrf_token %}
+        <button type="submit" class="button no">{{ button }}</button>
+        <a href="{{ back }}" class="button button-secondary">{% trans "Cancel" %}</a>
+    </form>
+{% endblock %}

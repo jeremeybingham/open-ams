@@ -19,19 +19,28 @@ _SEEN_BY_VISITOR = _SEEN_BY_MEMBER | {VISITOR}
 _EDITED_BY_STAFF = frozenset({STAFF, SYNC})
 
 
-def _member_sees(source: str, *fields: str) -> list[FieldRule]:
-    return [FieldRule(source, f, see=_SEEN_BY_MEMBER, edit=_EDITED_BY_STAFF) for f in fields]
+API = Actor.API_CLIENT
+_MEMBER_AND_API = _SEEN_BY_MEMBER | {API}
+_VISITOR_AND_API = _SEEN_BY_VISITOR | {API}
+_STAFF_AND_API = frozenset({STAFF, API, SYNC})
+_EDITED_BY_API = _EDITED_BY_STAFF | {API}
 
 
-def _visitor_sees(source: str, *fields: str) -> list[FieldRule]:
-    return [FieldRule(source, f, see=_SEEN_BY_VISITOR, edit=_EDITED_BY_STAFF) for f in fields]
+def _rules(source: str, see: frozenset[Actor], edit: frozenset[Actor], *fields: str) -> list[FieldRule]:
+    return [FieldRule(source, f, see=see, edit=edit) for f in fields]
 
 
+# Same visibility as before for members and visitors; API clients (D-0172) read the fields and, with write access,
+# change those staff change by hand: not the UUID, the type's code or the record's dates (#186, D-0204).
 register_rule(
-    *_visitor_sees("groups", "uuid", "name", "type", "type_code", "description"),
-    *_member_sees("groups", "start_date", "end_date"),
-    *_visitor_sees("group_memberships", "position", "position_code"),
-    *_member_sees("group_memberships", "start_date", "end_date"),
+    *_rules("groups", _VISITOR_AND_API, _EDITED_BY_STAFF, "uuid", "type_code"),
+    *_rules("groups", _VISITOR_AND_API, _EDITED_BY_API, "name", "type", "description"),
+    *_rules("groups", _MEMBER_AND_API, _EDITED_BY_API, "start_date", "end_date"),
+    *_rules("groups", _STAFF_AND_API, _STAFF_AND_API, "visibility"),
+    *_rules("groups", _STAFF_AND_API, _STAFF_AND_API - {API}, "created_at", "updated_at"),
+    *_rules("group_memberships", _VISITOR_AND_API, _EDITED_BY_STAFF, "position_code"),
+    *_rules("group_memberships", _VISITOR_AND_API, _EDITED_BY_API, "position"),
+    *_rules("group_memberships", _MEMBER_AND_API, _EDITED_BY_API, "start_date", "end_date"),
 )
 
 

@@ -81,6 +81,8 @@ def allows(access: dict, key: str, level: str = READ) -> bool:
     return given == WRITE or level == READ
 
 
+_CONTACT_MODELS = ("emailaddress", "phone", "address")
+
 register_resource(
     ApiResource(
         "people",
@@ -92,9 +94,48 @@ register_resource(
             "people.view_phone",
             "people.view_address",
         ),
+        # Add and change people, organizations and their contact points; remove contact points (#181, D-0198).
+        write=(
+            "people.add_person",
+            "people.change_person",
+            "people.add_organization",
+            "people.change_organization",
+            *(f"people.{action}_{model}" for action in ("add", "change", "delete") for model in _CONTACT_MODELS),
+            # Invite a person to the portal (#183).
+            "accounts.add_invitation",
+        ),
     ),
     ApiResource(
-        "memberships", _("Memberships"), read=("memberships.view_membership", "memberships.view_membershiptype")
+        "memberships",
+        _("Memberships"),
+        read=("memberships.view_membership", "memberships.view_membershiptype", "memberships.view_membershipterm"),
+        # Add memberships and terms, correct a term (#182, D-0200); status moves stay with staff (D-0036).
+        write=(
+            "memberships.add_membership",
+            "memberships.change_membership",
+            "memberships.add_membershipterm",
+            "memberships.change_membershipterm",
+            # Start or submit an application for a person (#183).
+            "memberships.add_application",
+        ),
+    ),
+    ApiResource(
+        "groups",
+        _("Groups"),
+        read=(
+            "groups.view_group",
+            "groups.view_groupmembership",
+            "groups.view_grouptype",
+            "groups.view_position",
+            "people.view_person",  # the people in a roster are named by UUID
+        ),
+        # Add and change groups, add people to them and correct or end terms (#186, D-0204). Terms are never deleted.
+        write=(
+            "groups.add_group",
+            "groups.change_group",
+            "groups.add_groupmembership",
+            "groups.change_groupmembership",
+        ),
     ),
     # The member directory (D-0193): what members see in it, through its own reader; no staff permission needed.
     ApiResource("directory", _("Member directory"), read=()),

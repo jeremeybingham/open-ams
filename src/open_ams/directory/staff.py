@@ -49,7 +49,10 @@ def change(request: HttpRequest, person_pk: int) -> HttpResponse:
         messages.success(request, _("The opt-out was removed."))
     else:
         service.opt_out(person, by_staff=True)
-        messages.success(request, _("This person is no longer listed in the member directory."))
+        if service.is_on():
+            messages.success(request, _("This person is no longer listed in the member directory."))
+        else:
+            messages.success(request, _("This person will not be listed when the member directory is turned on."))
     return redirect("open_ams_people:member", person.pk)
 
 

@@ -329,13 +329,18 @@ def in_grace(membership: Membership, term_end: datetime.date, on: datetime.date)
 
 
 def default_association() -> Organization:
-    """This install's association (``OPEN_AMS_ASSOCIATION``), which a membership is with unless told otherwise."""
+    """This install's association (D-0206), which a membership is with unless told otherwise."""
     from open_ams.people.federation import this_association
 
     association = this_association()
     if association is None:
         raise ValidationError(
-            {"association": _("Choose the association: OPEN_AMS_ASSOCIATION does not name this install's.")}
+            {
+                "association": _(
+                    "This install has no association yet. Finish the first-run setup (the setup link is in the "
+                    "server's log, see the install guide), or choose the association here."
+                )
+            }
         )
     return association
 
@@ -362,6 +367,12 @@ class MembershipTerm(models.Model):
     start_date = models.DateField(_("start date"))
     end_date = models.DateField(_("end date"))
     granted = models.CharField(_("granted by"), max_length=20, choices=Granted.choices)
+    note = models.TextField(
+        _("note"),
+        blank=True,
+        db_default="",  # old code running during the upgrade inserts without it (D-0098)
+        help_text=_("Why the term was entered by hand, or why a failed eligibility check was overridden."),
+    )
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
 
     class Meta:
@@ -710,6 +721,15 @@ class Application(models.Model):
     )
     decided_at = models.DateTimeField(_("approved or rejected"), null=True, blank=True)
     decision_note = models.TextField(_("note"), blank=True)
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("submitted by staff member"),
+        help_text=_("Set when staff submitted the application on the person's behalf (#183)."),
+    )
 
     class Meta:
         verbose_name = _("membership application")
@@ -723,6 +743,28 @@ class Application(models.Model):
     @property
     def failed_checks(self) -> list[dict]:
         return [result for result in self.checks if not result.get("passed")]
+
+
+class ApplicationDraft(models.Model):
+    """An application staff started for a person (#183, D-0201): the answers staff filled in, waiting for the person to
+    review and send it in the portal. One per person and type; sending the application removes it."""
+
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="application_drafts")
+    type = models.ForeignKey(MembershipType, on_delete=models.CASCADE, related_name="+")
+    answers = models.JSONField(default=dict, blank=True)
+    custom = models.JSONField(default=dict, blank=True)
+    started_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("application draft")
+        verbose_name_plural = _("application drafts")
+        constraints = (models.UniqueConstraint(fields=("person", "type"), name="memberships_application_draft_once"),)
+
+    def __str__(self) -> str:
+        return str(self.type)
 
 
 @track()

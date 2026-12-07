@@ -4,6 +4,7 @@
 
 from typing import Any, ClassVar
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.db.models.functions import Lower
@@ -60,6 +61,11 @@ class User(AbstractUser):
     def __str__(self) -> str:
         return self.email
 
+    @property
+    def display_name(self) -> str:
+        """How staff screens name the user: the full name, or the email address when there is none (#213)."""
+        return self.get_full_name() or self.email
+
 
 # The links to roles and permissions, tracked through proxy models so their trigger migrations are ours.
 @track()
@@ -72,3 +78,29 @@ class TrackedUserGroup(User.groups.through):
 class TrackedUserPermission(User.user_permissions.through):
     class Meta:
         proxy = True
+
+
+class Invitation(models.Model):
+    """An invitation to a person to start using the portal (#183, D-0201): its link sets up the login. Only a hash of
+    the link's token is stored, so the table never holds something that opens a login. At most one unused invitation
+    per person: a resend replaces the old one. ``next_path`` is where the person lands once the login is set up."""
+
+    person = models.ForeignKey(
+        "people.Person", on_delete=models.CASCADE, related_name="invitations", verbose_name=_("person")
+    )
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    next_path = models.CharField(_("go to"), max_length=200, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(_("sent"), auto_now_add=True)
+    expires_at = models.DateTimeField(_("expires"))
+    used_at = models.DateTimeField(_("used"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("invitation")
+        verbose_name_plural = _("invitations")
+        permissions = (("manage_login", _("Can disable and enable a person's login")),)
+
+    def __str__(self) -> str:
+        return f"{self.person_id} {self.created_at:%Y-%m-%d}"

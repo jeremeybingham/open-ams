@@ -21,10 +21,18 @@ from django.utils.translation import gettext as _
 
 from open_ams.core.custom import custom_field_access, definitions_for
 from open_ams.memberships import applications
-from open_ams.memberships.models import Application, ApplicationQuestion, Membership, MembershipType, status_labels
+from open_ams.memberships.models import (
+    Application,
+    ApplicationDraft,
+    ApplicationQuestion,
+    Membership,
+    MembershipType,
+    status_labels,
+)
+from open_ams.people import edit
+from open_ams.people import forms as people_forms
 from open_ams.people.models import Person
 from open_ams.permissions import Access, Subject, can_see, member, scoped
-from open_ams.portal import profile
 from open_ams.portal.shortcuts import no_record
 
 PREFIX = "application"
@@ -62,7 +70,7 @@ class ApplicationForm(forms.Form):
         self.custom_keys: list[str] = []
         for definition in definitions_for(Membership):
             if definition.active and custom_field_access(subject, definition) >= Access.EDIT:
-                self.fields[f"custom__{definition.key}"] = profile.custom_form_field(definition)
+                self.fields[f"custom__{definition.key}"] = people_forms.custom_form_field(definition)
                 self.custom_keys.append(definition.key)
         self.question_keys: list[str] = []
         for question in membership_type.application_questions.all():
@@ -76,6 +84,16 @@ class ApplicationForm(forms.Form):
             if value not in (None, ""):
                 found[key] = value.isoformat() if isinstance(value, datetime.date) else value
         return found
+
+
+def _draft_initial(draft: ApplicationDraft | None) -> dict[str, Any]:
+    """What staff filled in when they started the application, as the form's starting values."""
+    if draft is None:
+        return {}
+    initial: dict[str, Any] = {f"custom__{key}": value for key, value in draft.custom.items()}
+    for key, value in draft.answers.items():
+        initial[f"answer__{key}"] = ("yes" if value else "no") if isinstance(value, bool) else value
+    return initial
 
 
 @login_required
@@ -99,7 +117,13 @@ def apply_list(request: HttpRequest) -> HttpResponse:
             }
         )
     open_types = [t for t in applications.open_types() if applications.blocked(person, t) is None]
-    context = {"page_title": _("Apply for membership"), "rows": rows, "types": open_types}
+    started = {d.type_id for d in ApplicationDraft.objects.filter(person=person)}
+    context = {
+        "page_title": _("Apply for membership"),
+        "rows": rows,
+        "types": open_types,
+        "started": [t for t in open_types if t.pk in started],
+    }
     return render(request, "memberships/portal/apply_list.html", context)
 
 
@@ -115,13 +139,14 @@ def apply(request: HttpRequest, code: str) -> HttpResponse:
         messages.error(request, reason)
         return redirect("memberships_portal:apply_list")
     data = request.POST if request.method == "POST" else None
-    details = profile.details_form(subject, person, data)
-    form = ApplicationForm(data, membership_type=membership_type, subject=subject)
+    details = people_forms.details_form(subject, person, data)
+    draft = ApplicationDraft.objects.filter(person=person, type=membership_type).first()
+    form = ApplicationForm(data, membership_type=membership_type, subject=subject, initial=_draft_initial(draft))
     if data is not None and form.is_valid() and (details is None or details.is_valid()):
         try:
             with transaction.atomic():
                 if details is not None:
-                    details.save()
+                    edit.update_person(person, by=subject, values=details.values(), custom=details.custom_values())
                 applications.submit(
                     person,
                     membership_type,
@@ -138,6 +163,7 @@ def apply(request: HttpRequest, code: str) -> HttpResponse:
         "membership_type": membership_type,
         "details": details,
         "form": form,
+        "started_by_staff": draft is not None,
     }
     return render(request, "memberships/portal/apply.html", context)
 

@@ -80,6 +80,11 @@ States are code (D-0033): a fixed set, with labels staff may rename.
   when grace ends without renewal, a job moves it to lapsed.
 - Each term is a **child row** of the membership (start, end, how it was granted), so billing (session 5) can link an
   invoice to the term it pays for. Proration of a partial first term is session 5.
+- Built in #182 (D-0200): staff add a membership (starting as applied, provisional or active, with its first term)
+  and a term (joined, renewed, reinstated or entered by staff) by hand, and correct a term's dates while nothing
+  links to it; a failed eligibility check is a warning staff override with a note kept on the term. The membership
+  importer keeps historic statuses, end dates and terms as given (granted "imported"), without checks or moves; a
+  matched membership whose status differs is an error row.
 
 ## Applications (4.4)
 
@@ -94,6 +99,8 @@ States are code (D-0033): a fixed set, with labels staff may rename.
   application on its own.
 - Applications show up in the staff work queue (session 7). *(Settled in session 7, D-0069.)*
 - *(Built in #71, D-0164: persons only, for a member who already has a login; payment comes with v0.4.)*
+- *(Built in #183, D-0201: a newcomer applies at `/join/<type>/` with a code sent to their email and gets a login;
+  staff can start an application for a person, who finishes it in the portal, or submit it for them.)*
 
 ## Requirement rules (4.5)
 

@@ -10,14 +10,14 @@ from typing import Any
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
 
+from open_ams.people import edit
+from open_ams.people import forms as people_forms
 from open_ams.people.models import Person, Relationship
 from open_ams.permissions import Subject, can_see, member, scoped
-from open_ams.portal import profile
 from open_ams.portal.registry import pages, profile_sections
 from open_ams.portal.shortcuts import no_record
 
@@ -47,19 +47,19 @@ def profile_page(request: HttpRequest) -> HttpResponse:
 
     details = [
         (Person._meta.get_field(key).verbose_name, getattr(person, key))
-        for key in profile.visible(subject, "people", profile.DETAILS)
+        for key in people_forms.visible(subject, "people", people_forms.DETAILS)
     ]
     custom = [
         (definition.label, person.custom[definition.key])
-        for definition, _access in profile.custom_fields(subject)
+        for definition, _access in people_forms.custom_fields(subject)
         if definition.key in person.custom
     ]
     sections = []
-    for kind in profile.KINDS.values():
+    for kind in people_forms.KINDS.values():
         if not sees(kind.main, kind.key):
             continue
-        editable = bool(profile.editable(subject, kind.key, kind.fields))
-        removable = profile.can_add(subject, kind)
+        editable = bool(people_forms.editable(subject, kind.key, kind.fields))
+        removable = people_forms.can_add(subject, kind)
         rows = scoped(subject, kind.key, getattr(person, kind.related).select_related("type"))
         sections.append(
             {
@@ -83,7 +83,7 @@ def profile_page(request: HttpRequest) -> HttpResponse:
         "person": person,
         "details": details,
         "custom": custom,
-        "can_edit_details": profile.details_form(subject, person) is not None,
+        "can_edit_details": people_forms.details_form(subject, person) is not None,
         "sections": sections,
         "organizations": _organizations(subject, person),
         "extra_sections": [
@@ -115,25 +115,23 @@ def edit_details(request: HttpRequest) -> HttpResponse:
     subject, person = _own(request)
     if person is None:
         return no_record(request)
-    form = profile.details_form(subject, person, request.POST if request.method == "POST" else None)
+    form = people_forms.details_form(subject, person, request.POST if request.method == "POST" else None)
     if form is None:
         raise Http404
-    if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            form.save()
+    if request.method == "POST" and form.is_valid() and people_forms.save_details(form, subject):
         messages.success(request, _("Your profile was saved."))
         return redirect("portal:profile")
     return render(request, "portal/edit.html", {"page_title": _("Edit your details"), "form": form})
 
 
-def _kind(key: str) -> profile.Kind:
-    kind = profile.KINDS.get(key)
+def _kind(key: str) -> people_forms.Kind:
+    kind = people_forms.KINDS.get(key)
     if kind is None:
         raise Http404
     return kind
 
 
-def _row(subject: Subject, person: Person, kind: profile.Kind, pk: int) -> Any:
+def _row(subject: Subject, person: Person, kind: people_forms.Kind, pk: int) -> Any:
     rows = scoped(subject, kind.key, getattr(person, kind.related).all())
     row = rows.filter(pk=pk).first()
     if row is None:
@@ -148,28 +146,17 @@ def edit_contact(request: HttpRequest, kind_key: str, pk: int | None = None) -> 
         return no_record(request)
     kind = _kind(kind_key)
     if pk is None:
-        if not profile.can_add(subject, kind):
+        if not people_forms.can_add(subject, kind):
             raise Http404
         instance = kind.model(person=person)
         title = kind.titles[0]
     else:
         instance = _row(subject, person, kind, pk)
         title = kind.titles[1]
-    form = profile.contact_form(subject, kind, instance, request.POST if request.method == "POST" else None)
+    form = people_forms.contact_form(subject, kind, instance, request.POST if request.method == "POST" else None)
     if form is None:
         raise Http404
-    if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            row = form.save(commit=False)
-            if row.is_preferred:
-                # One preferred row per type (a unique index): the new preferred one takes over.
-                others = kind.model.objects.filter(person=person, type=row.type, is_preferred=True)
-                if row.pk:
-                    others = others.exclude(pk=row.pk)
-                for other in others:
-                    other.is_preferred = False
-                    other.save(update_fields=["is_preferred", "updated_at"])
-            row.save()
+    if request.method == "POST" and form.is_valid() and people_forms.save_contact(form, subject):
         messages.success(request, _("Your profile was saved."))
         return redirect("portal:profile")
     return render(
@@ -185,11 +172,11 @@ def remove_contact(request: HttpRequest, kind_key: str, pk: int) -> HttpResponse
     if person is None:
         return no_record(request)
     kind = _kind(kind_key)
-    if not profile.can_add(subject, kind):
+    if not people_forms.can_add(subject, kind):
         raise Http404
     row = _row(subject, person, kind, pk)
     if request.method == "POST":
-        row.delete()
+        edit.remove_contact(row, by=subject)
         messages.success(request, _("Removed from your profile."))
         return redirect("portal:profile")
     context = {

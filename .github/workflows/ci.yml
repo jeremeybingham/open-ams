@@ -19,7 +19,7 @@ jobs:
   check:
     name: check.sh
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25  # runs take 9 to 15 minutes; one was cancelled at 15 (#204)
     services:
       db:
         image: postgres:18

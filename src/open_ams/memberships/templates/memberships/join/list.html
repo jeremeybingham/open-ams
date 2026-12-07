@@ -1,0 +1,17 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% translate "Join" %}</h1>
+{% if types %}
+  <ul class="rows">
+    {% for type in types %}
+      <li><span class="row-text">{{ type.label }}</span>
+        <span class="row-actions"><a class="button" href="{% url 'memberships_join:start' type.code %}">{% translate "Apply" %}<span class="visually-hidden"> {{ type.label }}</span></a></span></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>{% translate "There is nothing to apply for at the moment." %}</p>
+{% endif %}
+<p><a href="{% url 'account_login' %}">{% translate "Already have a login? Sign in." %}</a></p>
+{% endblock %}

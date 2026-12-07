@@ -2,12 +2,16 @@
 """django-allauth's adapter for open-ams (D-0078): every message goes through open_ams.notifications (D-0062), nobody
 signs up by themselves (staff and imports create logins), and staff land in the staff shell."""
 
-from typing import Any
+from typing import Any, ClassVar
 
 from allauth.account.adapter import DefaultAccountAdapter
+from allauth.account.internal.flows.login import is_login_rate_limited
+from allauth.account.models import Login
 from django.conf import settings
+from django.contrib.auth.base_user import AbstractBaseUser
 from django.http import HttpRequest
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from open_ams import notifications
 from open_ams.accounts.middleware import is_staff_login
@@ -23,6 +27,22 @@ SECRET_MAILS = {
 
 
 class AccountAdapter(DefaultAccountAdapter):
+    error_messages: ClassVar[dict] = {
+        **DefaultAccountAdapter.error_messages,
+        "confirmation_just_sent": _(
+            "We just sent a confirmation code to your email address. Wait a few seconds, then sign in again."
+        ),
+    }
+
+    def authenticate(self, request: HttpRequest, **credentials: Any) -> AbstractBaseUser | None:
+        user = super().authenticate(request, **credentials)
+        # allauth's login form answers the confirmation-email limit (one every 10 seconds, unconfirmed address) with
+        # "too many failed login attempts" (#203). The password was right, so say what happened, before the form does.
+        signing_in = user is not None and not request.user.is_authenticated
+        if signing_in and is_login_rate_limited(request, Login(user=user, email=credentials.get("email"))):
+            raise self.validation_error("confirmation_just_sent")
+        return user
+
     def send_mail(self, template_prefix: str, email: str, context: dict[str, Any]) -> None:
         if template_prefix in SECRET_MAILS:
             kind, fields = SECRET_MAILS[template_prefix]
@@ -35,7 +55,7 @@ class AccountAdapter(DefaultAccountAdapter):
         notifications.send(kind, to=email, data=data)
 
     def is_open_for_signup(self, request: HttpRequest) -> bool:
-        return False  # staff and imports create logins (D-0031); joining online comes with memberships
+        return False  # staff, imports and invitations make logins (D-0031, D-0201); joining online goes through /join/
 
     def get_login_redirect_url(self, request: HttpRequest) -> str:
         if is_staff_login(request.user):

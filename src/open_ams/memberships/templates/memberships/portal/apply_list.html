@@ -4,6 +4,19 @@
 {% block content %}
 <h1>{% translate "Apply for membership" %}</h1>
 
+{% if started %}
+<section class="panel" aria-labelledby="started-heading">
+  <h2 id="started-heading">{% translate "Waiting for you" %}</h2>
+  <p>{% translate "Our staff started these applications for you. Please review and send them." %}</p>
+  <ul class="rows">
+    {% for type in started %}
+      <li><span class="row-text">{{ type.label }}</span>
+        <span class="row-actions"><a class="button" href="{% url 'memberships_portal:apply' type.code %}">{% translate "Review" %}<span class="visually-hidden"> {{ type.label }}</span></a></span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% if rows %}
 <section class="panel" aria-labelledby="mine-heading">
   <h2 id="mine-heading">{% translate "Your applications" %}</h2>

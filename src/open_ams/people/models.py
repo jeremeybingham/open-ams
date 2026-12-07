@@ -131,6 +131,7 @@ class Organization(HasCustomFields):
         related_name="children",
         verbose_name=_("parent organization"),
     )
+    website = models.URLField(_("website"), blank=True, max_length=300)
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated"), auto_now=True)
 
@@ -234,6 +235,8 @@ class ContactPoint(models.Model):
     # (``person.email_addresses``).
     person: models.ForeignKey
     organization: models.ForeignKey
+    # API clients name a contact point by its UUID to change or remove it (#181).
+    uuid = models.UUIDField(_("UUID"), default=uuid.uuid4, unique=True, editable=False)
     type = models.ForeignKey(ContactType, on_delete=models.PROTECT, related_name="+", verbose_name=_("type"))
     is_preferred = models.BooleanField(_("preferred"), default=False)
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
@@ -330,6 +333,24 @@ class Address(ContactPoint):
         return ", ".join(part for part in (self.line1, self.locality, self.region, self.postal_code) if part)
 
 
+@track()
+class ThisAssociation(models.Model):
+    """The association this install serves (D-0206): one row at most, set by the first-run setup or from the
+    environment. ``OPEN_AMS_ASSOCIATION``, when set, overrides it (``open_ams.people.federation``)."""
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.PROTECT, related_name="+", verbose_name=_("association")
+    )
+    updated_at = models.DateTimeField(_("updated"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("this install's association")
+        constraints = (models.CheckConstraint(condition=Q(pk=1), name="people_thisassociation_one_row"),)
+
+    def __str__(self) -> str:
+        return str(self.organization)
+
+
 # --- duplicates and merges (D-0030, D-0135) ---
 
 
@@ -384,6 +405,12 @@ class PersonMerge(models.Model):
     merged_pk = models.BigIntegerField(_("merged key"), unique=True)
     taken = models.JSONField(
         _("values taken"), default=list, blank=True, help_text=_("The fields whose value came from the merged person.")
+    )
+    dropped = models.JSONField(
+        _("repeats dropped"),
+        default=list,
+        blank=True,
+        help_text=_("Contact points the survivor already had, by kind and UUID."),
     )
     merged_at = models.DateTimeField(_("merged"), auto_now_add=True)
     merged_by = models.ForeignKey(

@@ -25,6 +25,7 @@ No calendar dates. The order is fixed; the only date target is the one-year goal
 | **v0.2 Memberships and reporting** | Membership types, the lifecycle service, terms, applications (without payment), the requirement engine, evidence, credentials, letters; saved lists, the report builder (list and summary reports), JSON output, published reports, the work queue, dashboard tiles, standard membership reports; the first API endpoints and API client tokens | after v0.1 |
 | **v0.3 Website and directory** | The optional `open_ams.website` module (D-0076): public pages edited in the Wagtail admin, menus, redirects, sitemap and SEO fields, forms by Wagtail's form builder, members-only pages, the member directory (portal page, embeddable snippet, API endpoint, opt-out), theme settings for the portal and the website (D-0077), page search, a demo site; scope settled in #105 (D-0185, 10.15) | done 2026-11-30 (D-0178); tracker #106, release 0.2.0 |
 | **v0.3.1 Staff admin polish** | The staff admin fixes from the #121 visual pass: the `/admin/pages/` 500, branding (colours and logo), shared spacing, summary lines, tables and forms, a grouped sidebar, report and saved-list pages, dashboard tiles, the needs-attention and person pages; plus the staff login landing in the portal (#120). On Wagtail 7.4 LTS (D-0015) | after v0.3, while the accountant's review is out; tracker #162 |
+| **v0.3.2 Staff essentials** (D-0198) | The everyday staff jobs: add and edit people, organizations and their contact points, an organization page; add memberships and terms by hand and a membership importer; portal invitations and applications for newcomers; import, merge and group screens; notes, tasks and one staff search box; API writes for these records (moved forward from v0.6) | after v0.3.1, before v0.4 and the REALTOR® layer; tracker #188 |
 | **v0.4 Money** | Ledger service, products and prices, bill runs, Stripe, cheques and deposit batches, refunds, credits and write-offs, sales tax, the posting file export, payment at application, money reports; the load test again with payments | after v0.3, when the accountant's review is in |
 | **v0.5 Events and communications** | Events and courses, registration with ticket products, waitlists, credits and transcripts, check-in, attendance import; message templates, subscription topics and one-click unsubscribe, delivery webhooks and bounces, provider and hand-off backends, list sync, iCal; event pages on the website | after v0.4 |
 | **v0.6 Integrations** (D-0184) | The integration framework `open_ams.integrations` (connections, field mappings as data, exchange log, test connection, retries, failures in "Needs attention"); outgoing event webhooks; every core record in the API, and every important record editable through it (D-0196); a full data export; optional pre-built integrations that staff can change: QuickBooks Online (moved from v1.0), Mailchimp and Constant Contact list sync (moved from v0.5), then the owner's pick of Zoom/Teams attendance, Xero, Twilio SMS, address checks, LMS completions | after v0.5 |
@@ -41,7 +42,9 @@ moved to v0.7. v0.5 keeps the hand-off backend and the list-sync interface; the 
 adapters and the QuickBooks Online connection are v0.6. Decisions written before D-0184 call the REALTOR® layer
 v0.6.
 
-**If the accountant is late:** v0.3.1 goes first. When it is done and the review is still not in, the REALTOR® layer's work that needs no
+**Staff essentials first (D-0198):** v0.3.2 comes after v0.3.1 and before everything below.
+
+**If the accountant is late:** v0.3.1 and v0.3.2 go first. When they are done and the review is still not in, the REALTOR® layer's work that needs no
 money (mock and file adapter, mapping and import, COE and Fair Housing, offices and DR) goes next; its dues products
 wait for v0.4.
 
@@ -52,7 +55,7 @@ notifications module.
 ## Issues (10.3)
 
 - One **GitHub milestone** per release above, and one **tracker issue** per milestone that lists its contents:
-  #32 (v0.1), #33 (v0.2), #106 (v0.3), #162 (v0.3.1), #34 (v0.4), #35 (v0.5), #124 (v0.6), #36 (v0.7), #37 (v1.0).
+  #32 (v0.1), #33 (v0.2), #106 (v0.3), #162 (v0.3.1), #188 (v0.3.2), #34 (v0.4), #35 (v0.5), #124 (v0.6), #36 (v0.7), #37 (v1.0).
 - **v0.1 had its child issues from the start** (list below; done, #32 closed 2026-11-27). Later milestones keep a
   checklist in their tracker; their child issues are written when the milestone starts (v0.2: below; done, #33
   closed 2026-11-28), from the session documents, so they match what we learned on the
@@ -121,6 +124,8 @@ D-0121).
 A feature is done when:
 
 - `tools/check.sh` passes, locally and in CI;
+- a staff user can do it from a screen, and an API client through the API where the record is meant to be editable
+  (D-0196); a service that only tests reach is not done (D-0198);
 - it has tests, and a Playwright test if it is part of a key journey (join, renew and pay, event registration,
   staff bill run);
 - the docs it changes are updated (`docs/README.md` lists them);
@@ -241,6 +246,24 @@ The module and page serving come first (#126), then page types (#127) and the th
 caching (#132) comes after members-only pages (#130) so that private pages are never cached; the demo site (#135)
 and the load test (#136) come last. Each page template gets its axe check in its own issue; #134 adds the editor
 guards and checks every template.
+
+### v0.3.2 child issues
+
+Staff essentials (D-0198), tracker #188. Found after v0.3: the staff jobs every AMS has were never issues.
+
+| Order | Issue | Title | Decisions |
+|---|---|---|---|
+| 1 | #181 | Add and edit people and organizations: services, screens, organization page, API writes | D-0026, D-0027, D-0030, D-0106, D-0172, D-0196 |
+| 2 | #182 | Add memberships and terms by hand, membership importer, API writes | D-0032, D-0036, D-0037, D-0153 to D-0158 |
+| 3 | #183 | Portal invitations, and applications for newcomers | D-0031, D-0139, D-0141, D-0164 |
+| 4 | #184 | Import screens | D-0032, D-0136, D-0163 |
+| 5 | #185 | Duplicate review and merge screens | D-0030, D-0163 |
+| 6 | #186 | Group screens | D-0028, D-0152, D-0204 |
+| 7 | #187 | Notes, tasks and one staff search box | D-0010, D-0020, D-0175, D-0205 |
+
+#181 first, then #182; #184 after #182 (the membership importer). The milestone closes after a walkthrough on a
+fresh, empty install: add a person and an organization, import members, add and renew a membership by hand, invite
+to the portal, merge a duplicate, staff a committee, write a note and a task, find someone with the search box.
 
 ## Open questions
 

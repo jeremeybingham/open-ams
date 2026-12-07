@@ -12,6 +12,11 @@
   membership moves to active.
 - ``reject`` moves the membership to rejected with the staff member's note.
 
+- ``start`` and ``submit_for`` (#183, D-0201) are for staff: ``start`` keeps the answers staff filled in as a draft and
+  invites the person (with a login if they have none) to review and send it in the portal; ``submit_for`` makes the
+  application on the person's behalf, recorded as submitted by the staff member. The same checks and checklist steps
+  apply either way.
+
 Payment with the application comes with billing (v0.3). Log lines carry ids and counts only (D-0099).
 """
 
@@ -19,15 +24,18 @@ import datetime
 import logging
 from typing import Any
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import QuerySet
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from open_ams.accounts import invitations
 from open_ams.memberships import lifecycle, registry
 from open_ams.memberships.models import (
     Application,
+    ApplicationDraft,
     ApplicationQuestion,
     ApplicationStep,
     HolderKind,
@@ -41,6 +49,7 @@ from open_ams.memberships.models import (
 from open_ams.memberships.terms import grant_term
 from open_ams.people.federation import this_association
 from open_ams.people.models import Person
+from open_ams.permissions import Subject, can, scoped
 
 log = logging.getLogger(__name__)
 
@@ -56,9 +65,13 @@ def open_types() -> QuerySet[MembershipType]:
     )
 
 
-def blocked(person: Person, membership_type: MembershipType) -> str | None:
-    """Why ``person`` may not apply for ``membership_type`` now, or ``None``."""
-    if not open_types().filter(pk=membership_type.pk).exists():
+def blocked(person: Person, membership_type: MembershipType, *, by_staff: bool = False) -> str | None:
+    """Why ``person`` may not apply for ``membership_type`` now, or ``None``. Staff may enter an application for any
+    active type the person can hold, also one that takes no online applications (a paper form)."""
+    if by_staff:
+        if not membership_type.active or not membership_type.holds(person):
+            return str(_("This person cannot hold this membership type."))
+    elif not open_types().filter(pk=membership_type.pk).exists():
         return str(_("This membership type does not take online applications."))
     held = person.memberships.filter(type=membership_type, status__in=OPEN_OR_HELD, association=this_association())
     if held.filter(status=Status.APPLIED).exists():
@@ -103,11 +116,13 @@ def submit(
     answers: dict[str, Any] | None = None,
     custom: dict[str, Any] | None = None,
     today: datetime.date | None = None,
+    submitted_by=None,
+    by_staff: bool = False,
 ) -> Application:
     """Make the application and its membership in ``applied``; raises ``ValidationError`` when the person may not
-    apply or an answer is wrong."""
+    apply or an answer is wrong. ``submitted_by`` is the staff member who entered it for the person."""
     today = today or association_today()
-    if reason := blocked(person, membership_type):
+    if reason := blocked(person, membership_type, by_staff=by_staff or submitted_by is not None):
         raise ValidationError(reason)
     answers = clean_answers(membership_type, answers or {})
     with transaction.atomic():
@@ -117,8 +132,14 @@ def submit(
         membership.full_clean()
         membership.save()
         application = Application.objects.create(
-            membership=membership, person=person, type=membership_type, submitted_at=timezone.now(), answers=answers
+            membership=membership,
+            person=person,
+            type=membership_type,
+            submitted_at=timezone.now(),
+            answers=answers,
+            submitted_by=submitted_by,
         )
+        ApplicationDraft.objects.filter(person=person, type=membership_type).delete()
         ApplicationStep.objects.bulk_create(
             ApplicationStep(application=application, step_id=link.step_id, order=link.sort_order or 0)
             for link in membership_type.checklist_steps.all()
@@ -130,6 +151,66 @@ def submit(
         extra={"fields": {"application": application.pk, "failed_checks": len(application.failed_checks)}},
     )
     return application
+
+
+def _staff_may(by: Subject, person: Person, *permissions: str) -> None:
+    allowed = all(can(by, p) for p in ("memberships.add_application", *permissions))
+    if not allowed or not scoped(by, "people", Person.objects.filter(pk=person.pk)).exists():
+        raise PermissionDenied("memberships.add_application")
+
+
+def start(
+    person: Person,
+    membership_type: MembershipType,
+    *,
+    by: Subject,
+    base_url: str,
+    answers: dict[str, Any] | None = None,
+    custom: dict[str, Any] | None = None,
+) -> ApplicationDraft:
+    """Start an application for ``person``: keep what staff filled in as a draft and tell the person. A person with
+    no login gets an invitation that lands in the application; one with a login gets a message with the link."""
+    needs_login = person.account_id is None
+    _staff_may(by, person, *((invitations.ADD,) if needs_login else ()))
+    if reason := blocked(person, membership_type):
+        raise ValidationError(reason)
+    if needs_login:
+        invitations.check_can_invite(person)
+    else:
+        invitations.address_of(person)  # raises when there is nowhere to send the message
+    path = reverse("memberships_portal:apply", args=[membership_type.code])
+    with transaction.atomic():
+        draft, _created = ApplicationDraft.objects.update_or_create(
+            person=person,
+            type=membership_type,
+            defaults={"answers": answers or {}, "custom": custom or {}, "started_by": by.user},
+        )
+        if needs_login:
+            invitations.send_invitation(
+                person, by_user=by.user, base_url=base_url, next_path=path, membership_type=membership_type.label
+            )
+        else:
+            from open_ams.notifications import send
+
+            data = {"membership_type": membership_type.label, "apply_url": base_url.rstrip("/") + path}
+            send("memberships.application_started", to=person, data=data)
+    log.info("membership application started", extra={"fields": {"person": person.pk, "type": membership_type.pk}})
+    return draft
+
+
+def submit_for(
+    person: Person,
+    membership_type: MembershipType,
+    *,
+    by: Subject,
+    answers: dict[str, Any] | None = None,
+    custom: dict[str, Any] | None = None,
+) -> Application:
+    """Submit an application on the person's behalf (for example from a paper form), recorded as submitted by the
+    staff member. The same checks and steps apply as for an application the person sends."""
+    _staff_may(by, person)
+    user = by.user if by.user is not None and by.user.pk else None  # an API client has no staff user
+    return submit(person, membership_type, answers=answers, custom=custom, submitted_by=user, by_staff=True)
 
 
 def run_checks(application: Application, *, today: datetime.date | None = None) -> list[dict[str, Any]]:

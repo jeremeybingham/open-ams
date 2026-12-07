@@ -1,0 +1,25 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if panel.user %}
+    <p>
+        {% if panel.active %}{% trans "Has a portal login." %}{% else %}{% trans "The portal login is disabled." %}{% endif %}
+        {% if panel.last_login %}{% blocktrans with when=panel.last_login|date:"DATETIME_FORMAT" %}Last signed in: {{ when }}{% endblocktrans %}{% else %}{% trans "Never signed in." %}{% endif %}
+    </p>
+    {% if panel.can_manage %}
+        <form method="post" action="{% if panel.active %}{{ panel.disable_url }}{% else %}{{ panel.enable_url }}{% endif %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-small button-secondary">{% if panel.active %}{% trans "Disable login" %}{% else %}{% trans "Enable login" %}{% endif %}</button>
+        </form>
+    {% endif %}
+{% else %}
+    <p>
+        {% trans "No portal login." %}
+        {% if panel.invitation %}{% blocktrans with when=panel.invitation.created_at|date:"DATE_FORMAT" until=panel.invitation.expires_at|date:"DATE_FORMAT" %}An invitation was sent {{ when }} and works until {{ until }}.{% endblocktrans %}{% endif %}
+    </p>
+    {% if panel.can_invite %}
+        <form method="post" action="{{ panel.invite_url }}">
+            {% csrf_token %}
+            <button type="submit" class="button button-small button-secondary">{% if panel.invitation %}{% trans "Send the invitation again" %}{% else %}{% trans "Send an invitation" %}{% endif %}</button>
+        </form>
+    {% endif %}
+{% endif %}

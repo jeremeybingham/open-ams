@@ -9,4 +9,9 @@ class AccountsConfig(AppConfig):
     verbose_name = _("Logins")
 
     def ready(self) -> None:
-        from open_ams.accounts import signals  # noqa: F401 (the session clock)
+        from open_ams.accounts import (
+            signals,  # noqa: F401 (the session clock)
+            staff,
+        )
+
+        staff.register()  # the login panel on the member page

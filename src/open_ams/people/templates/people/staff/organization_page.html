@@ -1,0 +1,66 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <div class="w-tabs" data-controller="w-tabs" data-action="popstate@window->w-tabs#select" data-w-tabs-use-location-value="true">
+        <div class="w-tabs__wrapper">
+            <div role="tablist" class="w-tabs__list">
+                {% trans "Overview" as overview_label %}
+                {% include "wagtailadmin/shared/tabs/tab_nav_link.html" with tab_id="overview" title=overview_label %}
+                {% trans "History" as history_label %}
+                {% include "wagtailadmin/shared/tabs/tab_nav_link.html" with tab_id="history" title=history_label %}
+            </div>
+        </div>
+        <div class="tab-content">
+            <section id="tab-overview" class="w-tabs__panel" role="tabpanel" aria-labelledby="tab-label-overview" hidden data-w-tabs-target="panel">
+                <div class="oams-columns">
+                    <div>
+                        {% if details %}
+                            {% trans "Details" as heading %}
+                            {% panel id="details" heading=heading %}
+                                <dl class="oams-fields">
+                                    {% for label, value, url in details %}<dt>{{ label }}</dt><dd>{% if url %}<a href="{{ url }}">{{ value }}</a>{% else %}{{ value }}{% endif %}</dd>{% endfor %}
+                                </dl>
+                            {% endpanel %}
+                        {% endif %}
+                        {% include "people/staff/contact_panels.html" %}
+                        {% if custom %}
+                            {% trans "More details" as heading %}
+                            {% panel id="custom" heading=heading %}
+                                <dl class="oams-fields">
+                                    {% for label, value in custom %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+                                </dl>
+                            {% endpanel %}
+                        {% endif %}
+                    </div>
+                    <div>
+                        {% for item in panels %}{% include "people/staff/registered_panel.html" with person=organization %}{% endfor %}
+                        {% if relationships %}
+                            {% trans "People" as heading %}
+                            {% panel id="people" heading=heading %}
+                                {% include "people/staff/relationship_table.html" with show="person" %}
+                                {% if relationships.add_url %}<a href="{{ relationships.add_url }}" class="button button-small button-secondary">{% trans "Add a person" %}</a>{% endif %}
+                            {% endpanel %}
+                        {% endif %}
+                        {% if branches is not None %}
+                            {% trans "Branches" as heading %}
+                            {% panel id="branches" heading=heading %}
+                                {% if branches %}
+                                    <ul>{% for branch in branches %}<li><a href="{{ branch.url }}">{{ branch.name }}</a></li>{% endfor %}</ul>
+                                {% else %}
+                                    <p class="oams-muted">{% trans "None." %}</p>
+                                {% endif %}
+                            {% endpanel %}
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+            <section id="tab-history" class="w-tabs__panel" role="tabpanel" aria-labelledby="tab-label-history" hidden data-w-tabs-target="panel">
+                {% include "people/staff/member_history.html" %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

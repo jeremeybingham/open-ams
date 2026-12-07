@@ -11,7 +11,8 @@ A module or a layer offers an importer in its ``imports.py`` (found at start-up)
 
 The steps are in ``open_ams.imports.service`` (it loads models, so it is not imported here), each checked through
 the permission service for the acting ``staff(user)``: ``upload`` keeps the file's rows as an ``ImportRun``;
-``suggest_columns``, ``set_mapping``, ``use_mapping`` and ``save_mapping`` set the mapping (file column → field key,
+``suggest_columns``, ``suggest_match_on``, ``suggest_mapping`` (both at once; the staff screens apply it at upload),
+``set_mapping``, ``use_mapping`` and ``save_mapping`` set the mapping (file column → field key,
 and the key rows are matched on); ``start_test`` queues the test run, which applies every row and rolls everything
 back, recording what would be created, updated, left unchanged or refused, and the possible duplicates;
 ``start_import`` queues the import itself (after a test run of the same mapping); ``report`` writes the outcome of

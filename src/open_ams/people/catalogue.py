@@ -20,6 +20,7 @@ def _display_name(prefix: str) -> Concat:
 
 def _contact_fields(*extra: Field) -> tuple[Field, ...]:
     return (
+        Field("uuid", personal=False),
         *extra,
         Field("type", path="type__label", label=_("type"), groupable=True, personal=False),
         Field("type_code", path="type__code", label=_("type code"), groupable=True, personal=False),
@@ -68,6 +69,7 @@ register(
             Field("uuid", personal=False),
             Field("name", personal=False),
             Field("kind", groupable=True, personal=False),
+            Field("website", personal=False),
             Field("created_at", personal=False),
             Field("updated_at", personal=False),
         ),

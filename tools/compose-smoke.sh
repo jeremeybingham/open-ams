@@ -36,7 +36,14 @@ sed -e "s|^OPEN_AMS_IMAGE=.*|OPEN_AMS_IMAGE=$image|" -e "s|^OPEN_AMS_BACKUP_IMAG
     -e '/^OPEN_AMS_FROM_EMAIL=/d' -e '/^EMAIL_/d' \
     -e 's/^# \(OPEN_AMS_FROM_EMAIL=noreply@demo\.invalid\)$/\1/' -e 's/^# \(EMAIL_[A-Z_]*=\)/\1/' \
     env.example > .env
-echo "OPEN_AMS_METRICS_TOKEN=smoke" >> .env
+cat >> .env << 'END'
+OPEN_AMS_METRICS_TOKEN=smoke
+OPEN_AMS_ASSOCIATION_NAME=Smoke Test Association
+OPEN_AMS_ASSOCIATION_EMAIL=info@example.org
+OPEN_AMS_ADMIN_EMAIL=admin@example.org
+OPEN_AMS_ADMIN_GIVEN_NAME=Ada
+OPEN_AMS_ADMIN_FAMILY_NAME=Quill
+END
 cat > mailpit.env << 'END'
 MP_SMTP_RELAY_MATCHING='^owner@example\.com$'
 MP_SMTP_RELAY_HOST=upstream
@@ -72,6 +79,12 @@ check "original uploads are not served" "$(curl -sk -o /dev/null -w '%{http_code
 check "a PDF is made (WeasyPrint's libraries, D-0169)" "$(compose exec -T web python -c \
   'import weasyprint; print(weasyprint.HTML(string="<p>x</p>").write_pdf()[:5].decode())' 2> /dev/null)" "%PDF-"
 check "worker is running" "$(compose ps --status running --services | grep -c '^worker$')" 1
+# First-run setup from the environment (D-0206): association and first staff account made, no setup link left open.
+check "setup finished from the environment" "$(compose exec -T web django-admin shell --no-imports -c \
+  'from open_ams.setup.service import is_finished; from open_ams.people.federation import this_association
+print(is_finished(), this_association().name)' 2> /dev/null)" "True Smoke Test Association"
+check "no setup link printed" "$(compose logs --no-color migrate | grep -c 'setup/?token=')" 0
+check "setup screen closed" "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/setup/)" 404
 
 # The demo profile's mail catcher (#104): every message lands in its inbox; only the matching address is relayed.
 count() {  # count PORT QUERY: messages the Mailpit on 127.0.0.1:PORT holds for a search

@@ -1,0 +1,51 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <div class="oams-columns">
+        <div>
+            {% if details %}
+                {% trans "Details" as heading %}
+                {% panel id="details" heading=heading %}
+                    <dl class="oams-fields">
+                        {% for label, value in details %}<dt>{{ label|capfirst }}</dt><dd>{{ value|default_if_none:""|default:"—" }}</dd>{% endfor %}
+                    </dl>
+                {% endpanel %}
+            {% endif %}
+            {% if subgroups %}
+                {% trans "Subgroups" as heading %}
+                {% panel id="subgroups" heading=heading %}
+                    <ul>{% for sub in subgroups %}<li><a href="{% url 'open_ams_groups:group' sub.pk %}">{{ sub.name }}</a></li>{% endfor %}</ul>
+                {% endpanel %}
+            {% endif %}
+        </div>
+        <div>
+            {% if show_terms %}
+                {% trans "People" as heading %}
+                {% panel id="roster" heading=heading %}
+                    <form method="get" action="" class="oams-search">
+                        <label for="id_on">{% trans "Roster on" %}</label>
+                        <input type="date" name="on" id="id_on" value="{{ on|date:'Y-m-d' }}">
+                        <button type="submit" class="button button-secondary">{% trans "Show" %}</button>
+                        {% if not is_today %}<a href="{% url 'open_ams_groups:group' group.pk %}">{% trans "Today" %}</a>{% endif %}
+                    </form>
+                    {% if roster %}
+                        {% include "groups/staff/term_table.html" with rows=roster %}
+                    {% else %}
+                        <p class="oams-muted">{% trans "Nobody on this date." %}</p>
+                    {% endif %}
+                {% endpanel %}
+                {% if others %}
+                    {% trans "Other terms" as heading %}
+                    {% panel id="others" heading=heading %}
+                        <p class="help">{% trans "Terms that are over, or have not started, on the date above." %}</p>
+                        {% include "groups/staff/term_table.html" with rows=others muted=True %}
+                    {% endpanel %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

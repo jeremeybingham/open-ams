@@ -102,6 +102,8 @@ Person ──< Relationship >── Organization ──(parent)── Organizati
 - **Group membership:** a person, a group, a **position** (chair, vice chair, member, staff liaison; a code list), a
   term with start and end dates. A person can hold several positions over time; past terms stay.
 - Only persons are group members. Offices and companies are Organizations (3.4), not groups.
+- Staff screens and API (#186, D-0204): list, group page with the roster on a date, add and edit, add a person, give,
+  correct and end a position, end a membership in the group; terms are ended, never deleted.
 - Attendance at group meetings comes with events (session 6).
 
 ## Federation (3.7)
@@ -127,7 +129,8 @@ memberships). Household and family memberships are not planned now; added if a u
   email, the same phone, the same license or member number. Rules and thresholds are settings. Flags come from a
   scheduled job and from imports; nothing is merged automatically.
 - **Merging:** staff with the merge permission pick the surviving record and, field by field, which values to keep.
-  Child records (contact points, relationships, memberships, invoices, registrations) move to the survivor.
+  Child records (contact points, relationships, memberships, invoices, registrations) move to the survivor, except a
+  contact point the survivor already has, which is dropped (D-0209).
 - **History:** both records' change histories stay readable on the survivor; the merge itself is recorded (who, when,
   which values were chosen). The losing record's **UUID redirects** to the survivor, so outside links, API clients
   and imports still find it.
@@ -150,7 +153,8 @@ memberships). Household and family memberships are not planned now; added if a u
   history (D-0021).
 - Built early, because every new user starts with an import. Whether it is built on django-import-export is decided
   when it is built.
-  *(Built in #20 without it, as the platform app `open_ams.imports`; details in D-0136.)*
+  *(Built in #20 without it, as the platform app `open_ams.imports`; details in D-0136. Staff screens for every step
+  and the history of runs: #184, D-0202.)*
 
 ## Code lists (3.12)
 

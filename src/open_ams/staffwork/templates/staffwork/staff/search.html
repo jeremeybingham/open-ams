@@ -1,0 +1,27 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <form method="get" action="" class="oams-search" role="search">
+        <label for="id_q">{% trans "Name, email address, phone or member number" %}</label>
+        <input type="search" name="q" id="id_q" value="{{ q }}">
+        <button type="submit" class="button button-secondary">{% trans "Search" %}</button>
+    </form>
+    {% if too_short %}
+        <p class="oams-muted">{% trans "Type at least two characters." %}</p>
+    {% elif q and not found %}
+        <p>{% trans "Nothing found." %}</p>
+    {% endif %}
+    {% for provider, results in found %}
+        <h2 class="oams-section">{{ provider.label }}</h2>
+        <ul>
+            {% for result in results %}
+                <li><a href="{{ result.url }}">{{ result.title }}</a>{% if result.detail %} <span class="oams-muted">· {{ result.detail }}</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+        {% if results|length >= limit %}<p class="oams-muted">{% blocktrans %}Showing the first {{ limit }}; type more to narrow the search.{% endblocktrans %}</p>{% endif %}
+    {% endfor %}
+{% endblock %}

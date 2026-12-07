@@ -11,9 +11,10 @@ from wagtail import hooks
 from wagtail.admin.forms import WagtailAdminModelForm
 from wagtail.admin.menu import MenuItem
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, InlinePanel, MultiFieldPanel, ObjectList
-from wagtail.admin.ui.tables import BooleanColumn, Column
+from wagtail.admin.ui.tables import Column
 from wagtail.admin.viewsets.model import ModelViewSet
 
+from open_ams.core.tables import YesNoColumn
 from open_ams.memberships import registry
 from open_ams.memberships.models import ChecklistStep, MembershipType, StatusLabel, StatusReason
 from open_ams.permissions import can, staff
@@ -33,7 +34,7 @@ class MembershipTypeViewSet(ModelViewSet):
     add_to_settings_menu = True
     menu_order = 300
     search_fields = ("code", "label")
-    list_display = ("label", Column("code", label=_("code")), "holder_kind", "term_rule", BooleanColumn("active"))
+    list_display = ("label", Column("code", label=_("code")), "holder_kind", "term_rule", YesNoColumn("active"))
     list_filter = ("active", "holder_kind", "term_rule")
     inspect_view_enabled = True
 
@@ -139,7 +140,7 @@ class StatusReasonViewSet(ModelViewSet):
     add_to_settings_menu = True
     menu_order = 302
     search_fields = ("code", "label")
-    list_display = ("label", Column("code", label=_("code")), BooleanColumn("active"))
+    list_display = ("label", Column("code", label=_("code")), YesNoColumn("active"))
     list_filter = ("active",)
     form_fields = ("label", "code", "order", "active")
 
@@ -155,7 +156,7 @@ class ChecklistStepViewSet(ModelViewSet):
     add_to_settings_menu = True
     menu_order = 303
     search_fields = ("code", "label")
-    list_display = ("label", Column("code", label=_("code")), BooleanColumn("active"))
+    list_display = ("label", Column("code", label=_("code")), YesNoColumn("active"))
     list_filter = ("active",)
     form_fields = ("label", "code", "order", "active")
 

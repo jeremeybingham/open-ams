@@ -20,6 +20,8 @@ from open_ams.permissions import Actor, FieldRule, Scope, Subject, grant, regist
 STAFF, MEMBER, SYNC, API = Actor.STAFF, Actor.MEMBER, Actor.SYNC, Actor.API_CLIENT
 _SEEN_BY_MEMBER = frozenset({STAFF, MEMBER, SYNC})
 _EDITED_BY_STAFF = frozenset({STAFF, SYNC})
+_STAFF_AND_API = frozenset({STAFF, API, SYNC})
+_API_WRITES = ("type", "status", "joined_on")
 
 
 def _member_sees(source: str, *fields: str) -> list[FieldRule]:
@@ -30,14 +32,24 @@ register_rule(
     *_member_sees("membership_types", "code", "label", "description"),
     # API clients with memberships access read what the member sees, and when the record changed (D-0172). The member
     # directory may offer the type of a listed membership (D-0193).
+    # API clients with write access add memberships (type, starting status, join date) and terms (#182, D-0200).
     *[
-        replace(rule, see=rule.see | {API} | ({Actor.DIRECTORY} if rule.field == "type" else set()))
+        replace(
+            rule,
+            see=rule.see | {API} | ({Actor.DIRECTORY} if rule.field == "type" else set()),
+            edit=rule.edit | ({API} if rule.field in _API_WRITES else set()),
+        )
         for rule in _member_sees(
             "memberships", "uuid", "type", "type_code", "status", "joined_on", "ended_on", "term_end"
         )
     ],
     *[FieldRule("memberships", f, see=frozenset({STAFF, API, SYNC})) for f in ("created_at", "updated_at")],
-    *_member_sees("membership_terms", "start_date", "end_date"),
+    *[
+        replace(rule, see=rule.see | {API}, edit=rule.edit | {API})
+        for rule in _member_sees("membership_terms", "start_date", "end_date")
+    ],
+    # How a term was granted and the staff note on it: not shown to the member.
+    *[FieldRule("membership_terms", f, see=_STAFF_AND_API, edit=_STAFF_AND_API) for f in ("granted", "note")],
     *_member_sees("membership_status_changes", "from_status", "to_status", "effective_on", "state"),
     *_member_sees("membership_applications", "type", "type_code", "status", "submitted_at", "decided_at"),
     *_member_sees("membership_application_steps", "step", "done_at"),
@@ -137,8 +149,9 @@ def _perms(actions: tuple[str, ...], models: tuple[str, ...]) -> list[str]:
 
 _ALL = ("view", "add", "change", "delete")
 _MOVES = ("memberships.move_membership", "memberships.confirm_membershipbatch", "memberships.decide_application")
-# Applications are made in the portal and changed only by the service: staff view them, tick steps (change) and decide.
-_APPLICATION_STAFF = _perms(("view", "change"), _APPLICATIONS)
+# Applications are made in the portal and changed only by the service: staff view them, tick steps (change) and decide;
+# adding one starts it for a person or submits it on their behalf (#183).
+_APPLICATION_STAFF = [*_perms(("view", "change"), _APPLICATIONS), "memberships.add_application"]
 grant(
     "executive",
     *_perms(_ALL, _RECORDS + _TYPES),

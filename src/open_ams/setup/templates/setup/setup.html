@@ -1,0 +1,24 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+<p>{% translate "Tell us about the association this install serves" %}{% if ask_staff %}{% translate ", and set up your own staff account" %}{% endif %}. {% translate "You can change the association's details later on its organization page." %}</p>
+{% if locked %}<p>{% translate "Some details are set in the server's environment and cannot be changed here." %}</p>{% endif %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <fieldset>
+    <legend>{% translate "The association" %}</legend>
+    {% for field in form.association_fields %}{{ field.as_field_group }}{% endfor %}
+  </fieldset>
+  {% if ask_staff %}
+  <fieldset>
+    <legend>{% translate "Your staff account" %}</legend>
+    <p>{% translate "You get the Executive role, which can do everything, including giving other staff their roles. On first sign-in you set up a second factor (an authenticator app or a passkey)." %}</p>
+    {% for field in form.staff_fields %}{{ field.as_field_group }}{% endfor %}
+  </fieldset>
+  {% endif %}
+  <p class="form-actions"><button type="submit" class="button">{% translate "Finish setup" %}</button></p>
+</form>
+{% endblock %}

@@ -10,7 +10,8 @@ records through the permission service like every other view::
 
     register_member_panel(MemberPanel("groups", _("Groups"), "groups/staff/member_panel.html", groups_context))
 
-Register from the app's ``AppConfig.ready``.
+Register from the app's ``AppConfig.ready``. ``register_organization_panel`` does the same for the organization page
+(Overview only); its template gets the organization as ``person``.
 """
 
 from collections.abc import Callable
@@ -47,3 +48,20 @@ def register_member_panel(panel: MemberPanel) -> None:
 
 def member_panels() -> list[MemberPanel]:
     return sorted(_PANELS.values(), key=lambda p: (p.order, p.key))
+
+
+# The organization page has the same extension point, Overview only (#182): a panel's context function gets the
+# request and the organization.
+_ORGANIZATION_PANELS: dict[str, MemberPanel] = {}
+
+
+def register_organization_panel(panel: MemberPanel) -> None:
+    if panel.key in _ORGANIZATION_PANELS:
+        raise ValueError(f"organization page panel {panel.key!r} is registered twice")
+    if panel.tab != OVERVIEW:
+        raise ValueError(f"organization page panel {panel.key!r}: the organization page has panels on Overview only")
+    _ORGANIZATION_PANELS[panel.key] = panel
+
+
+def organization_panels() -> list[MemberPanel]:
+    return sorted(_ORGANIZATION_PANELS.values(), key=lambda p: (p.order, p.key))

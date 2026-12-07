@@ -43,6 +43,9 @@ GROUPS = (
             Entry("membership-applications", _("Applications"), "form"),
             Entry("membership-batches", _("Batches"), "tasks"),
             Entry("saved-lists", _("Saved lists"), "list-ul"),
+            Entry("groups", _("Groups"), "pick"),
+            Entry("duplicates", _("Duplicates"), "resubmit"),
+            Entry("imports", _("Imports"), "upload"),
         ),
     ),
     Group(
@@ -71,7 +74,13 @@ GROUPS = (
         website=True,
     ),
 )
-TOP_LEVEL = {"needs-attention": "warning", "people": "group", "reports": "table"}
+TOP_LEVEL = {
+    "needs-attention": "warning",
+    "tasks": "clipboard-list",
+    "people": "group",
+    "organizations": "site",
+    "reports": "table",
+}
 # Wagtail's own "Reports" submenu (site history; page reports while the website is on) would sit beside ours under
 # the same label and name: it becomes "Activity".
 WAGTAIL_REPORTS = ("activity", _("Activity"), "history")

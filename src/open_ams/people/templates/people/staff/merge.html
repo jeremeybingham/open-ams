@@ -1,0 +1,50 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if reasons %}<p class="help">{% blocktrans %}Flagged because of: {{ reasons }}.{% endblocktrans %}</p>{% endif %}
+    <form method="post" action="" novalidate>
+        {% csrf_token %}
+        {% if error %}{% help_block status="critical" %}{{ error }}{% endhelp_block %}{% endif %}
+        <p>{% trans "The record you keep stays; the other is deleted after everything that belongs to it moves over. Its old address leads to the record you keep, and its history stays readable." %}</p>
+        <table class="oams-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "Record to keep" %}</th>
+                    <th scope="col"><label><input type="radio" name="survivor" value="a"{% if keep == "a" %} checked{% endif %}> <a href="{% url 'open_ams_people:member' a.pk %}">{{ name_a }}</a></label></th>
+                    <th scope="col"><label><input type="radio" name="survivor" value="b"{% if keep == "b" %} checked{% endif %}> <a href="{% url 'open_ams_people:member' b.pk %}">{{ name_b }}</a></label></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <th scope="row">{{ row.label|capfirst }}</th>
+                        {% if row.differs %}
+                            <td><label><input type="radio" name="field.{{ row.key }}" value="a" checked> {{ row.a }}</label></td>
+                            <td><label><input type="radio" name="field.{{ row.key }}" value="b"> {{ row.b }}</label></td>
+                        {% else %}
+                            <td>{{ row.a|default_if_none:"—"|default:"—" }}</td><td>{{ row.b|default_if_none:"—"|default:"—" }}</td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="help">{% trans "Where both records have a value and they differ, choose the one to keep. A value only one record has is kept." %}</p>
+        {% if counts %}
+            <h2 class="w-h2 oams-section">{% trans "What moves to the record you keep" %}</h2>
+            <table class="oams-table">
+                <thead><tr><th scope="col">{% trans "Kind" %}</th><th scope="col" class="oams-number">{{ name_a }}</th><th scope="col" class="oams-number">{{ name_b }}</th><th scope="col">{% trans "Repeats dropped" %}</th></tr></thead>
+                <tbody>{% for row in counts %}<tr><th scope="row">{{ row.label|capfirst }}</th><td class="oams-number">{{ row.a }}</td><td class="oams-number">{{ row.b }}</td><td>{{ row.dropped|default:"—" }}</td></tr>{% endfor %}</tbody>
+            </table>
+            <p class="help">{% trans "An email address, phone or address that the record you keep already has is not listed twice: its type and preferred mark stay, and \"no calls\", \"no texts\" and \"no mail\" from either record are kept." %}</p>
+        {% endif %}
+        <div class="oams-actions">
+            <button type="submit" class="button">{% trans "Merge" %}</button>
+            <a href="{{ back }}" class="button button-secondary">{% trans "Cancel" %}</a>
+            {% if pair and may_dismiss %}<button type="submit" name="dismiss" value="1" class="button button-secondary">{% trans "Not a duplicate" %}</button>{% endif %}
+        </div>
+    </form>
+{% endblock %}

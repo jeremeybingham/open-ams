@@ -80,6 +80,7 @@ name = "Core modules depend only downward (D-0024)"
 type = "layers"
 containers = ["open_ams"]
 layers = [
+    "(setup)",
     "(api)",
     "(website)",
     "(directory)",
@@ -90,6 +91,7 @@ layers = [
     "(requirements)",
     "(memberships)",
     "(portal)",
+    "(staffwork)",
     "(groups) | (accounts)",
     "(notifications)",
     "(people)",

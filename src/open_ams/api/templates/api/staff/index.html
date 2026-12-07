@@ -5,7 +5,7 @@
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
 
 {% block main_content %}
-    {% help_block status="info" %}{% trans "An API client is an outside system that reads this association's data through the API with its own token. It sees only the resources, fields and records its access allows, never as a staff user." %}{% endhelp_block %}
+    {% help_block status="info" %}{% trans "An API client is an outside system that reads and changes this association's data through the API with its own token. It sees and changes only the resources, fields and records its access allows, never as a staff user." %}{% endhelp_block %}
     {% if can_add %}<p><a class="button" href="{% url 'open_ams_api:new' %}">{% trans "New API client" %}</a></p>{% endif %}
     {% if clients %}
         <table class="oams-table">
