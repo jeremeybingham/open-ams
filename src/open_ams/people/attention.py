@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The people module's work queue source (D-0069, D-0030): possible duplicates staff have not merged or dismissed.
-The item links to the first person's member page; the title holds no names."""
+The item links to the compare-and-merge screen (#185); the title holds no names."""
 
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -31,7 +31,7 @@ def _pairs(subject: Subject):
             title=_("Possible duplicate: member records %(a)s and %(b)s")
             % {"a": pair.person_a_id, "b": pair.person_b_id},
             since=pair.found_at,
-            url=reverse("open_ams_people:member", args=[pair.person_a_id]),
+            url=reverse("open_ams_people:merge", args=[pair.person_a_id, pair.person_b_id]),
             detail=_reasons(pair),
         )
 

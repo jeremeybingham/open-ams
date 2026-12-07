@@ -255,14 +255,14 @@ class MemberPageView(WagtailAdminTemplateMixin, TemplateView):
 
     @property
     def header_buttons(self) -> list[HeaderButton]:
-        if (
-            not can(self.subject, "people.change_person")
-            or people_forms.details_form(self.subject, self.person) is None
-        ):
-            return []
-        return [
-            HeaderButton(_("Edit details"), reverse("open_ams_people:edit", args=[self.person.pk]), icon_name="edit")
-        ]
+        buttons = []
+        if can(self.subject, "people.change_person") and people_forms.details_form(self.subject, self.person):
+            url = reverse("open_ams_people:edit", args=[self.person.pk])
+            buttons.append(HeaderButton(_("Edit details"), url, icon_name="edit"))
+        if can(self.subject, "people.merge_person"):
+            url = reverse("open_ams_people:merge_with", args=[self.person.pk])
+            buttons.append(HeaderButton(_("Merge with…"), url, icon_name="resubmit", priority=1001))
+        return buttons
 
     def sees(self, path: str, source: str = "people") -> bool:
         return can_see(self.subject, source, path)

@@ -88,7 +88,7 @@ def test_open_duplicate_pairs_need_attention_and_dismissed_ones_do_not(pair):
     assert str(other.pk) not in found
     row = next(r for r in attention.queue(SYNC_SUBJECT)[0] if r.kind == "duplicate_pairs")
     assert "Ada" not in str(row.item.title) and "Quill" not in str(row.item.title)
-    assert row.item.url == reverse("open_ams_people:member", args=[pair.person_a_id])
+    assert row.item.url == reverse("open_ams_people:merge", args=[pair.person_a_id, pair.person_b_id])
 
 
 def test_failed_imports_and_imports_with_refused_rows_need_attention():

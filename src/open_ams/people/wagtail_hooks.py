@@ -33,3 +33,15 @@ class OrganizationsMenuItem(MenuItem):
 def register_organizations_menu_item() -> MenuItem:
     url = reverse_lazy("open_ams_people:organizations")
     return OrganizationsMenuItem(_("Organizations"), url, name="organizations", icon_name="site", order=201)
+
+
+class DuplicatesMenuItem(MenuItem):
+    def is_shown(self, request) -> bool:
+        subject = staff(request.user)
+        return can(subject, "people.view_duplicatepair") and can(subject, "people.view_person")
+
+
+@hooks.register("register_admin_menu_item")
+def register_duplicates_menu_item() -> MenuItem:
+    url = reverse_lazy("open_ams_people:duplicates")
+    return DuplicatesMenuItem(_("Possible duplicates"), url, name="duplicates", icon_name="resubmit", order=202)

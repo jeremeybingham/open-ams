@@ -3,13 +3,16 @@
 
 from django.urls import path
 
-from open_ams.people import organization_views, staff_edit, views
+from open_ams.people import duplicate_views, organization_views, staff_edit, views
 
 app_name = "open_ams_people"
 urlpatterns = [
     path("", views.PeopleListView.as_view(), name="list"),
     path("results/", views.PeopleListView.as_view(results_only=True), name="list_results"),
     path("add/", staff_edit.PersonAddView.as_view(), name="add"),
+    path("duplicates/", duplicate_views.DuplicateListView.as_view(), name="duplicates"),
+    path("merge/<int:a>/<int:b>/", duplicate_views.MergeView.as_view(), name="merge"),
+    path("<int:pk>/merge/", duplicate_views.MergeWithView.as_view(), name="merge_with"),
     path("<int:pk>/", views.MemberPageView.as_view(), name="member"),
     path("<int:pk>/edit/", staff_edit.PersonEditView.as_view(), name="edit"),
     path("<int:person_pk>/relationships/add/", staff_edit.RelationshipAddView.as_view(), name="relationship_add"),
