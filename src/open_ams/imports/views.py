@@ -127,6 +127,18 @@ class UploadView(_StaffView):
             except ValidationError as error:
                 self.form.add_error("file", error)
             else:
+                run = service.suggest_mapping(run, by=self.subject)
+                if run.columns:
+                    messages.success(
+                        request,
+                        _(
+                            "%(mapped)d of %(total)d columns matched a field by name. "
+                            "Check the mapping, then run the test."
+                        )
+                        % {"mapped": len(run.columns), "total": len(run.headers)},
+                    )
+                else:
+                    messages.warning(request, _("No column could be matched by its name; choose the fields below."))
                 return redirect("open_ams_imports:run", run.pk)
         return self.render_to_response(self.get_context_data(**kwargs))
 
@@ -237,7 +249,8 @@ class RunView(_StaffView):
         choice = form.cleaned_data["start"]
         if choice == "suggest":
             columns = service.suggest_columns(self.run)
-            service.set_mapping(self.run, columns=columns, match_on=None, by=self.subject)
+            match_on = service.suggest_match_on(self.run, columns)
+            service.set_mapping(self.run, columns=columns, match_on=match_on, by=self.subject)
             if not columns:
                 messages.warning(request, _("No column name matches a field; choose the fields below."))
         elif choice.startswith("ready:"):
