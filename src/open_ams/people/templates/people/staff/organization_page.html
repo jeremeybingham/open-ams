@@ -42,6 +42,7 @@
                             {% trans "People" as heading %}
                             {% panel id="people" heading=heading %}
                                 {% include "people/staff/relationship_table.html" with show="person" %}
+                                {% if relationships.add_url %}<a href="{{ relationships.add_url }}" class="button button-small button-secondary">{% trans "Add a person" %}</a>{% endif %}
                             {% endpanel %}
                         {% endif %}
                         {% if branches is not None %}

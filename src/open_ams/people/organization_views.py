@@ -193,7 +193,10 @@ class OrganizationPageView(WagtailAdminTemplateMixin, TemplateView):
             .select_related("person", "role")
             .order_by("person__family_name", "person__given_name", "pk")
         )
-        return relationship_rows(self.subject, rows, show="person")
+        sections = relationship_rows(self.subject, rows, show="person")
+        if can(self.subject, "people.add_relationship"):
+            sections["add_url"] = reverse("open_ams_people:organization_person_search", args=[self.organization.pk])
+        return sections
 
     def custom_fields(self) -> list[tuple[str, Any]]:
         rows = []

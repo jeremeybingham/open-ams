@@ -16,7 +16,7 @@
             <table class="oams-table">
                 <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Member number" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Add" %}</span></th></tr></thead>
                 <tbody>
-                    {% for row in found %}<tr><td>{{ row.name }}</td><td>{{ row.number|default_if_none:"" }}</td><td class="oams-row-actions"><a href="{{ row.url }}">{% trans "Add to the group" %}</a></td></tr>{% endfor %}
+                    {% for row in found %}<tr><td>{{ row.name }}</td><td>{{ row.number|default_if_none:"" }}</td><td class="oams-row-actions"><a href="{{ row.url }}">{{ add_label }}</a></td></tr>{% endfor %}
                 </tbody>
             </table>
             <p class="help">{% blocktrans %}Showing up to {{ limit }} people.{% endblocktrans %}</p>

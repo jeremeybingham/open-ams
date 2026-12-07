@@ -171,3 +171,31 @@ def test_a_read_only_role_sees_organizations_but_adds_none(office):
     assert client.get(reverse("open_ams_people:organizations")).status_code == 200
     assert reverse("open_ams_people:organization_add") not in client.get(reverse("open_ams_people:organizations")).text
     assert client.get(reverse("open_ams_people:organization_add")).status_code != 200
+
+
+def test_add_a_person_from_the_organization_page(ada, office):
+    """#202: relationships could only be added from the person's page."""
+    client = staff_client("membership")
+    search_url = reverse("open_ams_people:organization_person_search", args=[office.pk])
+    assert search_url in client.get(reverse("open_ams_people:organization", args=[office.pk])).text
+    add_url = reverse("open_ams_people:organization_person_add", args=[office.pk, ada.pk])
+    for text in ("ada quill", "1001"):
+        assert add_url in client.get(search_url, {"q": text}).text
+    assert add_url not in client.get(search_url, {"q": "nobody"}).text
+    assert add_url not in client.get(search_url).text
+    role = RelationshipRole.objects.get(code="employee")
+    done = post(client, add_url, {"role": role.pk, "start_date": "2026-01-05", "is_primary": "on"})
+    assert done.status_code == 302 and done.url == reverse("open_ams_people:organization", args=[office.pk])
+    row = Relationship.objects.get()
+    assert (row.person, row.organization, row.role, row.is_primary) == (ada, office, role, True)
+    assert row.start_date == datetime.date(2026, 1, 5)
+
+
+def test_a_read_only_role_cannot_add_a_person_to_an_organization(ada, office):
+    client = staff_client("read_only")
+    search_url = reverse("open_ams_people:organization_person_search", args=[office.pk])
+    assert search_url not in client.get(reverse("open_ams_people:organization", args=[office.pk])).text
+    assert client.get(search_url).status_code == 302
+    add_url = reverse("open_ams_people:organization_person_add", args=[office.pk, ada.pk])
+    assert client.get(add_url).status_code == 302
+    assert not Relationship.objects.exists()

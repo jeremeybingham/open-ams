@@ -29,4 +29,14 @@ urlpatterns = [
     path("organizations/add/", staff_edit.OrganizationAddView.as_view(), name="organization_add"),
     path("organizations/<int:pk>/", organization_views.OrganizationPageView.as_view(), name="organization"),
     path("organizations/<int:pk>/edit/", staff_edit.OrganizationEditView.as_view(), name="organization_edit"),
+    path(
+        "organizations/<int:organization_pk>/people/add/",
+        staff_edit.OrganizationPersonSearchView.as_view(),
+        name="organization_person_search",
+    ),
+    path(
+        "organizations/<int:organization_pk>/people/add/<int:person_pk>/",
+        staff_edit.OrganizationPersonAddView.as_view(),
+        name="organization_person_add",
+    ),
 ]

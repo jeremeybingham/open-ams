@@ -78,6 +78,9 @@ def test_add_a_person_by_search_then_correct_and_end_the_term(board, ada):
     search = client.get(reverse("open_ams_groups:member_search", args=[board.pk]), {"q": "Quill"}).text
     add_url = reverse("open_ams_groups:member_add", args=[board.pk, ada.pk])
     assert add_url in search
+    # A full name finds the person too (#202: the whole text was matched against each name part).
+    full = client.get(reverse("open_ams_groups:member_search", args=[board.pk]), {"q": "ada quill"}).text
+    assert add_url in full
     member = Position.objects.get(code="member")
     done = post(client, add_url, {"position": member.pk, "start_date": "2024-01-01"})
     assert done.status_code == 302

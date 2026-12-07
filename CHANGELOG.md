@@ -8,6 +8,11 @@ Seven migrations (`people.0006_personmerge_dropped`: see merging below; `people.
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Organization people, task subjects and group search (#202, D-0210): **Add a person** on an organization's page
+  (find the person, then role, start date and primary); the task list and task page name the person or organization a
+  task is about; the staff search box finds groups by name. Adding a person to a group now finds them by full name.
+  No migration.
+
 - Merging two people no longer lists a contact point twice (#201, D-0209): an email address, phone or address the
   record kept already has is dropped, its "no calls", "no texts" and "no mail" marks carried over, and the compare
   screen says how many. Migration `people.0006_personmerge_dropped` (a new column on the merge records, nothing slow).

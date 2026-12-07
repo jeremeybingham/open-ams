@@ -8,6 +8,7 @@ an action they may not take is refused (``PermissionDenied``).
 
 import datetime
 import zoneinfo
+from collections.abc import Callable
 from typing import Any
 
 from django import forms
@@ -29,6 +30,8 @@ from open_ams.permissions import Subject, can, can_see, scoped, staff
 
 # How many organizations the relationship form offers before it asks to narrow the search.
 ORGANIZATION_CHOICES = 100
+# How many people a person search lists.
+SEARCH_ROWS = 25
 
 
 def today() -> datetime.date:
@@ -62,6 +65,29 @@ def find(subject: Subject, model: type[Person] | type[Organization], pk: int) ->
     if record is None:
         raise Http404
     return record
+
+
+def search_people(subject: Subject, text: str, url_for: Callable[[Person], str]) -> list[dict[str, Any]]:
+    """The people a staff user may pick, for ``people/staff/person_search.html``: every word of ``text`` in the name,
+    or ``text`` as the member number, each only when the user may see that field. ``url_for`` gives a row's link."""
+    query = Q(pk__in=[])
+    if text and can_see(subject, "people", "name"):
+        words = Q()
+        for word in text.split():
+            words &= Q(given_name__icontains=word) | Q(family_name__icontains=word) | Q(preferred_name__icontains=word)
+        query |= words
+    sees_number = can_see(subject, "people", "member_number")
+    if text and sees_number:
+        query |= Q(member_number__iexact=text)
+    people = scoped(subject, "people", Person.objects.filter(query)).order_by("family_name", "given_name", "pk")
+    return [
+        {
+            "name": record_name(subject, person),
+            "number": person.member_number if sees_number else None,
+            "url": url_for(person),
+        }
+        for person in people[:SEARCH_ROWS]
+    ]
 
 
 class _FormView(WagtailAdminTemplateMixin, TemplateView):
@@ -305,6 +331,69 @@ class RelationshipAddView(_FormView):
             edit.add_relationship(
                 self.record,
                 data["organization"],
+                by=self.subject,
+                role=data["role"],
+                start_date=data["start_date"],
+                is_primary=data["is_primary"],
+            )
+        except ValidationError as error:
+            people_forms.custom_errors(self.form, error)
+            return None
+        messages.success(request, _("Added."))
+        return redirect(self.back)
+
+
+class _OrganizationRelationship(_FormView):
+    header_icon = "group"
+    list_url_name = "open_ams_people:organizations"
+    list_label = _("Organizations")
+
+    def organization(self, request: HttpRequest, pk: int) -> None:
+        self.subject = require(request, "people.view_person", "people.add_relationship")
+        self.record = find(self.subject, Organization, pk)
+
+
+class OrganizationPersonSearchView(_OrganizationRelationship):
+    """From an organization's page: find the person, then on to the relationship form."""
+
+    template_name = "people/staff/person_search.html"
+    page_title = _("Add a person")
+
+    def prepare(self, request: HttpRequest, **kwargs: Any) -> None:
+        self.organization(request, kwargs["organization_pk"])
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        raise Http404
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        text = self.request.GET.get("q", "").strip()
+        url = "open_ams_people:organization_person_add"
+        found = search_people(self.subject, text, lambda p: reverse(url, args=[self.record.pk, p.pk]))
+        context.update(q=text, found=found, limit=SEARCH_ROWS, add_label=_("Add to the organization"))
+        return context
+
+
+class OrganizationPersonAddView(_OrganizationRelationship):
+    """Start the relationship between the person found and the organization."""
+
+    def prepare(self, request: HttpRequest, **kwargs: Any) -> None:
+        self.organization(request, kwargs["organization_pk"])
+        self.person = find(self.subject, Person, kwargs["person_pk"])
+        self.form = RelationshipForm(
+            request.POST if request.method == "POST" else None, initial={"start_date": today()}
+        )
+        del self.form.fields["organization"]
+
+    def get_page_title(self) -> str:
+        return str(_("Add %(name)s") % {"name": record_name(self.subject, self.person)})
+
+    def save(self, request: HttpRequest) -> HttpResponse | None:
+        data = self.form.cleaned_data
+        try:
+            edit.add_relationship(
+                self.person,
+                self.record,
                 by=self.subject,
                 role=data["role"],
                 start_date=data["start_date"],

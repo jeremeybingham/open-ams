@@ -21,10 +21,9 @@ from django.utils.translation import gettext_lazy as _
 from open_ams.groups import edit
 from open_ams.groups.models import Group, GroupMembership, GroupType, Position
 from open_ams.people.models import Person
-from open_ams.people.staff_edit import _FormView, record_name, require
-from open_ams.permissions import Subject, can_edit, can_see, scoped
+from open_ams.people.staff_edit import SEARCH_ROWS, _FormView, record_name, require, search_people
+from open_ams.permissions import Subject, can_edit, scoped
 
-SEARCH_ROWS = 25
 TERM_SOURCE = "group_memberships"
 DATE = forms.DateInput(attrs={"type": "date"})
 
@@ -166,7 +165,7 @@ class GroupEditView(_GroupFormView):
 class MemberSearchView(_GroupFormView):
     """Find the person to add: by name or member number, then on to the term form."""
 
-    template_name = "groups/staff/member_search.html"
+    template_name = "people/staff/person_search.html"
 
     def get_page_title(self) -> str:
         return str(_("Add a person to %(name)s") % {"name": self.group.name})
@@ -182,21 +181,9 @@ class MemberSearchView(_GroupFormView):
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         text = self.request.GET.get("q", "").strip()
-        found = []
-        if text:
-            query = Q(member_number=text)
-            if can_see(self.subject, "people", "name"):
-                query |= Q(given_name__icontains=text) | Q(family_name__icontains=text)
-            people = scoped(self.subject, "people", Person.objects.filter(query)).order_by("family_name", "pk")
-            for person in people[:SEARCH_ROWS]:
-                found.append(
-                    {
-                        "name": record_name(self.subject, person),
-                        "number": person.member_number if can_see(self.subject, "people", "member_number") else None,
-                        "url": reverse("open_ams_groups:member_add", args=[self.group.pk, person.pk]),
-                    }
-                )
-        context.update(q=text, found=found, limit=SEARCH_ROWS)
+        url = "open_ams_groups:member_add"
+        found = search_people(self.subject, text, lambda p: reverse(url, args=[self.group.pk, p.pk]))
+        context.update(q=text, found=found, limit=SEARCH_ROWS, add_label=_("Add to the group"))
         return context
 
 

@@ -209,6 +209,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0206 | 2026-12-06 | First-run setup (#198): the association and the first staff account at install, from the environment or a one-time setup screen; environment wins and is locked; the association stored in the database, `OPEN_AMS_ASSOCIATION` still overrides; organizations get a website field; supersedes D-0029's setting-only reading | Owner (four choices), Claude (the rest) | accepted (owner) for the four choices; the rest proposed |
 | D-0207 | 2026-12-07 | Import mapping starts filled in (#199): a new upload is mapped by column names at once, rows matched on the first match key a mapped column fills (UUID, member number, email); refines D-0202's start step | Claude (#199) | proposed |
 | D-0209 | 2026-12-07 | Merge drops contact points the survivor already has; opt-outs carry over; the merge record lists kind and UUID, not values | Claude (#201) | proposed |
+| D-0210 | 2026-12-07 | Organization people, task subjects and group search (#202): add a person from an organization's page by search then form; tasks name the record they are about; the search box finds groups, so `staffwork` moves above `groups` in the layers (refines D-0205) | Claude (#202) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -3249,4 +3250,22 @@ Entries are kept as written. Some name the owner's private repositories (the `je
     change history of the dropped rows has them.
   - People only, as merging is (D-0135).
 - **Reason:** The empty-install walkthrough of #188 (item 6) found the same phone number listed twice after a merge.
+- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
+
+## D-0210: Organization people, task subjects and group search (#202)
+
+- **Decision:** Refines D-0199, D-0204 and D-0205; each point is a default open to the owner's overrule.
+  - **Add a person from an organization.** The People section of an organization's page offers **Add a person**: find
+    the person by name or member number, then give role, start date and primary. It saves through the same edit
+    service as the person's page and needs the same permission to add a relationship. Group screens use the same
+    person search, which matches each word of a name (so a full name finds the person) and searches member numbers
+    only for staff who may see them.
+  - **Tasks name their record.** The task list and the task page show the person's or organization's name, linked, to
+    staff who may see the record; without the right to see the name, the kind of record. A linkable kind gives its
+    name through `staffwork.links.register(..., name)`. Overdue-queue titles still hold no names.
+  - **Groups in the search box.** By words of the name, ended groups included, through the permission service, with
+    the group type beside each.
+  - **Layers.** `staffwork` was on the same layer as `groups` and `accounts` (D-0205); it now sits above them, so it
+    may read groups. Neither imports it.
+- **Reason:** The empty-install walkthrough of #188 (items 7, 9 and 10).
 - **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.
