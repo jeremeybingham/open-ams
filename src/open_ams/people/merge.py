@@ -11,6 +11,10 @@ itself.
   people and of layers, which the code finds by walking the relations (history tables excepted). The merged
   person's preferred contact points and primary relationship stay as plain rows when the survivor already has them.
   A login moves only if the survivor has none; when both have one the merge is refused.
+- **Repeated contact points:** an email address (any case), phone (same digits and extension) or postal address (same
+  parts, any case or spacing) the survivor already has does not move: it is deleted, and the survivor's row keeps its
+  type and preferred flag. "No calls", "no texts" and "no mail" carry over to the row that stays, and rows pointing to
+  the deleted one (sent messages) point to it instead. The merge record lists them by kind and UUID (``dropped``).
 - **Conflicts:** before anything moves, ``person_merging`` is sent; a module whose rows cannot simply move (two
   overlapping terms in the same position, say) raises ``ValidationError`` to refuse the merge, or fixes them.
 - **Afterwards:** the merged person is deleted; its UUID redirects to the survivor (``resolve_person``) and its
@@ -19,6 +23,7 @@ itself.
   transaction.
 """
 
+import re
 import uuid
 from collections.abc import Iterable
 
@@ -28,7 +33,16 @@ from django.db import models, transaction
 from django.utils.translation import gettext as _
 
 from open_ams import history, permissions
-from open_ams.people.models import ContactPoint, DuplicatePair, Person, PersonMerge, Relationship
+from open_ams.people.models import (
+    Address,
+    ContactPoint,
+    DuplicatePair,
+    EmailAddress,
+    Person,
+    PersonMerge,
+    Phone,
+    Relationship,
+)
 from open_ams.permissions import Subject
 
 # Sent with ``survivor`` and ``merged`` (both still in the database) before any row moves.
@@ -50,6 +64,39 @@ CHOOSABLE = (
     "birth_date",
 )
 _SKIP = (DuplicatePair,)
+CONTACT_MODELS = (EmailAddress, Phone, Address)
+_OPT_OUTS = ("no_calls", "no_texts", "no_mail")
+_ADDRESS_PARTS = ("line1", "line2", "line3", "locality", "region", "postal_code", "country")
+
+
+def _text(value: str) -> str:
+    return " ".join(value.split()).casefold()
+
+
+def _same_as(point: ContactPoint) -> tuple[str, ...]:
+    """What makes two contact points of one kind the same one, however it was typed."""
+    if isinstance(point, EmailAddress):
+        return (_text(point.email),)
+    if isinstance(point, Phone):
+        digits = re.sub(r"[^0-9]", "", point.number)
+        return (digits or _text(point.number), re.sub(r"[^0-9]", "", point.extension))
+    return tuple(_text(getattr(point, part)) for part in _ADDRESS_PARTS)
+
+
+def repeated_contact_points(
+    model: type[ContactPoint], survivor: Person, merged: Person
+) -> list[tuple[ContactPoint, ContactPoint]]:
+    """The merged person's rows of one kind that a merge would delete, each with the row that stays in its place: the
+    survivor's own, or an earlier one of the merged person's."""
+    kept: dict[tuple[str, ...], ContactPoint] = {}
+    for point in model.objects.filter(person=survivor):
+        kept.setdefault(_same_as(point), point)
+    repeated = []
+    for point in model.objects.filter(person=merged):
+        stays = kept.setdefault(_same_as(point), point)
+        if stays is not point:
+            repeated.append((point, stays))
+    return repeated
 
 
 def _links() -> list[models.ForeignObjectRel]:
@@ -95,6 +142,24 @@ def _clear_clashes(survivor: Person, merged: Person) -> None:
         Relationship.objects.filter(person=merged, is_primary=True, end_date__isnull=True).update(is_primary=False)
 
 
+def _drop_repeats(survivor: Person, merged: Person) -> list[dict[str, str]]:
+    """Delete the merged person's contact points the survivor already has; what was dropped, without the values."""
+    dropped = []
+    for model in CONTACT_MODELS:
+        for point, stays in repeated_contact_points(model, survivor, merged):
+            opt_outs = [name for name in _OPT_OUTS if getattr(point, name, False) and not getattr(stays, name)]
+            if opt_outs:
+                for name in opt_outs:
+                    setattr(stays, name, True)
+                stays.save(update_fields=[*opt_outs, "updated_at"])
+            for rel in model._meta.get_fields(include_hidden=True):
+                if isinstance(rel, models.ForeignObjectRel) and not history.is_event_model(rel.related_model):
+                    rel.related_model.objects.filter(**{rel.field.name: point}).update(**{rel.field.name: stays})
+            dropped.append({"kind": str(model.KIND), "uuid": str(point.uuid), "kept": str(stays.uuid)})
+            point.delete()
+    return dropped
+
+
 def _move_rows(survivor: Person, merged: Person) -> None:
     for rel in _links():
         model, field = rel.related_model, rel.field.name
@@ -128,6 +193,7 @@ def merge_people(survivor: Person, merged: Person, *, by: Subject, take: Iterabl
         account = merged.account_id
         DuplicatePair.objects.filter(models.Q(person_a=merged) | models.Q(person_b=merged)).delete()
         _clear_clashes(survivor, merged)
+        dropped = _drop_repeats(survivor, merged)
         _move_rows(survivor, merged)
         merged_pk, merged_uuid = merged.pk, merged.uuid
         merged.delete()  # frees the member number and the login for the survivor
@@ -138,7 +204,12 @@ def merge_people(survivor: Person, merged: Person, *, by: Subject, take: Iterabl
         survivor.full_clean()
         survivor.save()
         merge = PersonMerge.objects.create(
-            survivor=survivor, merged_uuid=merged_uuid, merged_pk=merged_pk, taken=taken, merged_by=user
+            survivor=survivor,
+            merged_uuid=merged_uuid,
+            merged_pk=merged_pk,
+            taken=taken,
+            dropped=dropped,
+            merged_by=user,
         )
         person_merged.send(sender=Person, survivor=survivor, merge=merge, merged_pk=merged_pk)
     return merge

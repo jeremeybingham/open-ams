@@ -406,6 +406,12 @@ class PersonMerge(models.Model):
     taken = models.JSONField(
         _("values taken"), default=list, blank=True, help_text=_("The fields whose value came from the merged person.")
     )
+    dropped = models.JSONField(
+        _("repeats dropped"),
+        default=list,
+        blank=True,
+        help_text=_("Contact points the survivor already had, by kind and UUID."),
+    )
     merged_at = models.DateTimeField(_("merged"), auto_now_add=True)
     merged_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

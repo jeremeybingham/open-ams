@@ -129,7 +129,8 @@ memberships). Household and family memberships are not planned now; added if a u
   email, the same phone, the same license or member number. Rules and thresholds are settings. Flags come from a
   scheduled job and from imports; nothing is merged automatically.
 - **Merging:** staff with the merge permission pick the surviving record and, field by field, which values to keep.
-  Child records (contact points, relationships, memberships, invoices, registrations) move to the survivor.
+  Child records (contact points, relationships, memberships, invoices, registrations) move to the survivor, except a
+  contact point the survivor already has, which is dropped (D-0209).
 - **History:** both records' change histories stay readable on the survivor; the merge itself is recorded (who, when,
   which values were chosen). The losing record's **UUID redirects** to the survivor, so outside links, API clients
   and imports still find it.

@@ -4,9 +4,13 @@ Each release lists its changes, every migration (and any that are slow on large 
 
 ## Unreleased
 
-Six migrations (`people.0005_organization_website_this_association` and `setup.0001_initial`: see first-run setup; `accounts.0003_invitations` and `memberships.0007_application_drafts`: new tables, nothing slow; `people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
+Seven migrations (`people.0006_personmerge_dropped`: see merging below; `people.0005_organization_website_this_association` and `setup.0001_initial`: see first-run setup; `accounts.0003_invitations` and `memberships.0007_application_drafts`: new tables, nothing slow; `people.0004_contact_point_uuids`: a UUID for every email address, phone and address; it
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
+
+- Merging two people no longer lists a contact point twice (#201, D-0209): an email address, phone or address the
+  record kept already has is dropped, its "no calls", "no texts" and "no mail" marks carried over, and the compare
+  screen says how many. Migration `people.0006_personmerge_dropped` (a new column on the merge records, nothing slow).
 
 - Membership screens (#200, D-0208): a **Renew** action on a membership opens the term form with "Renewed" and the
   next term's dates filled in; saving a term that is already over, grace included, on an active or provisional

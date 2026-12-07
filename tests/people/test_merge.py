@@ -13,9 +13,11 @@ from django.test import override_settings
 from open_ams import reporting
 from open_ams.accounts.models import User
 from open_ams.groups.models import Group, GroupMembership, GroupType, Position
+from open_ams.notifications.models import Message
 from open_ams.people import duplicates, tasks
 from open_ams.people.merge import history_of, merge_people, person_merged, resolve_person
 from open_ams.people.models import (
+    Address,
     ContactType,
     DuplicatePair,
     EmailAddress,
@@ -191,6 +193,37 @@ def test_child_rows_move_and_one_per_person_flags_stay_with_the_survivor(ada, ad
     assert other_job.person == ada and not other_job.is_primary
     assert term.person == ada
     assert ada.email_addresses.count() == 2 and ada.phones.count() == 1 and ada.relationships.count() == 2
+
+
+def test_contact_points_the_survivor_has_are_dropped_and_listed_on_the_merge(ada, ada_again, clerk):
+    kept_email = email(ada, "ada@example.org")
+    kept_phone = phone(ada, "(555) 0102")
+    work = ContactType.objects.get(kind="phone", code="mobile")
+    home = ContactType.objects.get(kind="address", code="mailing")
+    kept_address = Address.objects.create(person=ada, type=home, line1="1 Quay  Street", locality="Porton")
+    same_email = email(ada_again, "ADA@example.org", preferred=True)
+    same_phone = Phone.objects.create(person=ada_again, type=work, number="555-0102", no_calls=True, is_preferred=True)
+    Phone.objects.create(person=ada_again, type=work, number="555-0102", extension="7")  # another line: moves
+    same_address = Address.objects.create(
+        person=ada_again, type=home, line1="1 quay street", locality="PORTON", no_mail=True
+    )
+    email(ada_again, "twice@example.org")
+    email(ada_again, "Twice@example.org")  # listed twice on the merged record alone
+    message = Message.objects.create(kind="test", email_address=same_email, to_address="ada@example.org")
+
+    merge = merge_people(ada, ada_again, by=clerk)
+
+    assert sorted(e.email.lower() for e in ada.email_addresses.all()) == ["ada@example.org", "twice@example.org"]
+    assert sorted((p.number, p.extension) for p in ada.phones.all()) == [("(555) 0102", ""), ("555-0102", "7")]
+    assert list(ada.addresses.all()) == [kept_address]
+    for row in (kept_email, kept_phone, kept_address, message):
+        row.refresh_from_db()
+    assert not kept_email.is_preferred and not kept_phone.is_preferred
+    assert kept_phone.no_calls and not kept_phone.no_texts and kept_address.no_mail
+    assert message.email_address == kept_email
+    assert sorted(d["kind"] for d in merge.dropped) == ["address", "email", "email", "phone"]
+    assert {"kind": "phone", "uuid": str(same_phone.uuid), "kept": str(kept_phone.uuid)} in merge.dropped
+    assert str(same_address.uuid) in {d["uuid"] for d in merge.dropped}
 
 
 def test_a_login_moves_to_a_survivor_without_one_and_two_logins_refuse(ada, ada_again, clerk):
