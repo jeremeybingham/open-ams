@@ -7,7 +7,7 @@
 .oams-summary > div { min-width: 0; }
 .oams-summary dt, .oams-summary dd { min-width: 0; }
 .oams-summary dt { font-size: 0.8125rem; color: var(--w-color-text-meta); }
-.oams-summary dd { margin: 0; overflow-wrap: anywhere; }
+.oams-summary dd { margin: 0; }
 .oams-columns { display: grid; gap: 1rem 2rem; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 50em) { .oams-columns { grid-template-columns: minmax(0, 1fr); } }
 .oams-fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
@@ -36,11 +36,12 @@
 /* A search box above a form, and small edit/remove links in table rows (#181). */
 .oams-search { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 1.5rem; }
 .oams-search .help { flex-basis: 100%; margin: 0; }
+.oams-table td:first-child { overflow-wrap: anywhere; }
 .oams-row-actions { white-space: nowrap; text-align: end; }
 .oams-row-actions a { margin-inline-start: 0.75rem; }
 /* Notes and tasks panels (#187). */
 .oams-note { padding: 0.5rem 0; border-bottom: 1px solid var(--w-color-border-furniture); }
-.oams-note p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.oams-note p { margin: 0 0 0.5rem; }
 .oams-note--pinned { border-inline-start: 0.25rem solid var(--w-color-border-focus); padding-inline-start: 0.5rem; }
 .oams-task-list { list-style: none; margin: 0 0 1rem; padding: 0; }
-.oams-task-list li { padding: 0.25rem 0; overflow-wrap: anywhere; }
+.oams-task-list li { padding: 0.25rem 0; }

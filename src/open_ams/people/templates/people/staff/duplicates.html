@@ -8,7 +8,7 @@
     {% if rows %}
         <p class="help">{% blocktrans count count=total %}{{ count }} pair to review, oldest first.{% plural %}{{ count }} pairs to review, oldest first.{% endblocktrans %}{% if total > limit %} {% blocktrans %}Showing the first {{ limit }}.{% endblocktrans %}{% endif %}</p>
         <table class="oams-table">
-            <thead><tr><th scope="col">{% trans "First record" %}</th><th scope="col">{% trans "Second record" %}</th><th scope="col">{% trans "Why flagged" %}</th><th scope="col">{% trans "Found" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Review" %}</span></th></tr></thead>
+            <thead><tr><th scope="col">{% trans "First record" %}</th><th scope="col">{% trans "Second record" %}</th><th scope="col">{% trans "Why flagged" %}</th><th scope="col">{% trans "Found" %}</th><th scope="col"><span class="w-sr-only">{% trans "Review" %}</span></th></tr></thead>
             <tbody>
                 {% for row in rows %}
                     <tr>
