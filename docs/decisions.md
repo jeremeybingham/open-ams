@@ -3082,3 +3082,24 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0113, D-0196 and D-0198: staff can import from a screen. The screens only call the service that
   owns the steps. Showing outcomes without cells keeps the field policy (D-0106) intact on a screen any viewer opens.
 - **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+
+## D-0203: Duplicate review and merge screens (#185)
+
+- **Decision:** How #185 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **One compare screen for every route.** `/admin/people/merge/A/B/` compares two people. The **Duplicates** list
+    (under Members), the "Possible duplicates" items in Needs attention (D-0163) and **Merge with…** on the member
+    page (a search by name or member number) all lead to it, so a pair the rules never flagged can be merged too.
+    The list shows a pair only when the staff user may see both people (record scopes, D-0106).
+  - **Choices.** Staff pick the record to keep (the one with a member number by default) and, for each field where
+    both people have a different value, whose value stays; a value only one has is kept. This is `merge_people`'s
+    `take`. Only fields the staff user may see are shown or chosen.
+  - **What moves** is shown as counts per kind of record (contact points, memberships, credentials, groups, and so
+    on, found by the same walk of relations the merge uses), only for kinds the staff user may view, not as lists of
+    rows. A layer's records appear without code.
+  - **Refusals** the service raises (two logins, overlapping terms) show on the page and nothing changes.
+  - **Not a duplicate** marks the pair dismissed (`dismiss_pair`), so the rules do not flag it again. Merge needs
+    `people.merge_person`; dismissing needs `people.change_duplicatepair`; read-only roles may open the list.
+  - **No API.** Merge over the API is not part of D-0198's list.
+- **Reason:** D-0030 and D-0198: staff can merge from a screen, through the service that owns the rules. Counts keep
+  the screen small and inside the field policy.
+- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.

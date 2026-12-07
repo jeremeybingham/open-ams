@@ -1,0 +1,24 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    {% if rows %}
+        <p class="help">{% blocktrans count count=total %}{{ count }} pair to review, oldest first.{% plural %}{{ count }} pairs to review, oldest first.{% endblocktrans %}{% if total > limit %} {% blocktrans %}Showing the first {{ limit }}.{% endblocktrans %}{% endif %}</p>
+        <table class="oams-table">
+            <thead><tr><th scope="col">{% trans "First record" %}</th><th scope="col">{% trans "Second record" %}</th><th scope="col">{% trans "Why flagged" %}</th><th scope="col">{% trans "Found" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Review" %}</span></th></tr></thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.a }}</td><td>{{ row.b }}</td><td>{{ row.reasons }}</td><td>{{ row.found|date:"SHORT_DATE_FORMAT" }}</td>
+                        <td class="oams-row-actions">{% if may_merge %}<a href="{{ row.url }}">{% trans "Compare and merge" %}</a>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{% trans "No possible duplicates to review." %}</p>
+    {% endif %}
+{% endblock %}

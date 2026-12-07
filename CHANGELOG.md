@@ -8,6 +8,13 @@ Four migrations (`accounts.0003_invitations` and `memberships.0007_application_d
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Duplicate review and merge screens (#185, D-0203): **Duplicates** under Members lists the open pairs the rules
+  found, oldest first. **Compare and merge** shows the two people side by side: choose the record to keep and, where
+  both have a different value, whose value stays; see how many rows of each kind move; then merge, or mark the pair
+  "not a duplicate". **Merge with…** on the member page finds the other person by name or member number. The
+  "Possible duplicates" items in Needs attention link to the compare screen. No migration; no new permission
+  (`people.merge_person`, `people.change_duplicatepair`).
+
 - Import screens (#184, D-0202): **Imports** under Members in the staff sidebar. Upload a CSV or Excel file, choose
   what it holds (people, credentials, evidence, memberships), map its columns (start from the column names, a
   ready-made or a saved mapping; save a new one), run the test run, then the import as a background job with

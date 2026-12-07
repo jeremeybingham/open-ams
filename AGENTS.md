@@ -16,7 +16,7 @@ wrapper `open_ams.jobs`, the change history `open_ams.history`, the reporting ca
 the permission service `open_ams.permissions`, monitoring in `open_ams.observability` (JSON logs, `/healthz`,
 `/readyz`, `/metrics`, optional Sentry; D-0144), the platform app `open_ams.core` (code lists, custom fields,
 sensitive-field switches), the import framework `open_ams.imports` (with its staff screens at `/admin/imports/`; D-0202), the demo data generator `open_ams.demo` and the domain modules `open_ams.people` (with
-federation, duplicates, merge and the people importer), `open_ams.groups` and `open_ams.memberships` (types,
+federation, duplicates, merge and the people importer; its staff screens at `/admin/people/duplicates/` and `merge/A/B/`, D-0203), `open_ams.groups` and `open_ams.memberships` (types,
 memberships with any association, terms, eligibility checks; D-0153 to D-0156; the lifecycle service,
 scheduled moves, the grace job and staff-confirmed batches; D-0157 to D-0162; online applications with checklist
 steps; D-0164), credentials in `open_ams.requirements` (records, the "holds a credential type" check,
