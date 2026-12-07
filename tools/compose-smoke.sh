@@ -80,7 +80,7 @@ check "a PDF is made (WeasyPrint's libraries, D-0169)" "$(compose exec -T web py
   'import weasyprint; print(weasyprint.HTML(string="<p>x</p>").write_pdf()[:5].decode())' 2> /dev/null)" "%PDF-"
 check "worker is running" "$(compose ps --status running --services | grep -c '^worker$')" 1
 # First-run setup from the environment (D-0206): association and first staff account made, no setup link left open.
-check "setup finished from the environment" "$(compose exec -T web django-admin shell -c \
+check "setup finished from the environment" "$(compose exec -T web django-admin shell --no-imports -c \
   'from open_ams.setup.service import is_finished; from open_ams.people.federation import this_association
 print(is_finished(), this_association().name)' 2> /dev/null)" "True Smoke Test Association"
 check "no setup link printed" "$(compose logs --no-color migrate | grep -c 'setup/?token=')" 0
