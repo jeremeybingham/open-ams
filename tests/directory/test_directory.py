@@ -239,6 +239,19 @@ def test_staff_with_the_right_role_take_a_person_out_and_others_only_see_it(folk
     assert OptOut.objects.exists()  # refused: read-only staff see the opt-out but do not change it
 
 
+def test_while_the_directory_is_off_the_member_page_says_when_an_opt_out_takes_effect(folk):
+    # Regression (#203): "Take out of the directory" was offered with no word that the directory is off.
+    client = Client()
+    client.force_login(with_mfa(make_user("clerk", "membership")))
+    member = reverse("open_ams_people:member", args=[folk["ada"].pk])
+    later = "A change here takes effect when the directory is turned on."
+    assert later in client.get(member).content.decode()
+    done = client.post(reverse("open_ams_directory:change", args=[folk["ada"].pk]), {"listed": "no"}, follow=True)
+    assert "will not be listed when the member directory is turned on" in done.content.decode()
+    configure()
+    assert later not in client.get(member).content.decode()
+
+
 def test_staff_can_report_on_opt_outs(folk):
     from open_ams.reporting import catalogue
 

@@ -20,6 +20,6 @@
         {% else %}
             <p class="oams-muted">{% trans "None." %}</p>
         {% endif %}
-        {% if section.add_url %}<a href="{{ section.add_url }}" class="button button-small button-secondary">{% trans "Add" %}<span class="visuallyhidden"> {{ section.label|lower }}</span></a>{% endif %}
+        {% if section.add_url %}<a href="{{ section.add_url }}" class="button button-small button-secondary">{{ section.add_label }}</a>{% endif %}
     {% endpanel %}
 {% endfor %}

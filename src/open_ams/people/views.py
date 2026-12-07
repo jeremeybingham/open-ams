@@ -383,6 +383,7 @@ def contact_sections(subject: Subject, owner: Person | Organization) -> list[dic
             {
                 "key": kind.key,
                 "label": kind.label,
+                "add_label": kind.titles[0],
                 "add_url": reverse("open_ams_people:contact_add", args=[owner_key, owner.pk, kind.key])
                 if may_add
                 else "",

@@ -15,7 +15,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import override_settings
+from django.test import Client, override_settings
 from django.urls import reverse
 
 from open_ams.accounts import adapter as account_adapter
@@ -169,6 +169,16 @@ def test_repeated_failures_lock_the_address_even_for_the_right_password(client):
     response = client.post(reverse("account_login"), {"login": "ada@example.org", "password": PASSWORD})
     assert "_auth_user_id" not in client.session
     assert "Too many failed login attempts" in response.text
+
+
+def test_a_second_sign_in_right_after_a_confirmation_code_says_to_wait_not_that_attempts_failed(client):
+    # Regression (#203): the limit on confirmation emails was shown as "Too many failed login attempts".
+    make_login(verified=False)
+    data = {"login": "ada@example.org", "password": PASSWORD}
+    assert client.post(reverse("account_login"), data).status_code == 302
+    response = Client().post(reverse("account_login"), data)
+    assert "We just sent a confirmation code" in response.text
+    assert "Too many failed login attempts" not in response.text
 
 
 @override_settings(ALLAUTH_TRUSTED_PROXY_COUNT=1, ACCOUNT_RATE_LIMITS={"login": "2/m/ip"})
