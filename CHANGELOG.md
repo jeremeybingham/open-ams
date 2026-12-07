@@ -40,7 +40,8 @@ term, empty for existing rows). One setting default changed.
   `OPEN_AMS_ADMIN_EMAIL`, `_GIVEN_NAME`, `_FAMILY_NAME` and `OPEN_AMS_SETUP_TOKEN` (new settings). Details set in
   the environment win and are locked for staff and API clients. The association is stored in the database;
   `OPEN_AMS_ASSOCIATION` still overrides it. An upgraded install with an association and a staff login with a role
-  is marked set up at its next `migrate`. Organizations get a **website** (pages, API, reports). `demo_data` stores
+  is marked set up at its next `migrate`; staff logins with a role that are not yet linked to the association become
+  its employees then (primary only when they have no primary organization; #211). Organizations get a **website** (pages, API, reports). `demo_data` stores
   its association instead of printing an `OPEN_AMS_ASSOCIATION` line. Migrations: `people.0005_organization_website_this_association`
   (a new column with an empty default and a new table, nothing slow) and `setup.0001_initial` (new table).
 

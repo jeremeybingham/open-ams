@@ -45,9 +45,13 @@ def is_finished() -> bool:
     return SetupState.objects.filter(pk=1, completed_at__isnull=False).exists()
 
 
+def _ready_staff():
+    return User.objects.filter(is_active=True, is_staff=True, groups__isnull=False).distinct()
+
+
 def staff_ready() -> bool:
     """Whether an active staff login with a role exists (it can be given tasks and run the staff shell)."""
-    return User.objects.filter(is_active=True, is_staff=True, groups__isnull=False).exists()
+    return _ready_staff().exists()
 
 
 def _hash(token: str) -> str:
@@ -81,6 +85,16 @@ def setup_url(token: str) -> str:
 
 def _starter_role() -> Role | None:
     return Role.objects.filter(starter=FIRST_ROLE).select_related("group").first()
+
+
+def _link_employee(person: Person, association: Any) -> None:
+    """Make a staff member's person record an employee of the association, unless it is linked to it already. The
+    link is primary only when the person has no current primary organization (an upgraded install keeps its own)."""
+    employee = RelationshipRole.objects.filter(code="employee").first()
+    current = person.relationships.filter(end_date__isnull=True)
+    if employee is not None and not current.filter(organization=association).exists():
+        primary = not current.filter(is_primary=True).exists()
+        edit.add_relationship(person, association, by=SYNC_SUBJECT, role=employee, is_primary=primary)
 
 
 def first_staff(*, email: str, given_name: str, family_name: str, password: str | None = None) -> User:
@@ -120,13 +134,8 @@ def first_staff(*, email: str, given_name: str, family_name: str, password: str 
                 values={"email": email, "type": federation.business_type(EmailAddress), "is_preferred": True},
             )
         association = federation.this_association()
-        employee = RelationshipRole.objects.filter(code="employee").first()
-        if (
-            association is not None
-            and employee is not None
-            and not person.relationships.filter(organization=association, end_date__isnull=True).exists()
-        ):
-            edit.add_relationship(person, association, by=SYNC_SUBJECT, role=employee, is_primary=True)
+        if association is not None:
+            _link_employee(person, association)
     log.info("first staff account set up", extra={"fields": {"user": user.pk, "person": person.pk}})
     return user
 
@@ -157,6 +166,10 @@ def finish_if_ready() -> bool:
     association = federation.this_association()
     if association is None or not staff_ready():
         return False
+    # Staff made before there was an association (an environment admin, the association entered later on the
+    # screen) are linked to it now.
+    for person in Person.objects.filter(account__in=_ready_staff()):
+        _link_employee(person, association)
     fill_footer(association)
     row = state()
     row.completed_at, row.token_hash = timezone.now(), ""

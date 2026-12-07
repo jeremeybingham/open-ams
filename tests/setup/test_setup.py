@@ -16,7 +16,15 @@ from django.urls import reverse
 from open_ams.accounts.models import User
 from open_ams.memberships.models import default_association
 from open_ams.people import edit, federation
-from open_ams.people.models import Address, EmailAddress, Organization, Person, Phone, ThisAssociation
+from open_ams.people.models import (
+    Address,
+    EmailAddress,
+    Organization,
+    Person,
+    Phone,
+    RelationshipRole,
+    ThisAssociation,
+)
 from open_ams.permissions import SYNC_SUBJECT, staff
 from open_ams.setup import service
 from open_ams.setup.models import SetupState
@@ -257,8 +265,27 @@ def test_the_screen_asks_only_for_the_association_when_staff_are_ready():
         response = client.post(reverse("setup:start"), {"name": "Lakeside Association"})
         assert response.status_code == 200 and "The association is set up" in response.content.decode()
         assert service.is_finished()
-        # The staff member was made before there was an association to link them to.
-        assert Person.objects.get(account__email="lead@example.org").relationships.count() == 0
+        # The staff member was made before there was an association: finishing links them to it as an employee.
+        link = Person.objects.get(account__email="lead@example.org").relationships.get()
+        assert link.organization == federation.this_association() and link.role.code == "employee"
+        assert link.is_primary
+
+
+def test_finishing_links_staff_without_taking_over_their_primary_organization():
+    association = Organization.objects.create(name="Old Association", kind="association")
+    firm = Organization.objects.create(name="Quill Brokerage", kind="company")
+    user = User.objects.create_superuser("old@example.org")
+    user.groups.add(service._starter_role().group)
+    person = edit.create_person(by=SYNC_SUBJECT, values={"given_name": "Old", "family_name": "Hand"})
+    person.account = user
+    person.save(update_fields=["account"])
+    edit.add_relationship(
+        person, firm, by=SYNC_SUBJECT, role=RelationshipRole.objects.get(code="employee"), is_primary=True
+    )
+    with override_settings(ASSOCIATION_UUID=association.uuid):
+        assert service.finish_if_ready()
+    rows = {r.organization.name: r.is_primary for r in person.relationships.all()}
+    assert rows == {"Quill Brokerage": True, "Old Association": False}
 
 
 def test_the_screen_checks_the_password_and_the_names():
