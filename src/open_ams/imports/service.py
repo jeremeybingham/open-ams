@@ -92,6 +92,26 @@ def suggest_columns(run: ImportRun) -> dict[str, str]:
     return suggested
 
 
+def suggest_match_on(run: ImportRun, columns: dict[str, str]) -> str | None:
+    """The first key rows can be matched on (in the importer's order: UUID, member number, email, ...) that one of
+    ``columns`` fills, or ``None``."""
+    mapped = set(columns.values())
+    return next((key for key in registry.importer(run.importer).match_keys() if key in mapped), None)
+
+
+def suggest_mapping(run: ImportRun, *, by: Subject) -> ImportRun:
+    """Set the suggested mapping (``suggest_columns`` and ``suggest_match_on``) on a run, so a new import opens with
+    the matching columns mapped (#199). A suggestion the subject may not use (a field they may not write) is left
+    out: the run keeps no mapping and staff choose the fields."""
+    columns = suggest_columns(run)
+    if not columns:
+        return run
+    try:
+        return set_mapping(run, columns=columns, match_on=suggest_match_on(run, columns), by=by)
+    except ValidationError:
+        return run
+
+
 def check_mapping(run: ImportRun, columns: dict[str, str], match_on: str | None, by: Subject) -> list[str]:
     """Problems with a mapping for this run and this subject; empty when it can be used."""
     importer = registry.importer(run.importer)

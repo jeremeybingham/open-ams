@@ -207,6 +207,7 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 | D-0197 | 2026-12-05 | No Dependabot update PRs; dependencies bumped by hand, pip-audit stays in CI | Owner | accepted (owner) |
 | D-0198 | 2026-12-06 | Staff essentials (v0.3.2) before money: add and edit people, organizations, memberships and terms, a membership importer, portal invitations, applications online by default or started by staff, import, merge and group screens, notes, tasks and one search box; API writes for people, organizations, memberships and group memberships pulled forward from v0.6; the definition of done asks that staff can do it from a screen and API clients through the API | Owner (Claude's assessment) | accepted (owner) |
 | D-0206 | 2026-12-06 | First-run setup (#198): the association and the first staff account at install, from the environment or a one-time setup screen; environment wins and is locked; the association stored in the database, `OPEN_AMS_ASSOCIATION` still overrides; organizations get a website field; supersedes D-0029's setting-only reading | Owner (four choices), Claude (the rest) | accepted (owner) for the four choices; the rest proposed |
+| D-0207 | 2026-12-07 | Import mapping starts filled in (#199): a new upload is mapped by column names at once, rows matched on the first match key a mapped column fills (UUID, member number, email); refines D-0202's start step | Claude (#199) | proposed |
 
 ## D-0001: Django, PostgreSQL, Wagtail
 
@@ -3195,3 +3196,20 @@ Entries are kept as written. Some name the owner's private repositories (the `je
   screen.
 - **Status:** the four points marked (owner) accepted by the owner, 2026-12-06; the rest proposed by Claude,
   2026-12-06, open to the owner's overrule.
+
+## D-0207: The import mapping starts filled in (#199)
+
+- **Decision:** Refines D-0202's start step; a default open to the owner's overrule.
+  - **Applied at upload.** A new import is mapped by its column names (field keys, labels and aliases,
+    `service.suggest_mapping`) as soon as the file is uploaded, so the run page opens with the matching columns
+    chosen and a message saying how many matched. **Use** stays for switching to a ready-made or saved mapping, or
+    back to the name match.
+  - **The match key.** Rows are matched on the first of the importer's match keys that a mapped column fills, in the
+    importer's order (people: UUID, member number, email, then text custom fields); none when no column fills one.
+    The name match from **Use** sets it the same way.
+  - **A suggestion staff may not use** (a field outside their rights) is not applied: the run stays unmapped and
+    staff choose the fields, as before.
+  - The `import_file` command is unchanged: it maps by names only with `--suggest` and matches only with `--match-on`.
+- **Reason:** The empty-install walkthrough (#188, item 3) found every column on "(do not import)" although "Match
+  columns by their names" was the selected start, with nothing saying **Use** had to be pressed.
+- **Status:** proposed by Claude, 2026-12-07, open to the owner's overrule.

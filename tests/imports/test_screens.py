@@ -44,6 +44,10 @@ def step(client, run: ImportRun, action: str, **data):
     return post(client, run_page(run), {"action": action, **data})
 
 
+def select(page: str, name: str) -> str:
+    return page.split(f'name="{name}"', 1)[1].split("</select>", 1)[0]
+
+
 def mapped_run(client) -> ImportRun:
     run = ImportRun.objects.get(pk=upload(client).url.split("/")[-2])
     step(client, run, "start", start="suggest")
@@ -108,12 +112,40 @@ def test_a_saved_mapping_starts_the_next_file():
 def test_a_bad_mapping_is_shown_and_nothing_starts():
     client = staff_client("membership")
     run = ImportRun.objects.get(pk=upload(client).url.split("/")[-2])
+    suggested = run.columns
     refused = step(client, run, "test", column_0="member_number", column_1="member_number")
     assert refused.status_code == 302
     follow = client.get(run_page(run)).text
     assert "Two columns are mapped to" in follow
     run.refresh_from_db()
-    assert run.status == "uploaded" and not run.columns
+    assert run.status == "uploaded" and run.columns == suggested
+
+
+def test_a_new_upload_opens_with_matching_columns_mapped():
+    """#199: the columns whose names match a field (or an alias) are mapped when the page opens, and rows are
+    matched on the member number, else the email, when a column fills it."""
+    client = staff_client("membership")
+    text = "Member No,First name,Last name,Email address,Shoe size\n1001,Ada,Quill,ada@example.org,7\n"
+    run = ImportRun.objects.get(pk=upload(client, text).url.split("/")[-2])
+    assert run.columns == {
+        "Member No": "member_number", "First name": "given_name", "Last name": "family_name",
+        "Email address": "email",
+    }  # fmt: skip
+    assert run.match_on == "member_number" and run.status == "uploaded"
+    page = client.get(run_page(run)).text
+    assert "4 of 5 columns matched a field by name" in page
+    assert 'value="member_number" selected' in select(page, "column_0")
+    assert 'value="member_number" selected' in select(page, "match_on")
+
+    by_email = ImportRun.objects.get(pk=upload(client, "Email,Surname\nbram@example.org,Oakes\n").url.split("/")[-2])
+    assert by_email.match_on == "email"
+
+
+def test_a_new_upload_with_no_matching_column_says_so():
+    client = staff_client("membership")
+    run = ImportRun.objects.get(pk=upload(client, "Colour,Shoe size\nred,7\n").url.split("/")[-2])
+    assert not run.columns and not run.match_on
+    assert "No column could be matched by its name" in client.get(run_page(run)).text
 
 
 def test_a_wrong_file_is_refused_on_the_upload_form():

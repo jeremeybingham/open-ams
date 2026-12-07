@@ -8,6 +8,10 @@ Six migrations (`people.0005_organization_website_this_association` and `setup.0
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Import mapping starts filled in (#199, D-0207): after an upload the columns whose names match a field are already
+  mapped, and rows are matched on the first of UUID, member number or email that a mapped column holds; **Use** is
+  for switching to a ready-made or saved mapping. No migration.
+
 - First-run setup (#198, D-0206): a fresh install sets up its association (name, email, phone, website, postal
   address) and its first staff account (Executive role, person record, optional password) on a one-time screen at
   `/setup/`, opened by the link `migrate` prints while setup is unfinished (`django-admin setup_link` prints a new
