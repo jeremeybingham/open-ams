@@ -1,0 +1,54 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <form method="get" action="" class="oams-filters">
+        <div>
+            <label for="id_who">{% trans "Whose" %}</label>
+            <select name="who" id="id_who">
+                <option value="mine"{% if who == "mine" %} selected{% endif %}>{% trans "My tasks" %}</option>
+                <option value="all"{% if who == "all" %} selected{% endif %}>{% trans "Everyone's tasks" %}</option>
+            </select>
+        </div>
+        <div>
+            <label for="id_status">{% trans "Status" %}</label>
+            <select name="status" id="id_status">
+                <option value="open"{% if status == "open" %} selected{% endif %}>{% trans "Open" %}</option>
+                <option value="done"{% if status == "done" %} selected{% endif %}>{% trans "Done" %}</option>
+                <option value="all"{% if status == "all" %} selected{% endif %}>{% trans "Open and done" %}</option>
+            </select>
+        </div>
+        <button type="submit" class="button button-secondary">{% trans "Show" %}</button>
+    </form>
+    {% if rows %}
+        <table class="oams-table">
+            <thead><tr>
+                <th scope="col">{% trans "Task" %}</th><th scope="col">{% trans "About" %}</th><th scope="col">{% trans "Assigned to" %}</th><th scope="col">{% trans "Due" %}</th><th scope="col"><span class="visuallyhidden">{% trans "Actions" %}</span></th>
+            </tr></thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr{% if row.task.done_at %} class="oams-muted"{% endif %}>
+                        <td><a href="{% url 'open_ams_staffwork:task' row.task.pk %}">{{ row.task.title }}</a></td>
+                        <td>{% if row.link %}<a href="{{ row.link.1 }}">{{ row.link.0 }}</a>{% endif %}</td>
+                        <td>{{ row.task.assignee.email|default:"" }}</td>
+                        <td class="oams-nowrap">{{ row.task.due_date|default_if_none:"" }}{% if row.overdue %} <strong>({% trans "overdue" %})</strong>{% endif %}</td>
+                        <td class="oams-row-actions">
+                            {% if row.may_change %}
+                                <form method="post" action="{% if row.task.done_at %}{% url 'open_ams_staffwork:task_reopen' row.task.pk %}{% else %}{% url 'open_ams_staffwork:task_done' row.task.pk %}{% endif %}?next={{ here|urlencode }}" class="oams-inline-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="button button-small button-secondary">{% if row.task.done_at %}{% trans "Open again" %}{% else %}{% trans "Done" %}{% endif %}</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if more %}<p class="oams-muted">{% trans "Only the first 200 tasks are shown; narrow the list." %}</p>{% endif %}
+    {% else %}
+        <p class="oams-muted">{% trans "No tasks here." %}</p>
+    {% endif %}
+{% endblock %}

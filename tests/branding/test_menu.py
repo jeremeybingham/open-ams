@@ -56,6 +56,7 @@ def test_a_superuser_sees_the_groups_in_order(superuser):
         "Needs attention",
         "People",
         "Organizations",
+        "Tasks",
         "Members",
         "Documents",
         "Reports",

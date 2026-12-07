@@ -3131,3 +3131,28 @@ Entries are kept as written. Some name the owner's private repositories (the `je
 - **Reason:** D-0113 and D-0198: staff can manage a group's people from a screen and clients through the API, with
   history kept and the field policy and record scopes applying as everywhere else.
 - **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.
+
+## D-0205: Staff notes, tasks and the search box (#187)
+
+- **Decision:** How #187 (D-0198) is built; each point is a default open to the owner's overrule.
+  - **New module `open_ams.staffwork`** (same layer as groups and accounts): `Note` on a person or an organization and
+    `Task` with a title, details, assignee, due date and an optional link to any record. Both keep change history.
+  - **Notes** show on the member and organization page (pinned first, then newest) with author and date. The author
+    may edit or delete a note for **24 hours**; with the change or delete permission, any time. Anyone who may add
+    notes may pin or unpin any note. All staff roles see notes, including `read_only`; nobody outside staff does, and
+    there is no API for notes or tasks (screens only; notes are staff-private).
+  - **Roles.** `executive`: everything. `membership`: view and add notes; everything on tasks. `accounting` and
+    `education`: view and add notes; view, add and change tasks. `read_only`: view both.
+  - **Tasks.** A generic link through a registry of linkable record kinds (`staffwork.links`; people and organizations
+    to start, layers add more). Merging two people repoints their tasks. An assignee is an active login holding a
+    role, as in Needs attention. **Tasks** is a top-level sidebar item (`/admin/work/tasks/`): mine or all, open or
+    done. The member page lists the record's open tasks.
+  - **Dashboard and queue.** A **My tasks** tile on the dashboard (soonest due first, overdue marked). Overdue tasks
+    are a Needs attention source whose title holds no task text, because a task title may name a person.
+  - **Search.** The first admin search area, so the sidebar search box opens `/admin/work/find/?q=`. At least two
+    characters. People: name words (trigram index), preferred name, member number, email (contains) and phone (digits,
+    at least four). Organizations: name words. Rows go through the permission service; one match goes straight to its
+    page. Layers add a provider with `staffwork.search.register_provider`.
+- **Reason:** D-0198 and D-0010: staff keep context on a member, follow up on work and find a record from anywhere,
+  without a workflow engine.
+- **Status:** proposed by Claude, 2026-12-07; open to the owner's overrule.

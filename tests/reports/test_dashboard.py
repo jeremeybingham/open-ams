@@ -77,7 +77,7 @@ def test_the_same_day_last_year_keeps_to_the_month():
 def test_staff_see_the_standard_tiles_in_order(here, clerk):  # noqa: F811
     shown = ids(clerk)
     assert shown[:2] == ["needs-attention", "members-by-status-and-type"]
-    assert {"joins", "drops", "renewals", "requirements-at-risk", "favourite-reports"} <= set(shown)
+    assert {"joins", "drops", "renewals", "requirements-at-risk", "favourite-reports", "my-tasks"} <= set(shown)
 
 
 def test_a_user_who_may_not_see_memberships_gets_no_membership_tiles(here):  # noqa: F811

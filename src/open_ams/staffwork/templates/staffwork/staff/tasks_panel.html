@@ -1,0 +1,21 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% if panel.rows %}
+    <ul class="oams-task-list">
+        {% for row in panel.rows %}
+            <li>
+                <a href="{{ row.url }}">{{ row.task.title }}</a>
+                <span class="oams-muted">
+                    {% if row.task.due_date %}
+                        {% if row.task.due_date < panel.today %}<strong>{% trans "Overdue" %}</strong>, {% endif %}{% blocktrans with date=row.task.due_date|date:"DATE_FORMAT" %}due {{ date }}{% endblocktrans %}
+                    {% endif %}
+                    {% if row.task.assignee %}· {{ row.task.assignee.email }}{% endif %}
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if panel.more > 0 %}<p class="oams-muted">{% blocktrans count n=panel.more %}and {{ n }} more open task.{% plural %}and {{ n }} more open tasks.{% endblocktrans %}</p>{% endif %}
+{% else %}
+    <p class="oams-muted">{% trans "No open tasks." %}</p>
+{% endif %}
+{% if panel.add_url %}<p><a href="{{ panel.add_url }}" class="button button-small button-secondary">{% trans "Add a task" %}</a></p>{% endif %}

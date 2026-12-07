@@ -90,7 +90,7 @@ layers = [
     "(requirements)",
     "(memberships)",
     "(portal)",
-    "(groups) | (accounts)",
+    "(groups) | (accounts) | (staffwork)",
     "(notifications)",
     "(people)",
     "(core) | (imports) | (backups)",

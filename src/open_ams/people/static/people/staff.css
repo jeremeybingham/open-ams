@@ -38,3 +38,9 @@
 .oams-search .help { flex-basis: 100%; margin: 0; }
 .oams-row-actions { white-space: nowrap; text-align: end; }
 .oams-row-actions a { margin-inline-start: 0.75rem; }
+/* Notes and tasks panels (#187). */
+.oams-note { padding: 0.5rem 0; border-bottom: 1px solid var(--w-color-border-furniture); }
+.oams-note p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.oams-note--pinned { border-inline-start: 0.25rem solid var(--w-color-border-focus); padding-inline-start: 0.5rem; }
+.oams-task-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.oams-task-list li { padding: 0.25rem 0; overflow-wrap: anywhere; }

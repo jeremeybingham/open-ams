@@ -1,0 +1,25 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+{% for row in panel.rows %}
+    <div class="oams-note{% if row.note.pinned %} oams-note--pinned{% endif %}">
+        <p class="oams-muted">
+            {% if row.note.pinned %}<strong>{% trans "Pinned" %}</strong> · {% endif %}
+            {{ row.author|default:_("Unknown author") }} · <time datetime="{{ row.note.created_at|date:'c' }}">{{ row.note.created_at|date:"DATETIME_FORMAT" }}</time>
+            {% if row.edited %}· {% trans "edited" %}{% endif %}
+        </p>
+        <p>{{ row.note.body|linebreaksbr }}</p>
+        <p class="oams-row-actions">
+            {% if row.pin_url %}
+                <form method="post" action="{{ row.pin_url }}" class="oams-inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-small button-secondary">{% if row.note.pinned %}{% trans "Unpin" %}{% else %}{% trans "Pin" %}{% endif %}</button>
+                </form>
+            {% endif %}
+            {% if row.edit_url %}<a href="{{ row.edit_url }}">{% trans "Edit" %}</a>{% endif %}
+            {% if row.delete_url %}<a href="{{ row.delete_url }}">{% trans "Delete" %}</a>{% endif %}
+        </p>
+    </div>
+{% empty %}
+    <p class="oams-muted">{% trans "No notes." %}</p>
+{% endfor %}
+{% if panel.add_url %}<p><a href="{{ panel.add_url }}" class="button button-small button-secondary">{% trans "Add a note" %}</a></p>{% endif %}

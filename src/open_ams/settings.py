@@ -200,6 +200,7 @@ INSTALLED_APPS = [
     "open_ams.people",
     "open_ams.notifications",
     "open_ams.groups",
+    "open_ams.staffwork",  # notes, tasks and the staff search box (#187)
     "open_ams.memberships",
     "open_ams.requirements",
     "open_ams.documents",

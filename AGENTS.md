@@ -333,6 +333,8 @@ src/open_ams/portal/     the member portal shell at /portal/: page registry, hom
                          (models.py), contrast checks and stylesheet (theme.py), /theme/ views (D-0187)
 src/open_ams/groups/     groups (committees, boards, chapters), positions and terms; the edit service (edit.py),
                          staff screens at /admin/association-groups/ (views.py, staff_edit.py, D-0204); member page panel
+src/open_ams/staffwork/   staff notes and tasks (edit.py), the staff search providers (search.py), screens at /admin/work/
+                         (views.py, D-0205); member page panels, My tasks tile, overdue-task queue source
 src/open_ams/memberships/ membership types (registry of checks, benefits and layer types), memberships, terms and
                          their dates (terms.py), core eligibility checks; the lifecycle service (lifecycle.py),
                          batches (batches.py), the daily moves job; applications (applications.py) with their

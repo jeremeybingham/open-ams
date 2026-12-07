@@ -8,6 +8,12 @@ Four migrations (`accounts.0003_invitations` and `memberships.0007_application_d
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Staff notes, tasks and one search box (#187, D-0205): notes (pinned first, author and date; the author edits for 24
+  hours) and tasks (assignee, due date, a link to a person or organization) on the member and organization pages;
+  **Tasks** in the sidebar, a **My tasks** dashboard tile and overdue tasks in Needs attention; the sidebar search box
+  finds people by name, email, phone or member number and organizations by name, and opens a single match directly.
+  New module `open_ams.staffwork`; migration `staffwork.0001_initial` (new tables, nothing slow). No API.
+
 - Group screens and API (#186, D-0204): **Groups** under Members lists groups by type and state; a group's page shows
   the roster on any date, other terms and subgroups. Add or edit a group, add a person by name or member number, give
   a position, correct, end or end a person's membership; the same from the member page. **Group types** and **Group
