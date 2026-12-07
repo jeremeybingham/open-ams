@@ -1,0 +1,12 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% load i18n %}
+<tr{% if muted %} class="oams-muted"{% endif %}>
+    <td>{% if item.group_url %}<a href="{{ item.group_url }}">{{ item.term.group.name }}</a>{% else %}{{ item.term.group.name }}{% endif %}</td>
+    <td>{{ item.term.position.label }}</td>
+    <td class="oams-nowrap">{{ item.term.start_date|default_if_none:"" }}</td>
+    <td class="oams-nowrap">{{ item.term.end_date|default_if_none:"" }}</td>
+    <td class="oams-row-actions">
+        {% if item.edit_url %}<a href="{{ item.edit_url }}">{% trans "Edit" %}</a>{% endif %}
+        {% if item.end_url %}<a href="{{ item.end_url }}">{% trans "End" %}</a>{% endif %}
+    </td>
+</tr>

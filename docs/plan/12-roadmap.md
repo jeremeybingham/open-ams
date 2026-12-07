@@ -258,7 +258,7 @@ Staff essentials (D-0198), tracker #188. Found after v0.3: the staff jobs every 
 | 3 | #183 | Portal invitations, and applications for newcomers | D-0031, D-0139, D-0141, D-0164 |
 | 4 | #184 | Import screens | D-0032, D-0136, D-0163 |
 | 5 | #185 | Duplicate review and merge screens | D-0030, D-0163 |
-| 6 | #186 | Group screens | D-0028, D-0152 |
+| 6 | #186 | Group screens | D-0028, D-0152, D-0204 |
 | 7 | #187 | Notes, tasks and one staff search box | D-0010, D-0020, D-0175 |
 
 #181 first, then #182; #184 after #182 (the membership importer). The milestone closes after a walkthrough on a

@@ -119,6 +119,24 @@ register_resource(
             "memberships.add_application",
         ),
     ),
+    ApiResource(
+        "groups",
+        _("Groups"),
+        read=(
+            "groups.view_group",
+            "groups.view_groupmembership",
+            "groups.view_grouptype",
+            "groups.view_position",
+            "people.view_person",  # the people in a roster are named by UUID
+        ),
+        # Add and change groups, add people to them and correct or end terms (#186, D-0204). Terms are never deleted.
+        write=(
+            "groups.add_group",
+            "groups.change_group",
+            "groups.add_groupmembership",
+            "groups.change_groupmembership",
+        ),
+    ),
     # The member directory (D-0193): what members see in it, through its own reader; no staff permission needed.
     ApiResource("directory", _("Member directory"), read=()),
 )
