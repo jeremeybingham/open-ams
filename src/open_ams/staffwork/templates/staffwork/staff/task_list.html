@@ -33,7 +33,7 @@
                     <tr{% if row.task.done_at %} class="oams-muted"{% endif %}>
                         <td><a href="{% url 'open_ams_staffwork:task' row.task.pk %}">{{ row.task.title }}</a></td>
                         <td>{% if row.link %}<a href="{{ row.link.1 }}">{{ row.link.0 }}</a>{% endif %}</td>
-                        <td>{{ row.task.assignee.email|default:"" }}</td>
+                        <td>{{ row.task.assignee.display_name|default:"" }}</td>
                         <td class="oams-nowrap">{{ row.task.due_date|default_if_none:"" }}{% if row.overdue %} <strong>({% trans "overdue" %})</strong>{% endif %}</td>
                         <td class="oams-row-actions">
                             {% if row.may_change %}

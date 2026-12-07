@@ -3,7 +3,7 @@
 {% if panel.user %}
     <p>
         {% if panel.active %}{% trans "Has a portal login." %}{% else %}{% trans "The portal login is disabled." %}{% endif %}
-        {% if panel.last_login %}{% blocktrans with when=panel.last_login|date:"DATETIME_FORMAT" %}Last signed in {{ when }}.{% endblocktrans %}{% else %}{% trans "Never signed in." %}{% endif %}
+        {% if panel.last_login %}{% blocktrans with when=panel.last_login|date:"DATETIME_FORMAT" %}Last signed in: {{ when }}{% endblocktrans %}{% else %}{% trans "Never signed in." %}{% endif %}
     </p>
     {% if panel.can_manage %}
         <form method="post" action="{% if panel.active %}{{ panel.disable_url }}{% else %}{{ panel.enable_url }}{% endif %}">

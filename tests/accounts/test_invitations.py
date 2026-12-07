@@ -141,3 +141,14 @@ def test_a_staff_login_cannot_be_disabled_from_the_person_page(ada, clerk):
     with pytest.raises(PermissionDenied):
         invitations.disable(ada, by=staff(clerk))
     assert User.objects.get(pk=clerk.pk).is_active
+
+
+def test_the_login_panel_ends_the_last_sign_in_with_one_full_stop(client, ada, clerk):
+    """The time format ends in "p.m.", so the line ends with the time, not another full stop (#213)."""
+    invitations.create_login(ada, "ada@example.org")
+    ada.refresh_from_db()
+    User.objects.filter(pk=ada.account.pk).update(last_login=timezone.now())
+    User.objects.filter(pk=clerk.pk).update(is_staff=True)
+    client.force_login(with_mfa(User.objects.get(pk=clerk.pk)))
+    page = client.get(reverse("open_ams_people:member", args=[ada.pk])).text
+    assert "Last signed in: " in page and ".." not in page.split("Last signed in: ", 1)[1].split("<", 1)[0]

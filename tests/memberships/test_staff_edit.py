@@ -196,3 +196,13 @@ def test_a_type_without_online_applications_offers_only_submitting(here, ada, re
     page = client.get(reverse("open_ams_memberships:application_start", args=[ada.pk, regular.code]))
     assert "takes no online applications" in page.text
     assert [value for value, _label in page.context["form"].fields["mode"].choices] == ["submit"]
+
+
+def test_the_types_list_shows_active_as_yes_or_no(regular):
+    """Wagtail's tick reads out "True"; ours reads "Yes" or "No" (#213)."""
+    MembershipType.objects.create(code="retired", label="Retired", active=False)
+    client = staff_client("executive")
+    page = client.get(reverse("membership_types:index")).text
+    assert ">True<" not in page.replace(" ", "").replace("\n", "")
+    cells = page.replace("\n", "").replace(" ", "")
+    assert "Yes</span>" in cells and "No</span>" in cells

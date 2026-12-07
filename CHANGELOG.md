@@ -8,6 +8,12 @@ Seven migrations (`people.0006_personmerge_dropped`: see merging below; `people.
 fills existing rows, so it takes a moment on large tables; `memberships.0006_term_note`: a note on each membership
 term, empty for existing rows). One setting default changed.
 
+- Small findings of the second empty-install walkthrough (#213): an API write with a wrong code (contact type,
+  group type, position, membership type) answers 422 naming the valid codes; the History tab names the API client
+  that made a change, and names staff by their name; tasks and notes name staff by name, not email; the API
+  clients page says clients can write; "Last signed in" no longer ends in two full stops; Active columns on the
+  code-list screens read out "Yes" or "No" instead of "True" or "False". No migration.
+
 - Sign-in and member page wording (#203, D-0211): signing in again within seconds of a confirmation code being sent
   says so, not "Too many failed login attempts"; the member page's directory panel says that a change takes effect
   when the directory is turned on, while it is off; the buttons on person and organization pages read **Add an email

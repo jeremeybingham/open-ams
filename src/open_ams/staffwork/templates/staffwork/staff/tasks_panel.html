@@ -9,7 +9,7 @@
                     {% if row.task.due_date %}
                         {% if row.task.due_date < panel.today %}<strong>{% trans "Overdue" %}</strong>, {% endif %}{% blocktrans with date=row.task.due_date|date:"DATE_FORMAT" %}due {{ date }}{% endblocktrans %}
                     {% endif %}
-                    {% if row.task.assignee %}· {{ row.task.assignee.email }}{% endif %}
+                    {% if row.task.assignee %}· {{ row.task.assignee.display_name }}{% endif %}
                 </span>
             </li>
         {% endfor %}

@@ -201,3 +201,38 @@ def test_membership_writes_need_the_write_level_and_a_valid_body(client, owner, 
         == 422
     )
     assert not ada.memberships.exists()
+
+
+# --- findings of the second walkthrough (#213) ---
+
+
+def test_a_wrong_code_is_answered_with_the_valid_ones(client, owner, ada, here, regular):
+    from open_ams.people.models import ContactType
+
+    ContactType.objects.filter(kind="phone", code="pager").update(active=False)  # inactive codes are not offered
+    office = Organization.objects.create(name="Quill Realty", kind=Organization.Kind.OFFICE)
+    _record, auth = make(owner, access={"people": "write", **MEMBERSHIPS})
+    url = f"/api/v1/organizations/{office.uuid}/phones/"
+    answer = send(client, "post", url, {"number": "+1 555 0100", "type": "work"}, **auth)
+    assert answer.status_code == 422
+    (message,) = answer.json()["detail"]["type"]
+    codes = sorted(ContactType.objects.filter(kind="phone", active=True).values_list("code", flat=True))
+    assert "business" in codes and message.endswith(f"Valid codes: {', '.join(codes)}.")
+    body = {"person": str(ada.uuid), "type": "nope", "joined_on": "2026-03-05"}
+    answer = send(client, "post", "/api/v1/memberships/", body, **auth)
+    assert answer.json()["detail"]["type"] == ["There is no membership type with this code. Valid codes: regular."]
+
+
+def test_the_history_tab_names_the_api_client(client, owner, ada):
+    from django.urls import reverse
+
+    from tests.helpers import with_mfa
+
+    _record, auth = make(owner, name="Website sync", access=WRITE)
+    assert send(client, "patch", f"/api/v1/people/{ada.uuid}/", {"preferred_name": "Addie"}, **auth).status_code == 200
+    from django.contrib.auth import get_user_model
+
+    get_user_model().objects.filter(pk=owner.pk).update(is_staff=True, first_name="Rosa", last_name="Lind")
+    client.force_login(with_mfa(get_user_model().objects.get(pk=owner.pk)))
+    page = client.get(reverse("open_ams_people:member", args=[ada.pk])).text
+    assert "Website sync (API client)" in page

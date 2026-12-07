@@ -31,6 +31,7 @@ from django.db import models, transaction
 from django.utils.translation import gettext as _
 
 from open_ams import history
+from open_ams.core.codes import valid_codes
 from open_ams.core.custom import custom_field_access, definitions_for, validate_custom
 from open_ams.people.duplicates import flag_duplicates
 from open_ams.people.models import (
@@ -256,7 +257,8 @@ def _contact_type(model: type[ContactPoint], value: Any, current: int | None) ->
         return value
     found = ContactType.objects.filter(kind=model.KIND, code=value).first()
     if found is None or not (found.active or found.pk == current):
-        raise ValidationError({"type": _("There is no contact type with this code for this kind.")})
+        refusal = _("There is no contact type with this code for this kind.")
+        raise ValidationError({"type": f"{refusal} {valid_codes(ContactType.objects.filter(kind=model.KIND))}"})
     return found
 
 

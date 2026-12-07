@@ -12,6 +12,7 @@ import zoneinfo
 from typing import Any
 
 import django_filters
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import FieldDoesNotExist, PermissionDenied
@@ -341,7 +342,10 @@ def history_rows(subject: Subject, record: Any, source_key: str, former_pks: Any
     events = list(events_for(record, former_pks=former_pks)[:HISTORY_ROWS])
     source = catalogue.source(source_key)
     user_ids = {e.pgh_context.get("user") for e in events if e.pgh_context and e.pgh_context.get("user")}
-    users = dict(get_user_model().objects.filter(pk__in=user_ids).values_list("pk", "email"))
+    users = {user.pk: user.display_name for user in get_user_model().objects.filter(pk__in=user_ids)}
+    # API clients by name (not personal data, D-0099; #213). The api module sits above people, so by app label.
+    client_ids = {e.pgh_context.get("api_client") for e in events if e.pgh_context and e.pgh_context.get("api_client")}
+    clients = dict(apps.get_model("api", "ApiClient").objects.filter(pk__in=client_ids).values_list("pk", "name"))
     rows = []
     for event in events:
         changes = []
@@ -357,11 +361,18 @@ def history_rows(subject: Subject, record: Any, source_key: str, former_pks: Any
             {
                 "at": event.pgh_created_at,
                 "label": event.pgh_label,
-                "user": users.get(user_id) or (_("API client") if context.get("api_client") else ""),
+                "user": users.get(user_id) or _client_label(context.get("api_client"), clients),
                 "changes": changes,
             }
         )
     return rows
+
+
+def _client_label(client_id: Any, clients: dict[int, str]) -> str:
+    if not client_id:
+        return ""
+    name = clients.get(client_id)
+    return _("%(name)s (API client)") % {"name": name} if name else str(_("API client"))
 
 
 def contact_sections(subject: Subject, owner: Person | Organization) -> list[dict[str, Any]]:
