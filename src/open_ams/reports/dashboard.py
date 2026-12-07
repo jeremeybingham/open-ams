@@ -38,6 +38,7 @@ log = logging.getLogger(__name__)
 
 TILE_TIMEOUT = 3  # seconds a tile's query may take before the tile gives up and links to its report
 TILE_ROWS = 12  # the most rows a table tile shows
+TASK_ROWS = 8  # the most tasks the My tasks tile lists
 REPORT_PREFIX = "report:"
 
 
@@ -283,6 +284,24 @@ def _favourites_context(request: Any) -> dict[str, Any]:
     }
 
 
+def _tasks_shown(user: Any) -> bool:
+    return can(staff(user), "staffwork.view_task")
+
+
+def _tasks_context(request: Any) -> dict[str, Any]:
+    from open_ams.staffwork.models import Task
+
+    today = years.today()
+    mine = Task.objects.filter(assignee=request.user, done_at__isnull=True).order_by("due_date", "pk")
+    rows = list(mine[:TASK_ROWS])
+    return {
+        "url": reverse("open_ams_staffwork:tasks"),
+        "tasks": [{"task": t, "overdue": t.due_date is not None and t.due_date < today} for t in rows],
+        "more": mine.count() - len(rows),
+        "may_change": can(staff(request.user), "staffwork.change_task"),
+    }
+
+
 def _in_this_year(label: Promise) -> Promise:
     """``label`` naming the operating year today falls in (``2026`` or ``2026-27``, D-0177), worked out when shown."""
     return lazy(lambda: str(label) % {"year": years.name(years.operating_year(years.today())[0])}, str)()
@@ -298,6 +317,8 @@ register_tile(
     Tile("renewals", _in_this_year(gettext_lazy("Renewals in %(year)s")), report="renewals", compare=True, order=50,
          note=gettext_lazy("Renewal terms recorded, not memberships renewed.")),
     Tile("requirements-at-risk", gettext_lazy("Requirements at risk"), report="requirements-not-met", order=60),
+    Tile("my-tasks", gettext_lazy("My tasks"), template="reports/dashboard/tasks_tile.html",
+         context=_tasks_context, shown=_tasks_shown, order=65),
     Tile("favourite-reports", gettext_lazy("Your favourite reports"), template="reports/dashboard/favourites_tile.html",
          context=_favourites_context, shown=_favourites_shown, order=90),
 )  # fmt: skip

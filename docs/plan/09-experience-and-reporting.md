@@ -43,6 +43,8 @@ Our own view inside the Wagtail admin (D-0017).
   Communications (message records, D-0062, and topic opt-outs); History (the pghistory trail, D-0021).
 - **Notes** (pinned, with author and date) and **tasks**: a light task model with an assignee, a due date and a link
   to any record. A staff member's open tasks show on their dashboard. Not a workflow engine (D-0010).
+- Built in #187 (D-0205): notes and tasks as panels on the member and organization pages, a Tasks list, the My tasks
+  tile, an overdue-task queue source and the search box (`/admin/work/find/`).
 - **Organizations** get the same page, with their people and offices instead of a transcript.
 - **Layers add tabs and panels** through the hooks registry (D-0025).
 - **One global staff search box** in the admin: name, email, phone, member number, license number, matched with

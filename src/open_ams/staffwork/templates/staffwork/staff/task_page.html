@@ -1,0 +1,31 @@
+{# SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n static wagtailadmin_tags %}
+
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'people/staff.css' %}">{% endblock %}
+
+{% block main_content %}
+    <dl class="oams-fields">
+        <dt>{% trans "Status" %}</dt>
+        <dd>
+            {% if task.done_at %}{% blocktrans with date=task.done_at|date:"DATETIME_FORMAT" %}Done {{ date }}{% endblocktrans %}{% if task.done_by %} ({{ task.done_by.email }}){% endif %}
+            {% elif overdue %}<strong>{% trans "Overdue" %}</strong>
+            {% else %}{% trans "Open" %}{% endif %}
+        </dd>
+        <dt>{% trans "Due" %}</dt><dd>{{ task.due_date|default_if_none:"—" }}</dd>
+        <dt>{% trans "Assigned to" %}</dt><dd>{{ task.assignee.email|default:"—" }}</dd>
+        {% if link %}<dt>{% trans "About" %}</dt><dd><a href="{{ link.1 }}">{{ link.0 }}</a></dd>{% endif %}
+        {% if has_hidden_link %}<dt>{% trans "About" %}</dt><dd class="oams-muted">{% trans "A record you may not see." %}</dd>{% endif %}
+        {% if task.details %}<dt>{% trans "Details" %}</dt><dd>{{ task.details|linebreaksbr }}</dd>{% endif %}
+    </dl>
+    <div class="oams-actions">
+        {% if may_change %}
+            <form method="post" action="{% if task.done_at %}{% url 'open_ams_staffwork:task_reopen' task.pk %}{% else %}{% url 'open_ams_staffwork:task_done' task.pk %}{% endif %}" class="oams-inline-form">
+                {% csrf_token %}
+                <button type="submit" class="button">{% if task.done_at %}{% trans "Open again" %}{% else %}{% trans "Mark done" %}{% endif %}</button>
+            </form>
+            <a href="{% url 'open_ams_staffwork:task_edit' task.pk %}" class="button button-secondary">{% trans "Edit" %}</a>
+        {% endif %}
+        {% if may_delete %}<a href="{% url 'open_ams_staffwork:task_delete' task.pk %}" class="button button-secondary no">{% trans "Delete" %}</a>{% endif %}
+    </div>
+{% endblock %}
