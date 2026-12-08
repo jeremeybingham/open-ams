@@ -23,6 +23,10 @@
 | Theming the portal and the website: the theme setting, contrast checks, template overrides and the templates safe to override | [`theming.md`](theming.md) |
 | Load test results: response times at the peak hour, footprint of one install, the minimum server | [`load-test.md`](load-test.md) |
 | Accessibility statement: the WCAG target, what is checked, known limitations, how to report a barrier | [`../ACCESSIBILITY.md`](../ACCESSIBILITY.md) |
+| Developer notes: adding a module or a layer (every registry and extension point) | [`dev/adding-a-module.md`](dev/adding-a-module.md) |
+| Developer notes: the repository layout, module by module | [`dev/layout.md`](dev/layout.md) |
+| Developer notes: all commands, settings, CI, release images and releases by hand | [`dev/commands.md`](dev/commands.md) |
+| Developer notes: running tests, browser tests, fixtures and known traps | [`dev/testing.md`](dev/testing.md) |
 | Decisions and their reasons | [`decisions.md`](decisions.md) |
 | NAR M1 data reference and market research (source material) | Not in this repo and not public (D-0127, D-0181): kept in the owner's private docs repository; research summary in `plan/01-research-summary.md` |
 
@@ -33,8 +37,10 @@
 |---|---|
 | A decision | a new entry in `decisions.md` (supersede, never edit); the session document that raised it |
 | A session's scope or order | the session table in `plan/00-plan-for-the-plan.md` |
-| Build commands, layout, CI | `AGENTS.md`; `CLAUDE.md`; this index |
-| A setting or environment variable | the docstring in `src/open_ams/settings.py`; `AGENTS.md` "Build and test"; `../CHANGELOG.md` |
+| Build commands, layout, CI | `AGENTS.md` (short); `dev/commands.md`, `dev/layout.md`; `CLAUDE.md`; this index |
+| An extension point or registry a module uses | `dev/adding-a-module.md` |
+| A test helper, or a trap a test ran into | `dev/testing.md` |
+| A setting or environment variable | the docstring in `src/open_ams/settings.py`; `dev/commands.md` "Settings" (and `AGENTS.md` for the main ones); `../CHANGELOG.md` |
 | Any feature, migration or setting that ships | a line in `../CHANGELOG.md` (D-0098, D-0113) |
 | A catalogue field or relation key | never rename or remove it silently: keep the old key in `former_keys` (D-0070, D-0131); `../CHANGELOG.md` |
 | A permission codename or a record scope key | roles hold them by name: a rename needs a data migration that moves them (D-0098, D-0132); `../CHANGELOG.md` |
