@@ -11,7 +11,9 @@ git-ignored `CLAUDE.local.md`.
 - Before finishing a task run `tools/check.sh`; report anything that fails or was not run.
 - Add a regression test for every bug fixed.
 - Find the change in the table in `docs/README.md` and update every page it names in the same change.
-- Keep `AGENTS.md` in step with the repo: when commands, rules or layout change, update it in the same change.
+- Keep `AGENTS.md` and `docs/dev/` in step with the repo: when commands, rules, layout or extension points change,
+  update them in the same change. `AGENTS.md` stays short (rules, everyday commands, a map, pointers); guides and
+  reference go in `docs/dev/`.
 - Pre-approved jobs (no need to ask even if they run long): none yet.
 - Keep small commits; one PR per piece of related work, from a branch, with the PR template.
 
